@@ -1159,6 +1159,16 @@ svg.zieh{touch-action:none}
 .drei .mittel b{font-size:1.5rem}
 .drei .mittel small{font-size:.95rem}
 .kopf .tzuauf{border-color:var(--blau);color:var(--blau)}
+@media (max-width:760px){      /* am Handy: die Teile zwei mal zwei, darunter das Gesamttraining breit, Einzeltraining und Erklärungen nebeneinander */
+.teilreihe,.teilreihe.n3{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;min-height:0}
+.teilreihe.n1{grid-template-columns:minmax(0,1fr)}
+.teilk{padding:.65rem .4rem;gap:.35rem;min-height:5.6rem}
+.teilk .tnr{font-size:1.1rem}
+.teilk .ttl{font-size:1.05rem}
+.drei{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;min-height:0}
+.drei:not(.n2) .mittel:first-child{grid-column:1/-1}
+.drei .mittel b{font-size:1.15rem}
+.drei .mittel small{font-size:.85rem}}
 .tfen .reihe{grid-template-columns:minmax(4rem,1fr) auto}
 .tfen .eknoepfe{flex-wrap:wrap}
 .tfen .kn.gr,.angebot .kn.gr{border-color:var(--gruen);color:var(--gruen)}
@@ -1249,6 +1259,40 @@ svg.zieh{touch-action:none}
 .lf3paare .zl{display:flex;align-items:baseline;gap:.6rem;font-size:1.5rem}
 .tfu{font-family:var(--hand);color:var(--gruen);font-size:1.35rem;margin-left:auto}
 .tfz.lf3gut{color:var(--gruen)}
+
+/* ---------- Teil 4 · Die Infusion: Beutel mit Skala (Anwendung, Erklärung, Tafel-Runde) ---------- */
+.infsvg{display:block;width:100%;height:auto}
+.inf-haken{fill:#C9D0D8}
+.inf-loch{fill:#fff}
+.inf-beutel{fill:rgba(255,255,255,.9);stroke:#8FA1B3;stroke-width:3}
+.inf-fuell{fill:#BFDDF0;transition:none}
+.inf-strich{stroke:#39424C;stroke-width:1.4}
+.inf-skala{font-family:var(--satz);font-size:11px;fill:#39424C}
+.inf-tipp{stroke:var(--lila);stroke-width:2;stroke-dasharray:5 4}
+.inf-tippt{font-family:var(--hand);font-size:15px;fill:var(--lila)}
+.inf-port{fill:#8FA1B3}
+.inf-schlauch{stroke:#8FA1B3;stroke-width:4}
+.inf-uhr{font-family:var(--satz);font-size:16px;font-weight:700;fill:#39424C}
+.inf-ml{font-family:var(--satz);font-size:17px;font-weight:700;fill:var(--text)}
+.infusion .gk.rkk{stroke:var(--gruen)}
+.infusion .rklauf{fill:var(--gruen)}
+.infusion .gpkt.rkf,.infusion .gbs.rkf,.lf3sit .gpkt.rkf,.lf3sit .gbs.rkf,.tafelr .gpkt.rkf,.tafelr .gbs.rkf{fill:var(--gruen)}
+.infusion .wlage b{color:var(--text)}
+.infusion .rkszene{flex-basis:10.5rem;max-width:11.5rem}
+.wteil2{margin-top:.8rem;padding-top:.6rem;border-top:1px dashed var(--rand)}
+.sitbild{max-width:13rem;margin:0 auto}
+.tfbeutel{display:flex;flex-direction:column;align-items:center;gap:.4rem;max-width:15rem;margin:0 auto;width:100%}
+.tfregler{display:flex;flex-direction:column;align-items:center;gap:.2rem;width:100%}
+.tfregler input{width:100%}
+.tfregler output{font-family:var(--hand);font-size:1.5rem;color:var(--lila)}
+.infusion .rktipp .sl{grid-template-columns:auto 1fr 6.6rem}
+.infusion .ghtipp output{white-space:nowrap;min-width:6rem}
+
+/* ---------- Fordere mich heraus ---------- */
+.hnb{white-space:nowrap}
+.hvzbild{width:100%;margin:0 auto}
+.schbild:has(.hvzbild){width:min(6.2rem,30%)}      /* die beiden Punkte und die Gerade im Gitter: größer als die Skizze in LF2 */
+.hvzbild svg{display:block;width:100%;height:auto}
 
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
@@ -1633,10 +1677,10 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v2';
+const VERSION='v2.2';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
-const STUFE=3;
+const STUFE=6;
 const EINHEIT='zwei-punkte-genuegen';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:zwei-punkte-genuegen:lernstand)
 const TITEL='Zwei Punkte genügen',KURZ='LF3';
 const FACH='Mathematik',THEMA='Lineare Funktionen',THEMA_URL='/lineare-funktionen/',TEILTHEMA='Geradengleichungen aufstellen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -2140,6 +2184,9 @@ function mixWerte(t,li,ok,zaehlt){
     else if(ok){st.falsch=0;st.streak=0;st.sl=-1;st.halb=false;st.top=li+1;ereignis=st.top>=t.level.length?'sitzt':'level';}
     else{st.streak=0;st.falsch++;st.faellig=S.pos+2;}}
   S.pos++;return ereignis;}
+/* Ende einer Etappe im Mix: Die erste Etappe läuft, bis alle Bänder voll sind (bei lauter richtigen Antworten neun Aufgaben); danach kommt die Anwendung als eigene
+   Etappe. Mit Fehlern endet sie spätestens nach doppelt so vielen Punkten wie sonst. Sind die Bänder schon voll (Auffrischen), gelten die Punkte wie sonst. */
+function mixEtappeVoll(){if(S.pkt<=0)return false;if(!S.mixVoll&&sechsVoll()){S.mixVoll=true;return true;}return S.pkt>=ETAPPE*(S.mixVoll?1:2);}
 
 /* =====================================================================
    Aufgaben LF3 „Zwei Punkte genügen“: Punkt und Steigung · Steigung aus zwei Punkten · Gleichung aus zwei Punkten
@@ -2462,9 +2509,116 @@ const GEN={
 };
 
 /* =====================================================================
-   Fordere mich heraus (Auftrag, Abschnitt 10): die Aufgaben des Bereichs (HGEN). Kommt mit Stufe 5.
+   Fordere mich heraus (Auftrag, Abschnitt 10): vier Herausforderungen für die Starken, jede verbindet Teile des Trainings
+   1 Vorzeichen aus zwei Punkten · 2 Fehlende Koordinate · 3 Steigung vorgegeben · 4 Steigung in Prozent
+   Der Bereich selbst (Kachel, Zeichen, Wertung, Knöpfe) steht im Rahmen: trainingsrahmen/src/bausteine/heraus.js. Hier stehen nur die Aufgaben: HGEN nennt je
+   Kennung aus HERAUS (einstellung.js) eine Funktion, die eine Aufgabe erzeugt wie GEN. Jede Aufgabe kommt mit neuen Zahlen (sig), hat zwei Denkanstöße, und jeder
+   Hinweis nennt den Fehler beim Namen; jeder genannte Fehler ergibt eine eigene Zahl, nie die richtige (pruefen/gen_test.js --heraus).
+   Nicht hinein: Nullstelle (LF4), Schnittpunkt zweier schräger Geraden (LF5).
    ===================================================================== */
-const HGEN={};
+const HNB=t=>'<span class="hnb">'+t+'</span>';
+const hpz=(x,y)=>HNB(P_(x,y));
+
+/* ---------- 1 Vorzeichen aus zwei Punkten: zwei Punktpaare, je m und b mit einem Umschalter „< 0 | = 0 | > 0“, ohne Rechnung ----------
+   Die Punkte liegen im Gitter, keiner auf der y-Achse; b ist eine ganze Zahl, 0 oder mindestens 1 weg von 0, damit eine Skizze genügt. Zählt nur, wenn alle vier
+   stimmen (Raten: 1 von 81). Das Bild (die beiden Punkte und die Gerade) erst nach „Prüfen“. */
+const VZ_OPTS=[['neg','&lt; 0'],['null','= 0'],['pos','&gt; 0']],VZ_T={neg:'&lt; 0',null:'= 0',pos:'&gt; 0'},VZ_W={neg:'fällt',null:'ist waagerecht',pos:'steigt'};
+const vzVon=z=>z>1e-9?'pos':z<-1e-9?'neg':'null';
+function vzPaar(art){for(let i=0;i<4000;i++){const s=art==='null'?stg(0):stg(pick([-3,-2,-1,1,2,3,1,-1]),pick([1,1,1,2])),b=art==='b0'?0:pick([-4,-3,-2,-1,1,2,3,4]);
+    const xs=[-5,-4,-3,-2,-1,1,2,3,4,5].filter(x=>(x*s.z)%s.n===0&&Math.abs(s.w*x+b)<=5);if(xs.length<2)continue;
+    let x1=pick(xs),x2=pick(xs);if(x1===x2)continue;if(art==='seite'&&(x1>0)===(x2>0))continue;if(art==='eine'&&(x1>0)!==(x2>0))continue;
+    if(Math.random()<.5)[x1,x2]=[x2,x1];      // nicht immer der linke zuerst
+    return {p1:{x:x1,y:s.w*x1+b},p2:{x:x2,y:s.w*x2+b},s,b,m:vzVon(s.w),bv:vzVon(b)};}
+  return {p1:{x:-2,y:-1},p2:{x:2,y:3},s:stg(1),b:1,m:'pos',bv:'pos'};}
+function vzAuf(){const arten=shuffle(['seite','eine','null','b0','seite','eine']).slice(0,2),L=arten.map(vzPaar),N=['f','g'],loes={},ids=[];
+  L.forEach((l,i)=>{loes[N[i]+'m']=l.m;loes[N[i]+'b']=l.bv;ids.push(N[i]+'m',N[i]+'b');});
+  const links=l=>l.p1.x<l.p2.x?[l.p1,l.p2]:[l.p2,l.p1];
+  const hm=(l)=>{if(l.m==='null')return 'Gleiche y-Werte: Die Gerade ist waagerecht, '+CM(V('m')+' = 0')+'.';const [a,c]=links(l);
+    return 'Von links nach rechts geht es von '+V('y')+' = '+zahl(a.y)+' nach '+V('y')+' = '+zahl(c.y)+': Die Gerade '+VZ_W[l.m]+', '+CM(V('m')+' '+VZ_T[l.m])+'.';};
+  const hb=(l)=>l.m==='null'?'Die Gerade ist waagerecht bei '+V('y')+' = '+zahl(l.b)+': '+CB(V('b')+' '+VZ_T[l.bv])+'.':
+    'Verlängere die Gerade bis zur y-Achse: Sie trifft sie '+(l.bv==='null'?'im Ursprung':l.bv==='pos'?'oberhalb von 0':'unterhalb von 0')+', '+CB(V('b')+' '+VZ_T[l.bv])+'.';
+  return {form:'schalter',frage:'Welches Vorzeichen haben '+ML+' und '+BL+'? Ohne Rechnung.',lagen:L,loes,sig:L.map(l=>[l.p1.x,l.p1.y,l.p2.x,l.p2.y].join(',')).join('|'),
+    denk:'Skizziere die beiden Punkte und die Gerade durch sie.',denk2:ML+': Geht es von links nach rechts hinauf oder hinab? '+BL+': Wo trifft die Gerade die y-Achse?',
+    kaesten:L.map((l,i)=>({text:'Die Gerade von '+V(N[i])+' geht durch '+hpz(l.p1.x,l.p1.y)+' und '+hpz(l.p2.x,l.p2.y)+'.',um:[{id:N[i]+'m',vor:ML,opts:VZ_OPTS},{id:N[i]+'b',vor:BL,opts:VZ_OPTS}],
+      bild:()=>'<div class="hvzbild">'+zweiSVG(l.p1,l.p2,{linie:true})+'</div>'})),
+    schritte:L.map((l,i)=>zl(V(N[i])+': '+CM(V('m')+' '+VZ_T[l.m])+' (die Gerade '+VZ_W[l.m]+'), '+CB(V('b')+' '+VZ_T[l.bv]),null,true)),
+    pruefe:w=>{const F=ids.filter(id=>w[id]!==loes[id]);if(!F.length)return {ok:true};
+      const id=F[0],i=N.indexOf(id[0]),l=L[i];return {ok:false,falsch:F,hinweis:'Bei '+V(N[i])+': '+(id[1]==='m'?hm(l):hb(l))};}};}
+
+/* ---------- 2 Fehlende Koordinate: P₃(x₃ | ☐) liegt auf der Geraden durch P₁ und P₂ ---------- */
+function fehltFall(){for(let i=0;i<4000;i++){const s=stg(pick([-3,-2,-1,1,2,3,1,-1,2,-2]),pick([1,1,1,2])),b=zz(-6,6),x1=zz(-4,2),dx=pick([1,2,3,4])*s.n,x2=x1+dx,x3=pick([6,7,8,-6,-7]);
+    if(x2>5||x3===x1||x3===x2||(x3*s.z)%s.n!==0||(x1*s.z)%s.n!==0)continue;const p1={x:x1,y:s.w*x1+b},p2={x:x2,y:s.w*x2+b},y3=s.w*x3+b;
+    if(Math.abs(p1.y)>12||Math.abs(p2.y)>12||Math.abs(y3)>30||x1===0||x2===0)continue;
+    const f={s,b,p1,p2,x3,y3};if(fehltFehler(f).length<4)continue;return f;}
+  return {s:stg(2),b:-1,p1:{x:1,y:1},p2:{x:3,y:5},x3:6,y3:11};}
+function fehltFehler(f){const {s,b,p1,p2,x3,y3}=f,L=[],add=(v,h,art)=>{if(Number.isFinite(v)&&!gleich(v,y3)&&!L.some(z=>gleich(z.v,v)))L.push({v,h,art});};
+  if(Math.abs(s.w)!==1)add(p2.y+(x3-p2.x)/s.w,'Kehrwert: '+ML+' = Höhe durch Länge, '+bruch(zahl(p2.y-p1.y),zahl(p2.x-p1.x))+'.','kehr');
+  add(p2.y-s.w*(x3-p2.x),'Vorzeichen: Die Gerade '+(s.w>0?'steigt':'fällt')+', '+CM(V('m')+' = '+mText(s))+'.','vz');
+  add(p2.y+s.w,'Von '+PN(2)+' bis '+X+' = '+zahl(x3)+' sind es '+Math.abs(x3-p2.x)+' Schritte, nicht einer.','eins');
+  add(s.w*x3,BL+' fehlt: Die Gerade geht nicht durch den Ursprung, '+CB(V('b')+' = '+zahl(b))+'.','ohneb');
+  add(s.w*x3+p1.y,BL+' ist nicht der y-Wert von '+PN(1)+'. Setze '+PN(1)+' ein und löse nach '+BL+' auf.','bwert');
+  return L;}
+function fehltAuf(f){const {s,b,p1,p2,x3,y3}=f,F=fehltFehler(f),P3=V('P')+'<sub>3</sub>';
+  return {form:'eingabe',einKl:'pq',bruch:true,fall:f,sig:[p1.x,p1.y,p2.x,p2.y,x3].join('/'),fehler:F,
+    frage:'Der Punkt '+HNB(P3+'('+zahl(x3)+' | ☐)')+' liegt auf der Geraden durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Welche y-Koordinate fehlt?',
+    ein:'<span class="pqf"><span>'+V('y')+'<sub>3</sub></span> = '+FELD('y')+'</span>',notiz:'Brüche mit der Taste '+bruch('a','b')+'.',
+    denk:'Erst die Gerade: '+ML+' aus den beiden Punkten, dann '+BL+'.',denk2:'Dann '+X+' = '+zahl(x3)+' einsetzen: '+V('f')+'('+zahl(x3)+') ist die fehlende Koordinate.',
+    schritte:[zl(FORMEL+' = '+einges(p1,p2)+' = '+CM(mText(s))),zl(V('f')+'('+zahl(p1.x)+') = '+zahl(p1.y)+' ⇒ '+mal(s,p1.x)+' + '+BL+' = '+zahl(p1.y)+' ⇒ '+CB(V('b')+' = '+zahl(b))),
+      zl(mbFn(s,b)),zl(V('f')+'('+zahl(x3)+') = '+mal(s,x3)+(b<0?' − ':' + ')+zahl(Math.abs(b))+' = '+zahl(y3)),zl(P3+'('+zahl(x3)+' | '+zahl(y3)+')',null,true)],
+    loes:{y:y3},pruefe:w=>{const y=num(w.y);if(gleich(y,y3))return {ok:true};const e=F.find(z=>gleich(z.v,y));
+      return {ok:false,falsch:['y'],hinweis:e?e.h:'Erst die Gleichung der Geraden durch '+PN(1)+' und '+PN(2)+', dann '+X+' = '+zahl(x3)+' einsetzen.'};}};}
+
+/* ---------- 3 Steigung vorgegeben: P₂(x₂ | ☐) so, dass die Gerade durch P₁ und P₂ die Steigung m hat ---------- */
+function vorgFall(){for(let i=0;i<4000;i++){const s=pick([stg(3,4),stg(2,3),stg(-1,2),stg(5,2),stg(-3,4),stg(4,3),stg(-2,3),stg(3,2)]),x1=zz(-7,3),x2=pick([5,6,4]),dx=x2-x1;
+    if(dx<=0||dx%s.n!==0)continue;const y1=zz(-6,6),y2=y1+s.w*dx;if(Math.abs(y2)>20||x1===0)continue;const f={s,p1:{x:x1,y:y1},x2,dx,y2};if(vorgFehler(f).length<4)continue;return f;}
+  return {s:stg(3,4),p1:{x:1,y:2},x2:5,dx:4,y2:5};}
+function vorgFehler(f){const {s,p1,x2,dx,y2}=f,L=[],add=(v,h,art)=>{if(Number.isFinite(v)&&!gleich(v,y2)&&!L.some(z=>gleich(z.v,v)))L.push({v,h,art});};
+  add(p1.y+dx/s.w,'Kehrwert: '+ML+' = '+mText(s)+' heißt '+s.n+' nach rechts, '+Math.abs(s.z)+' nach '+(s.w>0?'oben':'unten')+'.','kehr');
+  add(p1.y-s.w*dx,'Vorzeichen: Bei '+CM(V('m')+' = '+mText(s))+' geht es nach '+(s.w>0?'oben':'unten')+'.','vz');
+  add(s.w*x2,'Die Gerade geht durch '+PN(1)+', nicht durch den Ursprung: Starte bei '+pkt(1,p1)+'.','ursprung');
+  add(s.w*dx,'Starte beim y-Wert von '+PN(1)+': '+zahl(p1.y)+' + '+mal(s,dx)+'.','ohney');
+  add(p1.y+s.w,'Von '+PN(1)+' bis '+X+' = '+zahl(x2)+' sind es '+dx+' nach rechts, nicht einer.','eins');
+  return L;}
+function vorgAuf(f){const {s,p1,x2,dx,y2}=f,F=vorgFehler(f),k=dx/s.n;
+  return {form:'eingabe',einKl:'pq',bruch:true,fall:f,sig:[s.z,s.n,p1.x,p1.y,x2].join('/'),fehler:F,
+    frage:'Die Gerade geht durch '+pkt(1,p1)+' und '+HNB(C2(PN(2)+'('+zahl(x2)+' | ☐)'))+' und hat die Steigung '+CM(V('m')+' = '+mText(s))+'. Welche y-Koordinate hat '+PN(2)+'?',
+    ein:'<span class="pqf">'+Y2+' = '+FELD('y')+'</span>',notiz:'Brüche mit der Taste '+bruch('a','b')+'.',
+    denk:'Von '+PN(1)+' bis '+PN(2)+' sind es '+dx+' nach rechts.',denk2:'Pro 1 nach rechts '+mText(s)+' nach '+(s.w>0?'oben':'unten')+'. Oder: '+bruch(Y2+' − '+zahl(p1.y),zahl(x2)+' − '+kl(p1.x))+' = '+mText(s)+' nach '+Y2+' auflösen.',
+    schritte:[zl('Nach rechts: '+zahl(x2)+' − '+kl(p1.x)+' = '+dx+'.',null,true),zl('Nach '+(s.w>0?'oben':'unten')+': '+mal(s,dx)+' = '+zahl(s.w*dx)+(k>1?' ('+k+'-mal '+s.n+' nach rechts, je '+Math.abs(s.z)+')':'')+'.',null,true),
+      zl(Y2+' = '+zahl(p1.y)+(s.w*dx<0?' − ':' + ')+zahl(Math.abs(s.w*dx))+' = '+zahl(y2)),zl(C2(PN(2)+P_(x2,y2)),null,true)],
+    loes:{y:y2},pruefe:w=>{const y=num(w.y);if(gleich(y,y2))return {ok:true};const e=F.find(z=>gleich(z.v,y));
+      return {ok:false,falsch:['y'],hinweis:e?e.h:'Von '+PN(1)+' aus '+dx+' nach rechts und '+mal(s,dx)+' = '+zahl(s.w*dx)+' nach '+(s.w>0?'oben':'unten')+'.'};}};}
+
+/* ---------- 4 Steigung in Prozent aus zwei Höhenangaben einer Straße (Wiederkehr aus LF1) ----------
+   Sachprüfung (30.11.2026): Zeichen 110 „Steigung“ der StVO nennt die Steigung in Prozent; 10 % heißt 10 m Höhe auf 100 m Strecke (bussgeldkatalog.org,
+   Steigung-Schild), waagerecht gemessen (OpenStreetMap, Key:incline: Höhe durch waagerechte Länge); die Schilder gibt es von 4 % bis 25 % (Zeichen 110-4 bis 110-25,
+   Verkehrsschilder-Übersicht). Hier 4 % bis 12 %, die waagerechte Länge von der Karte, die Höhen in Metern über dem Meer. Das Verkehrsschild aus LF1 ist nicht verbraucht. */
+const PROZ={FAELLE:[[320,380,1000,'m'],[450,530,800,'m'],[210,258,600,'m'],[615,687,600,'m'],[180,225,500,'m'],[512,560,400,'m'],[96,192,1.2,'km'],[230,290,1.5,'km'],[505,535,0.6,'km'],[140,212,0.9,'km']],
+  ORTE:[['von der Talstraße','zum Bergdorf'],['vom Bahnhof','zur Burg'],['von der Brücke','zur Passhöhe'],['vom Ortsausgang','zum Aussichtsturm'],['vom Kreisel','zum Waldparkplatz']]};
+function prozFall(i){if(i===undefined)i=zz(0,PROZ.FAELLE.length-1);const [h1,h2,d,e]=PROZ.FAELLE[i],dm=e==='km'?Math.round(d*1000):d,p=(h2-h1)/dm*100;return {i,h1,h2,d,e,dm,p,o:pick(PROZ.ORTE)};}
+function prozFehler(f){const {h1,h2,d,e,dm,p}=f,dh=h2-h1,L=[],add=(v,h,art)=>{if(Number.isFinite(v)&&!gleich(v,p)&&!L.some(z=>gleich(z.v,v)))L.push({v,h,art});};
+  add(dh/dm,'In Prozent: '+bruch(zahl(dh),zahl(dm))+' = '+zahl(dh/dm)+' = '+zahl(p)+' %. Noch mal 100.','mal100');
+  add(dm/dh*100,'Kehrwert: Höhe durch Länge, '+bruch(zahl(dh)+' m',zahl(dm)+' m')+'.','kehr');
+  add(h2/dm*100,'Der Höhenunterschied zählt, nicht die Höhe: '+zahl(h2)+' − '+zahl(h1)+' = '+zahl(dh)+' m.','hoehe');
+  if(e==='km')add(dh/d,'Gleiche Einheit: '+zahl(d)+' km = '+zahl(dm)+' m.','einheit');
+  if(e==='km')add(dh/d*100,'Gleiche Einheit: '+zahl(d)+' km = '+zahl(dm)+' m. Dann '+bruch(zahl(dh),zahl(dm))+'.','einheit2');
+  return L;}
+function prozAuf(f){const {h1,h2,d,e,dm,p,o}=f,F=prozFehler(f),dh=h2-h1;
+  return {form:'eingabe',einKl:'pq',fall:f,sig:'p'+f.i,fehler:F,
+    frage:'Eine Straße führt '+o[0]+' ('+zahl(h1)+' m über dem Meer) hinauf '+o[1]+' ('+zahl(h2)+' m). Auf der Karte sind es waagerecht '+zahl(d)+' '+e+'. Welche Steigung in Prozent steht auf dem Schild?',
+    ein:'<span class="pqf">Steigung = '+FELD('p')+' %</span>',
+    denk:'Steigung = Höhe durch Länge, beide in Metern.',denk2:'Höhe: '+zahl(h2)+' − '+zahl(h1)+'. Am Ende mal 100 für Prozent.',
+    schritte:[zl('Höhe: '+zahl(h2)+' − '+zahl(h1)+' = '+zahl(dh)+' m',null,true)].concat(e==='km'?[zl('Länge: '+zahl(d)+' km = '+zahl(dm)+' m',null,true)]:[]).concat([zl(bruch(zahl(dh),zahl(dm))+' = '+zahl(dh/dm)+' = '+zahl(p)+' %'),
+      zl('Auf 100 m geht es '+zahl(p)+' m hinauf.',null,true)]),
+    loes:{p},pruefe:w=>{const v=num(w.p);if(gleich(v,p))return {ok:true};const z=F.find(x=>gleich(x.v,v));
+      return {ok:false,falsch:['p'],hinweis:z?z.h:'Höhe durch Länge, beide in Metern, dann mal 100: '+bruch(zahl(dh),zahl(dm))+'.'};}};}
+
+const HGEN={
+  vz(){return vzAuf();},
+  fehlt(){return fehltAuf(fehltFall());},
+  vorg(){return vorgAuf(vorgFall());},
+  proz(){return prozAuf(prozFall());}
+};
 
 /* =====================================================================
    Trainingsrahmen: Ansichten, Aufgabenrahmen, Formen (Objekt FORM, die Formen setzt das Bauskript ein), Hilfen, Wertung, Rückblick, Fenster, Finale
@@ -3037,7 +3191,7 @@ function weiter(){
   if(!S.finale&&alleVoll()){S.finale=true;return zeigeFinale(()=>vEinzel({titel:'Alles sitzt!',finale:true}));}
   if(S.modus==='gesamt'){
     if(PCF)pcWeiterschalten();      // PowerCheck: Ist der Block fertig, kommt der nächste (Baustein powercheck)
-    if(S.pkt>=ETAPPE){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}
+    if(MIXF?mixEtappeVoll():S.pkt>=ETAPPE){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}      // Mix: die erste Etappe endet, wenn alle Bänder voll sind (Baustein mix)
     if(PCF&&S.pc.zeig){S.pc.zeig=false;return vEinzel({offen:true});}      // PowerCheck: nach Block 3 zeigt der Zwischenstand, was offen ist
     if(werkDran())return startWerk('gesamt');           // alle sechs Bänder sind voll, nur das Werkstor fehlt noch
   }else{
@@ -3152,11 +3306,258 @@ function zeigeFinale(danach){
 }
 
 /* =====================================================================
-   Teil 4 · Die Infusion: Anwendung zum Anfassen (Auftrag, Abschnitt 7). Kommt mit Stufe 4.
+   Teil 4 · Die Infusion: Anwendung zum Anfassen (Auftrag, Abschnitt 7), nach dem Muster von „Der Akku“ (LF2): Tipp, drei Schritte
+   (Größen festlegen · Rechnung aufstellen · Ergebnis deuten), dann wird das eigene Ergebnis abgespielt.
+   I(x) = m·x + b: Inhalt des Beutels in ml nach x Minuten. Gegeben sind zwei Ablesungen an der Skala; daraus zwei Punkte, m, b und I(x).
+   Sachprüfung (30.11.2026, Quellen in entscheidungen.md): Infusionsbeutel gibt es von 50 ml bis 3000 ml (AMBOSS Pflegewissen, Infusionstherapie);
+   eine Infusionspumpe wird in ml pro Stunde eingestellt, etwa 1000 ml in 4 Stunden = 250 ml/h (BD, Calculating Flow Rates); übliche Raten in
+   Übungsaufgaben der Pflege: 60 bis 250 ml/h (WTCS, IV Flow Rates). Hier 250, 500 und 1000 ml, 1 bis 4 ml pro Minute (60 bis 240 ml/h).
+   x in Minuten: Die Ablesungen fallen nach Minuten an, und „nach einer Stunde“ wird zu x = 60 (Größen festlegen).
+   Wann der Beutel leer ist, kommt nicht vor (Nullstelle: LF4); gedeutet wird nur, dass das Modell nicht für jedes x gilt.
    ===================================================================== */
+const INF={
+  /* [Beutel b in ml, ml pro Minute r, erste Ablesung t1, zweite t2, gefragt nach tq Minuten]; jeder Fall nachgerechnet (pruefen/gen_test.js) */
+  FAELLE:[[500,2,10,30,60],[500,4,10,30,60],[1000,4,20,50,120],[250,1,15,45,120],[1000,2,30,90,180],[500,3,20,40,60],[250,2,10,40,90],[1000,3,10,50,150]],
+  letztes:'',
+  zahlen(i){let f;if(i!==undefined)f=this.FAELLE[i];else{let n=0;do{f=pick(this.FAELLE);n++;}while(f.join()===this.letztes&&n<20);}this.letztes=f.join();
+    const [b,r,t1,t2,tq]=f,m=-r,I=x=>m*x+b,v1=I(t1),v2=I(t2),Z=I(tq),xg=(Math.floor(b/r/50)+1)*50;
+    return {b,r,m,t1,t2,tq,v1,v2,Z,I,xg,Ig:I(xg),T:Math.ceil((tq+10)/10)*10,name:pick(['Frau Yilmaz','Herr Becker','Frau Nowak','Herr Klein','Frau Schäfer','Herr Petrović'])};}
+};
+const DAUER={60:'einer Stunde',90:'anderthalb Stunden',120:'zwei Stunden',150:'zweieinhalb Stunden',180:'drei Stunden'};
+const dauer=t=>DAUER[t]||t+' Minuten';
+const WSCHRITT=['Größen festlegen','Rechnung aufstellen','Ergebnis deuten'],WPHASE=['Tipp','Achsen','Punkte','m und b','Rechnen','Deuten'];
 const W={L:null,timer:0,lauf:0,fn:null,taste:null,ab:null,t0:0,raf:0,erkl:'situation'};
-function startWerk(){}
-W.tippText=()=>'';
+const wTASTEN='<div class="tasten">'+['7','8','9','del','4','5','6','−',',','1','2','3','0','weiter'].map(k=>'<button type="button" data-k="'+k+'" class="'+(k==='del'?'breit fn':k==='weiter'?'fn':'')+'"'+(k==='del'?' aria-label="Löschen"':k==='weiter'?' aria-label="Nächstes Feld"':'')+'>'+(k==='del'?'⌫':k==='weiter'?'→':k)+'</button>').join('')+'</div>';
+const mlT=z=>zahl(z)+' ml',minT=z=>zahl(z)+' min';
+const IX=V('x'),IF=V('I')+'('+V('x')+')',IV=x=>V('I')+'('+zahl(x)+')';
+const infTerm=(m,b)=>(m===-1?'−':m===1?'':zahl(m))+IX+(b<0?' − '+zahl(-b):' + '+zahl(b));
+const infLage=g=>'Ein Infusionsbeutel hängt am Ständer, die Pumpe läuft gleichmäßig. Nach '+g.t1+' Minuten zeigt die Skala '+mlT(g.v1)+', nach '+g.t2+' Minuten '+mlT(g.v2)+'.';
+const infFrage=g=>'Wie viel ist nach '+dauer(g.tq)+' noch im Beutel?';
+const INFA={
+  /* Schritt 1: Größen festlegen. Was steht auf welcher Achse? Welche zwei Punkte liefern die Ablesungen? */
+  s1a(g){const o=[{html:IX+': Zeit in min · '+IF+': Inhalt in ml',ok:true},
+      {html:IX+': Inhalt in ml · '+IF+': Zeit in min',hinweis:'Vertauscht: Der Inhalt hängt von der Zeit ab. Die Zeit ist '+IX+', der Inhalt '+IF+'.'},
+      {html:IX+': Zeit in h · '+IF+': Inhalt in ml',hinweis:'Die Ablesungen sind in Minuten: nach '+g.t1+' und nach '+g.t2+' Minuten. Also '+IX+' in Minuten.'},
+      {html:IX+': Zeit in min · '+IF+': ml pro Minute',hinweis:IF+' ist der Inhalt des Beutels in ml, nicht wie schnell er sich leert.'}];
+    return {frage:'Was steht auf welcher Achse?',text:'Gesucht ist die Funktion '+IF+' = '+ML+IX+' + '+BL+'.',denk:'Was hängt wovon ab? Die Zeit läuft, der Inhalt ändert sich.',opts:shuffle(o),notiz:IX+': Zeit in min, '+IF+': Inhalt in ml'};},
+  s1b(g){const P=(x,y)=>P_(x,y),o=[{html:C1(PN(1)+P(g.t1,g.v1))+', '+C2(PN(2)+P(g.t2,g.v2)),ok:true},
+      {html:C1(PN(1)+P(g.v1,g.t1))+', '+C2(PN(2)+P(g.v2,g.t2)),hinweis:'Vertauscht: Erst kommt die Zeit '+IX+', dann der Inhalt '+IF+'.'},
+      {html:C1(PN(1)+P(g.t1,g.v2))+', '+C2(PN(2)+P(g.t2,g.v1)),hinweis:'Nach '+g.t1+' Minuten zeigt die Skala '+mlT(g.v1)+', nach '+g.t2+' Minuten '+mlT(g.v2)+'.'},
+      {html:C1(PN(1)+P(g.t1,g.v1))+', '+C2(PN(2)+P(g.t2,g.v1-g.v2)),hinweis:'Der y-Wert ist der abgelesene Inhalt, nicht der Unterschied: '+PN(2)+P(g.t2,g.v2)+'.'}];
+    return {frage:'Welche zwei Punkte liefern die Ablesungen?',text:IX+': Zeit in min, '+IF+': Inhalt in ml.',denk:'Ein Punkt ist (Zeit | Inhalt): erst wann, dann wie viel.',opts:shuffle(o),notiz:pkt(1,{x:g.t1,y:g.v1})+', '+pkt(2,{x:g.t2,y:g.v2})};},
+  /* Schritt 2: m und b aus den beiden Punkten (Teil 2 und Teil 1), dann der Inhalt zur gefragten Zeit */
+  s2a(g){const dy=g.v2-g.v1,dx=g.t2-g.t1;
+    const sch=[zl(ML+' = '+bruch(C2(zahl(g.v2))+' − '+C1(zahl(g.v1)),C2(zahl(g.t2))+' − '+C1(zahl(g.t1)))+' = '+bruch(zahl(dy),zahl(dx))+' = '+CM(zahl(g.m))),
+      zl(IV(g.t1)+' = '+zahl(g.v1)),zl(F_+zahl(g.m)+' · '+g.t1+' + '+BL+' = '+zahl(g.v1)),zl(F_+zahl(g.m*g.t1)+' + '+BL+' = '+zahl(g.v1),'| + '+zahl(-g.m*g.t1)),zl(F_+CB(V('b')+' = '+zahl(g.b))),zl(IF+' = '+infTerm(g.m,g.b))];
+    return {frage:'Berechne erst '+ML+', dann '+BL+'.',term:pkt(1,{x:g.t1,y:g.v1})+'<span class="pp">'+pkt(2,{x:g.t2,y:g.v2})+'</span>',
+      ein:'<span class="pkt"><span>'+ML+' =</span>'+FELD('m')+'</span><span class="pkt"><span>'+BL+' =</span>'+FELD('b')+'</span>',ids:['m','b'],
+      denk:'Erst die Steigung aus den beiden Punkten: '+ML+' = '+FORMEL.replace(/^.*?= /,'')+'. Dann einen Punkt einsetzen und nach '+BL+' auflösen.',schritte:sch,loes:{m:g.m,b:g.b},notiz:IF+' = '+infTerm(g.m,g.b),
+      fehler:infFehlerMB(g),pruefe(w){return infPruefeMB(g,w);}};},
+  s2b(g){const sch=[zl(dauer(g.tq).replace(/^einer /,'eine ').replace(/^(.)/,c=>c.toUpperCase())+' = '+g.tq+' Minuten, also '+IX+' = '+g.tq+'.',null,true),
+      zl(IV(g.tq)+' = '+zahl(g.m)+' · '+g.tq+' + '+zahl(g.b)),zl(IV(g.tq)+' = '+zahl(g.m*g.tq)+' + '+zahl(g.b)+' = '+zahl(g.Z))];
+    return {frage:infFrage(g),term:IF+' = '+infTerm(g.m,g.b),ein:'<span class="pkt"><span>'+IV(g.tq)+' =</span>'+FELD('y')+'<span>ml</span></span>',ids:['y'],
+      denk:IX+' ist in Minuten: '+dauer(g.tq)+' sind '+g.tq+' Minuten. Setze '+IX+' = '+g.tq+' ein.',schritte:sch,loes:{y:g.Z},notiz:IV(g.tq)+' = '+zahl(g.Z),
+      fehler:infFehlerZ(g),pruefe(w){const y=num(w.y);if(gleich(y,g.Z))return {ok:true};const e=infFehlerZ(g).find(f=>gleich(f.v,y));
+        return {ok:false,hinweis:e?e.h:'Setze '+IX+' = '+g.tq+' ein: '+IV(g.tq)+' = '+zahl(g.m)+' · '+g.tq+' + '+zahl(g.b)+'.'};}};},
+  /* Schritt 3: deuten, erst m und b, dann ob das Modell für jedes x gilt */
+  s3(g){const r=g.r,B=g.b;
+    const o=[{html:'Pro Minute fließen '+r+' ml aus dem Beutel. Am Anfang waren '+mlT(B)+' drin.',ok:true},
+      {html:'Pro Minute kommen '+r+' ml in den Beutel. Am Anfang waren '+mlT(B)+' drin.',hinweis:ML+' = '+zahl(g.m)+' ist negativ: Der Inhalt nimmt ab, pro Minute um '+r+' ml.'},
+      {html:'Nach '+r+' Minuten ist der Beutel leer. Pro Stunde fließen '+mlT(B)+'.',hinweis:ML+' ist die Änderung pro Minute: '+r+' ml weniger. '+BL+' ist der Inhalt bei '+IX+' = 0, am Anfang.'},
+      {html:'Pro Minute fließen '+r+' ml aus dem Beutel. Nach '+B+' Minuten ist er leer.',hinweis:BL+' = '+B+' ist ein Inhalt in ml, keine Zeit: So viel war am Anfang drin, bei '+IX+' = 0.'}];
+    const o2=[{html:'Nein: '+IV(g.xg)+' = '+zahl(g.Ig)+'. Weniger als nichts kann nicht im Beutel sein.',ok:true},
+      {html:'Ja: Die Gerade geht immer weiter.',hinweis:'Rechne '+IV(g.xg)+' = '+zahl(g.m)+' · '+g.xg+' + '+zahl(g.b)+' = '+zahl(g.Ig)+': weniger als nichts. So weit gilt das Modell nicht.'},
+      {html:'Nein: nur zwischen den Ablesungen, von '+g.t1+' bis '+g.t2+' Minuten.',hinweis:'Auch danach läuft die Pumpe gleichmäßig weiter: Nach '+dauer(g.tq)+' sind noch '+mlT(g.Z)+' drin. Erst wenn nichts mehr drin ist, passt das Modell nicht mehr.'},
+      {html:'Ja: '+IF+' ist für jede Zahl '+IX+' ausrechenbar.',hinweis:'Ausrechnen lässt es sich, aber '+IV(g.xg)+' = '+zahl(g.Ig)+' ml gibt es nicht. Das Modell gilt nur, solange noch etwas im Beutel ist.'}];
+    return {frage:'Was bedeuten '+CM(V('m')+' = '+zahl(g.m))+' und '+CB(V('b')+' = '+zahl(B))+'?',frage2:'Gilt '+IF+' = '+infTerm(g.m,B)+' für jedes '+IX+'?',text:'Deine Gleichung: '+IF+' = '+infTerm(g.m,B)+'.',
+      denk:ML+' ist die Änderung pro Minute, '+BL+' der Wert bei '+IX+' = 0.',denk2:'Setze eine große Zeit ein, etwa '+IX+' = '+g.xg+'.',opts:shuffle(o),opts2:shuffle(o2),
+      notiz:'Pro Minute '+r+' ml weniger, am Anfang '+mlT(B)+'. Gilt nur, solange etwas drin ist.',satz:'Nach '+dauer(g.tq)+' sind noch '+mlT(g.Z)+' im Beutel.',kurz:mlT(g.Z)};}
+};
+/* typische Fehler bei m und b (Auftrag, Abschnitt 6: jeder mit eigener Zahl, nie der richtigen; gen_test.js rechnet nach) */
+function infFehlerMB(g){const L=[],dy=g.v2-g.v1,dx=g.t2-g.t1;
+  const m=(v,h,art)=>{if(Number.isFinite(v)&&!gleich(v,g.m)&&!L.some(z=>z.f==='m'&&gleich(z.v,v)))L.push({f:'m',v,h,art});};
+  m(-g.m,'Der Inhalt nimmt ab: '+ML+' ist negativ, '+bruch(zahl(dy),zahl(dx))+' = '+zahl(g.m)+'.','vz');
+  m(dx/dy,'Kehrwert: Oben steht der Unterschied der ml, unten der Minuten.','kehr');
+  m(dy,'Noch durch die Zeit teilen: '+zahl(dy)+' ml in '+dx+' Minuten.','teilen');
+  const b=(v,h,art)=>{if(Number.isFinite(v)&&!gleich(v,g.b)&&!L.some(z=>z.f==='b'&&gleich(z.v,v)))L.push({f:'b',v,h,art});};
+  b(g.v1,BL+' ist der Inhalt am Anfang, bei '+IX+' = 0, nicht die erste Ablesung. Setze '+PN(1)+' ein.','ywert');
+  b(g.v1+g.m*g.t1,zahl(g.m*g.t1)+' + '+BL+' = '+zahl(g.v1)+': Auf beiden Seiten '+zahl(-g.m*g.t1)+' addieren.','vz');
+  b(g.v2-g.m*g.t1,IX+' und '+IF+' aus derselben Ablesung nehmen: '+IV(g.t1)+' = '+zahl(g.v1)+'.','misch');
+  return L;}
+function infPruefeMB(g,w){const mm=num(w.m),bb=num(w.b),mOk=gleich(mm,g.m),bOk=gleich(bb,g.b);if(mOk&&bOk)return {ok:true};
+  const F=infFehlerMB(g);
+  if(!mOk){const e=F.find(z=>z.f==='m'&&gleich(z.v,mm));let h=e?e.h:'Erst die Steigung aus den beiden Punkten: '+ML+' = '+bruch(zahl(g.v2)+' − '+zahl(g.v1),zahl(g.t2)+' − '+zahl(g.t1))+'.';
+    if(Number.isFinite(mm)&&(gleich(bb,g.v1-mm*g.t1)||gleich(bb,g.v2-mm*g.t2)))h='Richtig gefolgert, aber '+ML+' stimmt nicht. '+h;return {ok:false,hinweis:h};}
+  const e=F.find(z=>z.f==='b'&&gleich(z.v,bb));return {ok:false,hinweis:e?e.h:'Setze '+PN(1)+' ein: '+IV(g.t1)+' = '+zahl(g.v1)+', und löse nach '+BL+' auf.'};}
+function infFehlerZ(g){const L=[],add=(v,h,art)=>{if(Number.isFinite(v)&&!gleich(v,g.Z)&&!L.some(z=>gleich(z.v,v)))L.push({v,h,art});};
+  add(g.b-g.m*g.tq,'Der Inhalt nimmt ab: '+zahl(g.m)+' · '+g.tq+' = '+zahl(g.m*g.tq)+', also weniger als '+mlT(g.b)+'.','vz');
+  add(g.m*g.tq,'Der Anfang fehlt: + '+zahl(g.b)+', so viel war bei '+IX+' = 0 im Beutel.','ohneb');
+  add(g.b+g.m*Math.round(g.tq/60*10)/10,IX+' ist in Minuten: '+dauer(g.tq)+' sind '+g.tq+' Minuten, also '+IX+' = '+g.tq+'.','stunde');
+  add(-g.m*g.tq,zahl(-g.m*g.tq)+' ml sind ausgelaufen. Gefragt ist, was noch drin ist: '+zahl(g.b)+' − '+zahl(-g.m*g.tq)+'.','raus');
+  add(g.v2+g.m*g.tq,'Ab der zweiten Ablesung sind es nur noch '+(g.tq-g.t2)+' Minuten. Einfacher mit der Gleichung: '+IV(g.tq)+'.','ab2');
+  return L;}
+const WDAT=['s1a','s1b','s2a','s2b','s3'];
+const WERKL=['situation','situation','gl','situation','situation'];
+/* ---------- Bild: der Beutel mit Skala und Uhr; daneben der Graph I(x) ---------- */
+const BEUTEL={x0:38,x1:132,y0:40,y1:206};      // Innenraum des Beutels (Füllhöhe linear zum Inhalt)
+const svgP=i=>svgI('P')+'<tspan baseline-shift="sub" font-size="70%">'+i+'</tspan>';
+function beutelSVG(g,ml){const B=BEUTEL,H=B.y1-B.y0,st=g.b/5,mk=[],h=ml===undefined?0:H*Math.max(0,Math.min(g.b,ml))/g.b;
+  for(let k=1;k<=5;k++){const y=(B.y1-H*k/5).toFixed(1);mk.push('<line class="inf-strich" x1="'+B.x0+'" y1="'+y+'" x2="'+(B.x0+16)+'" y2="'+y+'"/><text class="inf-skala" x="'+(B.x0+20)+'" y="'+(+y+4)+'">'+zahl(st*k)+'</text>');}
+  return '<svg class="infsvg" viewBox="0 0 170 268" role="img" aria-label="Infusionsbeutel mit Skala"><defs><clipPath id="infclip"><path d="M34 36Q34 28 42 28H128Q136 28 136 36V206Q136 222 112 228H58Q34 222 34 206Z"/></clipPath></defs>'+
+    '<rect class="inf-haken" x="74" y="4" width="22" height="16" rx="6"/><circle class="inf-loch" cx="85" cy="12" r="4"/>'+
+    '<path class="inf-beutel" d="M34 36Q34 28 42 28H128Q136 28 136 36V206Q136 222 112 228H58Q34 222 34 206Z"/>'+
+    '<rect class="inf-fuell" clip-path="url(#infclip)" x="30" y="'+(B.y1-h).toFixed(1)+'" width="110" height="'+(h+30).toFixed(1)+'"/>'+mk.join('')+
+    '<line class="inf-tipp" x1="'+(B.x0-6)+'" y1="0" x2="'+(B.x1+6)+'" y2="0" style="opacity:0"/><text class="inf-tippt" x="'+(B.x1+8)+'" y="0" style="opacity:0">Tipp</text>'+
+    '<rect class="inf-port" x="78" y="228" width="14" height="12" rx="3"/><line class="inf-schlauch" x1="85" y1="240" x2="85" y2="268"/>'+
+    '<text class="inf-uhr" x="168" y="17" text-anchor="end">0 min</text><text class="inf-ml" x="107" y="150" text-anchor="middle">'+mlT(ml===undefined?g.b:ml)+'</text></svg>';}
+function infGraph(g){const sx=g.T<=100?10:20,sy=g.b/10,L=g.b>=1000?30:22;
+  const k=koord([0,g.T],[0,g.b*1.1],{ex:300/g.T,ey:220/(g.b*1.1),sx,sy,lx:2*sx,ly:2*sy,xn:svgI('x')+' [min]',yn:svgI('I')+'('+svgI('x')+') [ml]',label:'Inhalt des Beutels'}),svg=k.svg;
+  k.svg=(a,b)=>svg(a,b).replace('viewBox="0 0 '+k.W+' '+k.H+'"','viewBox="'+(-L)+' 0 '+(k.W+L)+' '+k.H+'"');      // links Platz für drei- und vierstellige ml
+  return k;}
+/* Der Graph als fertiges Bild (Erklärung, Tafel-Runde): o.punkte die beiden Ablesungen, o.bpkt (0 | b), o.linie die Gerade bis o.bis, o.frage der Punkt der Frage */
+function infGraphMit(g,o){o=o||{};const k=infGraph(g),bis=o.bis===undefined?g.T:o.bis;
+  return k.svg(o.linie?'<path class="gk lg" d="'+k.pfad(g.I,0,bis)+'"/>':'',(o.bpkt?k.pkt(0,g.b,'bpkt',svgI('b'),8,4):'')+(o.punkte?k.pkt(g.t1,g.v1,'p1',svgP(1),8,-8)+k.pkt(g.t2,g.v2,'p2',svgP(2),8,-8):'')+
+    (o.frage?k.pkt(g.tq,g.Z,'rkf',P_(g.tq,g.Z),-6,-12,'end'):''));}
+/* Füllhöhe und Tipp am Beutel */
+function beutelStand(sv,g,ml){const B=BEUTEL,H=B.y1-B.y0,f=$('.inf-fuell',sv),h=H*Math.max(0,Math.min(g.b,ml))/g.b;if(!f)return;
+  f.setAttribute('y',(B.y1-h).toFixed(1));f.setAttribute('height',(h+30).toFixed(1));$('.inf-ml',sv).textContent=mlT(Math.round(ml));}
+function beutelTipp(sv,g,ml){const B=BEUTEL,H=B.y1-B.y0,y=(B.y1-H*ml/g.b).toFixed(1),l=$('.inf-tipp',sv),t=$('.inf-tippt',sv);if(!l)return;
+  l.setAttribute('y1',y);l.setAttribute('y2',y);l.style.opacity='1';t.setAttribute('y',+y+4);t.style.opacity='1';}
+function werkRahmen(){
+  S.ansicht='werk';W.rb=null;adresse(S.modus==='gesamt'?'gesamttraining':WERKSTOR.id);Object.keys(A).forEach(k=>delete A[k]);const g=W.L.g;
+  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.modus==='gesamt'?'Start':S.teilAnw?'Start':'Einzeltraining')+'</button>'+
+    '<div class="etappe"><span class="el">'+(S.modus==='gesamt'?'Etappe '+S.etappe+' · ':S.teilAnw?'Teil 4 · ':'')+WERKSTOR.titel+'</span><span class="eb"><i style="width:0%"></i></span></div>'+tonKnopf()+
+    '<button class="kn stand" data-akt="stand"><span class="si"><i></i><i></i><i></i></span><span class="wort">Stand</span></button></header>'+
+    '<main class="buehne werk infusion"><section class="karte wlinks"><p class="wlage">'+infLage(g)+' <b>'+infFrage(g)+'</b></p>'+
+    '<div class="wbild rkb"><div class="rkszene infszene">'+beutelSVG(g)+'</div><div class="rkgraph"></div></div><div class="wrech rechnung" hidden><h3>Rechnung</h3><div class="wnot"></div></div></section><section class="karte wrechts"></section></main>'+
+    '<footer class="leiste"><div class="hilfen"></div><button class="haupt" data-akt="haupt" disabled>Prüfen</button></footer><div class="toasts"></div>','tr');
+  W.setzeZeit(0);
+}
+function startWerk(modus){
+  clearTimeout(A.auto);clearTimeout(W.timer);cancelAnimationFrame(W.raf);W.lauf++;S.modus=modus;
+  if(!S.werk.lauf[modus]){const g=INF.zahlen();S.werk.lauf[modus]={g,ph:0,tipp:null,x:Math.round(g.b/2/10)*10,ok:[true,true,true],sub:{},dat:{},erg:{},nr:++S.werk.n};}
+  W.L=S.werk.lauf[modus];werkRahmen();W.zeig();
+}
+W.dat=n=>W.L.dat[n]||(W.L.dat[n]=INFA[n](W.L.g));
+W.tippText=()=>{const L=W.L;return L.tipp===null?'':mlT(L.tipp);};
+/* Inhalt und Uhr im Beutel; der Graph wächst mit */
+W.setzeZeit=function(x){const L=W.L,g=L.g,sv=$('.infsvg');if(!sv)return;beutelStand(sv,g,g.I(x));$('.inf-uhr',sv).textContent=minT(Math.round(x));
+  if(L.tipp!==null)beutelTipp(sv,g,L.tipp);
+  const k=W.K,host=$('.rkgraph');if(k&&host){const kv=$('.rkk',host);if(kv)kv.setAttribute('d',x>0?k.pfad(g.I,0,Math.max(0.01,x)):'');
+    const pk=$('.rklauf',host);if(pk){pk.setAttribute('cx',k.x(x));pk.setAttribute('cy',k.y(g.I(x)));pk.style.opacity=x>0?'1':'0';}}};
+/* Der Graph: ab den Punkten (Schritt 1 erledigt) die Achsen und die beiden Ablesungen, beim Abspielen die Gerade ab x = 0 */
+W.bild=function(){const L=W.L,g=L.g,host=$('.rkgraph');if(!host)return;const st=L.ph>=3?1:0;
+  if(host.dataset.s===String(st))return;host.dataset.s=String(st);if(!st){host.innerHTML='';W.K=null;return;}
+  const k=infGraph(g);W.K=k;
+  host.innerHTML=k.svg('<path class="gk rkk" d=""/>',k.pkt(g.t1,g.v1,'p1',svgP(1),8,-8)+k.pkt(g.t2,g.v2,'p2',svgP(2),8,-8)+'<circle class="rklauf" r="6" cx="0" cy="0" style="opacity:0"/>');};
+W.rech=function(){const L=W.L,e=[],box=$('.wrech'),host=$('.wnot');if(!box)return;
+  for(let i=1;i<=5&&i<=L.ph;i++){const d=W.dat(WDAT[i-1]),jetzt=i===L.ph;
+    if(jetzt&&d.schritte&&(d.ein||L.sub.fertig))d.schritte.slice(0,L.sub.fertig||!d.ein?d.schritte.length:(L.sub.gezeigt||0)).forEach(s=>e.push(['d','<span>'+s.h+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')]));
+    if((!jetzt||L.sub.fertig)&&!(jetzt&&d.schritte&&!d.ein))e.push(['n',d.notiz]);}
+  const key=e.map(x=>x[1]).join('\u0001');box.hidden=!e.length;if(host.dataset.k===key)return;const alt=(host.dataset.k||'').split('\u0001');host.dataset.k=key;
+  host.innerHTML=e.map((x,i)=>'<p class="'+x[0]+(alt[i]===x[1]?'':' neu')+'">'+x[1]+'</p>').join('');};
+W.hilfen=function(){const L=W.L,h=$('.hilfen');if(!h)return;const d=L.ph>=1&&L.ph<=5?W.dat(WDAT[L.ph-1]):null;let s='';W.erkl=L.ph>=1&&L.ph<=5?WERKL[L.ph-1]:'situation';
+  if(d&&d.denk)s+='<button class="hk'+(L.sub.denk?' an':'')+'" data-akt="wdenk">Denkanstoß</button>';
+  if(d&&d.schritte&&d.ein){const N=d.schritte.length,gz=L.sub.gezeigt||0,offen=!L.sub.fertig&&gz<N;
+    s+='<button class="hk" data-akt="wschritt"'+(offen?'':' disabled')+'><span class="nl">Nächster </span>Schritt'+(offen?'<span class="nl"> ('+(gz+1)+' von '+N+')</span><span class="nk"> '+(gz+1)+'/'+N+'</span>':'')+'</button>'+
+      '<button class="hk" data-akt="wloesung"'+(offen?'':' disabled')+'>Lösung</button>';}
+  s+='<button class="hk erkl" data-akt="werkl">Erklärung</button>';
+  h.innerHTML=s;};
+W.wert=function(ok,hilfe){const L=W.L,si=L.ph<=2?0:L.ph<=4?1:2,zaehlt=ok&&!hilfe;if(!zaehlt)L.ok[si]=false;
+  if(L.ph===4)L.erg.rech=zaehlt;if(L.ph===5)L.erg.deut=(L.erg.deut!==false)&&zaehlt;
+  S.zeiten.push({typ:WERKSTOR.titel,name:WERKSTOR.titel+' · '+WPHASE[L.ph],key:'w',s:Math.round((performance.now()-W.t0)/100)/10,ok:zaehlt,hilfe:!!hilfe});
+  if(S.modus==='gesamt')S.geuebt=true;if(zaehlt)Sound.richtig();};
+/* Zahlenfelder mit dem Ziffernfeld der Seite; ein Tipp auf ein Feld macht es aktiv, → springt weiter */
+W.felder=function(r,sub,ids,wechsel){const gueltig=id=>/\d$/.test(sub.w[id]||'');sub.akt=sub.akt||0;
+  const zeig=()=>{ids.forEach((id,i)=>{const f=$('.feld[data-f="'+id+'"]',r);f.textContent=sub.w[id]||'';f.classList.toggle('aktiv',!sub.fertig&&i===sub.akt);});wechsel(ids.every(gueltig));};
+  W.taste=k=>{if(sub.fertig)return;const id=ids[sub.akt];let s=sub.w[id]||'';$$('.feld',r).forEach(f=>f.classList.remove('falsch'));
+    if(k==='weiter'){sub.akt=(sub.akt+1)%ids.length;return zeig();}
+    if(k==='del')s=s.slice(0,-1);else if(k==='−')s=s.startsWith('−')?s.slice(1):'−'+s;else if(k===','){if(!s.includes(',')&&/\d$/.test(s))s+=',';}else if(/^\d$/.test(k)){if(s.replace(/[−,]/g,'').length<5)s+=k;}
+    sub.w[id]=s;zeig();};
+  ids.forEach((id,i)=>{const f=$('.feld[data-f="'+id+'"]',r);f.addEventListener('click',()=>{if(sub.fertig)return;sub.akt=i;zeig();});});
+  $$('.tasten button',r).forEach(b=>b.addEventListener('click',()=>{if(W.taste)W.taste(b.dataset.k);}));zeig();return {zeig};};
+/* Rückmeldung in einem Teil der Karte (zeigeRueck nimmt die erste auf der Seite) */
+function infRueck(host,kl,txt,klein){const r=$('.rueck',host);if(!r)return;r.hidden=false;r.className='rueck '+kl;
+  r.innerHTML='<span class="z">'+(kl==='gut'?'✓':kl==='schlecht'?'✗':'i')+'</span><span>'+txt+(klein?'<small>'+klein+'</small>':'')+'</span>';r.scrollIntoView({block:'nearest',behavior:RUHIG?'auto':'smooth'});}
+/* eine Entscheidung (Antippen ist die Antwort); in Schritt 3 zwei nacheinander auf derselben Karte */
+function infWahl(r,d,L,sub,n,teil){const opts=teil?d.opts2:d.opts,wk=teil?'wahl2':'wahl',fk=teil?'fertig2':'fertig1',host=$(teil?'.wteil2':'.wteil1',r);
+  host.innerHTML='<p class="frage">'+(teil?d.frage2:d.frage)+'</p><div class="denk" hidden></div><div class="opts rkopts">'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o.html+'</button>').join('')+'</div><div class="rueck" hidden></div>';
+  const bs=$$('.opt',host),letzt=!(L.ph===5&&!teil),erg=()=>{const o=opts[sub[wk]];W.urteil(bs,opts,sub[wk]);
+    infRueck(host,o.ok?'gut':'schlecht',o.ok?'Richtig.':o.hinweis,o.ok?'':W.zaehltNicht(n));
+    if(!letzt){infWahl(r,d,L,sub,n,true);return;}
+    sub.fertig=true;W.setH(L.ph===5?'Abspielen':'Weiter',true,L.ph===5?W.spiel:W.vor);};
+  bs.forEach(b=>b.addEventListener('click',()=>{if(sub[fk])return;sub[wk]=+b.dataset.i;sub[fk]=true;const ok=!!opts[sub[wk]].ok;W.wert(ok,false);erg();W.bild();W.rech();W.balken();W.hilfen();W.passe(r);
+    if(ok&&L.ph<5)W.timer=setTimeout(()=>{if(W.L===L&&S.ansicht==='werk'&&!$('.ov')&&!$('.ebene'))W.vor();},1600);}));
+  if(sub[fk])erg();else if(!teil)W.setH('Weiter',false);}
+W.zeig=function(){const L=W.L,g=L.g,r=$('.wrechts');if(!r)return;clearTimeout(W.timer);W.taste=null;W.keine=null;W.ab=null;W.t0=performance.now();W.balken();
+  if(L.ph>=6)return W.aufl(true);
+  W.bild();W.rech();r.className='karte wrechts';const sub=L.sub;
+  const kopf=()=>W.kopf();
+  if(L.ph===0){
+    r.innerHTML=kopf()+'<p class="frage wgr">'+infFrage(g)+'</p><p class="wtext">Schieb den Regler auf deinen Tipp. Am Ende läuft die Infusion ab.</p>'+
+      '<div class="sr ghtipp rktipp"><label class="sl"><input type="range" min="0" max="'+g.b+'" step="'+(g.b/50)+'" value="'+L.x+'" aria-label="Inhalt in ml"><output>'+mlT(L.x)+'</output></label></div>';
+    const i=$('input',r),o=$('output',r),sv=$('.infsvg');
+    const zeigT=()=>{o.textContent=mlT(L.x);if(sv)beutelTipp(sv,g,L.x);};
+    i.addEventListener('input',()=>{L.x=+i.value;zeigT();});zeigT();
+    W.setH('Tipp abgeben',true,()=>{L.tipp=L.x;W.vor();});
+  }else{
+    const d=W.dat(WDAT[L.ph-1]),n=L.ph<=2?1:L.ph<=4?2:3;
+    if(d.opts){
+      r.innerHTML=kopf()+'<p class="wtext">'+d.text+'</p><div class="wteil1"></div>'+(d.opts2?'<div class="wteil2"></div>':'');
+      infWahl(r,d,L,sub,n,false);
+      if(sub.fertig1&&d.opts2&&!sub.fertig2)W.setH('Weiter',false);
+    }else{                                                 // Zahl: rechnen, eintippen, prüfen
+      sub.w=sub.w||{};
+      r.innerHTML=kopf()+'<p class="term">'+d.term+'</p><p class="frage">'+d.frage+'</p><div class="denk" hidden></div><div class="ein">'+d.ein+'</div><div class="rueck" hidden></div>'+wTASTEN;
+      let F=null;
+      const fertig=(kl,txt,klein)=>{sub.fertig=true;d.ids.forEach(id=>{sub.w[id]=zahl(d.loes[id]);});F.zeig();
+        r.classList.add('gesperrt','steht');zeigeRueck(kl,txt,klein);W.setH('Weiter',true,W.vor);W.bild();W.rech();W.hilfen();W.balken();};
+      const pruefen=()=>{const res=d.pruefe(sub.w),erst=!sub.gewertet;if(erst){sub.gewertet=true;W.wert(res.ok,sub.hilfe);}
+        if(res.ok)fertig(erst&&sub.hilfe?'neutral':'gut',erst?(sub.hilfe?'Mit Hilfe gelöst.':'Richtig.'):'Jetzt stimmt es.');
+        else fertig('schlecht',res.hinweis,'Deine Eingabe: '+d.ids.map(id=>sub.w[id]||'').join(', ')+'. In den Feldern und in der Rechnung steht jetzt die Lösung. '+W.zaehltNicht(n));};
+      F=W.felder(r,sub,d.ids,alle=>{if(!sub.fertig)W.setH('Prüfen',alle,pruefen);});
+      W.ab=()=>{if(!sub.gewertet){sub.gewertet=true;W.wert(false,true);}fertig('neutral','Lösung angesehen.');};
+      if(sub.fertig){r.classList.add('gesperrt','steht');W.setH('Weiter',true,W.vor);}
+    }
+  }
+  if(sub.denk){const e=$('.denk',r);if(e){e.hidden=false;e.innerHTML=W.dat(WDAT[L.ph-1]).denk;}}
+  W.hilfen();W.passe(r);
+};
+W.schritt=function(alle){const L=W.L,sub=L.sub;if(L.ph<1||L.ph>5||sub.fertig)return;const d=W.dat(WDAT[L.ph-1]);if(!d.ein)return;const N=d.schritte.length;sub.hilfe=true;
+  sub.gezeigt=alle?N:Math.min(N,(sub.gezeigt||0)+1);if(sub.gezeigt>=N){if(W.ab)W.ab();}else{W.rech();W.hilfen();}};
+/* Abspielen: Die Uhr läuft (eine Minute in 0,05 s), der Beutel leert sich, der Graph wächst mit; Halt beim Ergebnis */
+W.spiel=function(){W.losSpiel();const L=W.L,g=L.g;L.ph=6;L.sub={};W.setH('Weiter',false);W.taste=null;W.balken();const h=$('.hilfen');if(h)h.innerHTML='';
+  const r=$('.wrechts');if(r){r.classList.add('gesperrt');$$('.feld',r).forEach(f=>f.classList.remove('aktiv'));}
+  W.bild();const nr=++W.lauf,lebt=()=>nr===W.lauf&&W.L===L&&S.ansicht==='werk'&&$('.infsvg');
+  if(schmal()){const b=$('.wbild');if(b)b.scrollIntoView({block:'start',behavior:RUHIG?'auto':'smooth'});}
+  if(RUHIG){W.setzeZeit(g.tq);return W.aufl(false);}
+  const sv=$('.infsvg');if(sv)sv.classList.add('laeuft');
+  let x=0,last=0;const ziel=g.tq,tempo=Math.max(0.025,4/g.tq);      // höchstens rund 4 Sekunden
+  const schritt=now=>{if(!lebt())return;if(!last)last=now;const dt=Math.min(.05,(now-last)/1000);last=now;
+    x=Math.min(ziel,x+dt/tempo);W.setzeZeit(x);
+    if(x>=ziel){if(sv)sv.classList.remove('laeuft');Sound.richtig();W.timer=setTimeout(()=>{if(lebt())W.aufl(false);},700);return;}
+    W.raf=requestAnimationFrame(schritt);};
+  W.timer=setTimeout(()=>{if(lebt())W.raf=requestAnimationFrame(schritt);},350);};
+W.aufl=function(sofort){const L=W.L,g=L.g,r=$('.wrechts');if(!r)return;L.spielt=false;cancelAnimationFrame(W.raf);W.bild();
+  const host=$('.rkgraph'),k=W.K;
+  if(host&&k){const kv=$('.rkk',host);if(kv)kv.setAttribute('d',k.pfad(g.I,0,g.tq));const pk=$('.rklauf',host);if(pk)pk.style.opacity='0';
+    const mk=$('.marken',host);if(!mk.dataset.s){mk.dataset.s='1';
+      mk.insertAdjacentHTML('beforeend','<line class="tipplin" x1="'+k.x(0)+'" y1="'+k.y(L.tipp)+'" x2="'+k.x(g.tq)+'" y2="'+k.y(L.tipp)+'"/>'+k.pkt(g.tq,L.tipp,'tipp','Tipp',8,4,'start')+
+        k.pkt(g.tq,g.Z,'rkf',P_(g.tq,g.Z),-6,-12,'end'));}}
+  W.setzeZeit(g.tq);
+  W.rech();W.balken();const hh=$('.hilfen');if(hh)hh.innerHTML='';
+  const d3=INFA.s3(g),z=ok=>'<span class="z">'+(ok?'✓':'✗')+'</span>';
+  const tippGut=Math.abs(L.tipp-g.Z)<=g.b/20;
+  r.className='karte wrechts';
+  r.innerHTML=W.kopf()+'<h2 class="wurteil ja">'+d3.kurz+'</h2><p class="frage">'+d3.satz+'</p>'+
+    '<div class="wzeilen"><p class="'+(L.erg.rech?'gut':'schlecht')+'">'+z(L.erg.rech)+'<span>Deine Rechnung</span></p><p class="'+(L.erg.deut?'gut':'schlecht')+'">'+z(L.erg.deut)+'<span>Deine Deutung</span></p>'+
+    '<p class="'+(tippGut?'gut':'schlecht')+'">'+z(tippGut)+'<span>Dein Tipp: '+mlT(L.tipp)+'</span></p></div>'+
+    '<div class="wdrei">'+WSCHRITT.map((t,i)=>'<span class="'+(L.ok[i]?'ok':'')+'">'+(L.ok[i]?'✓ ':'')+t+'</span>').join('')+'</div><p class="klein wfuss"></p>';
+  if(!L.gebucht){L.gebucht=true;const alt=werkBand();L.ok.forEach((o,i)=>{if(o)S.werk.ok[i]=true;});const neu=werkBand(),v=werkVoll();
+    if(neu>alt){toast(WERKSTOR,alt,neu,v?'✓ sitzt':S.werk.ok.filter(Boolean).length+' von 3 Schritten');if(v)Sound.sitzt();else Sound.level();}}
+  $('.wfuss',r).textContent=L.ok.every(Boolean)?'':'Haken gibt es beim ersten Versuch ohne Lösung.'+(werkVoll()||S.modus!=='gesamt'?'':' Die Infusion kommt noch einmal, mit neuen Zahlen.');
+  W.ende();
+};
 
 /* =====================================================================
    Trainingsrahmen: Anwendung zum Anfassen, gemeinsame Teile
@@ -3498,10 +3899,28 @@ function zeigeZiehen(o){return tryEbene('Punkte ziehen',w=>baueZiehen(w),'lf3zie
 function zeigeGleichungErk(o){return tryEbene('Gleichung einstellen',w=>baueZiehen(w,{gleichung:true}),'lf3zieh',o);}
 
 /* Welche Erklärung zu welcher Kennung (erklFuer in g_bedienung.js); Teil 4 kommt mit der Infusion dazu */
-const ERKL={ps:zeigePs,st:zeigeSt,mm:zeigeMm,gl:zeigeGlErkl};
+/* ---------- Zwei Punkte aus einer Situation (Teil 4, Die Infusion) ----------
+   Aus zwei Ablesungen am Beutel werden zwei Punkte; dann weiter wie in Teil 3. Fester Fall: 500 ml, 2 ml pro Minute, Ablesungen nach 10 und 30 Minuten. */
+function schSit(){const g=INF.zahlen(0),p1={x:g.t1,y:g.v1},p2={x:g.t2,y:g.v2},B=(ml)=>()=>'<div class="sitbild">'+beutelSVG(g,ml)+'</div>',G=o=>()=>infGraphMit(g,o);
+  return [
+    {neu:1,titel:'Zwei Ablesungen',text:'Ein Infusionsbeutel, die Pumpe läuft gleichmäßig. Nach '+g.t1+' Minuten zeigt die Skala '+mlT(g.v1)+', nach '+g.t2+' Minuten '+mlT(g.v2)+'.',bild:B(g.v2),
+      zeilen:[zl('nach '+g.t1+' min: '+mlT(g.v1),null,true),zl('nach '+g.t2+' min: '+mlT(g.v2),null,true)]},
+    {neu:1,titel:'Was auf die Achsen kommt',text:'Die Zeit läuft: '+IX+' in Minuten. Der Inhalt hängt von der Zeit ab: '+IF+' in ml.',bild:G({}),
+      zeilen:[zl(IX+': Zeit in min',null,true),zl(IF+': Inhalt in ml',null,true)]},
+    {titel:'Stopp: Welcher Punkt?',text:'Jede Ablesung wird ein Punkt: erst die Zeit, dann der Inhalt.',bild:G({}),zeilen:[zl(pkt(1,p1))],
+      stopp:{frage:'Welcher Punkt gehört zur zweiten Ablesung?',opts:[{html:P_(g.t2,g.v2),ok:true},{html:P_(g.v2,g.t2),hinweis:'Erst die Zeit '+IX+', dann der Inhalt '+IF+'.'},
+        {html:P_(g.t2,g.v1-g.v2),hinweis:'Der y-Wert ist die Ablesung: '+mlT(g.v2)+', nicht der Unterschied.'}],gut:'Genau: '+pkt(2,p2)+'.'}},
+    {neu:1,titel:'Jetzt wie in Teil 3',text:'Zwei Punkte, eine Gerade: erst '+ML+', dann '+BL+'.',bild:G({punkte:true}),
+      zeilen:[zl(pkt(1,p1)+', '+pkt(2,p2)),zl(ML+' = '+bruch(C2(zahl(g.v2))+' − '+C1(zahl(g.v1)),C2(zahl(g.t2))+' − '+C1(zahl(g.t1)))+' = '+bruch(zahl(g.v2-g.v1),zahl(g.t2-g.t1))+' = '+CM(zahl(g.m)))]},
+    {neu:1,titel:'b und die Gleichung',text:'Pro Minute '+g.r+' ml weniger: '+CM(V('m')+' = '+zahl(g.m))+'. Am Anfang waren '+mlT(g.b)+' im Beutel: '+CB(V('b')+' = '+zahl(g.b))+'.',bild:G({punkte:true,linie:true,bpkt:true}),
+      zeilen:[zl(IV(g.t1)+' = '+zahl(g.v1)),zl(F_+zahl(g.m)+' · '+g.t1+' + '+BL+' = '+zahl(g.v1)),zl(F_+zahl(g.m*g.t1)+' + '+BL+' = '+zahl(g.v1),'| + '+zahl(-g.m*g.t1)),zl(F_+CB(V('b')+' = '+zahl(g.b))),zl(IF+' = '+infTerm(g.m,g.b))]},
+    {neu:1,titel:'Und die Frage?',text:'Nach '+dauer(g.tq)+', also '+IX+' = '+g.tq+': Die Gleichung rechnet aus, wie viel dann noch drin ist.',bild:G({punkte:true,linie:true,frage:true}),
+      zeilen:[zl(IV(g.tq)+' = '+zahl(g.m)+' · '+g.tq+' + '+zahl(g.b)+' = '+zahl(g.Z)),zl('Nach '+dauer(g.tq)+' sind noch '+mlT(g.Z)+' im Beutel.',null,true)]}];}
+function zeigeSituation(o){return watch('Zwei Punkte aus einer Situation',schSit(),'lf3sit',o);}
+const ERKL={ps:zeigePs,st:zeigeSt,mm:zeigeMm,gl:zeigeGlErkl,situation:zeigeSituation};
 const ERK={drehen:zeigeDrehen,ziehen:zeigeZiehen,gleichung:zeigeGleichungErk};
 const ERK_BAU={drehen:w=>baueDrehen(w),ziehen:w=>baueZiehen(w),gleichung:w=>baueZiehen(w,{gleichung:true})};
-const SCH_ERKL={ps:schPs,st:schSt,mm:schMm,gl:schGl};
+const SCH_ERKL={ps:schPs,st:schSt,mm:schMm,gl:schGl,situation:schSit};
 
 
 /* =====================================================================
@@ -3525,6 +3944,12 @@ const tfRech=(wer,Z)=>'<div class="tf-rech"><p class="tf-wer">'+wer+' rechnet:</
 const tfMarke=(i)=>(n,r)=>{$$('.tfz',r).forEach((z,k)=>{z.classList.toggle('falsch',n>=1&&k===i);z.classList.toggle('folge',n>=1&&k>i);});};
 const tfRechnung=(s,P,nm)=>{const b=P.y-s.w*P.x;return psSchritte({s,b,P},nm);};
 
+/* Teil 4: Die Karten teilen einen Fall (TFI) und den Tipp. Eine Karte liest den Fall erst beim Zeigen, damit „Neue Aufgabe“ auf einer Karte
+   für alle Karten des Teils gilt; jede Karte merkt sich ihren Stand des Auflösens selbst (d.n). */
+const TFI_ARTEN=['a','b','c','d','e'],TFI={i:0,tipp:null,setze(art){const i={a:0,b:5,c:2,d:3,e:6}[art];if(i!==undefined&&i!==this.i){this.i=i;this.tipp=null;}},get g(){return INF.zahlen(this.i);}};
+function tfFall(art,bau){TFI.setze(art);let c=null,ci=-1;const d=()=>{if(ci!==TFI.i){ci=TFI.i;c=bau(TFI.g);}return c;},w=v=>typeof v==='function'?v():v;
+  return {get frage(){return d().frage;},get term(){return d().term||'';},get notiz(){return w(d().notiz)||'';},get schritte(){return d().schritte;},get rech(){return d().rech;},
+    get bild(){return d().bild;},get an(){return d().an;},get zeig(){return d().zeig;},get gl(){return d().gl;}};}
 const TAFEL=[
   /* ===== Teil 1 · Punkt und Steigung ===== */
   /* 1 Punkte setzen: Steigung 2, P(3 | 4); die Klasse nennt Punkte, die Lehrkraft setzt sie ins Gitter */
@@ -3668,7 +4093,38 @@ const TAFEL=[
       schritte:[zl('Steigung von '+PN(1)+' nach '+PN(2)+': '+ML+' = '+a.t),zl('Steigung von '+PN(2)+' nach '+V('P')+'<sub>3</sub>: '+ML+' = '+b.t),
         zl(gl?'Gleiche Steigung: Alle drei liegen auf einer Geraden.':'Verschiedene Steigungen: Die drei liegen nicht auf einer Geraden.',null,true)]};}},
   /* 8 Hinweis: weiter im Training, Teil 3 */
-  {teil:'t3',art:'hinweis',qr:QR_TEIL['teil-3'],url:TF_URL}
+  {teil:'t3',art:'hinweis',qr:QR_TEIL['teil-3'],url:TF_URL},
+
+  /* ===== Teil 4 · Die Infusion (mehrstufig: alle Karten teilen einen Fall, TFI; „Neue Aufgabe“ wechselt ihn für alle) ===== */
+  /* 1 Tipp am Beutel: erst schätzen, den Tipp am Beutel einstellen */
+  {teil:'t4',art:'aufgabe',typ:'Die Infusion',form:'Tipp am Beutel',arten:TFI_ARTEN,gen:art=>tfFall(art,g=>({frage:infFrage(g),notiz:()=>infLage(g)+' Erst schätzen: den Tipp am Beutel einstellen.',
+    bild:()=>'<div class="tfbeutel">'+beutelSVG(g,g.b)+'<label class="tfregler"><input type="range" min="0" max="'+g.b+'" step="'+(g.b/50)+'" value="'+(TFI.tipp===null?g.b/2:TFI.tipp)+'" aria-label="Tipp in ml"><output></output></label></div>',
+    an(r){const i=$('input',r),o=$('output',r),sv=$('.infsvg',r);if(!i)return;const z=()=>{TFI.tipp=+i.value;o.textContent='Tipp: '+mlT(TFI.tipp);beutelTipp(sv,g,TFI.tipp);};i.addEventListener('input',z);z();},
+    schritte:[zl('Zwischen den Ablesungen: '+(g.t2-g.t1)+' Minuten, '+mlT(g.v1-g.v2)+' weniger.',null,true),zl('Gefragt: nach '+dauer(g.tq)+', also nach '+g.tq+' Minuten.',null,true)]}))},
+  /* 2 Größen festlegen: Was steht auf welcher Achse? Welche zwei Punkte liefern die Ablesungen? */
+  {teil:'t4',art:'aufgabe',typ:'Die Infusion',form:'Größen festlegen',arten:TFI_ARTEN,gen:art=>tfFall(art,g=>({frage:'Was steht auf welcher Achse? Welche zwei Punkte liefern die Ablesungen?',notiz:()=>infLage(g),
+    bild:()=>infGraphMit(g,{}),schritte:[zl(IX+': Zeit in min seit dem Anhängen',null,true),zl(IF+': Inhalt des Beutels in ml',null,true),zl(pkt(1,{x:g.t1,y:g.v1})+', '+pkt(2,{x:g.t2,y:g.v2}))],
+    zeig(n,r){r.innerHTML=infGraphMit(g,{punkte:n>=3});}}))},
+  /* 3 Erklärung: zwei Punkte aus einer Situation, dieselbe wie im Training */
+  {teil:'t4',art:'erkl',typ:'Zwei Punkte aus einer Situation',kl:'watch lf3w lf3sit',baue:(h,o)=>watchIn(h,schSit(),o)},
+  /* 4 m und b berechnen und deuten */
+  {teil:'t4',art:'aufgabe',typ:'Die Infusion',form:'m und b',arten:TFI_ARTEN,gen:art=>tfFall(art,g=>({frage:'Wie lauten '+ML+' und '+BL+'? Was bedeuten die beiden Zahlen?',term:pkt(1,{x:g.t1,y:g.v1})+'<span class="pp">'+pkt(2,{x:g.t2,y:g.v2})+'</span>',
+    bild:()=>infGraphMit(g,{punkte:true}),schritte:INFA.s2a(g).schritte.concat([zl('Pro Minute '+g.r+' ml weniger: '+CM(V('m')+' = '+zahl(g.m))+'.',null,true),zl('Am Anfang '+mlT(g.b)+' im Beutel: '+CB(V('b')+' = '+zahl(g.b))+'.',null,true)]),
+    zeig(n,r){r.innerHTML=infGraphMit(g,{punkte:true,bpkt:n>=5,linie:n>=6});}}))},
+  /* 5 Vorhersage prüfen und abspielen: rechnen, dann läuft die Infusion bis zur gefragten Zeit */
+  {teil:'t4',art:'aufgabe',typ:'Die Infusion',form:'Abspielen',arten:TFI_ARTEN,gen:art=>tfFall(art,g=>({frage:infFrage(g),term:IF+' = '+infTerm(g.m,g.b),notiz:()=>TFI.tipp===null?'':'Tipp: '+mlT(TFI.tipp),
+    bild:()=>'<div class="tfbeutel">'+beutelSVG(g,g.b)+'</div>',an(r){const sv=$('.infsvg',r);if(sv&&TFI.tipp!==null)beutelTipp(sv,g,TFI.tipp);},
+    schritte:INFA.s2b(g).schritte.concat([zl('Nach '+dauer(g.tq)+' sind noch '+mlT(g.Z)+' im Beutel.',null,true)]),
+    zeig(n,r,anim){const sv=$('.infsvg',r);if(!sv)return;if(TFI.tipp!==null)beutelTipp(sv,g,TFI.tipp);
+      if(n<4){beutelStand(sv,g,g.b);$('.inf-uhr',sv).textContent=minT(0);return;}
+      if(!anim||RUHIG){beutelStand(sv,g,g.Z);$('.inf-uhr',sv).textContent=minT(g.tq);return;}
+      const t0=performance.now(),D=2600,lauf=now=>{if(!sv.isConnected)return;const q=Math.min(1,(now-t0)/D),x=g.tq*q;beutelStand(sv,g,g.I(x));$('.inf-uhr',sv).textContent=minT(Math.round(x));if(q<1)requestAnimationFrame(lauf);};
+      requestAnimationFrame(lauf);}}))},
+  /* 6 Gilt das Modell für jedes x? (ohne, wann der Beutel leer ist: das ist LF4) */
+  {teil:'t4',art:'aufgabe',typ:'Die Infusion',form:'Grenzen des Modells',arten:TFI_ARTEN,gen:art=>tfFall(art,g=>({frage:'Gilt '+IF+' = '+infTerm(g.m,g.b)+' für jedes '+IX+'?',
+    schritte:[zl(IV(g.xg)+' = '+zahl(g.m)+' · '+g.xg+' + '+zahl(g.b)+' = '+zahl(g.Ig)),zl('Weniger als nichts kann nicht im Beutel sein.',null,true),zl('Das Modell gilt nur, solange noch etwas im Beutel ist.',null,true)]}))},
+  /* 7 Hinweis: weiter im Training, Teil 4 */
+  {teil:'t4',art:'hinweis',qr:QR_TEIL['teil-4'],url:TF_URL}
 ].filter(t=>TEILE.some(x=>x.id===t.teil));      // nur Karten der Teile, die schon gebaut sind (Bau in Stufen)
 
 function zeigeTafel(){
@@ -3733,7 +4189,7 @@ const AKT={
   st:()=>{adresse('steigung-aus-zwei-punkten');zeigeSt()._ende=()=>adresse('erklaerungen');},
   mm:()=>{adresse('minus-minus');zeigeMm()._ende=()=>adresse('erklaerungen');},
   gl:()=>{adresse('gleichung-aus-zwei-punkten');zeigeGlErkl()._ende=()=>adresse('erklaerungen');},
-  situation:()=>{adresse('zwei-punkte-aus-einer-situation');erklFuer('situation')()._ende=()=>adresse('erklaerungen');},
+  situation:()=>{adresse('zwei-punkte-aus-einer-situation');zeigeSituation()._ende=()=>adresse('erklaerungen');},
   erkunder:()=>{adresse('gerade-drehen');zeigeDrehen()._ende=()=>adresse('erklaerungen');},
   erkunder2:()=>{adresse('punkte-ziehen');zeigeZiehen()._ende=()=>adresse('erklaerungen');},
   erkunder3:()=>{adresse('gleichung-einstellen');zeigeGleichungErk()._ende=()=>adresse('erklaerungen');},
@@ -3804,7 +4260,8 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',WERKSTOR.id,HERAUS_ADR].includes(h)||ADRESSEN[h]||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe'&&S.ansicht!=='werk')nachAdresse();});
 window.LF3={S,A,W,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,startWerk,vStart,vEinzel,vErkl,teilStart,teilAufgaben,ANW,
-  psFall,psFehler,psLaufFall,psLauf,psAnsatz,psKette,psEingabe,stFall,stFehler,stStapel,stPuzzle,stBild,stKette,stEingabe,glFall,glFehler,glWeg,glEingabe,glPruefe,HERAUSF,HGEN};     // für die Prüfläufe
+  psFall,psFehler,psLaufFall,psLauf,psAnsatz,psKette,psEingabe,stFall,stFehler,stStapel,stPuzzle,stBild,stKette,stEingabe,glFall,glFehler,glWeg,glEingabe,glPruefe,HERAUSF,HGEN,
+  INF,INFA,WDAT,infFehlerMB,infPruefeMB,infFehlerZ,TFI,herausStart,herausAufgabe};     // für die Prüfläufe
 
 
 /* =====================================================================
