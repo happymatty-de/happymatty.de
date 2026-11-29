@@ -289,9 +289,11 @@ class Einheit:
         self.aufgabenblatt = Dok(f'{ort} › aufgabenblatt', d.get('aufgabenblatt'), ordner)
         self.musterloesung = Dok(f'{ort} › musterloesung', d.get('musterloesung'), ordner)
         self.interaktiv = Dok(f'{ort} › interaktiv', d.get('interaktiv'), ordner, interaktiv=True)
-        if not self.aufgabenblatt.freigegeben:
-            melde(ort, 'eine Themeneinheit erscheint erst mit ihrem Aufgabenblatt '
-                       '(aufgabenblatt › „freigegeben“: true)')
+        # Eine Einheit erscheint mit ihrem Aufgabenblatt oder, wenn das Training zuerst kommt, mit ihrer interaktiven Seite;
+        # das Aufgabenblatt steht dann als graue Karte da (erste: LF3 „Zwei Punkte genügen“, 29.11.2026).
+        if not self.aufgabenblatt.freigegeben and not self.interaktiv.freigegeben:
+            melde(ort, 'eine Themeneinheit erscheint erst mit ihrem Aufgabenblatt oder ihrer interaktiven Seite '
+                       '(aufgabenblatt oder interaktiv › „freigegeben“: true)')
         self.eintraege += [
             Eintrag(self.aufgabenblatt, 'Aufgabenblatt', 'Aufgabenblatt', ZWECK['aufgabenblatt'], None,
                     f'happymatty/{t}/Aufgabenblatt', bg),
@@ -704,7 +706,8 @@ def baue_einheit(e):
     kopf = (kopfleiste(f'/{t.slug}/', t.titel) + kopf_thema(t, e.teilthema)
             + f'  <h1>{esc(e.titel)}</h1>\n'
             + f'  <p class="badges">{badges_links(e.bildungsgaenge)}</p>\n')
-    karten = [pdf_karte(by[e.aufgabenblatt])]
+    karten = [pdf_karte(by[e.aufgabenblatt]) if e.aufgabenblatt.freigegeben
+              else graue_karte('Aufgabenblatt', GESPERRT_INTERAKTIV)]
     karten.append(pdf_karte(by[e.musterloesung]) if e.musterloesung.freigegeben
                   else graue_karte('Musterlösung', GESPERRT_LOESUNG))
     karten.append(karte('interaktiv', url(e.interaktiv.pfad), 'Interaktiv', esc(e.interaktiv.text))

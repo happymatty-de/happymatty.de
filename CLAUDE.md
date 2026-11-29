@@ -162,8 +162,9 @@ Es bricht ab, ohne etwas zu schreiben, wenn
 - ein Probetest, eine Probeklassenarbeit oder Klassenarbeit nicht zusammen mit Lösung und
   Notentabelle freigegeben ist, eine Kurztest-Fassung nicht zusammen mit ihrer Lösung, oder
   freigegebene Fassungen ohne die Notentabelle,
-- das Aufgabenblatt einer Themeneinheit nicht freigegeben ist (eine Einheit erscheint erst mit
-  ihrem Aufgabenblatt),
+- weder das Aufgabenblatt noch die interaktive Seite einer Themeneinheit freigegeben ist (eine Einheit
+  erscheint mit ihrem Aufgabenblatt oder, wenn das Training zuerst kommt, mit ihrer interaktiven Seite;
+  erste: LF3 „Zwei Punkte genügen“, 29.11.2026),
 - zwei Einheiten eines Themas denselben `platz` haben oder zwei Themen eines Bildungsgangs dieselbe
   `reihenfolge`,
 - ein Ordner ohne Beschreibungsdatei auftaucht (außer den reservierten und Weiterleitungen, also
@@ -320,7 +321,8 @@ sie vorhanden ist, bis zur Freigabe mit grauen Karten (siehe „Tests“).
 2. Ordner `<thema>/<titel-der-einheit>/` anlegen; Schreibweise wie unter „Aufbau der Links“
    (z. B. „Mal, geteilt – und das Minus?“ → `mal-geteilt-und-das-minus`).
 3. Die freigegebenen PDFs hineinlegen, jeweils unter dem Namen aus `quelle` ohne `_v…`:
-   das Aufgabenblatt immer; den Probetest mit Lösung und Notentabelle, sobald es ihn gibt; die
+   das Aufgabenblatt, sobald es da ist (kommt das Training zuerst, beginnt die Einheit mit `interaktiv/`,
+   Schritt 4); den Probetest mit Lösung und Notentabelle, sobald es ihn gibt; die
    Musterlösung und Kurztest-Fassungen nur, wenn Patrick sie ausdrücklich freigibt (Abschnitte
    „Lösungen“ und „Tests“). Nie eine `.tex`.
 4. Ist eine interaktive Seite freigegeben: als `interaktiv/index.html` ablegen und dabei die
@@ -399,7 +401,8 @@ Jedes Arbeitsblatt (jede Themeneinheit) hat einen Ordner. Darin liegt alles, was
   nur für PDFs; Seitenadressen bekommen weiter eine Weiterleitung (Grundsatz oben).
 - Die Übersicht zeigt immer drei Karten in dieser Reihenfolge: Aufgabenblatt, Musterlösung,
   Interaktiv. Was nicht freigegeben ist, steht als graue Karte ohne Link (Klasse `gesperrt`):
-  Musterlösung „Noch nicht freigeschaltet“, Interaktiv „Noch nicht vorhanden“.
+  Musterlösung „Noch nicht freigeschaltet“, Interaktiv „Noch nicht vorhanden“; kommt das Training vor dem
+  Blatt, steht auch das Aufgabenblatt so da, „Noch nicht vorhanden“ (erste: LF3, 29.11.2026).
   So sehen die Schüler, dass eine Lösung kommt (Entscheidung 10.11.2026).
 - Wird etwas freigegeben, wird die graue Karte zur aktiven Karte; die freigeschaltete Musterlösung
   bekommt die Klasse `loesung` (orange).
