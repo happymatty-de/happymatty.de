@@ -1259,6 +1259,21 @@ sup.cn{font-weight:700}
 .pgb b{font-family:var(--hand);font-weight:400;font-size:1.45rem;color:var(--cx1)}
 .pgb em{font-style:normal;font-weight:700;color:var(--orange)}
 
+/* ---------- Teil 4 · Hyperbel und Wurzel ---------- */
+.ein.hwe{flex-direction:column;align-items:flex-start;gap:.7rem}
+.pqf.hwd{flex-wrap:wrap;white-space:normal;font-size:1.15rem}
+.pqf.hwd .umsch button{font-size:1.15rem;padding:.4rem .7rem;white-space:nowrap}
+.negf{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1.2rem .4rem}
+.negf p{margin:0;font-size:2.3rem}
+.negf span{font-size:1.1rem;color:var(--grau);text-align:center}
+.negf p span{font-size:inherit;color:inherit}
+.negf p .br{font-size:.85em}
+.term>.br,.tf-term>.br,.term>.wurzel,.tf-term>.wurzel,.tfopt>.wurzel{display:inline-flex}      /* der Bruch im Term (x⁻¹ = 1 durch x): .term>span stellte ihn sonst nebeneinander */
+.blick.hwb .blk svg{width:8.5rem;height:auto}
+.blick.hwb .blk b{font-family:var(--satz);font-size:1.3rem}
+.nsw.um{min-width:4.5rem}
+.tfopt{display:inline-block;margin-right:1.4rem}
+
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
@@ -1689,10 +1704,10 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag vom 30.11.2026 (planung/).
    Das Training kommt vor dem Blatt und führt ein (wie LF3 „Zwei Punkte genügen“): Teile, Tafel-Runde als Faden, Gesamttraining als Mix.
    ===================================================================== */
-const VERSION='v3';
+const VERSION='v4';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 · 5 Teil 5 (Das Windrad) · 6 Fordere mich heraus · 7 Gesamttraining (fertig) */
-const STUFE=3;
+const STUFE=4;
 const EINHEIT='der-exponent-entscheidet';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:der-exponent-entscheidet:lernstand)
 const TITEL='Der Exponent entscheidet',KURZ='PO1';
 const FACH='Mathematik',THEMA='Potenzfunktionen',THEMA_URL='/potenzfunktionen/',TEILTHEMA='Graphen und Gleichungen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -2126,7 +2141,10 @@ const DENK={
   pgS:'Zwei Fragen: Ist der Exponent gerade oder ungerade? Ist die rechte Seite positiv, null oder negativ?',
   pgT:'Die Linie zeigt die Höhe. Wo liegt der Graph genau in dieser Höhe?',
   pgK:'Erst muss die Potenz allein stehen. Dann die Wurzel: Wie viele Lösungen gibt es?',
-  pgM:'Stell die Potenz allein. Gerader Exponent: zwei Lösungen, eine oder keine. Ungerader Exponent: genau eine.'
+  pgM:'Stell die Potenz allein. Gerader Exponent: zwei Lösungen, eine oder keine. Ungerader Exponent: genau eine.',
+  hwG:'Gibt es an der Stelle 0 einen Punkt? Und: Gibt es links von der y-Achse einen Graphen?',
+  hwA:'Ein negativer Exponent heißt: 1 durch die Potenz. Die Wurzel gibt es nur für '+X+' ≥ 0.',
+  hwW:'Ein negativer Exponent heißt: 1 durch die Potenz. Für den Definitionsbereich: Welche '+X+' darfst du nicht einsetzen?'
 };
 
 /* =====================================================================
@@ -2398,6 +2416,68 @@ function pgMenge(art){const f=pgFall(art||pick(['gz','gz','gk','g0','up','un','u
     mnotiz:'Tippe die Lösungen ein, negative mit Minus; bei nur einer bleibt das zweite Feld leer. Gibt es keine, tippe auf „keine Lösung“.',
     pruefe:(E,keine)=>pgPruefe(L,E,keine,Kd,leer,'Hier gibt es keine Lösung: '+xn(n)+' = '+zg(r)+' ist nicht möglich. Tippe auf „keine Lösung“.')};}
 
+/* =====================================================================
+   Teil 4 · Hyperbel und Wurzel (schlank: dieselben Level, wenige Arten je Level)
+   x⁻¹ heißt „1 durch x“, beide Schreibweisen stehen nebeneinander (Reihenplan). Das Wort Asymptote steht nicht da: „Der Graph kommt der x-Achse immer
+   näher, erreicht sie aber nie.“
+   ===================================================================== */
+const HM=n=>'<sup>−'+n+'</sup>';      // hoch minus n
+const HW={
+  inv1:{t:X+HM(1),alt:bruch('1',X),f:x=>1/x,erkl:'neg',merk:X+HM(1)+' heißt 1 durch '+X+': eine Hyperbel mit zwei Ästen, links unten und rechts oben.'},
+  inv2:{t:X+HM(2),alt:bruch('1',X+HO(2)),f:x=>1/(x*x),erkl:'neg',merk:X+HM(2)+' heißt 1 durch '+X+HO(2)+': Alle Funktionswerte sind positiv, beide Äste liegen oben.'},
+  wz:{t:nwurzel(2,X),f:x=>Math.sqrt(x),erkl:'wz',merk:'Die Wurzel gibt es nur für '+X+' ≥ 0: Der Graph beginnt in (0 | 0) und hat keinen linken Teil.'},
+  q:{t:xn(2),f:x=>x*x,erkl:'neg',merk:xn(2)+' ist eine Parabel durch (0 | 0), links und rechts oben.'},
+  k:{t:xn(3),f:x=>x*x*x,erkl:'neg',merk:xn(3)+' geht durch (0 | 0), von links unten nach rechts oben.'}};
+const hwTerm=k=>fn('f',HW[k].t)+(HW[k].alt?' = '+HW[k].alt:'');
+const hwK=()=>koord([-4,4],[-4,4],{ex:30,lx:2,ly:2,label:'Koordinatensystem mit Graph'});
+/* die Kurve einer der fünf Funktionen: Hyperbeln in zwei Ästen (an der Stelle 0 gibt es keinen Punkt), die Wurzel erst ab 0 */
+function hwKurve(K,k,kl){const f=HW[k].f,p=(von,bis)=>'<path class="gk '+(kl||'gg')+'" d="'+K.pfad(f,von,bis)+'"/>';
+  return k==='inv1'||k==='inv2'?p(K.X[0],-.04)+p(.04,K.X[1]):k==='wz'?p(0,K.X[1]):p();}
+const hwGl=(K,k,kl)=>glKurve(K,fn('f',HW[k].t),HW[k].f,kl||'lg',k==='wz'?{von:0}:k[0]==='i'?{von:.25}:{});
+/* Level 1, Wahl mit Bild: Welcher Term gehört zum Graphen? Vier der fünf Terme stehen zur Auswahl; der Hinweis nennt das Merkmal des gewählten Terms */
+function hwGraph(k){k=k||pick(['inv1','inv1','inv2','inv2','wz','wz','q','k']);const K=hwK(),and=shuffle(Object.keys(HW).filter(x=>x!==k)).slice(0,3);
+  return {form:'wahl',frage:'Welcher Term gehört zum Graphen?',bild:K.svg(hwKurve(K,k),''),erkl:HW[k].erkl,denk:DENK.hwG,k,
+    opts:shuffle([k].concat(and)).map(x=>({html:fn('f',HW[x].t),ok:x===k,hinweis:HW[x].merk,k:x})),gl:()=>hwGl(hwK(),k)};}
+/* Level 2, Aussagen im Block: vier Aussagen zu x⁻¹, x⁻² oder √x, je eine zu Definitionsbereich, Symmetrie, einem Funktionswert und dem Verhalten an der x-Achse */
+function hwAussagen(k){k=k||pick(['inv1','inv2','wz']);const A_=(html,wahr,grund)=>({html,wahr,grund}),F=(x,y)=>fw('f',x)+' = '+zg(y);let G;
+  const nie='1 durch eine Zahl wird nie 0: Der Graph kommt der x-Achse immer näher, erreicht sie aber nie.',d0='Durch 0 kann man nicht teilen: An der Stelle 0 gibt es keinen Funktionswert.';
+  if(k==='inv1')G=[[A_('Der Definitionsbereich ist '+X+' ≠ 0.',true,d0),A_(F(0,0),false,d0),A_('Für '+X+' = 0 gibt es keinen Funktionswert.',true,d0)],
+    [A_('Der Graph ist punktsymmetrisch zum Ursprung.',true,'Ungerader Exponent: links derselbe Betrag mit Minus, etwa '+F(2,.5)+' und '+F(-2,-.5)+'.'),A_('Der Graph ist achsensymmetrisch zur y-Achse.',false,'Links sind die Funktionswerte negativ: '+F(-2,-.5)+'. Der Graph ist punktsymmetrisch zum Ursprung.')],
+    [A_(F(.5,2),true,'1 : 0,5 = 2.'),A_(F(2,-2),false,X+HM(1)+' heißt 1 durch '+X+', nicht −'+X+': '+F(2,.5)+'.'),A_(F(-2,-.5),true,'1 : (−2) = −0,5.'),A_(F(4,.25),true,'1 : 4 = 0,25.'),A_(F(.5,-.5),false,'1 : 0,5 = 2: Durch eine kleine Zahl teilen ergibt eine große.')],
+    [A_('Der Graph schneidet die x-Achse.',false,nie),A_('Der Graph kommt der x-Achse immer näher, erreicht sie aber nie.',true,nie),A_('Für negative '+X+' sind die Funktionswerte negativ.',true,'1 durch eine negative Zahl ist negativ.')]];
+  else if(k==='inv2')G=[[A_('Der Definitionsbereich ist '+X+' ≠ 0.',true,d0),A_(F(0,0),false,d0),A_('Für '+X+' = 0 gibt es keinen Funktionswert.',true,d0)],
+    [A_('Der Graph ist achsensymmetrisch zur y-Achse.',true,'Gerader Exponent: links wie rechts, etwa '+F(2,.25)+' und '+F(-2,.25)+'.'),A_('Der Graph ist punktsymmetrisch zum Ursprung.',false,'Auch links sind die Funktionswerte positiv: '+F(-2,.25)+'. Der Graph ist achsensymmetrisch zur y-Achse.')],
+    [A_(F(.5,4),true,'0,5'+HO(2)+' = 0,25 und 1 : 0,25 = 4.'),A_(F(2,-4),false,'2'+HM(2)+' heißt 1 durch 2'+HO(2)+', also 0,25. Das Minus im Exponenten macht keine negative Zahl.'),A_(F(2,.25),true,'1 : 2'+HO(2)+' = 1 : 4 = 0,25.'),
+      A_(F(-2,-.25),false,pot(-2,2)+' = 4, also '+F(-2,.25)+'.'),A_(F(-1,1),true,pot(-1,2)+' = 1 und 1 : 1 = 1.')],
+    [A_('Der Graph schneidet die x-Achse.',false,nie),A_('Die Funktion hat auch negative Funktionswerte.',false,X+HO(2)+' ist nie negativ, also auch 1 durch '+X+HO(2)+' nicht.'),A_('Alle Funktionswerte sind positiv.',true,X+HO(2)+' ist positiv, also auch 1 durch '+X+HO(2)+'.')]];
+  else G=[[A_('Der Definitionsbereich ist '+X+' ≥ 0.',true,'Die Wurzel aus einer negativen Zahl gibt es nicht.'),A_(F(-4,-2),false,'Die Wurzel aus einer negativen Zahl gibt es nicht: '+pot(-2,2)+' = 4, nicht −4.'),A_('Für negative '+X+' gibt es keinen Funktionswert.',true,'Kein Quadrat ist negativ: Die Wurzel aus einer negativen Zahl gibt es nicht.')],
+    [A_('Der Graph ist achsensymmetrisch zur y-Achse.',false,'Links von der y-Achse gibt es keinen Graphen: Die Wurzel gibt es nur für '+X+' ≥ 0.'),A_('Der Graph beginnt im Punkt (0 | 0).',true,nwurzel(2,'0')+' = 0, und für negative '+X+' gibt es keinen Funktionswert.')],
+    [A_(F(9,3),true,'3 · 3 = 9.'),A_(F(16,8),false,'Wurzel ziehen heißt nicht halbieren: 4 · 4 = 16, also '+F(16,4)+'.'),A_(F(6.25,2.5),true,'2,5 · 2,5 = 6,25.'),A_(F(.25,.5),true,'0,5 · 0,5 = 0,25.'),A_(F(4,16),false,'Das wäre das Quadrat. Die Wurzel aus 4 ist 2.')],
+    [A_('Der Graph liegt nie unter der x-Achse.',true,'Eine Wurzel ist nie negativ.'),A_('Die Funktion hat auch negative Funktionswerte.',false,'Eine Wurzel ist nie negativ.'),A_('Für größere '+X+' wird der Funktionswert größer.',true,'Etwa '+F(4,2)+' und '+F(9,3)+'.')]];
+  return {form:'aussagen',frage:'Wahr oder falsch?',term:hwTerm(k),erkl:HW[k].erkl,denk:DENK.hwA,k,aus:shuffle(G.map(pick))};}
+/* Level 3, Eingabe mit Bruchtaste und Umschalter: ein Funktionswert und der Definitionsbereich */
+const HWW={inv1:[2,4,5,10,-2,-4,.5,.25,.1,-.5],inv2:[2,3,4,5,10,-2,-3,.5,.1,-.5],wz:[16,49,81,100,6.25,2.25,.25,1.44,.01]};
+const bruchZ=v=>{const s=v<0?'−':'',w=Math.abs(v);if(Number.isInteger(w))return {t:s+w,h:s+w};const n=Math.round(1/w);return gleich(1/n,w)?{t:s+'1/'+n,h:s+bruch('1',n)}:{t:zg(v),h:zg(v)};};      // 0,25 als ¼: Text für das Feld und HTML
+function hwWerteFall(k){k=k||pick(['inv1','inv2','inv2','wz','wz']);return {k,x:pick(HWW[k])};}
+function hwWerteFehler(f){const {k,x}=f,w=HW[k].f(x),L=[],add=(v,h,art)=>{if(Number.isFinite(v)&&!gleich(v,w)&&!L.some(z=>gleich(z.v,v)))L.push({v,h,art});};
+  if(k==='inv1'){add(-x,X+HM(1)+' heißt 1 durch '+X+', nicht −'+X+'.','minus');add(x,'1 durch '+kl_(x)+': '+fw('f',x)+' = '+bruchZ(w).h+'.','selbst');if(x<0)add(-w,'1 durch eine negative Zahl ist negativ.','vz');}
+  else if(k==='inv2'){add(-x*x,'Das Minus im Exponenten macht keine negative Zahl: 1 durch '+pot(x,2)+'.','minus');add(x*x,'Der Exponent ist negativ: 1 durch '+pot(x,2)+', also 1 : '+zg(x*x)+'.','quadrat');
+    add(-w,x<0?'Gerader Exponent: '+pot(x,2)+' = '+zg(x*x)+' ist positiv.':'Das Minus im Exponenten macht keine negative Zahl.','vz');add(1/x,'Der Exponent ist −2: 1 durch '+pot(x,2)+', nicht 1 durch '+kl_(x)+'.','hoch1');add(-2*x,'Hoch −2 heißt nicht mal −2: 1 durch '+pot(x,2)+'.','mal');}
+  else{add(x/2,'Wurzel ziehen heißt nicht halbieren: '+zg(w)+' · '+zg(w)+' = '+zg(x)+'.','halb');add(x*x,'Das ist das Quadrat. Gesucht ist die Zahl, die mit sich selbst malgenommen '+zg(x)+' ergibt.','quadrat');}
+  return L;}
+const HWD={n0:X+' ≠ 0',g0:X+' ≥ 0',alle:'alle '+X};
+function hwWerte(k0){const f=hwWerteFall(k0),{k,x}=f,w=HW[k].f(x),bz=bruchZ(w),F=hwWerteFehler(f),D=k==='wz'?'g0':'n0';
+  const hD=k==='wz'?{alle:'Die Wurzel aus einer negativen Zahl gibt es nicht.',n0:'Die Wurzel aus einer negativen Zahl gibt es nicht. Die 0 ist erlaubt: '+nwurzel(2,'0')+' = 0.'}
+    :{alle:'Durch 0 kann man nicht teilen: Für '+X+' = 0 gibt es keinen Funktionswert.',g0:'Negative '+X+' sind erlaubt, etwa '+fw('f',-2)+' = '+bruchZ(HW[k].f(-2)).h+'. Nur die 0 nicht.'};
+  const um='<span class="umsch" data-w="d">'+['n0','g0','alle'].map(q=>'<button type="button" data-v="'+q+'">'+HWD[q]+'</button>').join('')+'</span>';
+  const rech=k==='inv1'?fw('f',x)+' = '+bruch('1',zg(x))+(bz.h===bruch('1',zg(x))?'':' = '+bz.h):k==='inv2'?fw('f',x)+' = '+bruch('1',pot(x,2))+' = '+bruch('1',zg(x*x))+(bz.h===bruch('1',zg(x*x))?'':' = '+bz.h):fw('f',x)+' = '+nwurzel(2,zg(x))+' = '+zg(w);
+  return {form:'eingabe',einKl:'pq hwe',bruch:true,frage:'Berechne den Funktionswert und wähle den Definitionsbereich.',term:hwTerm(k),erkl:HW[k].erkl,denk:DENK.hwW,fall:f,fehler:F,wert:w,
+    ein:'<span class="pqf"><span>'+fw('f',x)+' =</span>'+FELD('a')+'</span><span class="pqf hwd"><span>Definitionsbereich:</span>'+um+'</span>',notiz:'Brüche mit der Taste a/b.',
+    richtig:{a:bz.t,d:D},loesD:D,
+    schritte:[zl(rech),zl('Definitionsbereich: '+HWD[D]+'. '+(k==='wz'?'Die Wurzel aus einer negativen Zahl gibt es nicht.':'Durch 0 kann man nicht teilen.'),null,true)],
+    pruefe:q=>{const v=num(q.a),Fa=[];if(!gleich(v,w))Fa.push('a');if(q.d!==D)Fa.push('d');if(!Fa.length)return {ok:true};
+      const e=F.find(z=>gleich(z.v,v));return {ok:false,falsch:Fa,hinweis:Fa[0]==='a'?(e?e.h:'Rechne nach: '+rech+'.'):hD[q.d]};}};}
+
 const GEN={
   /* ---- Teil 1: Gerade und ungerade Exponenten ---- */
   ex:{_n:0,_b:0,_w:0,
@@ -2413,7 +2493,12 @@ const GEN={
   pg:{_n:0,
     q(){return this._n++%2===0?pgStapel():pgTippen();},
     b(){return pgKette();},
-    w(){return pgMenge();}}
+    w(){return pgMenge();}},
+  /* ---- Teil 4: Hyperbel und Wurzel (schlank) ---- */
+  hw:{
+    q(){return hwGraph();},
+    b(){return hwAussagen();},
+    w(){return hwWerte();}}
 };
 
 
@@ -2461,6 +2546,7 @@ function erklKachelnHTML(){
     ekaHTML('ex','Gerade und ungerade Exponenten','Watch')+ekaHTML('erkunder','Gerade und ungerade Exponenten','Try','Exponent einstellen')+
     (STUFE>=2?ekaHTML('fa','Der Faktor a','Watch')+ekaHTML('ap','a aus einem Punkt','Watch')+ekaHTML('erkunder2','Der Faktor a','Try','a einstellen'):'')+
     (STUFE>=3?ekaHTML('pg','Potenzgleichungen','Watch')+ekaHTML('erkunder3','Potenzgleichungen','Try','x suchen'):'')+
+    (STUFE>=4?ekaHTML('neg','Negative Exponenten','Watch')+ekaHTML('wz','Die Wurzelfunktion','Watch')+ekaHTML('erkunder4','Hyperbel und Wurzel','Try','Exponent umschalten'):'')+
     ekaHTML('tafel','Tafel-Runde','Talk','mit der ganzen Klasse')+
     '</div>';}
 function vErkl(){
@@ -3506,10 +3592,81 @@ function baueSuchen(wirt){const K=koord([-3,3],[-18,18],{ex:46,ey:9.2,lx:1,ly:8,
   const C={setze(v){x=v;zeig();},auftrag:A_,get x(){return x;},anzahl:SUCHEN.length,loese(){SUCHEN[k].L.forEach(v=>C.setze(v));}};zeig();return C;}
 function zeigeSuchen(o){return tryEbene('x suchen',baueSuchen,'po1su',o);}
 
+/* ---------- Erklärung 5: Negative Exponenten (Teil 4) ----------
+   x⁻¹ heißt 1 durch x; die Hyperbel, die Stelle 0, „immer näher, nie erreicht“ (ohne das Wort Asymptote), x⁻² im Vergleich; ein Stopp. */
+const KH=()=>koord([-4,4],[-4,4],{ex:38,lx:1,ly:1,label:'Koordinatensystem mit Hyperbel'});
+const hwBild=(k,pkt,dazu)=>()=>{const K=KH();return K.svg((dazu?hwKurve(K,dazu,'norm'):'')+hwKurve(K,k,'lb'),(pkt||[]).map(p=>K.pkt(p[0],p[1],'pp',p[2]||'',p[3]===undefined?9:p[3],p[4]===undefined?-9:p[4],p[5])).join(''));};
+const negFormel=()=>'<div class="negf"><p>'+X+HM(1)+' = '+bruch('1',X)+'</p><p>'+X+HM(2)+' = '+bruch('1',X+HO(2))+'</p><span>Das Minus im Exponenten heißt: 1 durch die Potenz.</span></div>';
+const hwBlick=()=>'<div class="blick b4 hwb">'+[['inv1','punktsymmetrisch zum Ursprung'],['inv2','achsensymmetrisch zur y-Achse']].map(q=>{const K=koord([-3,3],[-3,3],{ex:22,lx:5,ly:5,label:'Graph'});
+  return '<div class="blk"><b>'+fn('f',HW[q[0]].t)+'</b>'+K.svg(hwKurve(K,q[0],'lb'),'')+'<span>'+q[1]+'</span></div>';}).join('')+'</div>';
+function schNeg(){
+  return mitFeld([
+    {neu:1,titel:'Hoch minus eins',text:X+HM(1)+' heißt: 1 durch '+X+'. Aus dem Malnehmen wird ein Teilen.',bild:negFormel,htmlBild:true,
+      zeilen:[zl('2'+HM(1)+' = '+bruch('1','2')+' = 0,5'),zl('2'+HM(2)+' = '+bruch('1','2'+HO(2))+' = '+bruch('1','4')+' = 0,25'),zl('Eine negative Zahl kommt dabei nicht heraus.',null,true)]},
+    {titel:'Die Hyperbel',text:fn('f',X+HM(1))+': Große '+X+' ergeben kleine Funktionswerte, kleine '+X+' große. Der Graph heißt Hyperbel und hat zwei Äste.',bild:hwBild('inv1',[[2,.5,'(2 | 0,5)',8,-10],[.5,2,'(0,5 | 2)',10,4],[-2,-.5,'(−2 | −0,5)',-8,20,'end']]),
+      zeilen:[zl(fw('f',2)+' = '+bruch('1','2')+' = 0,5'),zl(fw('f',.5)+' = '+bruch('1','0,5')+' = 2'),zl(fw('f',-2)+' = '+bruch('1','−2')+' = −0,5')]},
+    {titel:'Stopp: die Stelle 0',text:fn('f',X+HM(1))+' = '+bruch('1',X)+': Was passiert an der Stelle 0?',bild:hwBild('inv1'),
+      stopp:{frage:'Wie groß ist '+fw('f',0)+'?',lang:true,opts:[{html:'0',hinweis:'1 durch 0 ist nicht 0: Durch 0 kann man nicht teilen.'},{html:'1',hinweis:'1 durch 0 ist nicht 1: Durch 0 kann man nicht teilen.'},{html:'Das gibt es nicht.',ok:true}],
+        gut:'Richtig: Durch 0 kann man nicht teilen. Der Definitionsbereich ist '+X+' ≠ 0.'}},
+    {titel:'Immer näher, nie erreicht',text:'Für große '+X+' kommt der Graph der x-Achse immer näher, erreicht sie aber nie: 1 durch '+X+' wird nie 0. Nahe bei 0 werden die Funktionswerte riesig.',bild:hwBild('inv1'),
+      zeilen:[zl(fw('f',10)+' = 0,1'),zl(fw('f',100)+' = 0,01'),zl(fw('f',.1)+' = 10')]},
+    {neu:1,titel:'Gerader Exponent',text:fn('f',X+HM(2))+': Beide Äste liegen oben, denn '+X+HO(2)+' ist nie negativ. Der Graph ist achsensymmetrisch zur y-Achse. Gestrichelt: '+X+HM(1)+'.',bild:hwBild('inv2',[[2,.25,'(2 | 0,25)',6,-10],[-2,.25,'(−2 | 0,25)',-6,-10,'end']],'inv1'),
+      zeilen:[zl(fw('f',2)+' = '+bruch('1','2'+HO(2))+' = 0,25'),zl(fw('f',-2)+' = '+bruch('1',pot(-2,2))+' = 0,25')]},
+    {neu:1,titel:'Auf einen Blick',text:'Beide Funktionen haben den Definitionsbereich '+X+' ≠ 0. Ihre Graphen schneiden die x-Achse nie.',bild:hwBlick,htmlBild:true,
+      zeilen:[zl('Ungerader Exponent: Vorzeichen bleibt. Gerader Exponent: nie negativ.',null,true),zl('Taschenrechner: 2'+HM(2)+' mit der Potenztaste, den Exponenten mit Minus.',null,true)]}],
+    [fn('f',X+HM(1))+' und '+fn('f',X+HM(2)),'Negativer Exponent: 1 durch …']);}
+function zeigeNeg(o){return watch('Negative Exponenten',schNeg(),'po1neg',o);}
+
+/* ---------- Erklärung 6: Die Wurzelfunktion (Teil 4) ----------
+   Nur für x ≥ 0; die halbe Parabel, an der gestrichelten Linie gespiegelt (als Bild, ohne das Wort Umkehrfunktion); ein Stopp (Wurzel aus einer negativen Zahl). */
+const KW=()=>koord([-1,10],[-1,10],{ex:32,lx:2,ly:2,label:'Koordinatensystem mit Wurzelfunktion'});
+function wzBild(stufe){return ()=>{const K=KW(),q=x=>x*x,w=x=>Math.sqrt(x);let ku='<path class="gk '+(stufe?'norm':'lg')+'" d="'+K.pfad(q,0,3.3)+'"/>',mk=K.pkt(3,9,'pg','(3 | 9)',10,5);
+    if(stufe>=1){ku+='<line class="hilf" x1="'+K.x(0)+'" y1="'+K.y(0)+'" x2="'+K.x(10)+'" y2="'+K.y(10)+'"/><path class="gk lb" d="'+K.pfad(w,0,10)+'"/>';mk+='<line class="hilf" x1="'+K.x(3)+'" y1="'+K.y(9)+'" x2="'+K.x(9)+'" y2="'+K.y(3)+'"/>'+K.pkt(9,3,'pb','(9 | 3)',0,-12,'middle');}
+    if(stufe>=2)mk+=K.pkt(4,2,'pb','(4 | 2)',0,20,'middle')+K.pkt(0,0,'tp');
+    return K.svg(ku,mk);};}
+function schWz(){const w=x=>Math.sqrt(x);
+  return mitFeld([
+    {neu:1,titel:'Quadrieren und zurück',text:'3'+HO(2)+' = 9. Die Wurzel macht das rückgängig: '+nwurzel(2,'9')+' = 3. Im Bild: die halbe Parabel zu '+xn(2)+'.',bild:wzBild(0),
+      zeilen:[zl('3'+HO(2)+' = 9'),zl(nwurzel(2,'9')+' = 3')]},
+    {titel:'Gespiegelt',text:'Aus dem Punkt (3 | 9) wird (9 | 3): Die beiden Zahlen tauschen. Die halbe Parabel wird an der gestrichelten Linie gespiegelt.',bild:wzBild(1),
+      gl:()=>glKurve(KW(),fn('f',nwurzel(2,X)),w,'lb',{von:0,frei:[[9,3],[3,9]]}),zeilen:[zl(fw('f',9)+' = '+nwurzel(2,'9')+' = 3')]},
+    {titel:'Stopp: negative Zahlen',text:fn('f',nwurzel(2,X))+': Was passiert für negative '+X+'?',bild:wzBild(1),
+      stopp:{frage:'Wie groß ist '+nwurzel(2,'−4')+'?',lang:true,opts:[{html:'−2',hinweis:pot(-2,2)+' = 4, nicht −4.'},{html:'2',hinweis:'2'+HO(2)+' = 4, nicht −4.'},{html:'Das gibt es nicht.',ok:true}],
+        gut:'Richtig: Kein Quadrat ist negativ. Der Definitionsbereich ist '+X+' ≥ 0.'}},
+    {neu:1,titel:'Der Graph',text:'Der Graph beginnt in (0 | 0) und steigt immer langsamer. Links von der y-Achse gibt es keinen Graphen.',bild:wzBild(2),
+      gl:()=>glKurve(KW(),fn('f',nwurzel(2,X)),w,'lb',{von:0,frei:[[9,3],[3,9],[4,2]]}),
+      zeilen:[zl(fw('f',0)+' = 0'),zl(fw('f',4)+' = 2'),zl(fw('f',6.25)+' = 2,5'),zl(fw('f',9)+' = 3')]}],
+    [fn('f',nwurzel(2,X)),'Die Wurzel: nur für '+X+' ≥ 0']);}
+function zeigeWz(o){return watch('Die Wurzelfunktion',schWz(),'po1wz',o);}
+
+/* Erkunder 4: Exponent umschalten (Teil 4). Die Exponenten −2, −1, ½, 1, 2, 3 mit − und +. Auftrag: den Exponenten so einstellen, dass der Graph durch einen
+   Punkt geht. Der Term zeigt beide Schreibweisen (x⁻¹ = 1 durch x, x hoch ½ = Wurzel). */
+const UMSCH_E=[-2,-1,.5,1,2,3];
+const umTerm=(e,kl)=>{const s=c=>'<sup class="'+kl+'">'+c+'</sup>';return e===.5?X+s(bruch('1','2'))+' = '+nwurzel(2,X):e===-1?X+s('−1')+' = '+bruch('1',X):e===-2?X+s('−2')+' = '+bruch('1',X+HO(2)):e===1?X+s('1')+' = '+X:X+s(e);};
+const umF=e=>x=>e===.5?Math.sqrt(x):Math.pow(x,e);
+const UMSCHALTEN=[{P:[4,2],e:.5,gut:'Geschafft: Exponent ½. Das ist die Wurzel: '+nwurzel(2,'4')+' = 2.'},
+  {P:[2,.25],e:-2,gut:'Geschafft: Exponent −2. 1 durch 2'+HO(2)+' ist 0,25.'},
+  {P:[-2,-.5],e:-1,gut:'Geschafft: Exponent −1. 1 durch −2 ist −0,5.'},
+  {P:[-2,4],e:2,gut:'Geschafft: Exponent 2. '+pot(-2,2)+' = 4.'}];
+function baueUmschalten(wirt){const K=koord([-5,5],[-5,5],{ex:36,lx:1,ly:1,label:'Koordinatensystem mit Graph'});let k=0,e=1;
+  wirt.innerHTML='<div class="bild">'+K.svg('<g class="ek"></g>','<g class="em"></g>')+'</div><div class="ext erk">'+auftragHTML()+'<p class="ex-term"></p><p class="ex-rech"></p>'+stufenHTML('Exponent','Den Exponenten umschalten.')+'</div>';
+  const ek=$('.ek',wirt),em=$('.em',wirt),out=$('.nsw',wirt);let A_=null;
+  const zeig=()=>{const L=UMSCHALTEN[k],ok=e===L.e,P=L.P,f=umF(e),j=UMSCH_E.indexOf(e),p=(von,bis)=>'<path class="gk lb" d="'+K.pfad(f,von,bis)+'"/>',y=f(P[0]);
+    ek.innerHTML=e<0?p(-5,-.04)+p(.04,5):e===.5?p(0,5):p();
+    em.innerHTML='<circle class="zielring'+(ok?' ok':'')+'" cx="'+K.x(P[0])+'" cy="'+K.y(P[1])+'" r="8"/>';
+    $('.ex-term',wirt).innerHTML=V('f')+'('+X+') = '+umTerm(e,ok?'cn':'ngr');
+    $('.ex-rech',wirt).innerHTML=fw('f',P[0])+' = '+(Number.isFinite(y)?zg(y):'gibt es nicht');
+    out.innerHTML=e===.5?bruch('1','2'):zg(e);out.className='nsw um'+(ok?' ok':'');$('.nsm',wirt).disabled=j<=0;$('.nsp',wirt).disabled=j>=UMSCH_E.length-1;if(A_)A_.pruefe();};
+  const LISTE=UMSCHALTEN.map((q,i)=>({text:'Den Exponenten so einstellen, dass der Graph durch <span class="nwp">'+P_(q.P[0],q.P[1])+'</span> geht.',gut:q.gut,start(){k=i;e=1;zeig();}}));
+  A_=auftragLauf(wirt,LISTE,()=>e===UMSCHALTEN[k].e);
+  $$('.nstep button',wirt).forEach(b=>b.addEventListener('click',()=>{e=UMSCH_E[Math.max(0,Math.min(UMSCH_E.length-1,UMSCH_E.indexOf(e)+(+b.dataset.d)))];zeig();}));
+  const C={setze(v){e=v;zeig();},auftrag:A_,get e(){return e;},anzahl:UMSCHALTEN.length,loese(){C.setze(UMSCHALTEN[k].e);}};zeig();return C;}
+function zeigeUmschalten(o){return tryEbene('Exponent umschalten',baueUmschalten,'po1um',o);}
+
 /* Welche Erklärung zu welcher Kennung (erklFuer in g_bedienung.js), welcher Erkunder zu welchem Teil (erkFuer) */
-const ERKL={ex:zeigeEx,fa:zeigeFa,ap:zeigeAp,pg:zeigePg};
-const ERK={exponent:zeigeExponent,faktor:zeigeFaktor,suchen:zeigeSuchen};
-const SCH_ERKL={ex:schEx,fa:schFa,ap:schAp,pg:schPg};
+const ERKL={ex:zeigeEx,fa:zeigeFa,ap:zeigeAp,pg:zeigePg,neg:zeigeNeg,wz:zeigeWz};
+const ERK={exponent:zeigeExponent,faktor:zeigeFaktor,suchen:zeigeSuchen,umschalten:zeigeUmschalten};
+const SCH_ERKL={ex:schEx,fa:schFa,ap:schAp,pg:schPg,neg:schNeg,wz:schWz};
 
 
 /* =====================================================================
@@ -3668,7 +3825,32 @@ const TAFEL=[
     else{term=xn(4)+' = −16';Z=[zl(xn(4)+' = −16',NW(4)),zl(X+' = −2')];i=1;h=pot(-2,4)+' = 16, nicht −16. Eine Potenz mit geradem Exponenten kann nicht negativ sein.';ri=[zl(xn(4)+' = −16'+BLITZ),zl(menge([]))];}
     return {frage:'Wo steckt der Fehler?',term,rech:true,bild:()=>tfRech(wer,Z),schritte:[zl('Zeile '+(i+1)+': '+h,null,true),zl('Richtig:',null,true)].concat(ri),zeig:tfMarke(i)};}},
   /* 6 Hinweis: weiter im Training, Teil 3 */
-  {teil:'t3',art:'hinweis',qr:QR_TEIL['teil-3'],url:TF_URL}
+  {teil:'t3',art:'hinweis',qr:QR_TEIL['teil-3'],url:TF_URL},
+  /* ===== Teil 4 · Hyperbel und Wurzel ===== */
+  /* 1 Punkte setzen: f(x) = x⁻¹, auch an der Stelle 0,5; was ist an der Stelle 0? Das Gitter nimmt auch halbe Schritte */
+  {teil:'t4',art:'aufgabe',typ:'Hyperbel und Wurzel',form:'Punkte setzen',arten:['a'],gen(){const K=koord([-3,3],[-3,3],{ex:56,sx:.5,sy:.5,lx:1,ly:1,label:'Koordinatensystem zum Punkte setzen'}),f=x=>1/x,P=[[1,2],[.5],[-1,-2],[-.5]];
+    return {frage:'Welche Punkte liegen auf dem Graphen? Und an der Stelle 0?',term:hwTerm('inv1'),notiz:'Antippen setzt einen Punkt, auch auf halben Kästchen.',
+      bild:()=>K.svg('<g class="tz-k"></g>','<g class="tz-m"></g><g class="tz-p"></g>'),
+      an(r,d){const svg=$('svg',r);d.tp=d.tp||[];const g=$('.tz-p',svg),z=()=>{g.innerHTML=d.tp.map(p=>'<circle class="sp" cx="'+K.x(p.x)+'" cy="'+K.y(p.y)+'" r="7.5"/>').join('');};
+        svg.addEventListener('click',ev=>{const t=K.tipp(svg,ev,.5);if(Math.abs(t.x)>3||Math.abs(t.y)>3)return;const j=d.tp.findIndex(p=>p.x===t.x&&p.y===t.y);if(j>=0)d.tp.splice(j,1);else d.tp.push(t);z();});z();},
+      schritte:[zl(fw('f',1)+' = 1 und '+fw('f',2)+' = '+bruch('1','2')+' = 0,5'),zl(fw('f',.5)+' = '+bruch('1','0,5')+' = 2'),zl(fw('f',-1)+' = −1 und '+fw('f',-2)+' = −0,5'),zl(fw('f',-.5)+' = −2'),
+        zl('An der Stelle 0 gibt es keinen Punkt: Durch 0 kann man nicht teilen.',null,true)],
+      gl:m=>m>=5?hwGl(K,'inv1','lb'):null,
+      zeig(m,r){const svg=$('svg',r);$('.tz-m',svg).innerHTML=P.slice(0,Math.min(m,4)).map(L=>L.map(x=>tfPkt(K,x,f(x),'loesg')).join('')).join('');$('.tz-k',svg).innerHTML=m>=5?hwKurve(K,'inv1','lb'):'';}};}},
+  /* 2 Erklärung: Negative Exponenten, dieselbe wie im Training */
+  {teil:'t4',art:'erkl',typ:'Negative Exponenten',kl:'watch po1w po1neg',baue:(h,o)=>watchIn(h,schNeg(),o)},
+  /* 3 Ausprobieren: Exponent umschalten, derselbe Erkunder wie im Training */
+  {teil:'t4',art:'try',typ:'Exponent umschalten',kl:'po1t po1um',baue:h=>{h.innerHTML='<div class="exm erkx po1try fdtry"></div>';baueUmschalten($('.exm',h));return null;}},
+  /* 4 Welche Funktion ist das? Fünf Graphen, je Art einer */
+  {teil:'t4',art:'aufgabe',typ:'Hyperbel und Wurzel',form:'Graph erkennen',arten:['inv1','inv2','wz','q','k'],gen(art){const K=koord([-4,4],[-4,4],{ex:40,lx:1,ly:1,label:'Koordinatensystem mit Graph'});
+    const M={inv1:['An der Stelle 0 gibt es keinen Punkt.','Links unten, rechts oben: Das Vorzeichen bleibt.'],inv2:['An der Stelle 0 gibt es keinen Punkt.','Beide Äste liegen oben: nie negativ.'],
+      wz:['Links von der y-Achse gibt es keinen Graphen.','Der Graph beginnt in (0 | 0) und steigt immer langsamer.'],q:['Der Graph geht durch (0 | 0).','Links und rechts oben: gerader Exponent.'],k:['Der Graph geht durch (0 | 0).','Von links unten nach rechts oben: ungerader Exponent.']}[art];
+    return {frage:'Welche Funktion ist das?',term:['inv1','inv2','wz','q','k'].map(k=>'<span class="tfopt">'+HW[k].t+'</span>').join(''),notiz:'Erst begründen, dann auflösen.',
+      bild:()=>K.svg(hwKurve(K,art,'lb'),''),schritte:[zl(M[0],null,true),zl(M[1],null,true),zl(hwTerm(art))],gl:m=>m>=3?hwGl(K,art,'lb'):null};}},
+  /* 5 Erklärung: Die Wurzelfunktion, dieselbe wie im Training */
+  {teil:'t4',art:'erkl',typ:'Die Wurzelfunktion',kl:'watch po1w po1wz',baue:(h,o)=>watchIn(h,schWz(),o)},
+  /* 6 Hinweis: weiter im Training, Teil 4 */
+  {teil:'t4',art:'hinweis',qr:QR_TEIL['teil-4'],url:TF_URL}
 ].filter(t=>TEILE.some(x=>x.id===t.teil));      // nur Karten der Teile, die schon gebaut sind (Bau in Stufen)
 
 function zeigeTafel(){
@@ -3735,6 +3917,9 @@ const AKT={
   erkunder2:()=>{adresse('a-einstellen');zeigeFaktor()._ende=()=>adresse('erklaerungen');},
   pg:()=>{adresse('potenzgleichungen-loesen');zeigePg()._ende=()=>adresse('erklaerungen');},
   erkunder3:()=>{adresse('x-suchen');zeigeSuchen()._ende=()=>adresse('erklaerungen');},
+  neg:()=>{adresse('negative-exponenten');zeigeNeg()._ende=()=>adresse('erklaerungen');},
+  wz:()=>{adresse('die-wurzelfunktion');zeigeWz()._ende=()=>adresse('erklaerungen');},
+  erkunder4:()=>{adresse('exponent-umschalten');zeigeUmschalten()._ende=()=>adresse('erklaerungen');},
   tafel:()=>{adresse('tafel-runde');zeigeFaden()._ende=()=>adresse('erklaerungen');},
   voll:b=>{const d=document,w=d.documentElement,an=d.fullscreenElement||d.webkitFullscreenElement,nein=()=>blase(b,'Vollbild ist hier nicht möglich. Am iPad und am Computer geht es, wenn die Seite direkt in Safari oder Chrome geöffnet ist.');
     if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return nein();
@@ -3747,7 +3932,7 @@ document.addEventListener('pointerdown',()=>Sound.init(),{passive:true});
 const RUHIG=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TIPP={gesamt:['tipp',140],einzel:['tipp',140],erkl:['tipp',140],einzelstart:['tipp',140],werk:['tipp',140],
 teil:['tipp',140],
-ex:['tipp',140],erkunder:['tipp',140],fa:['tipp',140],ap:['tipp',140],erkunder2:['tipp',140],pg:['tipp',140],erkunder3:['tipp',140],tafel:['tipp',140]
+ex:['tipp',140],erkunder:['tipp',140],fa:['tipp',140],ap:['tipp',140],erkunder2:['tipp',140],pg:['tipp',140],erkunder3:['tipp',140],neg:['tipp',140],wz:['tipp',140],erkunder4:['tipp',140],tafel:['tipp',140]
 };
 document.addEventListener('click',e=>{Sound.init();const b=e.target.closest('[data-akt]');if(!b||b.disabled)return;const f=AKT[b.dataset.akt];if(!f)return;
   const t=TIPP[b.dataset.akt];if(!t||RUHIG)return f(b,e);
@@ -3789,7 +3974,7 @@ const erkFuer=k=>(ERK[k]||zeigeExponent);    // der Erkunder eines Teils (Bauste
 
 /* ---------- Start: feste Adressen führen direkt hinein ----------
    #teil-1 … #teil-5 öffnen den Teil (Baustein teile); die Erklärungen heißen nach ihrem Thema, solange es kein Blatt mit Infoboxen gibt. */
-const ADRESSEN={'gerade-oder-ungerade':'ex','exponent-einstellen':'erkunder','der-faktor-a':'fa','a-aus-einem-punkt':'ap','a-einstellen':'erkunder2','potenzgleichungen-loesen':'pg','x-suchen':'erkunder3','tafel-runde':'tafel'};
+const ADRESSEN={'gerade-oder-ungerade':'ex','exponent-einstellen':'erkunder','der-faktor-a':'fa','a-aus-einem-punkt':'ap','a-einstellen':'erkunder2','potenzgleichungen-loesen':'pg','x-suchen':'erkunder3','negative-exponenten':'neg','die-wurzelfunktion':'wz','exponent-umschalten':'erkunder4','tafel-runde':'tafel'};
 function nachAdresse(){const h=(location.hash||'').replace('#','');
   $$('.ebene').forEach(e=>e.remove());schliesse();
   const t=TEILE.find(x=>x.adresse===h);
@@ -3801,7 +3986,7 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',WERKSTOR.id].includes(h)||ADRESSEN[h]||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe'&&S.ansicht!=='werk')nachAdresse();});
 window.PO1={S,A,W,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,startWerk,vStart,vEinzel,vErkl,teilStart,teilAufgaben,ANW,STUFE,
-  exStapel,exGraph,exVerlauf,exAussagen,exPunkte,exWerte,exSymm,faVerlauf,faSchalter,faZiel,faPunkt,pgStapel,pgTippen,pgKette,pgMenge};     // für die Prüfläufe
+  exStapel,exGraph,exVerlauf,exAussagen,exPunkte,exWerte,exSymm,faVerlauf,faSchalter,faZiel,faPunkt,pgStapel,pgTippen,pgKette,pgMenge,hwGraph,hwAussagen,hwWerte};     // für die Prüfläufe
 
 
 /* =====================================================================
