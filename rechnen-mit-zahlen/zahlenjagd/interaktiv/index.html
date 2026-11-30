@@ -1428,6 +1428,16 @@ button.pz{cursor:default}
 .zjtl{margin:.2rem 0;font-family:var(--satz);font-size:1.6rem;min-height:2rem}
 .zjts{margin:0;font-size:1.3rem}
 .zjspende{font-family:var(--hand);font-size:1.8rem;color:var(--orange);margin:.3rem 0 0}
+/* Fordere mich heraus: Größer, kleiner, gleich? (die beiden Rechnungen mit dem Fragezeichen dazwischen); Alle sechs Karten (Karten und Umschalter in einer Reihe) */
+.schka .schtx p{margin:0}      /* Größer, kleiner, gleich? (schalter gibt es hier nur in dieser Herausforderung) */
+.schka .umsch button{min-width:3.2rem}
+.hvgl{font-family:var(--satz);font-size:1.45rem;white-space:nowrap}
+.hvq{display:inline-block;margin:0 .6rem;color:var(--lila);font-weight:700}
+.hsein{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .4rem}
+.hsechs{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.hk6{min-width:3.6rem;height:2.8rem;border:.13rem solid #B9C4D0;border-radius:.5rem;background:#fff;font-family:var(--satz);font-size:1.3rem;display:inline-flex;align-items:center;justify-content:center;padding:0 .4rem}
+.hsz button{min-width:2rem;font-size:1.25rem}
+.hserg{white-space:nowrap}
 /* Tafel-Runde: Zahlenstrahl zum Antippen, vier Rechnungen in Paaren */
 .tfstr{width:100%;cursor:pointer}
 /* Tafel-Runde, Karten mit Zahlenstrahl (kl tfbreit): eine Spalte, oben Frage und Rechnung, darunter der Zahlenstrahl über die ganze Breite, dann die Auflösung */
@@ -1842,10 +1852,10 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Teile, Fordere mich heraus. Training zuerst, in Teilen wie LF3.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 30.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v4';
+const VERSION='v5';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Zahlenmauer, Weg, Zahlenkarten) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
-const STUFE=4;
+const STUFE=5;
 const EINHEIT='zahlenjagd';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:zahlenjagd:lernstand)
 const TITEL='Zahlenjagd',KURZ='ZJ';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung, auf der Seite steht keine
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Addition und Subtraktion';      // Kopfzeile der Startseite, wie _einheit.json
@@ -2882,8 +2892,99 @@ const GEN={
 };
 
 /* =====================================================================
-   Fordere mich heraus „Zahlenjagd“ (Auftrag, Abschnitt 12): kommt mit Stufe 5. Bis dahin ist HERAUS in einstellung.js nicht gesetzt.
+   Fordere mich heraus (Auftrag, Abschnitt 12): vier Herausforderungen, gemeinsames Thema „erst überlegen, dann rechnen“
+   1 Größer, kleiner, gleich? · 2 Die Mitte zählt doppelt · 3 Der beste Weg · 4 Alle sechs Karten
+   Der Bereich selbst (Kachel, Zeichen, Wertung, Knöpfe) steht im Rahmen: trainingsrahmen/src/bausteine/heraus.js. Hier stehen nur die Aufgaben: HGEN nennt je
+   Kennung aus HERAUS (einstellung.js) eine Funktion, die eine Aufgabe erzeugt wie GEN. Jede kommt mit neuen Zahlen (sig), hat zwei Denkanstöße und kein „Nächster
+   Schritt“. Nicht hinein: Multiplikation und Division (nächstes Blatt).
    ===================================================================== */
+
+/* ---------- 1 Größer, kleiner, gleich? Vier Paare, je ein Umschalter „<“, „=“, „>“; zählt nur, wenn alle vier stimmen ----------
+   Muster der Paare (Auftrag): a − (−b) und a + b (gleich) · −a − b und −a + b (kleiner) · a + (−b) und a − b (gleich) · a − b und b − a · a − (−b) und a − b (größer).
+   Zahlen bis 20, auch Kommazahlen. Nach „Prüfen“ zu jeder falschen Zeile ein Satz in der Vorstellung des Zahlenstrahls. */
+const VGL_OPTS=[['lt','&lt;'],['eq','='],['gt','&gt;']],VGL_T={lt:'<',eq:'=',gt:'>'};
+const hz=v=>zahl(v),hk=v=>'('+(v<0?'−':'+')+zahl(Math.abs(v))+')';
+function vglPaar(art,komma){const p=vglPaar0(art,komma);p.lv=r3(p.W[0]);p.rv=r3(p.W[1]);return p;}
+function vglPaar0(art,komma){const z=()=>komma?zz(11,99)/10:zz(2,20);let a=z(),b=z();while(gleich(a,b))b=z();
+  const A=hz(a),B=hz(b),neg='(−'+B+')',W={mm:[a+b,a+b],start:[-a-b,-a+b],pn:[a-b,a-b],tausch:[a-b,b-a]}[art]||[a+b,a-b];
+  if(art==='mm')return {l:A+' − '+neg,r:A+' + '+B,v:'eq',h:'− '+neg+' und + '+B+' sind derselbe Schritt.',s:A+' − '+neg+' = '+A+' + '+B,W};
+  if(art==='start')return {l:'−'+A+' − '+B,r:'−'+A+' + '+B,v:'lt',h:'Gleicher Start −'+A+': − '+B+' geht nach links, + '+B+' nach rechts.',s:'−'+A+' − '+B+' < −'+A+' + '+B,W};
+  if(art==='pn')return {l:A+' + '+neg,r:A+' − '+B,v:'eq',h:'+ '+neg+' und − '+B+' sind derselbe Schritt.',s:A+' + '+neg+' = '+A+' − '+B,W};
+  if(art==='tausch'){const v=a>b?'gt':'lt';return {l:A+' − '+B,r:B+' − '+A,v,h:(a>b?A+' − '+B+' bleibt über null, '+B+' − '+A+' geht unter null.':A+' − '+B+' geht unter null, '+B+' − '+A+' bleibt über null.'),
+    s:A+' − '+B+' '+VGL_T[v]+' '+B+' − '+A,W};}
+  return {l:A+' − '+neg,r:A+' − '+B,v:'gt',h:'Gleicher Start '+A+': − '+neg+' geht nach rechts, − '+B+' nach links.',s:A+' − '+neg+' > '+A+' − '+B,W};}
+function vglAuf(){const arten=shuffle(['mm','start','pn','tausch','mmm']).slice(0,4),K=[true,false,true,false].sort(()=>Math.random()-.5),L=arten.map((a,i)=>vglPaar(a,K[i])),loes={};
+  L.forEach((p,i)=>{loes['p'+i]=p.v;});
+  return {form:'schalter',frage:'Vergleiche, ohne zu rechnen.',erkl:'klammer',sig:L.map(p=>p.l+'|'+p.r).join('/'),loes,
+    denk:'Löse zuerst die Klammern auf.',denk2:'Gleicher Start: Wer geht weiter nach rechts?',
+    kaesten:L.map((p,i)=>({text:'<span class="hvgl">'+p.l+'<span class="hvq">?</span>'+p.r+'</span>',um:[{id:'p'+i,vor:'',opts:VGL_OPTS}]})),
+    schritte:L.map(p=>zl(p.s)),
+    pruefe:w=>{const F=L.map((p,i)=>'p'+i).filter(id=>w[id]!==loes[id]);if(!F.length)return {ok:true};
+      return {ok:false,falsch:F,hinweis:F.map(id=>L[+id.slice(1)].h).join(' ')};}};}
+
+/* ---------- 2 Die Mitte zählt doppelt (Blatt 3 d): Spitze und beide Ecksteine unten gegeben; die drei übrigen Steine füllen ----------
+   Halbe, −6 bis 6, die Mitte ist nie 0. Typischer Fehler: Spitze minus beide Ecken, ohne zu halbieren („Die Mitte zählt oben doppelt.“). */
+function mitteFall(){for(let i=0;i<4000;i++){const b0=zz2(-6,6),b1=zz2(-6,6),b2=zz2(-6,6);if(b1===0||b0===0||b2===0||gleich(b0,b2))continue;
+    const W=mauerWerte(b0,b1,b2);if(W.flat().some(v=>Math.abs(v)>15)||W.flat().filter(v=>v<0).length<2)continue;if(![b0,b1,b2].some(v=>!Number.isInteger(v)))continue;return W;}
+  return mauerWerte(-3,-0.5,2.5);}
+function mitteAuf(){const W=mitteFall(),[b0,b1,b2]=W[0],t=W[2][0],ohne=r3(t-b0-b2);
+  const wie={'1-0':{op:'+',a:'0-0',b:'0-1'},'1-1':{op:'+',a:'0-1',b:'0-2'}};
+  return {form:'mauer',frage:'Fülle die Mauer. Oben und die beiden Ecken unten sind gegeben.',erkl:'mauer',werte:W,gegeben:['0-0','0-2','2-0'],reihenfolge:['0-1','1-0','1-1'],wie,sig:W[0].join(',')+'/'+t,
+    fehler:(k,v,U)=>{if(k==='0-1'){if(gleich(v,ohne))return 'Unten in der Mitte: Die Mitte zählt oben doppelt. '+zahl(ohne)+' muss noch halbiert werden.';
+        return 'Unten in der Mitte: Mit 0 in der Mitte stünde oben '+zahl(r3(b0+b2))+'. Bis '+zahl(t)+' ist der Unterschied '+zahl(ohne)+', und die Mitte zählt doppelt.';}
+      return mauerHinweis(wie,zahl)(k,v,U);},
+    denk:'Probiere es mit 0 in der Mitte. Was steht dann oben?',denk2:'Die Mitte steckt in beiden Steinen darüber.',
+    schritte:[zl('Mit 0 in der Mitte stünde oben '+zahl(b0)+' + '+kk2(b2)+' = '+zahl(r3(b0+b2))+'. Bis '+zahl(t)+' ist der Unterschied '+zahl(ohne)+'.',null,true),
+      zl('Die Mitte zählt doppelt: '+zahl(ohne)+' : 2 = '+zahl(b1)),zl('In der Mitte links: '+mRech(b0,'+',b1,zahl)+' = '+zahl(W[1][0])),zl('In der Mitte rechts: '+mRech(b1,'+',b2,zahl)+' = '+zahl(W[1][1]))]};}
+
+/* ---------- 3 Der beste Weg (Blatt 2 c und d): Feld mit 3 × 4 Zahlen (zehn Wege); den Weg mit dem größten Ergebnis antippen, im Wechsel den mit dem kleinsten ----------
+   Der beste Weg ist eindeutig und nie der, der an jedem Feld einfach die größere (kleinere) Nachbarzahl nimmt. */
+let WEGE34_=null;const wege34=()=>WEGE34_||(WEGE34_=pfadAlle(3,4));
+let besterN=0;
+function gierig(F,max){const w=[[0,0]];let z=0,s=0;while(z<2||s<3){const r=s<3?F[z][s+1]:null,u=z<2?F[z+1][s]:null;
+    if(r===null){z++;}else if(u===null){s++;}else if(max?r>=u:r<=u){s++;}else z++;w.push([z,s]);}return w;}
+function besterFall(max){for(let i=0;i<5000;i++){const F=[0,1,2].map(()=>[0,1,2,3].map(()=>pick([zz(-6,6),zz(-6,6),zz2(-6,6)])));if(F.flat().some(v=>v===0))continue;
+    const neg=F.flat().filter(v=>v<0).length;if(neg<4||neg>7)continue;
+    const S=wege34().map(w=>pfadSumme(F,w)),b=max?Math.max(...S):Math.min(...S);if(S.filter(x=>gleich(x,b)).length!==1)continue;
+    const B=wege34()[S.findIndex(x=>gleich(x,b))];if(pfadGleich(B,gierig(F,max)))continue;
+    return {F,B,b,max};}
+  return null;}
+function besterAuf(){const max=besterN++%2===0,f=besterFall(max),{F,B,b}=f,wort=max?'größten':'kleinsten';
+  return {form:'pfad',frage:'Tippe den Weg mit dem '+wort+' Ergebnis an.',erkl:'weg',feld:F,loes:B,sig:JSON.stringify(F),fall:f,
+    denk:'Welche Felder sollen auf den Weg, welche nicht?',denk2:'Manchmal lohnt ein kleines '+(max?'Minus':'Plus')+', um danach ein großes '+(max?'Plus':'Minus')+' zu erreichen.',
+    schritte:[zl((max?'Größtes':'Kleinstes')+' Ergebnis: '+wegText(F,B)+' = '+zahl(b),null,true)],
+    pruefe:w=>{const s=pfadSumme(F,w),gut=gleich(s,b);
+      return {ok:gut,hinweis:gut?null:'Dein Weg ergibt '+zahl(s)+'. Der beste ergibt '+zahl(b)+'.',
+        schritte:gut?[zl('Dein Weg: '+wegText(F,w)+' = '+zahl(s),null,true)]:[zl('Dein Weg: '+wegText(F,w)+' = '+zahl(s),null,true),zl((max?'Größtes':'Kleinstes')+' Ergebnis: '+wegText(F,B)+' = '+zahl(b),null,true)]};}};}
+
+/* ---------- 4 Alle sechs Karten (Blatt 1, Schlussfrage): sechs Karten in einer Reihe, die erste ist positiv und steht fest; vor jeder weiteren ein Umschalter
+   + oder −. Größtes Ergebnis, im Wechsel das kleinste; Zeichen und Ergebnis eintippen. Ein Ergebnis, das zu den eigenen Zeichen passt, bekommt den Haken in
+   Klammern. Typischer Fehler: alle Karten addiert. */
+let sechsN=0;
+function sechsAuf(){const max=sechsN++%2===0,K=pick(KARTEN_SAETZE),pos=K.filter(v=>v>0),erste=pick(pos),rest=shuffle(K.filter(v=>v!==erste)),R=[erste].concat(rest);
+  const soll=rest.map(v=>(max?v>0:v<0)?'p':'m'),wert=z=>kartenWert(R,z.map(x=>x==='p'?1:-1)),best=wert(soll),alleP=wert(rest.map(()=>'p'));
+  const um=i=>'<span class="umsch hsz" data-w="s'+i+'"><button type="button" data-v="p">+</button><button type="button" data-v="m">−</button></span>';
+  const ein='<span class="hsechs"><span class="hk6">'+karteHTML(R[0])+'</span>'+rest.map((v,i)=>um(i)+'<span class="hk6">'+karteHTML(v)+'</span>').join('')+'</span>'+
+    '<span class="zjrech hserg">= '+FELD('e')+'</span>';
+  const loes={e:best};rest.forEach((v,i)=>{loes['s'+i]=soll[i];});
+  return {form:'eingabe',erkl:'karten',frage:'Verbinde alle sechs Karten so, dass das '+(max?'größte':'kleinste')+' Ergebnis entsteht. Tippe das Ergebnis ein.',ein,einKl:'hsein',loes,sig:R.join(',')+(max?'+':'-'),fall:{R,max,best},
+    denk:'Was passiert, wenn man eine negative Karte abzieht?',denk2:max?'Positive Karten addieren, negative Karten abziehen.':'Positive Karten abziehen, negative Karten addieren.',
+    schritte:[zl(kartenRech(R,soll.map(x=>x==='p'?1:-1),true)+' = '+zahl(best)),zl((max?'Positive Karten addieren, negative abziehen.':'Positive Karten abziehen, negative addieren.'),null,true)],
+    pruefe:w=>{const F=rest.map((v,i)=>'s'+i).filter(id=>w[id]!==loes[id]),eigene=wert(rest.map((v,i)=>w['s'+i]||'p')),e=num(w.e),folge=[];
+      if(!gleich(e,best)){if(F.length&&gleich(e,eigene))folge.push('e');else F.push('e');}
+      if(!F.length&&!folge.length)return {ok:true};
+      let h;if(rest.every((v,i)=>w['s'+i]==='p'))h='Alle Karten addiert: '+(max?'Eine negative Karte abziehen bringt mehr.':'Eine positive Karte abziehen bringt weniger.');
+      else if(F.some(id=>id!=='e')){const i=+F.find(id=>id!=='e').slice(1),v=rest[i];h=(w['s'+i]==='p'?'+ ('+kartenText(v)+') geht nach '+(v>0?'rechts':'links'):'− ('+kartenText(v)+') geht nach '+(v>0?'links':'rechts'))+
+        ': '+(max?'Für das größte Ergebnis soll es nach rechts gehen.':'Für das kleinste Ergebnis soll es nach links gehen.');}
+      else h='Die Zeichen stimmen. Erst alle Plus, dann alle Minus: '+kartenRech(R,soll.map(x=>x==='p'?1:-1),false)+'.';
+      return {ok:false,falsch:F,folge,hinweis:h};}};}
+
+const HGEN={
+  vergleich(){return vglAuf();},
+  mitte(){return mitteAuf();},
+  bester(){return besterAuf();},
+  sechs(){return sechsAuf();}
+};
 
 /* =====================================================================
    Trainingsrahmen: Ansichten, Aufgabenrahmen, Formen (Objekt FORM, die Formen setzt das Bauskript ein), Hilfen, Wertung, Rückblick, Fenster, Finale
