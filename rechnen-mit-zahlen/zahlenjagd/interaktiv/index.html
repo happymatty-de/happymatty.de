@@ -1294,6 +1294,37 @@ svg.zieh{touch-action:none}
 .zjlauf{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 .zjgeg{display:block;font-size:1.1rem;color:var(--grau);font-family:var(--satz);min-height:1.5rem}
 .zjzehntel .sinn{text-align:center;color:var(--grau)}
+/* Brüche (Teil 3): in Erklärungen der erste Bruch blau, der zweite grün, die Erweiterungszahl und die feineren Teilstriche in Akzentlila (Auftrag, Abschnitt 13) */
+.zjb1{color:var(--blau)}
+.zjb2{color:var(--gruen)}
+.zjk{color:var(--lila);font-weight:700}
+.zjvf{font-family:var(--satz);color:var(--text)}
+.zjvf b{display:inline-block;border:2px solid var(--blau);border-radius:.35rem;padding:0 .3rem;color:var(--blau)}
+.zjhn{font-size:.85em;color:var(--grau)}
+.zjsbild{display:flex;flex-direction:column;gap:.45rem;width:100%;max-width:46rem;margin:0 auto}
+.zjsz{display:grid;grid-template-columns:5.4rem minmax(0,1fr);align-items:center;gap:.5rem}
+.zjsl{font-family:var(--satz);font-size:1.5rem;text-align:right;white-space:nowrap}
+.zjstr{display:block;width:100%;height:auto}
+.zjsf{stroke:none}
+.zjsf.leer{fill:#fff}
+.zjsf.zjf1{fill:#BFDCF0}
+.zjsf.zjf2{fill:#C9E6BF}
+.zjsf.ab{fill:#BFDCF0;opacity:.45}
+.zjsg{stroke:#4A5560;stroke-width:1.6}
+.zjsr{fill:none;stroke:#2F3842;stroke-width:2.4}
+.zjsfein{stroke:var(--lila);stroke-width:2.4;stroke-dasharray:4 3}
+.zjsfein.neu{opacity:0;animation:zbauf .3s forwards}
+.zjsvb text{font-family:var(--satz);font-size:19px;fill:#39424C}
+.zjsvb line{stroke:#39424C;stroke-width:1.6}
+.zjsvb.s1 text{fill:var(--blau)}.zjsvb.s1 line{stroke:var(--blau)}
+.zjsvb.s2 text{fill:var(--gruen)}.zjsvb.s2 line{stroke:var(--gruen)}
+.zjsvb.loes text{fill:var(--orange)}.zjsvb.loes line{stroke:var(--orange)}
+.zjstep{display:flex;align-items:center;justify-content:center;gap:.8rem;margin:.4rem 0 0;font-family:var(--satz);font-size:1.6rem}
+.zjstep .zjzk{min-width:3rem}
+.zjstreifen .sinn{text-align:center;color:var(--grau)}
+.tfstreif{width:100%}
+.tf-term>.br{display:inline-flex}      /* Brüche in der Rechnung der Tafel-Runde: Der Rahmen setzt Kinder der Rechnung auf inline-block */
+.tfz.falsch .br>span{text-decoration:line-through}      /* Fehler finden: auch ein Bruch wird durchgestrichen */
 /* Tafel-Runde: Zahlenstrahl zum Antippen, vier Rechnungen in Paaren */
 .tfstr{width:100%;cursor:pointer}
 /* Tafel-Runde, Karten mit Zahlenstrahl (kl tfbreit): eine Spalte, oben Frage und Rechnung, darunter der Zahlenstrahl über die ganze Breite, dann die Auflösung */
@@ -1316,7 +1347,10 @@ svg.zieh{touch-action:none}
 .zjzk{min-width:1.9rem;height:2.2rem;font-size:1.35rem}
 .tfpk{font-size:1.35rem}
 .tfpk .tfpu{font-size:1.2rem}
-.zpg text{font-size:32px}}
+.zpg text{font-size:32px}
+.zjsz{grid-template-columns:4rem minmax(0,1fr)}
+.zjsl{font-size:1.15rem}
+.zjsvb text{font-size:26px}}
 
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
@@ -1701,10 +1735,10 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Teile, Fordere mich heraus. Training zuerst, in Teilen wie LF3.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 30.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v2';
+const VERSION='v3';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Zahlenmauer, Weg, Zahlenkarten) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
-const STUFE=2;
+const STUFE=3;
 const EINHEIT='zahlenjagd';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:zahlenjagd:lernstand)
 const TITEL='Zahlenjagd',KURZ='ZJ';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung, auf der Seite steht keine
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Addition und Subtraktion';      // Kopfzeile der Startseite, wie _einheit.json
@@ -2450,6 +2484,144 @@ function kommaEingabe(art){if(!art){if(!kommaBeutel.length)kommaBeutel=shuffle(K
       return {ok:false,hinweis:e?e.h:'Start bei '+zahl(a)+', dann '+ab(d)+' '+richt(d)+'.',falsch:['e']};}};}
 
 /* =====================================================================
+   Teil 3 · Brüche
+   Gleiche Nenner; verschiedene Nenner mit gemeinsamem Nenner und Erweitern; Vorzeichen und das Minus vor einem negativen Bruch; ganze Zahl und Bruch (1 − 3/8);
+   das Ergebnis kürzen. Nenner bis 12, gemeinsamer Nenner höchstens 20; Ergebnisse über 1 bleiben Brüche (7/5). Ein Fall: z1/n1 op z2/n2 (z mit Vorzeichen,
+   n positiv; die ganze Zahl 1 ist 1/1). Gerechnet wird mit ganzen Zählern im gemeinsamen Nenner. In Aufgaben tragen Zahlen keine Farbe.
+   ===================================================================== */
+const bggT=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const bkgV=(a,b)=>a/bggT(a,b)*b;
+const bruch=(z,n)=>'<span class="br"><span>'+z+'</span><span>'+n+'</span></span>';
+const bf=(z,n)=>n===1?zahl(z):(z<0?'−':'')+bruch(Math.abs(z),n);          // Bruch mit Vorzeichen, wie er dasteht (ohne Kürzen)
+const bf2=(z,n)=>z<0?'('+bf(z,n)+')':bf(z,n);                               // als zweite Zahl: negativ in Klammern
+const bt=(z,n)=>n===1?zahl(z):(z<0?'−':'')+Math.abs(z)+'/'+n;             // als Text (Hinweise in der Handschrift, SVG)
+const NNAME={2:'Halbe',3:'Drittel',4:'Viertel',5:'Fünftel',6:'Sechstel',7:'Siebtel',8:'Achtel',9:'Neuntel',10:'Zehntel',11:'Elftel',12:'Zwölftel',14:'Vierzehntel',
+  15:'Fünfzehntel',16:'Sechzehntel',18:'Achtzehntel',20:'Zwanzigstel'};
+/* der Fall mit allem, was die Rechnung braucht: gemeinsamer Nenner hn, Erweiterungszahlen k1, k2, Zähler A1 und B2 (mit Vorzeichen, nach dem Auflösen der
+   Klammer), Ergebnis R/hn, gekürzt rz/rn, Wert r */
+function bfFall(z1,n1,op,z2,n2){const hn=bkgV(n1,n2),k1=hn/n1,k2=hn/n2,A1=z1*k1,B2=op*z2*k2,R=A1+B2,g=bggT(R,hn)||1;
+  return {z1,n1,op,z2,n2,hn,k1,k2,A1,B2,R,rz:R/g,rn:hn/g,r:R/hn,d:op*z2/n2,a:z1/n1};}
+const bruchTerm=f=>bf(f.z1,f.n1)+rz(f.op)+bf2(f.z2,f.n2);                   // 3/5 − (−1/2)
+const bruchKurz=f=>bf(f.z1,f.n1)+(f.op*f.z2>0?' + ':' − ')+bf(Math.abs(f.z2),f.n2);      // 3/5 + 1/2
+const bruchErw=f=>bf(f.A1,f.hn)+(f.B2>0?' + ':' − ')+bf(Math.abs(f.B2),f.hn);           // 6/10 + 5/10
+const bruchZaehler=f=>bruch(zahl(f.A1)+(f.B2>0?' + ':' − ')+Math.abs(f.B2),f.hn);        // (6 + 5)/10
+/* die Rechnung in Zeilen wie in der Musterlösung: Klammer auflösen, erweitern, gleicher Nenner, Zähler rechnen, kürzen */
+function bruchZeilen(f){const Z=[];if(f.z2<0)Z.push(bruchKurz(f));
+  if(f.k1>1||f.k2>1)Z.push(bruchErw(f));
+  Z.push(bruchZaehler(f));Z.push(bf(f.R,f.hn));if(f.rn!==f.hn)Z.push(bf(f.rz,f.rn));return Z;}
+function bruchSchritte(f){const Z=bruchZeilen(f),sz=[zl(bruchTerm(f)+' = '+Z[0])].concat(Z.slice(1).map(z=>zl('= '+z)));
+  const t=[];if(f.n1!==f.n2)t.push('Gemeinsamer Nenner: '+f.hn+'.');if(f.rn!==f.hn)t.push('Kürzen durch '+(f.hn/f.rn)+'.');
+  return t.length?sz.concat([zl(t.join(' '),null,true)]):sz;}
+/* Regel und Lage in der Vorstellung von Teil 1 und 2, mit Brüchen als Text */
+const bregel=(op,z,n)=>(op>0?'+ ':'− ')+'('+bt(z,n)+') heißt: '+bt(Math.abs(z),n)+' '+richt(op*z)+'.';
+function bvzSatz(f){const s='Von '+bt(f.z1,f.n1)+' aus '+bt(Math.abs(f.z2),f.n2)+' '+richt(f.d);
+  return s+(f.a>0&&f.r<0?': Das geht unter null.':f.a<0&&f.r>0?': Das geht über null.':'.');}
+/* Ein Fall. o.art: 'gleich' gleiche Nenner · 'teilt' ein Nenner teilt den anderen · 'beide' beide erweitern · 'minusneg' minus ein negativer Bruch ·
+   'negplus' negativer Bruch plus Bruch · 'plusneg' plus ein negativer Bruch · 'minus' Bruch minus Bruch · 'eins' 1 minus Bruch; ohne: positiv, verschiedene Nenner.
+   o.kuerz: Ergebnis kürzbar (true) oder nicht (false); o.pos: Ergebnis positiv. Die Brüche sind echt und gekürzt, das Ergebnis ist nie 0 und nie ganz. */
+const BNENNER=[2,3,4,5,6,8,10,12];
+function bruchFall(o){o=o||{};const art=o.art;
+  for(let i=0;i<8000;i++){
+    let n1=pick(BNENNER),n2=pick(BNENNER),z1,z2,op=pick([1,-1]),s1=1,s2=1;
+    if(art==='gleich')n2=n1;
+    if(art==='eins'){n1=1;z1=1;op=-1;}
+    else z1=zz(1,n1-1);
+    z2=zz(1,n2-1);
+    if(art==='minusneg'){op=-1;s2=-1;s1=pick([1,1,-1]);}else if(art==='negplus'){op=1;s1=-1;}else if(art==='plusneg'){op=1;s2=-1;}else if(art==='minus'){op=-1;}
+    else if(art==='gleich'||art==='teilt'||art==='beide'||!art){if(!o.minus)op=1;}
+    z1*=s1;z2*=s2;
+    if(n1>1&&bggT(z1,n1)!==1||bggT(z2,n2)!==1)continue;
+    const hn=bkgV(n1,n2);if(hn>20)continue;
+    if(art==='gleich'&&n1!==n2)continue;
+    if(art!=='gleich'&&art!=='eins'&&n1===n2)continue;
+    if(art==='teilt'&&!(n1%n2===0||n2%n1===0))continue;
+    if(art==='beide'&&(n1%n2===0||n2%n1===0))continue;
+    const f=bfFall(z1,n1,op,z2,n2);
+    if(f.R===0||f.rn===1||Math.abs(f.r)>2)continue;
+    if(o.pos&&f.r<0)continue;
+    if(o.kuerz!==undefined&&o.kuerz!==(f.rn!==f.hn))continue;
+    if(art==='eins'&&(n2<4||2*Math.abs(z2)===n2+1))continue;      // 1 − 3/8: der Fehler „2/8“ ergäbe sonst die richtige Zahl
+    if(o.kein&&o.kein(f))continue;
+    return f;}
+  return bfFall(3,5,-1,-1,2);}
+/* typische Fehler (Auftrag, Abschnitt 6): jeder mit eigener Zahl, nie der richtigen */
+function bruchFehler(f){const {z1,n1,op,z2,n2,hn,r}=f,L=[];
+  const add=(v,h,art)=>{if(v===null||!Number.isFinite(v))return;if(!gleich(v,r)&&!L.some(x=>gleich(x.v,v)))L.push({v,h,art});};
+  if(op<0&&z2<0)add(z1/n1+z2/n2,bregel(op,z2,n2),'mm');                       // 3/5 − (−1/2) = 1/10
+  if(op>0&&z2<0)add(z1/n1-z2/n2,bregel(op,z2,n2),'plusneg');                  // 1/2 + (−3/4) = 5/4
+  if(n1>1&&n1!==n2)add((z1+op*z2)/(n1+n2),'Erst gleicher Nenner: Nur gleich große Teile lassen sich zusammenzählen.','getrennt');      // 2/3 + 4/5 = 6/8
+  if(n1===n2)add((z1+op*z2)/(2*n1),'Der Nenner bleibt: Es sind '+NNAME[n1]+'.','nenner2');           // 1/8 + 3/8 = 4/16
+  if(n1>1&&n1!==n2)add((z1+op*z2)/hn,'Beim Erweitern Zähler und Nenner mit derselben Zahl malnehmen.','nurnenner');      // 1/2 + 1/4 = 1/4 + 1/4
+  if(n1===1)add((Math.abs(z2)-1)/n2,'1 sind '+n2+' '+NNAME[n2]+'.','eins');                          // 1 − 3/8 = 2/8
+  if(r!==0)add(-r,bvzSatz(f),'vz');
+  return L;}
+DENK.bruch='Erst gleicher Nenner, dann die Zähler rechnen.';
+DENK.erw='Zähler und Nenner mit derselben Zahl malnehmen.';
+DENK.hn='Vielfache des größeren Nenners: Welches passt auch zum kleineren?';
+DENK.gleich='Bei gleichem Nenner werden nur die Zähler gerechnet.';
+/* Level 1, Wahl: Welcher gemeinsame Nenner ist der kleinste? */
+function bruchHnWahl(){const f=bruchFall({art:pick(['teilt','beide','beide'])}),{n1,n2,hn}=f,B=Math.max(n1,n2),k=Math.min(n1,n2),o=(v,ok,hinweis)=>({html:String(v),ok,hinweis,v});
+  const viel=[];for(let m=B;m<=hn;m+=B)viel.push(m);
+  const O=[o(hn,true)],dazu=(v,h)=>{if(v!==hn&&v>1&&!O.some(x=>x.v===v))O.push(o(v,false,h));};
+  dazu(n1*n2,n1+' · '+n2+' = '+(n1*n2)+' passt auch, ist aber nicht der kleinste. Vielfache von '+B+': '+viel.join(', ')+'.');
+  dazu(n1+n2,n1+' + '+n2+' = '+(n1+n2)+' ist kein Vielfaches von '+(((n1+n2)%n1)?n1:n2)+'.');
+  if(hn!==B)dazu(B,B+' ist kein Vielfaches von '+k+'.');
+  dazu(hn+B,'Das passt, ist aber nicht der kleinste. Vielfache von '+B+': '+viel.join(', ')+'.');
+  return {form:'wahl',frage:'Welcher gemeinsame Nenner ist der kleinste?',term:bf(f.z1,n1)+' + '+bf(f.z2,n2),opts:shuffle(O.slice(0,3)),erkl:'nenner',denk:DENK.hn,fall:f,
+    schritte:[zl('Vielfache von '+B+': '+viel.join(', ')+'. '+hn+' ist auch ein Vielfaches von '+k+'.',null,true)]};}
+/* Level 1, Kärtchen legen: erweitern, 1/2 = ☐/4 */
+function bruchErweitern(){let z,n,k;do{n=pick([2,3,4,5,6]);z=zz(1,n-1);k=pick([2,3,4]);}while(bggT(z,n)!==1||n*k>20||z*k===z+k);
+  const ch=[z*k,z,z+k,k].filter((v,i,A)=>A.indexOf(v)===i),T=shuffle(ch.map(v=>({html:String(v),v})));
+  const H={[z]:'Beim Erweitern Zähler und Nenner mit derselben Zahl malnehmen: '+z+' · '+k+' = '+(z*k)+'.',[z+k]:'Malnehmen, nicht addieren: '+z+' · '+k+' = '+(z*k)+'.',
+    [k]:'Der Zähler '+z+' wird mit '+k+' malgenommen: '+z+' · '+k+' = '+(z*k)+'.'};
+  return {form:'bauen',frage:'Erweitere. Welcher Zähler passt?',vorlage:bruch(z,n)+' = '+bruch('<span class="ps" data-s="0"></span>',n*k),teile:T,loes:[[T.findIndex(x=>x.v===z*k)]],
+    fehler:(i,j)=>H[T[j].v]||null,erkl:'nenner',denk:DENK.erw,rtitel:'Lösung',
+    schritte:[zl(bruch(z,n)+' = '+bruch(z+' · '+k,n+' · '+k)+' = '+bruch(z*k,n*k)),zl('Zähler und Nenner mal '+k+'.',null,true)],fall:{z,n,k}};}
+/* Level 1, Wahl bei gleichem Nenner: 1/8 + 3/8, zur Auswahl auch 4/16 */
+function bruchGleichWahl(){const f=bruchFall({art:'gleich',minus:true,pos:true,kein:x=>x.n1<4}),{z1,n1,op,z2}=f,o=(html,ok,hinweis)=>({html,ok,hinweis});
+  const S=z1+op*z2,O=[o(bruch(S,n1),true),o(bruch(S,2*n1),false,'Der Nenner bleibt: Es sind '+NNAME[n1]+'.')];
+  if(op>0&&z2!==z1&&Math.abs(z2-z1)!==S)O.push(o(bruch(Math.abs(z2-z1),n1),false,'Plus: Die '+NNAME[n1]+' kommen dazu.'));
+  if(op<0&&z1+z2!==S)O.push(o(bruch(z1+z2,n1),false,'Minus: Es werden weniger '+NNAME[n1]+'.'));
+  return {form:'wahl',frage:'Wie viel ist das?',term:bruchTerm(f),opts:shuffle(O),erkl:'nenner',denk:DENK.gleich,fall:f,
+    schritte:[zl(bruchTerm(f)+' = '+bruch(z1+(op>0?' + ':' − ')+z2,n1)+' = '+bruch(S,n1)+(f.rn!==f.hn?' = '+bruch(f.rz,f.rn):'')),zl('Der Nenner bleibt: Es sind '+NNAME[n1]+'.',null,true)]};}
+/* Level 2, Einsetzen: 3/4 − 1/2 = ☐/4 − ☐/4, die Zähler aus Kärtchen; dabei liegt der nicht erweiterte Zähler */
+function bruchEinsetzen(){const f=bruchFall({art:pick(['teilt','beide']),minus:true,pos:true}),{z1,n1,op,z2,n2,hn,k1,k2,A1}=f,A2=z2*k2;
+  const P=s=>bruch('<span class="ps" data-s="'+s+'"></span>',hn);
+  const vals=[A1,A2,k1>1?z1:z2,k1>1&&k2>1?z2:null,k1>1?z1+k1:z2+k2,z1*k2,A1+A2].filter(v=>v!==null&&v>0);      // dazu: addiert statt malgenommen, mit der falschen Zahl erweitert
+  const uniq=vals.filter((v,i)=>vals.indexOf(v)===i).slice(0,4),T=shuffle(uniq.map(v=>({html:String(v),v})));
+  const iA=T.findIndex(x=>x.v===A1),iB=T.findIndex(x=>x.v===A2);
+  const hin=(i,j)=>{const v=T[j].v,[z,k,A]=i===0?[z1,k1,A1]:[z2,k2,A2];if(v===z&&k>1)return 'Beim Erweitern Zähler und Nenner mit derselben Zahl malnehmen: '+z+' · '+k+' = '+A+'.';
+    if(k===1)return bt(z,i===0?n1:n2)+' hat schon den Nenner '+hn+': Der Zähler bleibt '+z+'.';if(v===z+k)return 'Malnehmen, nicht addieren: '+z+' · '+k+' = '+A+'.';
+    return 'Erweitern mit '+k+': '+z+' · '+k+' = '+A+'.';};
+  return {form:'bauen',frage:'Erweitere auf den gemeinsamen Nenner. Welche Zähler passen?',vorlage:bruchTerm(f)+' = '+P(0)+rz(op)+P(1),teile:T,loes:[[iA,iB]],fehler:hin,
+    erkl:'nenner',denk:DENK.erw,rtitel:'Lösung',fall:f,schritte:bruchSchritte(f)};}
+/* Level 2, Rechnung bauen mit Vorzeichen: Klammer auflösen, gemeinsamer Nenner, erweitern, Zähler rechnen, kürzen */
+const BRUCH_KETTE=['negplus','minusneg','minus','plusneg'];let bruchKBeutel=[];
+function bruchKette(art){if(!art){if(!bruchKBeutel.length)bruchKBeutel=shuffle(BRUCH_KETTE);art=bruchKBeutel.shift();}
+  const f=bruchFall({art,kein:x=>x.n1===x.n2||x.n1===1}),{z1,n1,op,z2,n2,hn,k1,k2,A1,B2,R}=f,o=(html,ok,hinweis)=>({html,ok,hinweis}),K=[],uniq=L=>L.filter((x,i)=>L.findIndex(y=>y.html===x.html)===i);
+  if(z2<0)K.push({frage:'Löse die Klammer auf.',neu:{h:'= '+bruchKurz(f)},opts:shuffle([o(bruchKurz(f),true),o(bf(z1,n1)+(op*z2>0?' − ':' + ')+bf(Math.abs(z2),n2),false,bregel(op,z2,n2))])});
+  const Bn=Math.max(n1,n2),viel=[];for(let m=Bn;m<=hn;m+=Bn)viel.push(m);
+  K.push({frage:'Welcher gemeinsame Nenner?',neu:{h:'<span class="zjhn">gemeinsamer Nenner '+hn+'</span>'},opts:shuffle(uniq([o(String(hn),true),
+    o(String(n1+n2),false,n1+' + '+n2+' ist kein gemeinsamer Nenner. Vielfache von '+Bn+': '+viel.join(', ')+'.'),...(n1*n2!==hn?[o(String(n1*n2),false,(n1*n2)+' passt auch, ist aber nicht der kleinste.')]:[])]))});
+  const nur=bf(z1,hn)+(B2>0?' + ':' − ')+bf(Math.abs(z2),hn);
+  K.push({frage:'Erweitere.',neu:{h:'= '+bruchErw(f)},opts:shuffle(uniq([o(bruchErw(f),true),o(nur,false,'Beim Erweitern Zähler und Nenner mit derselben Zahl malnehmen.')]))});
+  const S=[o(bf(R,hn),true),o(bf(-R,hn),false,'Von '+zahl(A1)+' aus '+Math.abs(B2)+' '+richt(B2)+(Math.sign(A1)!==Math.sign(R)?(R<0?': Das geht unter null.':': Das geht über null.'):'.')),
+    o(bf(A1+B2,2*hn),false,'Der Nenner bleibt: Es sind '+NNAME[hn]+'.')];
+  K.push({frage:'Rechne die Zähler.',neu:{h:'= '+bf(R,hn)},opts:shuffle(uniq(S))});
+  if(f.rn!==hn){const g=hn/f.rn;K.push({frage:'Kürze.',neu:{h:'= '+bf(f.rz,f.rn)},opts:shuffle(uniq([o(bf(f.rz,f.rn),true),o(bf(f.rz,hn),false,'Zähler und Nenner durch dieselbe Zahl teilen: durch '+g+'.')]))});}
+  return {form:'kette',frage:'Rechne Schritt für Schritt.',start:{h:bruchTerm(f)},kette:K,schritte:K.map(()=>({h:''})),erkl:'minusbruch',denk:DENK.bruch,fall:f,art};}
+/* Level 3, Bruch eintippen (Bruchtaste): gleichwertige Brüche zählen; ein ungekürztes richtiges Ergebnis bekommt den Hinweis, wie es gekürzt heißt */
+const BRUCH_ARTEN=['teilt','beide','minusneg','negplus','eins'];let bruchBeutel=[];
+function bruchEingabe(art){if(!art){if(!bruchBeutel.length)bruchBeutel=shuffle(BRUCH_ARTEN);art=bruchBeutel.shift();}
+  const f=bruchFall({art,kuerz:art==='teilt'?pick([true,false]):undefined,minus:true}),F=bruchFehler(f),{r}=f;
+  const auf={form:'eingabe',frage:'Berechne. Kürze, wenn es geht.',ein:'<span class="zjrech">'+bruchTerm(f)+' = '+FELD('e')+'</span>',bruch:true,notiz:'Den Bruchstrich gibt es als Taste.',
+    erkl:f.z1<0||f.z2<0?'minusbruch':'nenner',denk:DENK.bruch,schritte:bruchSchritte(f),fall:f,fehler:F,art};
+  auf.pruefe=w=>{const s=String(w.e||''),v=num(s);auf.nachher='';
+    if(gleich(v,r)){const m=s.replace(/−/g,'-').match(/^-?(\d+)\/(\d+)$/);if(m&&bggT(+m[1],+m[2])>1)auf.nachher='Gekürzt: '+bt(f.rz,f.rn)+'.';return {ok:true};}
+    const e=F.find(x=>gleich(x.v,v));return {ok:false,hinweis:e?e.h:'Erst gleicher Nenner, dann die Zähler rechnen.',falsch:['e']};};
+  return auf;}
+
+/* =====================================================================
    Aufgabentypen und ihre Level (GEN): Level 1 wechselt zwischen zwei Formen
    ===================================================================== */
 const GEN={
@@ -2462,7 +2634,12 @@ const GEN={
   komma:{_n:0,
     q(){return this._n++%2===0?kommaStapel():kommaStrahl();},
     b(){return kommaKette();},
-    w(){return kommaEingabe();}}
+    w(){return kommaEingabe();}},
+  /* ---- Teil 3: Brüche ---- */
+  bruch:{_n:0,_m:0,
+    q(){return [bruchHnWahl,bruchErweitern,bruchGleichWahl][this._n++%3]();},
+    b(){return this._m++%2===0?bruchEinsetzen():bruchKette();},
+    w(){return bruchEingabe();}}
 };
 
 /* =====================================================================
@@ -2512,6 +2689,7 @@ function erklKachelnHTML(){
   return '<div class="ekacheln">'+
     ekaHTML('plusminus','Plus und Minus am Zahlenstrahl','Watch')+ekaHTML('klammer','Minus vor der Klammer','Watch')+ekaHTML('zeichen','Zeichen umschalten','Try')+
     (STUFE>=2?ekaHTML('ueber','Über die Null','Watch')+ekaHTML('zehntel','Zahlenstrahl in Zehnteln','Try'):'')+
+    (STUFE>=3?ekaHTML('nenner','Gleicher Nenner','Watch')+ekaHTML('minusbruch','Brüche mit Minus','Watch')+ekaHTML('streifen','Bruchstreifen','Try'):'')+
     ekaHTML('tafel','Tafel-Runde','Talk','mit der ganzen Klasse')+
     '</div>';}
 function vErkl(){
@@ -3338,7 +3516,7 @@ function tryEbene(titel,baue,kl,o){o=o||{};
 /* der Auftrag oben: Text, Zustand und „Neuer Auftrag“ */
 function auftragHTML(){return '<div class="erkauf"><p class="eaf"><b>Auftrag:</b> <span class="eat"></span></p><p class="ear" hidden></p><button class="hk eaneu" type="button" hidden>Neuer Auftrag</button></div>';}
 function auftragLauf(wirt,LISTE,pruefe,erfuellt){let k=0,fertig=false;const t=$('.eat',wirt),r=$('.ear',wirt),b=$('.eaneu',wirt);
-  const zeig=()=>{t.innerHTML=LISTE[k].text;r.hidden=!fertig;b.hidden=!fertig;if(fertig)r.innerHTML='<span class="z">✓</span> '+(LISTE[k].gut||'Geschafft!');wirt.classList.toggle('erfuellt',fertig);};
+  const zeig=()=>{t.innerHTML=LISTE[k].text;r.hidden=!fertig;b.hidden=!fertig;if(fertig){const g=LISTE[k].gut;r.innerHTML='<span class="z">✓</span> '+((typeof g==='function'?g():g)||'Geschafft!');}wirt.classList.toggle('erfuellt',fertig);};
   b.addEventListener('click',()=>{k=(k+1)%LISTE.length;fertig=false;zeig();if(LISTE[k].start)LISTE[k].start();});
   const C={pruefe(){if(!fertig&&pruefe(LISTE[k])){fertig=true;Sound.richtig();zeig();if(erfuellt)erfuellt(LISTE[k]);}},get k(){return k;},get fertig(){return fertig;},neu(){b.click();}};
   zeig();return C;}
@@ -3456,10 +3634,107 @@ function baueZehntel(wirt){const B={von:-2.5,bis:2.5,teil:0.1,lab:0.5};
   const C={setze(v){x=v;zeig();},auftrag:A_,get x(){return x;}};zeig();return C;}
 function zeigeZehntel(o){return tryEbene('Zahlenstrahl in Zehnteln',baueZehntel,'zjzehntel',o);}
 
+/* ---------- Bruchstreifen (Teil 3) ----------
+   Wie im Artefakt der Lehrkraft „Brüche addieren und subtrahieren“ (02.11.2026), im Rahmen neu gebaut: ein Streifen je Bruch, der erste blau, der zweite grün;
+   beim Erweitern feinere Teilstriche in Akzentlila (nicht Rot: Rot heißt im Training „falsch“); der Ergebnisstreifen zeigt die Teile beider Brüche
+   (beim Subtrahieren verschwinden die abgezogenen). In Erklärungen ist der erste Bruch blau, der zweite grün, die Erweiterungszahl lila. */
+const cb=(z,n,c)=>'<span class="'+c+'">'+bf(z,n)+'</span>';
+const cerw=(z,n,k,c)=>k>1?'<span class="'+c+'">'+(z<0?'−':'')+bruch(Math.abs(z)+'<span class="zjk">·'+k+'</span>',n+'<span class="zjk">·'+k+'</span>')+'</span>':cb(z,n,c);
+function streifenSVG(z,n,fein,kl,o){o=o||{};const W=640,H=44,L=2;let s='';const b=(W-2*L)/n,az=Math.abs(z);
+  for(let i=0;i<n;i++)s+='<rect class="zjsf '+(i<az?kl:'leer')+'" x="'+(L+i*b).toFixed(1)+'" y="2" width="'+b.toFixed(1)+'" height="'+H+'"/>';
+  if(fein&&fein>n)for(let j=1;j<fein;j++){const x=L+j*(W-2*L)/fein;if(Math.abs(j*n/fein-Math.round(j*n/fein))<1e-9)continue;
+    s+='<line class="zjsfein'+(o.neu?' neu':'')+'" x1="'+x.toFixed(1)+'" y1="4" x2="'+x.toFixed(1)+'" y2="'+(H)+'" style="animation-delay:'+(j*0.04).toFixed(2)+'s"/>';}
+  for(let i=1;i<n;i++){const x=L+i*b;s+='<line class="zjsg" x1="'+x.toFixed(1)+'" y1="2" x2="'+x.toFixed(1)+'" y2="'+(H+2)+'"/>';}
+  s+='<rect class="zjsr" x="'+L+'" y="2" width="'+(W-2*L)+'" height="'+H+'"/>';
+  return '<svg class="zjstr" viewBox="0 0 '+W+' '+(H+4)+'">'+s+'</svg>';}
+/* Ergebnisstreifen: A Teile des ersten (blau), dann B des zweiten (grün); B negativ: die letzten |B| Teile des ersten fallen weg (schraffiert, dann leer) */
+function ergStreifenSVG(A,B,hn,weg){const W=640,H=44,L=2,b=(W-2*L)/hn;let s='';
+  for(let i=0;i<hn;i++){let kl='leer';if(i<A)kl=B<0&&i>=A+B?(weg?'leer':'zjf1 ab'):'zjf1';else if(B>0&&i<A+B)kl='zjf2';
+    s+='<rect class="zjsf '+kl+'" x="'+(L+i*b).toFixed(1)+'" y="2" width="'+b.toFixed(1)+'" height="'+H+'"/>';}
+  for(let i=1;i<hn;i++){const x=L+i*b;s+='<line class="zjsg" x1="'+x.toFixed(1)+'" y1="2" x2="'+x.toFixed(1)+'" y2="'+(H+2)+'"/>';}
+  return '<svg class="zjstr" viewBox="0 0 '+W+' '+(H+4)+'">'+s+'<rect class="zjsr" x="'+L+'" y="2" width="'+(W-2*L)+'" height="'+H+'"/></svg>';}
+const sZeile=(lab,svg)=>'<div class="zjsz"><span class="zjsl">'+lab+'</span>'+svg+'</div>';
+/* zwei Brüche als Streifen; st: 0 nur die Brüche, 1 feinere Teilstriche (Erweitern), 2 die erweiterten Brüche, 3 dazu der Ergebnisstreifen */
+function streifenBild(z1,n1,op,z2,n2,st,neu){const hn=bkgV(n1,n2),k1=hn/n1,k2=hn/n2,A=z1*k1,B=op*z2*k2,R=A+B;
+  const l1=st>=2?cb(A,hn,'zjb1'):cb(z1,n1,'zjb1'),l2=(op>0?'+ ':'− ')+(st>=2?cb(z2*k2,hn,'zjb2'):cb(z2,n2,'zjb2'));
+  return '<div class="zjsbild">'+sZeile(l1,streifenSVG(z1,n1,st>=1?hn:0,'zjf1',{neu:neu&&st===1}))+sZeile(l2,streifenSVG(z2,n2,st>=1?hn:0,'zjf2',{neu:neu&&st===1}))+
+    (st>=3?sZeile('= '+bf(R,hn),ergStreifenSVG(A,B,hn,false)):'')+'</div>';}
+
+/* ---------- Erklärung 4: Gleicher Nenner (Teil 3) ----------
+   Aus dem Artefakt der Lehrkraft, im Rahmen neu gebaut (Auftrag, Abschnitt 9): erst 1/2 + 1/4 (ein Bruch wird erweitert), dann 1/4 + 1/6 (beide, gemeinsamer
+   Nenner 12). Zwei Stopps: In wie viele Teile müssen beide Streifen geteilt sein? */
+function schNenner(){const t1=cb(1,2,'zjb1')+' + '+cb(1,4,'zjb2'),t2=cb(1,4,'zjb1')+' + '+cb(1,6,'zjb2');
+  const vf=(B,L,k)=>'<span class="zjvf">Vielfache von '+B+': '+L.map(v=>v===k?'<b>'+v+'</b>':v).join(', ')+'</span>';
+  return [
+    {neu:1,feld:[t1],titel:'Verschieden große Teile',text:'Halbe und Viertel sind verschieden groß. So lassen sie sich nicht zusammenzählen.',htmlBild:true,bild:()=>streifenBild(1,2,1,1,4,0)},
+    {feld:[t1],titel:'Ein gemeinsamer Nenner',text:'Gesucht ist eine Zahl, die in beiden Nennern aufgeht: ein Vielfaches von 4, das auch ein Vielfaches von 2 ist.',htmlBild:true,bild:()=>streifenBild(1,2,1,1,4,0),
+      zeilen:[zl(vf(4,[4,8,12],4))],
+      stopp:{frage:'In wie viele Teile müssen beide Streifen geteilt sein?',opts:[{html:'4',ok:true},{html:'6',hinweis:'2 + 4 = 6 hilft nicht: Viertel lassen sich nicht in Sechstel teilen.'},
+        {html:'2',hinweis:'Ein Viertel ist kleiner als eine Hälfte: Halbe reichen nicht.'}]}},
+    {feld:[t1],titel:'Erweitern',text:'Jede Hälfte in 2 Teile: Zähler und Nenner mal 2.',htmlBild:true,bild:()=>streifenBild(1,2,1,1,4,1,true),
+      zeilen:[zl(t1+' = '+cerw(1,2,2,'zjb1')+' + '+cb(1,4,'zjb2'))]},
+    {feld:[t1],titel:'Gleicher Nenner',text:'Jetzt sind es überall Viertel.',htmlBild:true,bild:()=>streifenBild(1,2,1,1,4,2),
+      zeilen:[zl(t1+' = '+cerw(1,2,2,'zjb1')+' + '+cb(1,4,'zjb2')),zl('= '+cb(2,4,'zjb1')+' + '+cb(1,4,'zjb2'))]},
+    {feld:[t1],titel:'Die Zähler zusammenzählen',text:'2 Viertel und 1 Viertel sind 3 Viertel. Der Nenner bleibt.',htmlBild:true,bild:()=>streifenBild(1,2,1,1,4,3),
+      zeilen:[zl('= '+cb(2,4,'zjb1')+' + '+cb(1,4,'zjb2')),zl('= '+bruch('<span class="zjb1">2</span> + <span class="zjb2">1</span>',4)+' = '+bruch(3,4))]},
+    {neu:1,feld:[t2],titel:'Beide erweitern',text:'Bei 1/4 + 1/6 ist 6 kein Vielfaches von 4. Weiter in der Reihe: 12 ist auch ein Vielfaches von 4.',htmlBild:true,bild:()=>streifenBild(1,4,1,1,6,0),
+      zeilen:[zl(vf(6,[6,12],12))],
+      stopp:{frage:'In wie viele Teile müssen beide Streifen geteilt sein?',opts:[{html:'12',ok:true},{html:'10',hinweis:'4 + 6 = 10 passt nicht: 10 ist kein Vielfaches von 4.'},
+        {html:'24',hinweis:'24 passt auch, aber 12 reicht schon: Je kleiner der Nenner, desto leichter die Rechnung.'}]}},
+    {feld:[t2],titel:'Erweitern',text:'Viertel in 3 Teile, Sechstel in 2 Teile: Beide werden zu Zwölfteln.',htmlBild:true,bild:()=>streifenBild(1,4,1,1,6,1,true),
+      zeilen:[zl(t2+' = '+cerw(1,4,3,'zjb1')+' + '+cerw(1,6,2,'zjb2')),zl('= '+cb(3,12,'zjb1')+' + '+cb(2,12,'zjb2'))]},
+    {feld:[t2],titel:'Das Ergebnis',text:'3 Zwölftel und 2 Zwölftel sind 5 Zwölftel.',htmlBild:true,bild:()=>streifenBild(1,4,1,1,6,3),
+      zeilen:[zl('= '+cb(3,12,'zjb1')+' + '+cb(2,12,'zjb2')),zl('= '+bruch(5,12))]}];}
+function zeigeNenner(o){return watch('Gleicher Nenner',schNenner(),'zjs zjnn',o);}
+
+/* ---------- Erklärung 5: Brüche mit Minus (Teil 3) ----------
+   −1/4 + 5/6 und 3/5 − (−1/2) mit den Regeln aus Teil 1, am Ende ein Ergebnis kürzen (Auftrag, Abschnitt 9). Ein Stopp. Der Zahlenstrahl in Zwölfteln
+   trägt die Brüche als kleine Bruchzahlen im Bild (svgBruch). */
+function svgBruch(x,y,z,n,kl){const w=Math.max(String(Math.abs(z)).length,String(n).length)*7+5;
+  return '<g class="zjsvb '+(kl||'')+'">'+(z<0?'<text x="'+(x-w-9)+'" y="'+(y+7)+'" text-anchor="middle">−</text>':'')+'<text x="'+x+'" y="'+(y-5)+'" text-anchor="middle">'+Math.abs(z)+'</text>'+
+    '<line x1="'+(x-w)+'" y1="'+y+'" x2="'+(x+w)+'" y2="'+y+'"/><text x="'+x+'" y="'+(y+19)+'" text-anchor="middle">'+n+'</text></g>';}
+function schMinusBruch(){const B={von:-1,bis:1,teil:1/12},t1=cb(-1,4,'zjb1')+' + '+cb(5,6,'zjb2'),t2=cb(3,5,'zjb1')+' − ('+cb(-1,2,'zjb2')+')',t3=cb(1,6,'zjb1')+' − ('+cb(-1,2,'zjb2')+')';
+  const s1=(n)=>strahlSVG({breite:800,hoehe:210,y0:150,...B,start:-0.25,boegen:n>=1?[{von:-0.25,nach:7/12,text:'',neu:n===1}]:[],
+    extra:K=>svgBruch(K.x(-0.25),K.y0-40,-1,4,'s1')+(n>=1?svgBruch(K.x(1/6),K.y0-118,5,6,'s2'):'')+(n>=3?svgBruch(K.x(7/12),K.y0-40,7,12,'loes')+'<circle class="zsp ziel" cx="'+K.x(7/12)+'" cy="'+K.y0+'" r="9"/>':'')}).svg;
+  const s2=(n)=>strahlSVG({breite:800,hoehe:190,y0:130,von:0,bis:1.5,teil:0.1,start:0.6,boegen:n>=1?[{von:0.6,nach:1.1,text:'',neu:n===1}]:[],
+    extra:K=>svgBruch(K.x(0.6),K.y0-40,3,5,'s1')+(n>=1?svgBruch(K.x(0.85),K.y0-98,1,2,'s2'):'')+(n>=2?svgBruch(K.x(1.1),K.y0-40,11,10,'loes')+'<circle class="zsp ziel" cx="'+K.x(1.1)+'" cy="'+K.y0+'" r="9"/>':'')}).svg;
+  return [
+    {neu:1,feld:[t1],titel:'Die Regeln aus Teil 1',text:'Auch bei Brüchen ist die erste Zahl der Start. Die zweite zeigt die Richtung.',bild:()=>s1(0)},
+    {feld:[t1],titel:'Plus 5/6: nach rechts',text:'5/6 ist positiv. Plus heißt: in diese Richtung, also nach rechts. Das geht über null.',bild:()=>s1(1)},
+    {feld:[t1],titel:'Gemeinsamer Nenner 12',text:'Vielfache von 6: 6, 12. 12 ist auch ein Vielfaches von 4.',bild:()=>s1(2),
+      zeilen:[zl(t1+' = '+cerw(-1,4,3,'zjb1')+' + '+cerw(5,6,2,'zjb2')),zl('= '+cb(-3,12,'zjb1')+' + '+cb(10,12,'zjb2'))]},
+    {feld:[t1],titel:'Die Zähler rechnen',text:'Von −3 aus 10 nach rechts: Man landet bei 7.',bild:()=>s1(3),
+      zeilen:[zl('= '+cb(-3,12,'zjb1')+' + '+cb(10,12,'zjb2')),zl('= '+bruch('<span class="zjb1">−3</span> + <span class="zjb2">10</span>',12)+' = '+bruch(7,12))]},
+    {neu:1,feld:[t2],titel:'Minus vor dem negativen Bruch',text:'−1/2 zeigt nach links. Das Minus dreht um: nach rechts.',bild:()=>s2(0),
+      stopp:{frage:'Wie heißt die Rechnung ohne Klammer?',opts:[{html:cb(3,5,'')+' + '+cb(1,2,''),ok:true},{html:cb(3,5,'')+' − '+cb(1,2,''),hinweis:'− (−1/2) heißt: 1/2 nach rechts, also plus.'}]}},
+    {feld:[t2],titel:'Erweitern und rechnen',text:'Gemeinsamer Nenner 10. Das Ergebnis ist größer als 1 und bleibt ein Bruch.',bild:()=>s2(2),
+      zeilen:[zl(t2+' = '+cb(3,5,'zjb1')+' + '+cb(1,2,'zjb2')),zl('= '+cb(6,10,'zjb1')+' + '+cb(5,10,'zjb2')),zl('= '+bruch(11,10))]},
+    {neu:1,feld:[t3],titel:'Am Ende kürzen',text:'Gehen Zähler und Nenner durch dieselbe Zahl, wird gekürzt: 4/6, beide durch 2.',
+      zeilen:[zl(t3+' = '+cb(1,6,'zjb1')+' + '+cb(3,6,'zjb2')),zl('= '+bruch(4,6)),zl('= '+bruch('4<span class="zjk">:2</span>','6<span class="zjk">:2</span>')+' = '+bruch(2,3))]}];}
+function zeigeMinusBruch(o){return watch('Brüche mit Minus',schMinusBruch(),'zjs zjmb',o);}
+
+/* ---------- Erkunder 3: Bruchstreifen (Teil 3) ----------
+   Die Zahl der Teile wird verstellt (Auftrag, Abschnitt 9): Ein Knopf teilt beide Streifen feiner; passt die Zahl zu beiden Nennern, sind alle Teile gleich groß.
+   Auftrag: „Beide Streifen so teilen, dass alle Teile gleich groß sind.“ Mehrere Paare nacheinander. */
+function baueStreifen(wirt){const P=[[1,3,1,4],[1,2,1,3],[2,3,1,6],[1,4,1,6],[3,4,2,5]];let n=1,A_=null;
+  const LISTE=P.map(([z1,n1,z2,n2])=>({text:'Beide Streifen so teilen, dass alle Teile gleich groß sind.',p:[z1,n1,z2,n2],start(){n=1;zeig();}}));
+  wirt.innerHTML='<div class="ext erk zjzoben">'+auftragHTML()+'</div><div class="bild zjzbild zjsteil"></div><div class="ext erk"><p class="zjstep"><button type="button" class="zjzk" data-d="-1" aria-label="weniger Teile">−</button>'+
+    '<span class="zjstn"></span><button type="button" class="zjzk" data-d="1" aria-label="mehr Teile">+</button></p><p class="sinn">Mit − und + die Zahl der Teile ändern.</p></div>';
+  const zeig=()=>{const L=A_?LISTE[A_.k]:LISTE[0],[z1,n1,z2,n2]=L.p,ok1=n%n1===0,ok2=n%n2===0,ok=ok1&&ok2;
+    const lab=(z,nn,okx,c)=>cb(z,nn,c)+(n>1&&okx&&n!==nn?' = '+cb(z*n/nn,n,c):'');
+    $('.zjsteil',wirt).innerHTML='<div class="zjsbild">'+sZeile(lab(z1,n1,ok1,'zjb1'),streifenSVG(z1,n1,n,'zjf1'))+sZeile(lab(z2,n2,ok2,'zjb2'),streifenSVG(z2,n2,n,'zjf2'))+'</div>';
+    $('.zjstn',wirt).innerHTML='<span class="zjze'+(ok?' ok':'')+'">'+n+'</span> '+(n===1?'Teil':'Teile');
+    if(A_)A_.pruefe();};
+  $$('.zjstep .zjzk',wirt).forEach(b=>b.addEventListener('click',()=>{if(A_&&A_.fertig)return;n=Math.max(1,Math.min(24,n+(+b.dataset.d)));zeig();}));
+  A_=auftragLauf(wirt,LISTE,a=>n%a.p[1]===0&&n%a.p[3]===0);
+  LISTE.forEach(a=>{const [z1,n1,z2,n2]=a.p,h=bkgV(n1,n2);a.gut=()=>'Geschafft: '+n+' Teile. '+bt(z1,n1)+' = '+bt(z1*n/n1,n)+', '+bt(z2,n2)+' = '+bt(z2*n/n2,n)+'.'+(n>h?' Es geht auch mit '+h+' Teilen.':'');});
+  const C={setze(v){n=v;zeig();},auftrag:A_,get n(){return n;}};zeig();return C;}
+function zeigeStreifen(o){return tryEbene('Bruchstreifen',baueStreifen,'zjstreifen',o);}
+
 /* Welche Erklärung zu welcher Kennung (erklFuer in g_bedienung.js) */
-const ERKL={plusminus:zeigePlusMinus,klammer:zeigeKlammer,ueber:zeigeUeber};
-const ERK={zeichen:zeigeZeichen,zehntel:zeigeZehntel};
-const SCH_ERKL={plusminus:schPlusMinus,klammer:schKlammer,ueber:schUeber};
+const ERKL={plusminus:zeigePlusMinus,klammer:zeigeKlammer,ueber:zeigeUeber,nenner:zeigeNenner,minusbruch:zeigeMinusBruch};
+const ERK={zeichen:zeigeZeichen,zehntel:zeigeZehntel,streifen:zeigeStreifen};
+const SCH_ERKL={plusminus:schPlusMinus,klammer:schKlammer,ueber:schUeber,nenner:schNenner,minusbruch:schMinusBruch};
 
 /* =====================================================================
    Tafel-Runde (Talk) als Faden (Baustein faden; Auftrag, Abschnitt 10): eine Tafel-Runde, nach den Teilen gegliedert. Aufgaben, Erklärungen und Ausprobieren
@@ -3548,7 +3823,35 @@ const TAFEL=[
     return {frage:'Wo steckt der Fehler?',rech:true,bild:()=>tfRech(wer,Z),
       schritte:[zl('Zeile '+(i+1)+': '+h,null,true),zl(kommaTerm(f)+' = '+kommaZeilen(f).join(' = '))],zeig:tfMarke(i)};}},
   /* 6 Hinweis: weiter im Training, Teil 2 */
-  {teil:'t2',art:'hinweis',qr:QR_TEIL['teil-2'],url:TF_URL}
+  {teil:'t2',art:'hinweis',qr:QR_TEIL['teil-2'],url:TF_URL},
+
+  /* ===== Teil 3 · Brüche ===== */
+  /* 1 Am Streifen: Wie viel ist 1/2 + 1/4? Die Auflösung teilt die Streifen feiner, erweitert und zeigt den Ergebnisstreifen */
+  {teil:'t3',art:'aufgabe',typ:'Brüche',form:'Am Streifen',kl:'tfbreit',arten:['a','b','c','d','e'],gen(art){
+    const [z1,n1,z2,n2]={a:[1,2,1,4],b:[1,3,1,6],c:[1,2,1,3],d:[1,4,3,8],e:[1,3,1,4]}[art],f=bfFall(z1,n1,1,z2,n2);
+    return {frage:'Wie viel ist das zusammen?',term:bruchTerm(f),notiz:'Erst überlegen: Welche Teile passen zu beiden Streifen?',
+      bild:()=>'<div class="tfstreif"></div>',zeig(n,r){$('.tfstreif',r).innerHTML=streifenBild(z1,n1,1,z2,n2,n>=3?3:n>=2?2:n,false);},
+      schritte:[zl('Gemeinsamer Nenner: '+f.hn+'.',null,true),zl(bruchTerm(f)+' = '+bruchErw(f)),zl('= '+bruchZaehler(f)+' = '+bf(f.R,f.hn)+(f.rn!==f.hn?' = '+bf(f.rz,f.rn):''))]};}},
+  /* 2 Erklärung „Gleicher Nenner“ */
+  {teil:'t3',art:'erkl',typ:'Gleicher Nenner',kl:'watch zjw zjs zjnn',baue:(h,o)=>watchIn(h,schNenner(),o)},
+  /* 3 Ausprobieren „Bruchstreifen“ */
+  {teil:'t3',art:'try',typ:'Bruchstreifen',kl:'zjt zjstreifen',baue:h=>{h.innerHTML='<div class="exm erkx zjtry fdtry"></div>';baueStreifen($('.exm',h));return null;}},
+  /* 4 Rechnung mit Minus, Zeile für Zeile */
+  {teil:'t3',art:'aufgabe',typ:'Brüche',form:'Zeile für Zeile',arten:['a','b','c','d','e'],gen(art){
+    const [z1,n1,op,z2,n2]={a:[-1,3,1,1,4],b:[2,3,-1,-1,6],c:[-5,6,1,1,4],d:[1,2,-1,5,6],e:[-3,4,-1,1,6]}[art],f=bfFall(z1,n1,op,z2,n2);
+    return {frage:'Wie geht es Zeile für Zeile weiter?',term:bruchTerm(f),notiz:'Klammer, gemeinsamer Nenner, erweitern, Zähler rechnen, kürzen.',
+      schritte:bruchZeilen(f).map(z=>zl('= '+z)).concat([zl((z2<0?bregel(op,z2,n2)+' ':'')+'Gemeinsamer Nenner: '+f.hn+'.'+(f.rn!==f.hn?' Kürzen durch '+(f.hn/f.rn)+'.':''),null,true)])};}},
+  /* 5 Erklärung „Brüche mit Minus“ */
+  {teil:'t3',art:'erkl',typ:'Brüche mit Minus',kl:'watch zjw zjs zjmb',baue:(h,o)=>watchIn(h,schMinusBruch(),o)},
+  /* 6 Fehler finden: Zähler und Nenner getrennt addiert und die übrigen typischen Fehler (Auftrag, Abschnitt 6) */
+  {teil:'t3',art:'aufgabe',typ:'Brüche',form:'Fehler finden',arten:['getrennt','nurnenner','nenner2','mm','eins'],gen(art){const wer=pick(NAMEN);
+    const F={getrennt:[[2,3,1,4,5],[bruch(6,8)]],nurnenner:[[1,2,1,1,4],[bruch(1,4)+' + '+bruch(1,4),bruch(2,4)]],nenner2:[[1,8,1,3,8],[bruch(4,16)]],
+      mm:[[3,5,-1,-1,2],[bruch(3,5)+' − '+bruch(1,2),bruch(6,10)+' − '+bruch(5,10),bruch(1,10)]],eins:[[1,1,-1,3,8],[bruch(2,8)]]}[art];
+    const f=bfFall(...F[0]),h=bruchFehler(f).find(e=>e.art===art).h,Z=[zl(bruchTerm(f))].concat(F[1].map(z=>zl('= '+z)));
+    return {frage:'Wo steckt der Fehler?',rech:true,bild:()=>tfRech(wer,Z),
+      schritte:[zl('Zeile 2: '+h,null,true),zl(bruchTerm(f)+' = '+bruchZeilen(f).join(' = '))],zeig:tfMarke(1)};}},
+  /* 7 Hinweis: weiter im Training, Teil 3 */
+  {teil:'t3',art:'hinweis',qr:QR_TEIL['teil-3'],url:TF_URL}
 ].filter(k=>+k.teil.slice(1)<=Math.min(4,STUFE));
 
 function zeigeTafel(){
@@ -3613,6 +3916,9 @@ const AKT={
   zeichen:()=>{adresse('zeichen-umschalten');zeigeZeichen()._ende=()=>adresse('erklaerungen');},
   ueber:()=>{adresse('ueber-die-null');zeigeUeber()._ende=()=>adresse('erklaerungen');},
   zehntel:()=>{adresse('zahlenstrahl-in-zehnteln');zeigeZehntel()._ende=()=>adresse('erklaerungen');},
+  nenner:()=>{adresse('gleicher-nenner');zeigeNenner()._ende=()=>adresse('erklaerungen');},
+  minusbruch:()=>{adresse('brueche-mit-minus');zeigeMinusBruch()._ende=()=>adresse('erklaerungen');},
+  streifen:()=>{adresse('bruchstreifen');zeigeStreifen()._ende=()=>adresse('erklaerungen');},
   tafel:()=>{adresse('tafel-runde');zeigeFaden()._ende=()=>adresse('erklaerungen');},
   voll:b=>{const d=document,w=d.documentElement,an=d.fullscreenElement||d.webkitFullscreenElement,nein=()=>blase(b,'Vollbild ist hier nicht möglich. Am iPad und am Computer geht es, wenn die Seite direkt in Safari oder Chrome geöffnet ist.');
     if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return nein();
@@ -3626,7 +3932,7 @@ const RUHIG=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').ma
 const TIPP={gesamt:['tipp',140],einzel:['tipp',140],erkl:['tipp',140],einzelstart:['tipp',140],werk:['tipp',140],
 heraus:['tipp',140],
 teil:['tipp',140],
-plusminus:['tipp',140],klammer:['tipp',140],zeichen:['tipp',140],ueber:['tipp',140],zehntel:['tipp',140],tafel:['tipp',140],
+plusminus:['tipp',140],klammer:['tipp',140],zeichen:['tipp',140],ueber:['tipp',140],zehntel:['tipp',140],nenner:['tipp',140],minusbruch:['tipp',140],streifen:['tipp',140],tafel:['tipp',140],
 };
 document.addEventListener('click',e=>{Sound.init();const b=e.target.closest('[data-akt]');if(!b||b.disabled)return;const f=AKT[b.dataset.akt];if(!f)return;
   const t=TIPP[b.dataset.akt];if(!t||RUHIG)return f(b,e);
@@ -3684,7 +3990,7 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',HERAUS_ADR].includes(h)||ADRESSEN[h]||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe')nachAdresse();});
 window.ZJ={S,A,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,vStart,vEinzel,vErkl,teilStart,teilAufgaben,
-  ganzFall,ganzFehler,ganzStrahl,ganzWisch,ganzKette,ganzEingabe,kommaFall,kommaFehler,kommaStapel,kommaStrahl,kommaKette,kommaEingabe,HERAUSF,
+  ganzFall,ganzFehler,ganzStrahl,ganzWisch,ganzKette,ganzEingabe,kommaFall,kommaFehler,kommaStapel,kommaStrahl,kommaKette,kommaEingabe,bruchFall,bruchFehler,bruchEingabe,bruchKette,bruchEinsetzen,HERAUSF,
   get HGEN(){return typeof HGEN!=='undefined'?HGEN:null;},get herausStart(){return typeof herausStart!=='undefined'?herausStart:null;}};     // für die Prüfläufe
 
 
