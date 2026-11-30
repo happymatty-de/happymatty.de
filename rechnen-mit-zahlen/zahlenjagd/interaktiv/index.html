@@ -1280,7 +1280,6 @@ svg.zieh{touch-action:none}
 .vierf .vfr{font-family:var(--hand);color:var(--blau);font-size:1.35rem}
 .vierf tr:nth-child(n+3) .vfr{color:var(--blau)}
 .vfregel{margin:.2rem 0 0;font-family:var(--hand);font-size:1.5rem;color:var(--gruen);text-align:center}
-/* Zeichen umschalten (Erkunder Teil 1): die Zeichen sind Knöpfe; das Ergebnis grau, bis der Auftrag erfüllt ist */
 /* Zeichen umschalten (Erkunder Teil 1): eine Spalte, oben der Auftrag, darunter der Zahlenstrahl und die Rechnung mit den Knöpfen */
 .zjtry.erkx{display:flex;flex-direction:column;align-items:stretch;max-width:58rem;margin:0 auto;width:100%;gap:.4rem;padding-top:.5rem}
 .zjzbild,.exm .bild.zjzbild{width:100%;max-width:52rem;margin:0 auto}
@@ -1291,6 +1290,10 @@ svg.zieh{touch-action:none}
 .zjze.ok{color:var(--orange)}
 .zjzeichen .sinn{text-align:center;color:var(--grau)}
 .zjzoben .erkauf{margin-bottom:0}
+/* Zahlenstrahl in Zehnteln (Erkunder Teil 2): der Läufer wird gezogen; daneben, wie weit man gegangen ist */
+.zjlauf{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.zjgeg{display:block;font-size:1.1rem;color:var(--grau);font-family:var(--satz);min-height:1.5rem}
+.zjzehntel .sinn{text-align:center;color:var(--grau)}
 /* Tafel-Runde: Zahlenstrahl zum Antippen, vier Rechnungen in Paaren */
 .tfstr{width:100%;cursor:pointer}
 /* Tafel-Runde, Karten mit Zahlenstrahl (kl tfbreit): eine Spalte, oben Frage und Rechnung, darunter der Zahlenstrahl über die ganze Breite, dann die Auflösung */
@@ -1698,10 +1701,10 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Teile, Fordere mich heraus. Training zuerst, in Teilen wie LF3.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 30.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v1';
+const VERSION='v2';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Zahlenmauer, Weg, Zahlenkarten) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
-const STUFE=1;
+const STUFE=2;
 const EINHEIT='zahlenjagd';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:zahlenjagd:lernstand)
 const TITEL='Zahlenjagd',KURZ='ZJ';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung, auf der Seite steht keine
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Addition und Subtraktion';      // Kopfzeile der Startseite, wie _einheit.json
@@ -2273,8 +2276,13 @@ const DENK={
   wisch:'Erst die Richtung der zweiten Zahl. Steht davor ein Minus, dreht es um.'
 };
 /* Über die Null oder unter die Null: der Satz zum Vorzeichen des Ergebnisses */
-function vzSatz(a,d){const r=a+d;let s='Von '+zahl(a)+' aus '+ab(d)+' '+richt(d)+'.';
-  if(a>0&&r<0)s+=' Das geht unter null.';else if(a<0&&r>0)s+=' Das geht über null.';return s;}
+function vzSatz(a,d){const r=a+d,s='Von '+zahl(a)+' aus '+ab(d)+' '+richt(d);
+  return s+(a>0&&r<0?': Das geht unter null.':a<0&&r>0?': Das geht über null.':'.');}
+/* Wo landet man, ohne zu rechnen: über null, unter null oder genau bei null (Teil 2, drei Stapel) */
+function lageSatz(a,d){const r=r3(a+d),s='Von '+zahl(a)+' aus '+ab(d)+' '+richt(d)+': ';
+  if(r===0)return s+'Das landet genau bei null.';
+  if(a!==0&&Math.sign(a)!==Math.sign(r))return s+(r<0?'Das geht unter null.':'Das geht über null.');
+  return s+(r>0?'Das bleibt über null.':'Das bleibt unter null.');}
 
 /* =====================================================================
    Teil 1 · Ganze Zahlen
@@ -2341,6 +2349,107 @@ function ganzEingabe(art){if(!art){if(!ganzBeutel.length)ganzBeutel=shuffle(GANZ
       return {ok:false,hinweis:e?e.h:'Start bei '+zahl(a)+', dann '+ab(d)+' '+richt(d)+'.',falsch:['e']};}};}
 
 /* =====================================================================
+   Teil 2 · Kommazahlen
+   Dieselbe Regel mit einer Nachkommastelle, kurz geschrieben wie auf dem Blatt: positive Zahlen ohne Vorzeichen und Klammer, eine negative zweite Zahl in
+   Klammern, 3,4 − (−1,2); eine negative erste Zahl ohne Klammer, −1,2 − 3,9. Neu: über die Null (erst bis zur Null, dann der Rest) und der Übertrag.
+   Gerechnet wird in Zehnteln (ganze Zahlen), damit nichts krumm wird.
+   ===================================================================== */
+const kk2=v=>v<0?'('+zahl(v)+')':zahl(v);
+const kommaTerm=f=>zahl(f.a)+rz(f.op)+kk2(f.b);                  // 3,4 − (−1,2)
+const ueberNull=f=>f.r!==0&&f.a!==0&&Math.sign(f.a)!==Math.sign(f.r);
+const zt=v=>Math.round(Math.abs(v)*10);                           // Zehntel des Betrags (ganzzahlig)
+/* Ein Fall in Zehnteln. o.art: 'pos' beide positiv · 'ueber' über die Null · 'links' beide Schritte nach links (−1,2 − 3,9) · 'plusneg' plus eine negative Zahl ·
+   'minusneg' minus eine negative Zahl · 'null' Ergebnis 0 · ohne: beliebig. o.mx: größter Betrag in Zehnteln; o.ueb: mit Übertrag (Zehntel zusammen über 10);
+   o.halb: nur Halbe (Zahlenstrahl). Beide Zahlen haben Zehntel (sonst wären es ganze Zahlen); das Ergebnis auch, außer bei 0. */
+function kommaFall(o){o=o||{};const mx=o.mx||99,art=o.art,schritt=o.halb?5:1;
+  for(let i=0;i<6000;i++){
+    const A=zz(1,Math.floor(mx/schritt))*schritt,B=zz(1,Math.floor(mx/schritt))*schritt;
+    let sa,op,sb;
+    if(art==='pos'){sa=1;op=1;sb=1;}
+    else if(art==='links'){sa=-1;op=-1;sb=1;}
+    else if(art==='plusneg'){sa=1;op=1;sb=-1;}
+    else if(art==='minusneg'){sa=pick([1,1,-1]);op=-1;sb=-1;}
+    else if(art==='ueber'){[sa,op,sb]=pick([[1,-1,1],[1,-1,1],[-1,1,1],[1,1,-1],[-1,-1,-1]]);}
+    else{sa=pick([1,-1]);op=pick([1,-1]);sb=pick([1,-1]);}
+    const a=sa*A/10,b=sb*B/10,d=r3(op*b),r=r3(a+d),f={a,op,b,d,r};
+    if(o.halb){if(A%10===0&&B%10===0)continue;if(Math.abs(r)>mx/10||r===a)continue;}
+    else{if(A%10===0||B%10===0)continue;if(art!=='null'&&r!==0&&zt(r)%10===0)continue;}
+    if(art==='null'?r!==0:r===0)continue;
+    if(A===B&&art!=='null')continue;
+    if(art==='ueber'&&!ueberNull(f))continue;
+    if(o.ueb!==undefined){const ue=(A%10)+(B%10)>10;if(o.ueb!==ue)continue;}
+    if(art==='links'&&(A%10)+(B%10)<=10)continue;      // mit Übertrag (Blatt, Aufgabe 6)
+    if(o.kein&&o.kein(f))continue;
+    return f;}
+  return {a:1.8,op:-1,b:2.3,d:-2.3,r:-0.5};}
+/* der Rest nach der Null (über die Null): von |a| bis |d| */
+const restNull=f=>r3(Math.abs(f.d)-Math.abs(f.a));
+/* stellenweise gerechnet: Ganze und Zehntel getrennt (1,8 − 2,3 = −1,5); nur über die Null und wenn die Zehntel des Starts größer sind */
+function stellenFehler(f){if(!ueberNull(f))return null;const X=zt(f.a),Y=zt(f.d),iX=Math.floor(X/10),tX=X%10,iY=Math.floor(Y/10),tY=Y%10;
+  if(tX<=tY)return null;return Math.sign(f.d)*((iY-iX)*10+(tX-tY))/10;}
+/* Übertrag vergessen: 11 Zehntel als „,11“ (−1,2 − 3,9 = −4,11); nur wenn beide Schritte in dieselbe Richtung gehen */
+function uebertragFehler(f){if(Math.sign(f.a)!==Math.sign(f.d))return null;const X=zt(f.a),Y=zt(f.d),s=(X%10)+(Y%10);if(s<10)return null;
+  return {v:Math.sign(f.a)*(Math.floor(X/10)+Math.floor(Y/10)+s/100),h:s+' Zehntel sind 1 Ganzes und '+(s-10)+' Zehntel.'};}
+const uebertragSatz=f=>{const u=uebertragFehler(f);return u?u.h:null;};
+/* typische Fehler (Auftrag, Abschnitt 6): jeder mit eigener Zahl, nie der richtigen */
+function kommaFehler(f){const {a,op,b,d,r}=f,L=[];
+  const add=(v,h,art)=>{if(v===null||!Number.isFinite(v))return;v=Math.round(v*1000)/1000;if(!gleich(v,r)&&!L.some(z=>gleich(z.v,v)))L.push({v,h,art});};
+  if(op<0&&b<0)add(a+b,regel(op,b,true),'mm');                    // 3,4 − (−1,2) = 2,2
+  if(op>0&&b<0)add(a-b,regel(op,b,true),'plusneg');               // 4,5 + (−6,2) = 10,7
+  if(op<0&&b>0)add(a+b,regel(op,b,true),'minuspos');              // 1,8 − 2,3 = 4,1
+  if(r!==0)add(-r,a<0&&d<0?'Beide Schritte gehen nach links.':vzSatz(a,d),'vz');      // 1,8 − 2,3 = 0,5
+  add(stellenFehler(f),'Erst bis zur Null, dann den Rest.','stelle');            // 1,8 − 2,3 = −1,5
+  if(a<0&&d<0){const s=r3(Math.abs(d)-Math.abs(a));add(-s,'Beide Schritte gehen nach links.','statt');add(s,'Beide Schritte gehen nach links.','statt2');}      // −1,2 − 3,9 = −2,7 oder 2,7
+  const u=uebertragFehler(f);if(u)add(u.v,u.h,'uebertrag');       // −1,2 − 3,9 = −4,11
+  if(a<0)add(-a+d,'Der Start ist '+zahl(a)+'.','start');
+  return L;}
+/* die Rechnung in Zeilen wie in der Musterlösung: Klammer auflösen, über die Null in zwei Stücken */
+function kommaZeilen(f){const {a,d,r}=f,Z=[];const sg=d>0?' + ':' − ';
+  if(f.b<0)Z.push(ganzKurz(f));
+  if(ueberNull(f))Z.push(zahl(a)+sg+ab(a)+sg+ab(r));
+  Z.push(zahl(r));return Z;}
+function kommaSchritte(f){const {a,d,r}=f;
+  return [zl(kommaTerm(f)+' = '+kommaZeilen(f).join(' = ')),zl('Start bei '+zahl(a)+', dann '+ab(d)+' '+richt(d)+'.'+(ueberNull(f)?' Erst '+ab(a)+' bis zur Null, dann noch '+ab(r)+'.':''),null,true)];}
+DENK.komma='Erst bis zur Null, dann den Rest.';
+DENK.lage='Wo ist der Start? In welche Richtung geht es, und wie weit?';
+/* Level 1, Drei Stapel: Ist das Ergebnis negativ, null oder positiv? Ohne Rechnen */
+function kommaStapel(){const w=pick(['neg','neg','pos','pos','null']);
+  const f=w==='null'?kommaFall({art:'null',mx:59}):kommaFall({mx:59,kein:x=>(w==='neg')!==(x.r<0)||Math.abs(Math.abs(x.a)-Math.abs(x.d))>2.5});
+  const ok=f.r<0?'neg':f.r>0?'pos':'null',satz=(f.b<0?regel(f.op,f.b,true)+' ':'')+lageSatz(f.a,f.d),hinweis={};
+  ['neg','null','pos'].forEach(k=>{if(k!==ok)hinweis[k]=satz;});
+  return {form:'stapel',frage:'Ist das Ergebnis negativ, null oder positiv? Ohne zu rechnen.',term:kommaTerm(f),
+    stapel:[{id:'neg',html:'negativ'},{id:'null',html:'null'},{id:'pos',html:'positiv'}],ok,hinweis,erkl:'ueber',denk:DENK.lage,fall:f,schritte:kommaSchritte(f)};}
+/* Level 1, Am Zahlenstrahl landen mit Halben (−5 bis 5) */
+function kommaStrahl(){const f=kommaFall({halb:true,mx:50}),{a,op,b,d,r}=f;
+  return {form:'strahl',von:-5,bis:5,teil:0.5,lab:1,start:a,ziel:r,text:ab(d)+' '+richt(d),termOben:true,term:kommaTerm(f),frage:'Tippe an, wo man landet.',
+    hinweis:strahlHinweis(a,d,regel(op,b,true)),erkl:'ueber',denk:DENK.strahl,fall:f,schritte:kommaSchritte(f)};}
+/* Level 2, Rechnung bauen: Klammer auflösen, wo eine steht; über die Null erst bis zur Null, dann der Rest; dann rechnen */
+const KOMMA_KETTE=['ueber','ueber','plusneg','minusneg','links'];let kommaKBeutel=[];
+function kommaKette(art){if(!art){if(!kommaKBeutel.length)kommaKBeutel=shuffle(KOMMA_KETTE);art=kommaKBeutel.shift();}
+  const f=art==='plusneg'||art==='minusneg'?kommaFall({art,mx:79,kein:x=>!ueberNull(x)}):kommaFall({art,mx:79}),{a,op,b,d,r}=f,o=(html,ok,hinweis)=>({html,ok,hinweis}),K=[];
+  const sg=d>0?' + ':' − ',kurz=ganzKurz(f);
+  if(b<0)K.push({frage:'Löse die Klammer auf.',neu:{h:'= '+kurz},opts:shuffle([o(kurz,true),o(zahl(a)+(d>0?' − ':' + ')+ab(d),false,regel(op,b,true))])});
+  if(ueberNull(f)){const rest=restNull(f),st=stellenFehler(f),op2=[o(zahl(a)+sg+ab(a)+sg+ab(rest),true),o(zahl(a)+sg+ab(a)+sg+ab(d),false,'Bis zur Null sind es schon '+ab(a)+'. Es bleiben noch '+ab(rest)+'.')];
+    if(st!==null&&!gleich(Math.abs(st),Math.abs(d)))op2.push(o(zahl(a)+sg+ab(a)+sg+ab(st),false,'Erst bis zur Null, dann den Rest: '+ab(d)+' − '+ab(a)+' = '+ab(rest)+'.'));
+    K.push({frage:'Erst bis zur Null, dann der Rest.',neu:{h:'= '+zahl(a)+sg+ab(a)+sg+ab(rest)},opts:shuffle(op2)});
+    const s3=[o(zahl(r),true),o(zahl(-r),false,'Von 0 aus noch '+ab(rest)+' '+richt(d)+'.')];
+    K.push({frage:'Rechne aus.',neu:{h:'= '+zahl(r)},opts:shuffle(s3)});}
+  else{const s=[o(zahl(r),true)],dazu=(v,h)=>{if(v===null)return;v=Math.round(v*1000)/1000;if(!gleich(v,r)&&!s.some(x=>x.html===zahl(v)))s.push(o(zahl(v),false,h));};
+    const u=uebertragFehler(f);if(u)dazu(u.v,u.h);
+    if(a<0&&d<0)dazu(-r3(Math.abs(d)-Math.abs(a)),'Beide Schritte gehen nach links.');
+    dazu(-r,a<0&&d<0?'Beide Schritte gehen nach links.':vzSatz(a,d));
+    K.push({frage:'Rechne aus.',neu:{h:'= '+zahl(r)},opts:shuffle(s.slice(0,3))});}
+  return {form:'kette',frage:K.length>1?'Rechne Schritt für Schritt.':'Rechne aus.',start:{h:kommaTerm(f)},kette:K,schritte:K.map(()=>({h:''})),erkl:'ueber',denk:DENK.komma,fall:f,art};}
+/* Level 3, Ergebnis eintippen: die Arten von Blatt, Aufgabe 6 */
+const KOMMA_ARTEN=['pos','ueber','links','plusneg','minusneg'];let kommaBeutel=[];
+function kommaEingabe(art){if(!art){if(!kommaBeutel.length)kommaBeutel=shuffle(KOMMA_ARTEN);art=kommaBeutel.shift();}
+  const f=kommaFall({art,mx:99,ueb:art==='pos'?pick([true,false]):undefined}),F=kommaFehler(f),{a,d,r}=f;
+  return {form:'eingabe',frage:'Berechne.',ein:'<span class="zjrech">'+kommaTerm(f)+' = '+FELD('e')+'</span>',notiz:'Minus und Komma haben eigene Tasten.',erkl:'ueber',denk:DENK.komma,
+    schritte:kommaSchritte(f),fall:f,fehler:F,art,
+    pruefe:w=>{const v=num(w.e);if(gleich(v,r))return {ok:true};const e=F.find(x=>gleich(x.v,v));
+      return {ok:false,hinweis:e?e.h:'Start bei '+zahl(a)+', dann '+ab(d)+' '+richt(d)+'.',falsch:['e']};}};}
+
+/* =====================================================================
    Aufgabentypen und ihre Level (GEN): Level 1 wechselt zwischen zwei Formen
    ===================================================================== */
 const GEN={
@@ -2348,7 +2457,12 @@ const GEN={
   ganz:{_n:0,
     q(){return this._n++%2===0?ganzStrahl():ganzWisch();},
     b(){return ganzKette();},
-    w(){return ganzEingabe();}}
+    w(){return ganzEingabe();}},
+  /* ---- Teil 2: Kommazahlen ---- */
+  komma:{_n:0,
+    q(){return this._n++%2===0?kommaStapel():kommaStrahl();},
+    b(){return kommaKette();},
+    w(){return kommaEingabe();}}
 };
 
 /* =====================================================================
@@ -2397,6 +2511,7 @@ const ekaHTML=(akt,titel,marke,unter)=>'<button class="eka" data-akt="'+akt+'"><
 function erklKachelnHTML(){
   return '<div class="ekacheln">'+
     ekaHTML('plusminus','Plus und Minus am Zahlenstrahl','Watch')+ekaHTML('klammer','Minus vor der Klammer','Watch')+ekaHTML('zeichen','Zeichen umschalten','Try')+
+    (STUFE>=2?ekaHTML('ueber','Über die Null','Watch')+ekaHTML('zehntel','Zahlenstrahl in Zehnteln','Try'):'')+
     ekaHTML('tafel','Tafel-Runde','Talk','mit der ganzen Klasse')+
     '</div>';}
 function vErkl(){
@@ -2547,7 +2662,7 @@ function glKurve(k,html,f,kl,o){o=o||{};const P=[],H=[],X=k.X,Y=k.Y,dx=(X[1]-X[0
 /* Feldinhalt: „2/3“ als Bruch mit Strich, auch halb fertig („2/“) */
 const feldHTML=v=>{if(!v||!v.includes('/'))return v||'';const t=v.split('/'),n=t[0].startsWith('−');return (n?'−':'')+'<span class="br fbr"><span>'+(t[0].replace('−','')||'&nbsp;')+'</span><span>'+(t[1]||'&nbsp;')+'</span></span>';};
 /* Zahlenstrahl als SVG (Zahlenjagd, 30.11.2026). o: von, bis (Bereich), teil (Abstand der Striche, 1, 0,5 oder 0,1), lab (Abstand der Zahlen, Vorgabe 1),
-   breite (viewBox, Vorgabe 800), hoehe (Vorgabe 150), y0 (Höhe der Linie), start (Zahl: blauer Punkt mit „Start“), punkte ([{x, kl}]: Klassen sw (gewählt),
+   (lab unter 1: auch Zahlen zwischen den ganzen, etwa die Halben), breite (viewBox, Vorgabe 800), hoehe (Vorgabe 150), y0 (Höhe der Linie), start (Zahl: blauer Punkt mit „Start“), punkte ([{x, kl}]: Klassen sw (gewählt),
    ok, falsch, fehlt (richtig, nicht gewählt)), boegen ([{von, nach, kl, text, neu}]: Bogen über der Linie mit Spitze, Text darüber), extra(K) (eigenes SVG),
    gross (Zahlen größer, für die Tafel). Gibt {svg, K} zurück; K.x(v) ist die Stelle einer Zahl, K.wert(px) die Zahl an einer Stelle der viewBox. */
 function strahlK(o){const W=o.breite||800,H=o.hoehe||150,L=o.rand||30,y0=o.y0||(H-52),von=o.von,bis=o.bis,teil=o.teil||1;
@@ -2563,9 +2678,9 @@ function strahlBogen(K,b){const x1=K.x(b.von),x2=K.x(b.nach),y=K.y0-7,dx=Math.ab
 function strahlSVG(o){const K=strahlK(o),y=K.y0,lab=o.lab||1,gr=o.gross?' gross':'';let s='';
   s+='<line class="zsl" x1="'+(K.L-16)+'" y1="'+y+'" x2="'+(K.W-K.L+16)+'" y2="'+y+'"/>';
   const n=Math.round((K.bis-K.von)/K.teil),viel=(K.bis-K.von)/lab>16;      // viele Zahlen: am Handy steht nur jede zweite (Klasse ung)
-  for(let i=0;i<=n;i++){const v=Math.round((K.von+i*K.teil)*1000)/1000,ganz=Math.abs(v-Math.round(v))<1e-9,x=K.x(v).toFixed(1),h=ganz?9:5;
+  for(let i=0;i<=n;i++){const v=Math.round((K.von+i*K.teil)*1000)/1000,ganz=Math.abs(v-Math.round(v))<1e-9,halb=!ganz&&K.teil<0.5&&Math.abs(v*2-Math.round(v*2))<1e-9,x=K.x(v).toFixed(1),h=ganz?9:halb?7:5;      // in Zehnteln: die Halben etwas länger
     s+='<line class="zst'+(ganz?'':' klein')+'" x1="'+x+'" y1="'+(y-h)+'" x2="'+x+'" y2="'+(y+h)+'"/>';
-    if(ganz&&Math.abs(v/lab-Math.round(v/lab))<1e-9)s+='<text class="zsz'+(v===0?' null':'')+(viel&&Math.round(v/lab)%2?' ung':'')+gr+'" x="'+x+'" y="'+(y+30)+'" text-anchor="middle">'+zahl(v)+'</text>';}
+    if((ganz||lab<1)&&Math.abs(v/lab-Math.round(v/lab))<1e-9)s+='<text class="zsz'+(v===0?' null':'')+(viel&&Math.round(v/lab)%2?' ung':'')+gr+'" x="'+x+'" y="'+(y+30)+'" text-anchor="middle">'+zahl(v)+'</text>';}
   (o.boegen||[]).forEach(b=>{s+=strahlBogen(K,b);});
   if(o.extra)s+=o.extra(K);
   if(o.start!==undefined&&o.start!==null)s+='<circle class="zsp start" cx="'+K.x(o.start).toFixed(1)+'" cy="'+y+'" r="9"/><text class="zstt'+gr+'" x="'+K.x(o.start).toFixed(1)+'" y="'+(y+(o.gross?60:52))+'" text-anchor="middle">Start</text>';
@@ -3301,10 +3416,50 @@ function baueZeichen(wirt){let sa=1,op=-1,sb=1;const B={von:-13,bis:13,lab:2};
   const C={setze(a,o,b){sa=a;op=o;sb=b;zeig();},auftrag:A_,ergebnis:r};zeig();return C;}
 function zeigeZeichen(o){return tryEbene('Zeichen umschalten',baueZeichen,'zjzeichen',o);}
 
+/* ---------- Erklärung 3: Über die Null (Teil 2) ----------
+   1,8 − 2,3 am Zahlenstrahl in Zehnteln: erst 1,8 bis zur Null, dann noch 0,5 (Auftrag, Abschnitt 9). Ein Stopp: Wie viel fehlt dann noch?
+   Das Fachwort „Dezimalzahlen“ (Probetest) fällt hier einmal. */
+function schUeber(){const B={von:-1,bis:2,teil:0.1,lab:0.5},f=['1,8 − 2,3'];
+  const zwei=(neu,ziel)=>zbild({...B,start:1.8,ziel,boegen:[{von:1.8,nach:0,text:'1,8'},{von:0,nach:-0.5,text:'0,5',neu}]});
+  return [
+    {neu:1,feld:f,titel:'Start bei 1,8',text:'Kommazahlen heißen auch Dezimalzahlen. Zwischen zwei ganzen Zahlen liegen zehn Zehntel.',bild:()=>zbild({...B,start:1.8})},
+    {feld:f,titel:'Minus 2,3 heißt: nach links',text:'2,3 ist positiv, das Minus dreht um: 2,3 nach links. Das geht über die Null hinaus.',
+      bild:()=>zbild({...B,start:1.8,pfeile:[{von:1.8,nach:-0.5,h:110,text:'2,3 nach links'}]})},
+    {neu:1,feld:f,titel:'Erst bis zur Null',text:'Von 1,8 bis zur Null sind es 1,8.',bild:()=>zbild({...B,start:1.8,boegen:[{von:1.8,nach:0,text:'1,8',neu:1}],pfeile:[{von:1.8,nach:-0.5,h:110,kl:'grau',text:'2,3 nach links'}]}),
+      stopp:{frage:'Wie viel fehlt dann noch?',opts:[{html:'0,5',ok:true},{html:'1,5',hinweis:'Es fehlen noch 2,3 − 1,8 = 0,5. Ganze und Zehntel nicht getrennt rechnen.'},
+        {html:'2,3',hinweis:'Die ersten 1,8 sind schon gegangen. Es fehlen noch 0,5.'}]}},
+    {feld:f,titel:'Dann der Rest',text:'Es fehlen noch 0,5. Von der Null aus 0,5 nach links.',bild:()=>zwei(1,-0.5),
+      zeilen:[zl('1,8 − 2,3 = 1,8 − 1,8 − 0,5'),zl('= −0,5')]},
+    {neu:1,feld:f,titel:'Unter null',text:'Von 1,8 aus 2,3 nach links: Das geht unter null. Das Ergebnis ist negativ.',bild:()=>zwei(0,-0.5),
+      zeilen:[zl('1,8 − 2,3 = 1,8 − 1,8 − 0,5 = −0,5')]}];}
+function zeigeUeber(o){return watch('Über die Null',schUeber(),'zjs zjue',o);}
+
+/* ---------- Erkunder 2: Zahlenstrahl in Zehnteln (Teil 2) ----------
+   Die Rechnung steht fest, der Läufer wird zum Ergebnis gezogen (oder angetippt); die Stücke bis zur Null und danach laufen mit (Auftrag, Abschnitt 9).
+   Mehrere Rechnungen nacheinander, alle über die Null. Das Ergebnis steht grau, bis der Auftrag erfüllt ist. */
+function baueZehntel(wirt){const B={von:-2.5,bis:2.5,teil:0.1,lab:0.5};
+  const LISTE=[[1.8,-1,2.3],[-0.6,1,1.4],[0.7,-1,1.5],[-1.3,1,2.2],[2.4,1,-3.1]].map(([a,op,b])=>{const f={a,op,b,d:r3(op*b)};f.r=r3(a+f.d);const t=kommaTerm(f);
+    return {text:'Den Läufer zum Ergebnis von '+t+' ziehen.',f,gut:'Geschafft: '+t+' = '+zahl(f.r)+'.',start(){x=f.a;zeig();}};});
+  wirt.innerHTML='<div class="ext erk zjzoben">'+auftragHTML()+'</div><div class="bild zjzbild zjlauf"></div><div class="ext erk"><p class="zjzterm"></p><p class="sinn">Auf dem Zahlenstrahl ziehen oder antippen.</p></div>';
+  let x=LISTE[0].f.a,A_=null,unten=false;const host=$('.zjlauf',wirt);let K=null;
+  const zeig=()=>{const f=(A_?LISTE[A_.k]:LISTE[0]).f,a=f.a,g=r3(x-a),kreuzt=x!==0&&a!==0&&Math.sign(x)!==Math.sign(a),ok=gleich(x,f.r);
+    const kl=ok?'':'richt',bo=gleich(g,0)?[]:kreuzt?[{von:a,nach:0,kl,text:ab(a)},{von:0,nach:x,kl,text:ab(x)}]:[{von:a,nach:x,kl,text:ab(g)}];      // der eigene Weg blau, gelöst im Lösungsorange
+    const r=strahlSVG({breite:800,hoehe:180,y0:126,...B,start:a,boegen:bo,punkte:gleich(g,0)?[]:[{x,kl:ok?'ok':'sw'}]});K=r.K;host.innerHTML=r.svg;      // der Läufer erscheint, sobald er den Start verlässt
+    $('.zjzterm',wirt).innerHTML=kommaTerm(f)+' = <span class="zjze'+(ok?' ok':'')+'">'+(gleich(g,0)?'?':zahl(x))+'</span>'+
+      '<span class="zjgeg">'+(gleich(g,0)?'':'gegangen: '+ab(g)+' '+richt(g))+'</span>';
+    if(A_)A_.pruefe();};
+  const setze=ev=>{const s=$('svg',host);if(!s||!K)return;const v=strahlTipp(s,K,ev);if(v===null||gleich(v,x))return;x=v;zeig();};
+  host.addEventListener('pointerdown',ev=>{if(A_&&A_.fertig)return;unten=true;try{host.setPointerCapture(ev.pointerId);}catch(e){}setze(ev);});
+  host.addEventListener('pointermove',ev=>{if(unten&&!(A_&&A_.fertig))setze(ev);});
+  const los=()=>{unten=false;};host.addEventListener('pointerup',los);host.addEventListener('pointercancel',los);
+  A_=auftragLauf(wirt,LISTE,a=>gleich(x,a.f.r));
+  const C={setze(v){x=v;zeig();},auftrag:A_,get x(){return x;}};zeig();return C;}
+function zeigeZehntel(o){return tryEbene('Zahlenstrahl in Zehnteln',baueZehntel,'zjzehntel',o);}
+
 /* Welche Erklärung zu welcher Kennung (erklFuer in g_bedienung.js) */
-const ERKL={plusminus:zeigePlusMinus,klammer:zeigeKlammer};
-const ERK={zeichen:zeigeZeichen};
-const SCH_ERKL={plusminus:schPlusMinus,klammer:schKlammer};
+const ERKL={plusminus:zeigePlusMinus,klammer:zeigeKlammer,ueber:zeigeUeber};
+const ERK={zeichen:zeigeZeichen,zehntel:zeigeZehntel};
+const SCH_ERKL={plusminus:schPlusMinus,klammer:schKlammer,ueber:schUeber};
 
 /* =====================================================================
    Tafel-Runde (Talk) als Faden (Baustein faden; Auftrag, Abschnitt 10): eine Tafel-Runde, nach den Teilen gegliedert. Aufgaben, Erklärungen und Ausprobieren
@@ -3363,7 +3518,37 @@ const TAFEL=[
     return {frage:'Wo steckt der Fehler?',rech:true,bild:()=>tfRech(wer,Z),
       schritte:[zl('Zeile '+(i+1)+': '+h,null,true),zl(ganzTerm(f)+' = '+ganzKurz(f)+' = '+zahl(f.r))],zeig:tfMarke(i)};}},
   /* 7 Hinweis: weiter im Training, Teil 1 */
-  {teil:'t1',art:'hinweis',qr:QR_TEIL['teil-1'],url:TF_URL}
+  {teil:'t1',art:'hinweis',qr:QR_TEIL['teil-1'],url:TF_URL},
+
+  /* ===== Teil 2 · Kommazahlen ===== */
+  /* 1 Negativ, null oder positiv? Vier Rechnungen ohne Rechnen; die Auflösung nennt Karte für Karte das Urteil und warum */
+  {teil:'t2',art:'aufgabe',typ:'Kommazahlen',form:'Vier Rechnungen',arten:['a','b','c','d','e'],gen(art){
+    const S={a:[[1.8,-1,2.3],[-0.6,1,1.4],[2.5,-1,2.5],[-1.2,-1,3.9]],b:[[3.4,-1,-1.2],[0.7,-1,1.5],[-2.4,1,2.4],[4.5,1,-6.2]],c:[[-3.5,1,4.1],[1.6,-1,0.9],[-0.8,-1,-0.3],[2.2,1,-2.2]],
+      d:[[0.4,-1,1.1],[-5.3,1,5.4],[6.1,-1,6.2],[-1.5,-1,-1.5]],e:[[2.8,1,-3.3],[-0.9,-1,0.2],[4.4,-1,-0.6],[-7.5,1,7.5]]}[art].map(([a,op,b])=>{const f={a,op,b,d:r3(op*b)};f.r=r3(a+f.d);return f;});
+    const wort=f=>f.r<0?'negativ':f.r>0?'positiv':'null';
+    const bild=()=>'<div class="tfpaare">'+S.map((f,i)=>'<div class="tfpk" data-i="'+i+'"><span class="tfpt">'+kommaTerm(f)+'</span><span class="tfpu"></span></div>').join('')+'</div>';
+    return {frage:'Ist das Ergebnis negativ, null oder positiv?',notiz:'Ohne zu rechnen.',rech:true,bild,
+      schritte:S.map(f=>zl(kommaTerm(f)+': '+wort(f)+'. '+lageSatz(f.a,f.d).replace(/: Das /,'. Das '),null,true)),
+      zeig(n,r){$$('.tfpk',r).forEach((k,i)=>{$('.tfpu',k).innerHTML=i<n?wort(S[i]):'';});}};}},
+  /* 2 Erklärung „Über die Null“ */
+  {teil:'t2',art:'erkl',typ:'Über die Null',kl:'watch zjw zjs zjue',baue:(h,o)=>watchIn(h,schUeber(),o)},
+  /* 3 Ausprobieren „Zahlenstrahl in Zehnteln“ */
+  {teil:'t2',art:'try',typ:'Zahlenstrahl in Zehnteln',kl:'zjt zjzehntel',baue:h=>{h.innerHTML='<div class="exm erkx zjtry fdtry"></div>';baueZehntel($('.exm',h));return null;}},
+  /* 4 Rechnung Zeile für Zeile: Die Klasse nennt die nächste Zeile; Klammer auflösen, über die Null in zwei Stücken, Übertrag */
+  {teil:'t2',art:'aufgabe',typ:'Kommazahlen',form:'Zeile für Zeile',arten:['a','b','c','d','e'],gen(art){
+    const [a,op,b]={a:[-2.4,-1,-3.1],b:[3.2,1,-4.5],c:[-0.7,1,2.6],d:[2.6,-1,-1.8],e:[-1.2,-1,3.9]}[art],f={a,op,b,d:r3(op*b)};f.r=r3(a+f.d);
+    const Z=kommaZeilen(f),u=uebertragSatz(f);
+    return {frage:'Wie geht es Zeile für Zeile weiter?',term:kommaTerm(f),notiz:'Erst die Klammer, dann bis zur Null, dann der Rest.',
+      schritte:Z.map(z=>zl('= '+z)).concat([zl(ueberNull(f)?'Erst '+ab(a)+' bis zur Null, dann noch '+ab(f.r)+'.':u?'Start bei '+zahl(a)+', dann '+ab(f.d)+' '+richt(f.d)+'. '+u:vzSatz(a,f.d),null,true)])};}},
+  /* 5 Fehler finden: jede Art ein anderer typischer Fehler (Auftrag, Abschnitt 6) */
+  {teil:'t2',art:'aufgabe',typ:'Kommazahlen',form:'Fehler finden',arten:['vz','stelle','statt','mm','uebertrag'],gen(art){const wer=pick(NAMEN);
+    const F={vz:[2.6,-1,3.4,['2,6 − 2,6 − 0,8','0,8'],2],stelle:[1.8,-1,2.3,['−1,5'],1],statt:[-1.2,-1,3.9,['−2,7'],1],mm:[3.4,-1,-1.2,['3,4 − 1,2','2,2'],1],uebertrag:[-2.7,-1,1.6,['−3,13'],1]}[art];
+    const f={a:F[0],op:F[1],b:F[2],d:r3(F[1]*F[2])};f.r=r3(f.a+f.d);const i=F[4],h=kommaFehler(f).find(e=>e.art===art).h;
+    const Z=[zl(kommaTerm(f))].concat(F[3].map(z=>zl('= '+z)));
+    return {frage:'Wo steckt der Fehler?',rech:true,bild:()=>tfRech(wer,Z),
+      schritte:[zl('Zeile '+(i+1)+': '+h,null,true),zl(kommaTerm(f)+' = '+kommaZeilen(f).join(' = '))],zeig:tfMarke(i)};}},
+  /* 6 Hinweis: weiter im Training, Teil 2 */
+  {teil:'t2',art:'hinweis',qr:QR_TEIL['teil-2'],url:TF_URL}
 ].filter(k=>+k.teil.slice(1)<=Math.min(4,STUFE));
 
 function zeigeTafel(){
@@ -3426,6 +3611,8 @@ const AKT={
   plusminus:()=>{adresse('plus-und-minus-am-zahlenstrahl');zeigePlusMinus()._ende=()=>adresse('erklaerungen');},
   klammer:()=>{adresse('minus-vor-der-klammer');zeigeKlammer()._ende=()=>adresse('erklaerungen');},
   zeichen:()=>{adresse('zeichen-umschalten');zeigeZeichen()._ende=()=>adresse('erklaerungen');},
+  ueber:()=>{adresse('ueber-die-null');zeigeUeber()._ende=()=>adresse('erklaerungen');},
+  zehntel:()=>{adresse('zahlenstrahl-in-zehnteln');zeigeZehntel()._ende=()=>adresse('erklaerungen');},
   tafel:()=>{adresse('tafel-runde');zeigeFaden()._ende=()=>adresse('erklaerungen');},
   voll:b=>{const d=document,w=d.documentElement,an=d.fullscreenElement||d.webkitFullscreenElement,nein=()=>blase(b,'Vollbild ist hier nicht möglich. Am iPad und am Computer geht es, wenn die Seite direkt in Safari oder Chrome geöffnet ist.');
     if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return nein();
@@ -3439,7 +3626,7 @@ const RUHIG=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').ma
 const TIPP={gesamt:['tipp',140],einzel:['tipp',140],erkl:['tipp',140],einzelstart:['tipp',140],werk:['tipp',140],
 heraus:['tipp',140],
 teil:['tipp',140],
-plusminus:['tipp',140],klammer:['tipp',140],zeichen:['tipp',140],tafel:['tipp',140],
+plusminus:['tipp',140],klammer:['tipp',140],zeichen:['tipp',140],ueber:['tipp',140],zehntel:['tipp',140],tafel:['tipp',140],
 };
 document.addEventListener('click',e=>{Sound.init();const b=e.target.closest('[data-akt]');if(!b||b.disabled)return;const f=AKT[b.dataset.akt];if(!f)return;
   const t=TIPP[b.dataset.akt];if(!t||RUHIG)return f(b,e);
@@ -3497,7 +3684,7 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',HERAUS_ADR].includes(h)||ADRESSEN[h]||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe')nachAdresse();});
 window.ZJ={S,A,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,vStart,vEinzel,vErkl,teilStart,teilAufgaben,
-  ganzFall,ganzFehler,ganzStrahl,ganzWisch,ganzKette,ganzEingabe,HERAUSF,
+  ganzFall,ganzFehler,ganzStrahl,ganzWisch,ganzKette,ganzEingabe,kommaFall,kommaFehler,kommaStapel,kommaStrahl,kommaKette,kommaEingabe,HERAUSF,
   get HGEN(){return typeof HGEN!=='undefined'?HGEN:null;},get herausStart(){return typeof herausStart!=='undefined'?herausStart:null;}};     // für die Prüfläufe
 
 
