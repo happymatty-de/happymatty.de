@@ -1232,6 +1232,7 @@ svg.zieh{touch-action:none}
 .karte:has(.fhpq) .feld{min-width:2.8rem;height:2.45rem;font-size:1.3rem}
 .fhnach{max-width:19rem}}
 
+
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
    Blau heißt nur noch: Hier tippe ich. */
@@ -1663,7 +1664,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v10';
+const VERSION='v11';
 const EINHEIT='die-pq-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:die-pq-formel:lernstand)
 const TITEL='Die <i>p</i>,<i>q</i>-Formel',KURZ='QF3';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Gleichungen lösen'; // Kopfzeile der Startseite, wie _einheit.json
@@ -1703,6 +1704,13 @@ const HERAUSF=typeof HERAUS!=='undefined'?HERAUS:null;
    HINWEIS (Baustein hinweis): einmal beim ersten Start ein kurzer Hinweis über der ersten Aufgabe. Ohne diese Einstellungen bleibt alles, wie es ist. */
 const PCF=typeof POWERCHECK!=='undefined'?POWERCHECK:null;
 const HINWEISF=typeof HINWEIS!=='undefined'?HINWEIS:null;
+/* Teile (LF3, 29.11.2026; Bausteine teile, angebot, faden, mix): TEILE gliedert das Training in Teile mit eigener Startseite und eigenem Ablauf; ANGEBOT bietet nach
+   zwei Fehlern nacheinander die Erklärung an; FADEN macht die Tafel-Runde zum Faden aus Aufgaben, Erklärungen und Erkundern; MIX macht das Gesamttraining zum
+   Mix (einmal richtig steigt auf). Ohne diese Einstellungen bleibt alles, wie es ist. */
+const TEILEF=typeof TEILE!=='undefined'?TEILE:null;
+const ANGEBOTF=typeof ANGEBOT!=='undefined'&&!!ANGEBOT;
+const FADENF=typeof FADEN!=='undefined'&&!!FADEN;
+const MIXF=typeof MIX!=='undefined'&&!!MIX;
 function neuerStand(){TYPEN.forEach(t=>S.typ[t.id]={top:0,streak:0,sl:-1,halb:false,falsch:0,zuletzt:-1,faellig:null});S.werk={ok:[false,false,false],faellig:3,lauf:{},n:0};if(FALLE)fallStand();if(HERAUSF)herausStand();if(PCF)pcNeu();}
 neuerStand();
 const A={};                                        // die aktuelle Aufgabe
@@ -1731,6 +1739,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
 /* Der Ablauf des Gesamttrainings (Checkpoint 3) */
 function naechste(){
   if(PCF)return pcNaechste();      // PowerCheck: Blöcke je Level, Mix über die Blätter (Baustein powercheck)
+  if(MIXF&&S.modus==='gesamt')return mixNaechste();      // Gesamttraining als Mix: niedrigstes Level zuerst, nie derselbe Typ zweimal (Baustein mix)
   const akt=TYPEN.filter(t=>t.aktiv);
   let kand=akt.map(t=>[t,aktLevel(t)]).filter(x=>x[1]!==null);
   if(!kand.length){
@@ -1746,6 +1755,7 @@ function naechste(){
 }
 function werte(t,li,ok,zaehlt){
   if(PCF)return pcWerte(t,li,ok,zaehlt);      // PowerCheck: einmal richtig heißt aufsteigen
+  if(MIXF&&S.modus==='gesamt')return mixWerte(t,li,ok,zaehlt);      // Gesamttraining als Mix: einmal richtig heißt aufsteigen (Baustein mix)
   const st=S.typ[t.id],key=t.level[li];let ereignis=null;
   st.zuletzt=S.pos;st.faellig=null;
   if(li>=st.top){
@@ -2729,6 +2739,7 @@ const HGEN={
    ===================================================================== */
 function vStart(){
   if(PCF)return pcStart();      // PowerCheck: zwei Knöpfe, „PowerCheck“ und „Stand“ (Baustein powercheck)
+  if(TEILEF)return teileStart();      // Teile: die Teile als große Knöpfe, darunter Gesamttraining, Einzeltraining, Erklärungen (Baustein teile)
   S.ansicht='start';adresse('');
   setApp(startKopf()+
     '<main class="startm"><button class="gross" data-akt="gesamt"><b>'+(S.geuebt?'Weiter':'Start')+'</b><small>'+(S.geuebt?etappeText():'Gesamttraining. Alles gemischt.')+'</small></button>'+
@@ -2751,7 +2762,7 @@ const werkMarke=()=>werkVoll()?'<span class="mk ok">✓ sitzt</span>':'';
 function werkKachel(){return '<button class="ka breit" data-akt="werk"><span class="kt"><b>'+WERKSTOR.titel+'</b><span class="mk dg">Anwendung</span></span><div class="kz">'+bandHTML(WERKSTOR,werkBand())+'<span class="ms">'+werkMarke()+'</span></div></button>';}
 function vEinzel(o){
   if(PCF)return pcStand(o);      // PowerCheck: statt der Übersicht des Einzeltrainings der Stand mit einem Band je Blatt
-  o=o||{};S.ansicht='einzel';adresse('einzeltraining');const emp=empfohlen();
+  o=o||{};S.ansicht='einzel';adresse('einzeltraining');const emp=empfohlen();if(TEILEF)S.teilAnw=false;
   const titel=o.geschafft?'Etappe '+o.geschafft+' geschafft!':o.titel||'Einzeltraining';
   setApp('<header class="kopf"><button class="kn" data-akt="start">‹ Start</button><h1>'+titel+'</h1><span class="luft"></span>'+kronenHTML(o.neu)+tonKnopf()+'</header>'+
     '<main class="seite">'+(o.geschafft||o.titel?(o.finale&&HERAUSF&&!herausAlle()?herausKnopf():'<button class="gross flach" data-akt="gesamt"><b>Weiter</b><small>'+etappeText()+'</small></button>'):'')+      // nach dem Finale führt der große Knopf in den Bereich „Fordere mich heraus“, solange dort nicht alles geknackt ist (Baustein heraus)
@@ -2776,8 +2787,9 @@ function vErkl(){
 /* ---------- Training: Rahmen ---------- */
 function filterName(){const t=lvTyp(),alle=t?t.level:['q','b','w'],an=alle.filter(k=>t?lvAn(t,k):S.filter[k]);return an.length===alle.length&&alle.length>1?'Automatik':'Level '+an.map(k=>LEVELNR[k]).join(' + ');}
 function trainingRahmen(){
-  S.ansicht='aufgabe';adresse(S.modus==='gesamt'?'gesamttraining':'einzeltraining');
-  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.modus==='gesamt'?'Start':S.einzel.vonGesamt?'Gesamttraining':'Einzeltraining')+'</button>'+
+  const teil=TEILEF&&imTeil()?teilVon(S.einzel.teil):null;      // im Ablauf eines Teils: zurück zur Startseite, Adresse des Teils (Baustein teile)
+  S.ansicht='aufgabe';adresse(S.modus==='gesamt'?'gesamttraining':teil?teil.adresse:'einzeltraining');
+  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.modus==='gesamt'||teil?'Start':S.einzel.vonGesamt?'Gesamttraining':'Einzeltraining')+'</button>'+
     '<button class="kn auto" data-akt="menue"><span class="fn">'+filterName()+'</span><span class="pf">▼</span></button>'+
     '<div class="etappe"><span class="el"></span><span class="eb"><i style="width:0%"></i></span></div>'+tonKnopf()+
     '<button class="kn stand" data-akt="stand"><span class="si"><i></i><i></i><i></i></span><span class="wort">Stand</span></button></header>'+
@@ -2798,6 +2810,7 @@ function startGesamt(){S.modus='gesamt';if(werkDran())return startWerk('gesamt')
    Wer so hineinkommt, hat oben links „‹ Gesamttraining“ und landet mit einem Tipp wieder bei der Aufgabe, die dort stehen geblieben ist.
    Im Einzeltraining dieses Typs zeigt dasselbe Fenster nur den Hinweis „Du bist schon in diesem Einzeltraining.“ mit „OK“ (Lehrkraft 21.11.2026). */
 function zeigeEinzelFrage(id){const t=TYP[id];if(!t||$('.efrage'))return;clearTimeout(A.auto);
+  if(TEILEF&&imTeil()&&S.einzel.id===id)return teilFenster();      // im Teil: das Fenster zum Teil mit Erklärung und Ausprobieren (Baustein teile)
   const hier=S.modus==='einzel'&&!!S.einzel&&S.einzel.id===id;
   const ov=el('<div class="ov dunkel"><div class="panel efrage" role="dialog" aria-label="Einzeltraining"><div class="pkopf"><h2>'+(hier?'Einzeltraining':'Zum Einzeltraining wechseln')+'</h2></div>'+
     '<div class="reihe"><b>'+t.titel+'</b>'+bandHTML(t)+'<span>'+markeHTML(t,empfohlen())+'</span></div>'+
@@ -2845,8 +2858,8 @@ const weich=h=>h.replace(/Normalparabel/g,'Normal\u00ADparabel').replace(/Scheit
 // Aufgabenkopf: der Aufgabentyp (fett, blau) führt über ein kleines Fenster in sein Einzeltraining; im Einzeltraining dieses Typs sagt das Fenster nur, dass man schon dort ist. Das Level steht nur als Zahl da.
 // Davor steht der Ort, „Gesamttraining ·“ oder „Einzeltraining ·“: Der Knopf oben links nennt nur den Rückweg, nicht den Ort. Auch der Ort ist blau und antippbar (AKT.ort):
 // „Einzeltraining“ führt zur Übersicht des Einzeltrainings, „Gesamttraining“ öffnet nur den Hinweis, dass man schon dort ist (Lehrkraft 21.11.2026)
-const ortHTML=()=>'<span class="waso"><button class="wasol" data-akt="ort">'+(S.modus==='einzel'?'Einzeltraining':'Gesamttraining')+'</button> · </span>';
-const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';
+const ortHTML=()=>TEILEF&&imTeil()?'':'<span class="waso"><button class="wasol" data-akt="ort">'+(S.modus==='einzel'?'Einzeltraining':'Gesamttraining')+'</button> · </span>';
+const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():TEILEF&&imTeil()?teilWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';
 const kopfTeil=auf=>{const t=auf.term?'<p class="term">'+auf.term+'</p>':'';return wasZeile()+(auf.termOben?t:'')+'<p class="frage">'+auf.frage+'</p>'+(auf.termOben?'':t)+'<div class="denk" hidden></div>';};      // termOben: der Term steht über der Frage („f(x) = 2x + 1. In welchem Punkt …“; LF2, Fordere mich heraus)
 const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt">'+titel+'</h3><div class="vor"></div><div class="zeilen"></div><p class="leer">'+(leer||'')+'</p></section>';
 function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
@@ -3240,7 +3253,7 @@ const FORM={
       if(!F.length)return {ok:true};
       const i=F[0],t=auf.teile[zu[i]],anders=T.some((z,k)=>k!==i&&z.html===t.html);
       const h=anders?t.html+' gehört an eine andere Stelle der Formel.':(t.hinweis||'Dieses Teil gehört nicht in die Formel.');
-      return {ok:false,hinweis:(F.length>1?['Vorne','Unter der Wurzel zuerst','Unter der Wurzel danach'][i]+': ':'')+h};};      // stimmen mehrere nicht, sagt die Rückmeldung, von welcher Stelle sie spricht
+      return {ok:false,hinweis:(F.length>1?(auf.stellen||['Vorne','Unter der Wurzel zuerst','Unter der Wurzel danach'])[i]+': ':'')+h};};      // stimmen mehrere nicht, sagt die Rückmeldung, von welcher Stelle sie spricht; auf.stellen (freiwillig, LF3 29.11.2026): die Namen der Stellen einer anderen Formel
     A.sperre=()=>{if(!A.geprueft)T.forEach((t,i)=>gib(i));
       $$('.pchips .chip',m).forEach(b=>{b.disabled=true;if(!b.classList.contains('weg'))b.classList.add('uebrig');});
       if(A.geprueft&&T.some((t,i)=>!fest[i]&&!passt(zu[i],i))){let v=auf.vorlage;T.forEach((t,i)=>{v=v.replace('<span class="ps" data-s="'+i+'"></span>',t.html);});      // bei einem Fehler darunter die richtige Formel
@@ -3379,12 +3392,13 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
     S.zeiten.push({typ:A.t.titel,key:A.key,s:Math.round((performance.now()-A.start)/100)/10,ok:ok&&art!=='loesung',hilfe:!zaehlt});
     ereignis=werte(A.t,A.li,ok&&art!=='loesung',zaehlt);
+    if(ANGEBOTF)angebotMerke(ok&&art!=='loesung',zaehlt);      // nach dem zweiten Fehler nacheinander: beim Tipp auf „Weiter“ die Erklärung anbieten (Baustein angebot)
     delete S.offen[offenKey()];
     const p=zaehlt?punkteFuer(A.t,A.key):0;if(S.modus==='gesamt'){S.pkt+=p;S.geuebt=true;}else{S.einzel.pkt+=p;if(ereignis==='sitzt')S.einzel.vollNeu=true;}
     zeigeEtappe();
@@ -3392,7 +3406,7 @@ function abgeben(ok,hinweis,art){
     if(ereignis==='level'){toast(A.t,alt,band(A.t),'Level '+LEVELNR[A.key]+' geschafft');Sound.level();}
     if(ereignis==='sitzt'){toast(A.t,alt,1,'✓ sitzt');Sound.sitzt();}}
   }
-  const emp=!ok&&art!=='loesung'&&erst&&A.auf.erkl&&(S.typ[A.t.id]||{}).falsch>=2?'Tipp: Die Erklärung zeigt es Schritt für Schritt.':'';
+  const emp=!ANGEBOTF&&!ok&&art!=='loesung'&&erst&&A.auf.erkl&&(S.typ[A.t.id]||{}).falsch>=2?'Tipp: Die Erklärung zeigt es Schritt für Schritt.':'';
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
@@ -3435,14 +3449,16 @@ function endeLetzte(){if(!S.rueckblick)return;S.rueckblick=false;const m=$('.bue
 function weiter(){
   clearTimeout(A.auto);if(!A.gewertet)return;
   if(A.heraus)return herausWeiter();
+  if(ANGEBOTF&&angebotZeige())return;      // Kurz die Erklärung ansehen? (Baustein angebot)
   if(A.weiter)return A.weiter();      // eigener Ablauf eines Bausteins (PowerCheck: das verbindende Stück)      // Fordere mich heraus: der blaue Knopf nach „Prüfen“ (Baustein heraus)
   if(!S.finale&&alleVoll()){S.finale=true;return zeigeFinale(()=>vEinzel({titel:'Alles sitzt!',finale:true}));}
   if(S.modus==='gesamt'){
     if(PCF)pcWeiterschalten();      // PowerCheck: Ist der Block fertig, kommt der nächste (Baustein powercheck)
-    if(S.pkt>=ETAPPE){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}
+    if(MIXF?mixEtappeVoll():S.pkt>=ETAPPE){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}      // Mix: die erste Etappe endet, wenn alle Bänder voll sind (Baustein mix)
     if(PCF&&S.pc.zeig){S.pc.zeig=false;return vEinzel({offen:true});}      // PowerCheck: nach Block 3 zeigt der Zwischenstand, was offen ist
     if(werkDran())return startWerk('gesamt');           // alle sechs Bänder sind voll, nur das Werkstor fehlt noch
   }else{
+    if(TEILEF&&imTeil())return teilWeiter();      // im Teil: Band voll heißt Teil geschafft, dann der nächste Teil (Baustein teile)
     if(S.einzel.pkt>=ETAPPE){S.kronen++;return zeigeKrone('15 Punkte geschafft!',()=>vEinzel({neu:true}));}
     if(S.einzel.vollNeu)return vEinzel();
   }
@@ -3870,8 +3886,9 @@ function werkWeiter(nochmal){
   if(!S.finale&&alleVoll()){S.finale=true;return zeigeFinale(nochmal?neu:()=>vEinzel({titel:'Alles sitzt!',finale:true}));}
   if(modus==='gesamt'){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;S.geuebt=true;S.werk.faellig=n+2;       // noch nicht alles geschafft: zwei Etappen später noch einmal, mit neuen Zahlen
     return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}
-  if(!verdient)return nochmal?neu():vEinzel();
-  S.kronen++;zeigeKrone(WERKSTOR.titel+' geschafft!',nochmal?neu:()=>vEinzel({neu:true}));
+  const ueb=o=>TEILEF?teilUebersicht(o):vEinzel(o);      // nach der Anwendung im Teil zur Startseite (Baustein teile)
+  if(!verdient)return nochmal?neu():ueb();
+  S.kronen++;zeigeKrone(WERKSTOR.titel+' geschafft!',nochmal?neu:()=>ueb({neu:true}));
 }
 
 /* Ebene über der Seite: Kopf mit Zurück, Titel, Marke (Watch, Try, Talk) und Ton (aus dem QF3-Training).
@@ -4110,7 +4127,7 @@ const TAFEL=[
       form=art==='minus'||art==='halb'?'null':art;a=art==='klammer'?1:art==='minus'?pick([-1,-2,-3]):art==='halb'?0.5:pick([2,3,4,5]);
       if(Math.abs(a*p)<=40&&Math.abs(a*q)<=60)break;}
     const g=gleichung(p,q,a,form);
-    return {frage:'Wie lauten '+PL+' und '+QL+'? Sagt die Umformungen an.',term:g.html,
+    return {frage:'Wie lauten '+PL+' und '+QL+'? Welche Umformungen führen dahin?',term:g.html,
       notiz:'Erst umstellen, bis rechts 0 steht. Dann normieren. Dann '+V('p')+' und '+V('q')+' mit Vorzeichen ablesen.',schritte:g.bisPQ};}},
   /* 2 Wie viele Lösungen? Die Klasse nennt q (oder p), die Lehrkraft stellt es ein; der Graph zeigt, ob es stimmt */
   {typ:'Wie viele Lösungen?',form:'Zahl nennen, einstellen',arten:['q6','q-4','q8','q-10','p9','p4'],gen(art){
@@ -4118,8 +4135,8 @@ const TAFEL=[
     if(istP){q0=fest;p0=0;}else{p0=fest;q0=0;}
     const grenze=istP?2*Math.sqrt(fest):p0*p0/4,x=X;
     const term=istP?gl0(x+Q+' + '+PL+x+' + '+zahl(q0)):gl0(polyV(1,p0,0)+' + '+QL);
-    const frage=istP?'Für welche '+V('p')+' hat die Gleichung genau eine Lösung? Und wann zwei, wann keine? Nennt Zahlen, ich stelle sie ein.'
-      :'Für welche '+V('q')+' hat die Gleichung zwei Lösungen, eine oder keine? Nennt Zahlen, ich stelle sie ein.';
+    const frage=istP?'Für welche '+V('p')+' hat die Gleichung genau eine Lösung? Und wann zwei, wann keine? Die Zahl lässt sich mit − und + einstellen.'
+      :'Für welche '+V('q')+' hat die Gleichung zwei Lösungen, eine oder keine? Die Zahl lässt sich mit − und + einstellen.';
     const schritte=istP?[zl('Wert unter der Wurzel: ('+V('p')+'/2)'+Q+' − '+zahl(q0)),zl('Genau eine Lösung: ('+V('p')+'/2)'+Q+' = '+zahl(q0)+', also '+V('p')+'/2 = '+zahl(Math.sqrt(q0))+' oder '+V('p')+'/2 = −'+zahl(Math.sqrt(q0))),
         zl(V('p')+' = '+zahl(grenze)+' oder '+V('p')+' = −'+zahl(grenze)),zl('Zwei Lösungen für '+V('p')+' > '+zahl(grenze)+' oder '+V('p')+' < −'+zahl(grenze)+', keine dazwischen.',null,true)]
       :[zl('Wert unter der Wurzel: ('+zahl(p0)+'/2)'+Q+' − '+V('q')+' = '+zahl(grenze)+' − '+V('q')),zl('Zwei Lösungen für '+V('q')+' < '+zahl(grenze),null,true),zl('Eine Lösung für '+V('q')+' = '+zahl(grenze),null,true),zl('Keine Lösung für '+V('q')+' > '+zahl(grenze),null,true)];
@@ -4133,7 +4150,7 @@ const TAFEL=[
   /* 3 Der schnellste Weg: Weg nennen, Falle erkennen, lösen */
   {typ:'Der schnellste Weg',form:'Weg nennen',arten:WEGARTEN.slice(),gen(art){
     const f=wegFall(art);
-    return {frage:'Welcher Weg ist am schnellsten? Löst die Gleichung.',term:f.term,notiz:'Wurzel ziehen · Ausklammern · Produkt gleich 0 · '+PQ+'-Formel',
+    return {frage:'Welcher Weg ist am schnellsten, und welche Lösungen hat die Gleichung?',term:f.term,notiz:'Wurzel ziehen · Ausklammern · Produkt gleich 0 · '+PQ+'-Formel',
       schritte:[zl('<b>'+WEGE[f.ok]+'</b>: '+f.grund,null,true)].concat(f.zeilen)};}},
   /* 4 Binomische Formeln: als Produkt zurufen, oder vorwärts ausmultiplizieren */
   {typ:'Binomische Formeln',form:'als Produkt zurufen',arten:['q1','q2','d3','falle','vor','vor2'],gen(art){
@@ -4142,7 +4159,7 @@ const TAFEL=[
       return {frage:'Multipliziert aus. Wie heißt das mittlere Glied?',term:t,
         schritte:[zl(t+' = '+(k===1?X+Q:'('+zahl(k)+X+')'+Q)+(s>0?' + ':' − ')+'2 · '+(k===1?'':zahl(k))+X+' · '+zahl(a)+' + '+zahl(a)+Q),zl('= '+aus),zl('Nicht '+polyV(k*k,0,a*a)+': Das mittlere Glied fehlt sonst.',null,true)]};}
     let b;for(let n=0;n<200;n++){b=GEN.binom.b();if(b.art===art)break;}
-    return {frage:art==='falle'?'Schreibt als Produkt. Geht das überhaupt?':'Schreibt als Produkt. Ruft es zu.',term:b.term,schritte:b.schritte};}},
+    return {frage:art==='falle'?'Lässt sich der Term als Produkt schreiben?':'Wie lässt sich der Term als Produkt schreiben?',term:b.term,schritte:b.schritte};}},
   /* 5 Fehler finden: jede Art ein anderer typischer Fehler */
   {typ:'Fehler finden',form:'Fehler finden',arten:['norm','mitte','quadrat','q','pm','neg','teil','umst','wurzel','binomf','teilenX'],gen(art){
     const F=art==='teilenX'?FEHLER.teilenX():FEHLER.pq(art),wer=pick(NAMEN);
@@ -4166,7 +4183,7 @@ const TAFEL=[
         zl(V('f')+'(0) = '+zahl(q)+'. Wo ist '+V('f')+'('+x+') = '+zahl(q)+'?'),zl(polyV(1,p,0)+' = 0, also '+x+' · ('+x+(p<0?' − ':' + ')+zahl(Math.abs(p))+') = 0'),
         zl('gleich hoch bei '+x+' = 0 und '+x+' = '+zahl(p2)+'. Mitte: '+x+' = '+zahl(m),null,true),zl(V('f')+'('+zahl(m)+') = '+zahl(y)),zl('Tiefpunkt '+T,null,true)];}
     const pts=[[m,y],[0,q]].concat(r.L.map(z=>[z,0])),F=fenster(pts.concat([[m-3,y+9]]),{breite:330,hoehe:300}),k=koord(F.X,F.Y,F.o);
-    return {frage:'Bestimmt den Tiefpunkt von '+V('f')+'.',term,notiz:r.n?'':'Tipp: '+V('f')+' hat keine Nullstellen.',bild:()=>k.svg('<path class="gk tk weg" d="'+k.pfad(f)+'"/>',''),schritte,gl:n=>n>=schritte.length?glKurve(k,term,f,'',{frei:[[m,y]]}):null,
+    return {frage:'Wo liegt der Tiefpunkt von '+V('f')+'?',term,notiz:r.n?'':'Tipp: '+V('f')+' hat keine Nullstellen.',bild:()=>k.svg('<path class="gk tk weg" d="'+k.pfad(f)+'"/>',''),schritte,gl:n=>n>=schritte.length?glKurve(k,term,f,'',{frei:[[m,y]]}):null,
       zeig(n,r2){const M=schritte.length;tfKurve(r2,n>=M);
         $('.marken',r2).innerHTML=(n>=M&&r.n?r.L.map((z,i)=>k.pkt(z,0,i?'px2':'px1','',0,0)).join(''):'')+(n>=M&&!r.n?k.pkt(0,q,'gn','',0,0)+k.pkt(-p,q,'gn','',0,0):'')+
           (n>=4?'<line class="mlin" x1="'+k.x(m)+'" y1="'+k.y(k.Y[1])+'" x2="'+k.x(m)+'" y2="'+k.y(k.Y[0])+'"/>':'')+(n>=M?k.pkt(m,y,'','T',10,18):'');}};}},
@@ -4242,7 +4259,7 @@ const AKT={
   einzelstart:b=>startEinzel(b.dataset.typ),
   einzeltyp:b=>zeigeEinzelFrage(b.dataset.typ),
   ort:()=>{if(S.modus==='gesamt')return zeigeGesamtHinweis();clearTimeout(A.auto);clearTimeout(W.timer);W.lauf++;vEinzel();},
-  zurueck:()=>{clearTimeout(A.auto);clearTimeout(W.timer);W.lauf++;if(S.modus==='heraus')return herausFertig();if(S.modus==='gesamt')vStart();else if(S.ansicht==='aufgabe'&&S.einzel&&S.einzel.vonGesamt)startGesamt();else vEinzel();},
+  zurueck:()=>{clearTimeout(A.auto);clearTimeout(W.timer);W.lauf++;if(S.modus==='heraus')return herausFertig();if(TEILEF&&teilZurueck())return;if(S.modus==='gesamt')vStart();else if(S.ansicht==='aufgabe'&&S.einzel&&S.einzel.vonGesamt)startGesamt();else vEinzel();},
   werk:()=>startWerk('einzel'),wst:b=>W.zeigeStation(+b.dataset.s),wnoch:()=>werkWeiter(true),wneu:()=>werkNeu(),wdenk:()=>W.denk(),wschritt:()=>W.schritt(false),wloesung:()=>W.schritt(true),
   menue:zeigeMenue,stand:zeigeStand,letzte:zeigeLetzte,
   ton:()=>{S.ton=!S.ton;$$('.kn.ton').forEach(b=>b.innerHTML=S.ton?TON_AN:TON_AUS);if(!S.ton)return;      // der Ton ist am Anfang aus; das Antippen schaltet ihn ein und lässt ihn sofort hören
