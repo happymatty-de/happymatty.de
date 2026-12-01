@@ -337,6 +337,15 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .hk.an{background:#F4EFF7;border-color:var(--lila)}
 .hk.erkl{border-color:var(--gruen);color:var(--gruen);font-weight:700}
 .hk:disabled{opacity:.4;cursor:default}
+/* Ein Knopf für alle Hilfen (Lehrkraft 01.12.2026): erst die Denkanstöße (lila), dann die Lösung (orange, wie Musterlösungen), Punkte zeigen, wie viele es gibt */
+.hk.hilfe{display:inline-flex;align-items:center;gap:.5rem;font-weight:700}.hk.hilfe.hd{border-color:var(--lila);color:#6B4A85;background:#F4EFF7}
+.hk.hilfe.hl{border-color:var(--orange);color:var(--orange);background:#F9E7D9}.hpk{display:inline-flex;gap:.2rem;align-items:center}
+.hpk i{display:block;width:.45rem;height:.45rem;border-radius:50%;border:1.5px solid}.hpk i.pd{border-color:var(--lila)}.hpk i.pd.voll{background:var(--lila)}
+.hpk i.pl{border-color:var(--orange)}.hpk i.pl.voll{background:var(--orange)}
+/* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas kommt (Lehrkraft 01.12.2026, iPad: „so 'n Kreis mit dem Pfeil nach unten“) */
+.runter{position:fixed;z-index:60;width:2.9rem;height:2.9rem;margin-left:-1.45rem;border-radius:50%;border:none;background:var(--blau);box-shadow:0 .25rem .8rem rgba(31,41,51,.32);display:grid;place-items:center;cursor:pointer;animation:runterwipp 1.8s ease-in-out infinite}
+.runter svg{width:1.55rem;height:1.55rem}.runter:hover,.runter:active{background:#00527F}
+@keyframes runterwipp{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@media (prefers-reduced-motion:reduce){.runter{animation:none}}
 .haupt{background:var(--blau);color:#fff;border:0;border-radius:.75rem;min-width:9.5rem;min-height:3rem;font-size:1.3rem;font-weight:700;box-shadow:0 .2rem 0 var(--blau-d);padding:.3rem 1.2rem}
 .haupt:disabled{background:#B9C9D6;box-shadow:none;cursor:default}
 
@@ -753,6 +762,7 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .stk .term{margin:0 0 .3rem}
 .stk.zieht{cursor:grabbing;box-shadow:0 .5rem 1.4rem rgba(31,41,51,.18)}
 .sthand{display:block;color:#9AA4AF;font-size:.85rem}
+.sthand.stsatz{font-family:var(--satz);font-size:1.2rem;color:var(--text)}      /* der Satz unter dem Term, etwa „Das Ergebnis ist …“ (PO1, 01.12.2026) */
 .stk.fertig .sthand{visibility:hidden}
 .stapel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.4rem}
 .stp{position:relative;background:#fff;border:1px solid #89B1CB;border-radius:.8rem;min-height:4.6rem;padding:.5rem .4rem .45rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:var(--text);box-shadow:0 .25rem .8rem rgba(31,41,51,.18)}
@@ -1147,6 +1157,10 @@ svg.zieh{touch-action:none}
 .drei.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .drei .mittel b{font-size:1.5rem}
 .drei .mittel small{font-size:.95rem}
+.drei.n1{grid-template-columns:minmax(0,1fr)}
+.mittel.fmhst .fmhz{justify-content:center;gap:.3rem .35rem;margin-top:.45rem}      /* „Fordere mich heraus“ auf der Startseite: die Zeichen als Stand (01.12.2026) */
+.mittel.fmhst .dia{width:1.4rem;height:1.4rem}
+.mittel.fmhst .fmhz .mk{margin-left:.2rem}
 .kopf .tzuauf,.leiste .tzuauf{border-color:var(--blau);color:var(--blau)}
 .leiste .tzuauf{white-space:nowrap}
 @media (max-width:760px){      /* am Handy: die Teile zwei mal zwei, darunter das Gesamttraining breit, Einzeltraining und Erklärungen nebeneinander */
@@ -1158,7 +1172,9 @@ svg.zieh{touch-action:none}
 .drei{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;min-height:0}
 .drei:not(.n2) .mittel:first-child{grid-column:1/-1}
 .drei .mittel b{font-size:1.15rem}
-.drei .mittel small{font-size:.85rem}}
+.drei .mittel small{font-size:.85rem}
+.mittel.fmhst .fmhz{margin-top:.3rem;gap:.25rem}
+.mittel.fmhst .dia{width:1.15rem;height:1.15rem}}
 .tfen .reihe{grid-template-columns:minmax(4rem,1fr) auto}
 .tfen .eknoepfe{flex-wrap:wrap}
 .tfen .kn.gr,.angebot .kn.gr{border-color:var(--gruen);color:var(--gruen)}
@@ -1852,7 +1868,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Teile, Fordere mich heraus. Training zuerst, in Teilen wie LF3.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 30.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v6';
+const VERSION='v7';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Zahlenmauer, Weg, Zahlenkarten) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -1943,6 +1959,14 @@ const punkteFuer=(t,key)=>(t.punkte&&t.punkte[key])||PUNKTE[key];
 function empfohlen(){              // höchstens zwei Marken zugleich: die mit den meisten Fehlern nacheinander
   return TYPEN.filter(t=>t.aktiv&&!voll(t)&&S.typ[t.id].falsch>=2).sort((a,b)=>S.typ[b.id].falsch-S.typ[a.id].falsch).slice(0,2).map(t=>t.id);}
 
+/* Raten reicht nicht (Lehrkraft 01.12.2026): Ein Level gilt erst als geschafft, wenn ein Zufallstreffer die Folge richtiger Antworten mit höchstens 5 % schafft.
+   Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
+   lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
+const RATEN_GRENZE=.05;
+const RATEN={wahl:a=>1/(a.opts||[1,1]).length,stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+  aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
+  schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
+function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
 /* Der Ablauf des Gesamttrainings (Checkpoint 3) */
 function naechste(){
   if(PCF)return pcNaechste();      // PowerCheck: Blöcke je Level, Mix über die Blätter (Baustein powercheck)
@@ -1966,11 +1990,11 @@ function werte(t,li,ok,zaehlt){
   const st=S.typ[t.id],key=t.level[li];let ereignis=null;
   st.zuletzt=S.pos;st.faellig=null;
   if(li>=st.top){
-    if(st.sl!==li){st.sl=li;st.streak=0;}
+    if(st.sl!==li){st.sl=li;st.streak=0;st.rate=1;}
     if(!zaehlt)st.faellig=S.pos+3;
-    else if(ok){st.streak++;st.falsch=0;if(key!=='q'||st.streak>=2)st.halb=true;
-      if(st.streak>=NOETIG[key]){st.top=li+1;st.streak=0;st.sl=-1;st.halb=false;ereignis=st.top>=t.level.length?'sitzt':'level';}}
-    else{st.streak=0;st.falsch++;st.faellig=S.pos+3;}
+    else if(ok){st.streak++;st.falsch=0;st.rate=(st.rate===undefined?1:st.rate)*rateChance(A.auf);if(key!=='q')st.halb=true;      // Level 1: kein halber Schritt, er käme auch durch Raten
+      if(st.streak>=((t.noetig&&t.noetig[key])||NOETIG[key])&&st.rate<=RATEN_GRENZE){st.top=li+1;st.streak=0;st.rate=1;st.sl=-1;st.halb=false;ereignis=st.top>=t.level.length?'sitzt':'level';}}
+    else{st.streak=0;st.rate=1;st.falsch++;st.faellig=S.pos+3;}
   }
   S.pos++;return ereignis;
 }
@@ -2100,7 +2124,7 @@ const herausReihe=()=>'<button class="reihe fmhreihe" data-heraus="1" aria-label
 
 /* Aufgabenbildschirm: Kopfzeile ohne „Automatik ▼“, am Platz des Balkens die Reihe der Zeichen; der Rest wie trainingRahmen() */
 function herausRahmen(){S.ansicht='aufgabe';adresse(HERAUS_ADR);
-  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.heraus.vonGesamt?'Gesamttraining':'Einzeltraining')+'</button>'+
+  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.heraus.vonGesamt?'Gesamttraining':S.heraus.rueck?S.heraus.rueck.text:'Einzeltraining')+'</button>'+
     '<div class="fmhr" role="group" aria-label="Herausforderungen"></div>'+tonKnopf()+
     '<button class="kn stand" data-akt="stand"><span class="si"><i></i><i></i><i></i></span><span class="wort">Stand</span></button></header>'+
     '<main class="buehne"></main><footer class="leiste"><div class="hilfen"></div><button class="haupt" data-akt="haupt" disabled>Prüfen</button></footer>','tr');}
@@ -2110,12 +2134,16 @@ function herausKopf(){const r=$('.fmhr');if(!r)return;
 /* Über der Aufgabe: „Fordere mich heraus · ‹Name›“, der Bereich grau, der Name fett dunkelgrau; beides nicht antippbar, also nicht blau */
 const herausWas=()=>'<p class="was"><span>Fordere mich heraus · <b>'+A.heraus.titel+'</b></span></p>';
 const herausHilfen=()=>{const a=A.auf,n=(a.schritte||[]).length;
-  return (a.denk?'<button class="hk'+(A.denk?' an':'')+'" data-akt="denk"'+(A.fertig?' disabled':'')+'>Denkanstoß</button>':'')+(n?'<button class="hk" data-akt="loesung"'+(A.fertig?' disabled':'')+'>Lösung</button>':'')+
+  return hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n?1:0,0,A.fertig,'hhilfe')+      /* ein Hilfeknopf; die Lösung kommt hier auf einmal, ohne Schritte (Training, Fordere mich heraus) */
     '<button class="hk erkl" data-akt="herauserkl">Erklärung</button>';};
 
 /* Hinein: von der Kachel, vom Knopf nach dem Finale und über die Adresse in die erste offene Herausforderung (sind alle geknackt: in die erste), aus dem Fenster
    „Stand“ ebenso; von dort aus einer Aufgabe des Gesamttrainings heraus mit dem Rückweg „‹ Gesamttraining“ */
-function herausStart(id,vonGesamt){clearTimeout(A.auto);S.modus='heraus';S.heraus.vonGesamt=!!vonGesamt;
+function herausStart(id,vonGesamt){clearTimeout(A.auto);
+  /* Trainings mit Teilen (seit 01.12.2026, Frage 2): zurück, woher man kam: von der Startseite zur Startseite, aus einem Teil in seine Aufgaben, von der Übersicht
+     des Einzeltrainings dorthin. Ohne Teile bleibt es bei der Übersicht des Einzeltrainings. */
+  if(!S.rueckblick&&S.modus!=='heraus')S.heraus.rueck=!vonGesamt&&TEILEF?(imTeil()?{text:'Teil '+teilVon(S.einzel.teil).nr,teil:S.einzel.teil,typ:S.einzel.id}:S.ansicht==='einzel'?null:{text:'Start'}):null;
+  S.modus='heraus';S.heraus.vonGesamt=!!vonGesamt;
   const h=HERAUSF.find(x=>x.id===id)||HERAUSF.find(x=>!herausOk(x))||HERAUSF[0];herausRahmen();herausAufgabe(h.id);}
 /* Eine Herausforderung zeigen: die angefangene Aufgabe, wenn es eine gibt, sonst eine neue mit neuen Zahlen, nie dieselbe wie beim letzten Mal */
 function herausAufgabe(id){const H=S.heraus,h=HERAUSF.find(x=>x.id===id)||HERAUSF[0];H.id=h.id;
@@ -2154,7 +2182,7 @@ function herausWeiter(){const H=S.heraus,i=HERAUSF.findIndex(h=>h.id===H.id);
   if(A.hnach==='naechste'){for(let k=1;k<=HERAUSF.length;k++){const h=HERAUSF[(i+k)%HERAUSF.length];if(!herausOk(h))return herausAufgabe(h.id);}}
   herausFertig();}
 /* „Fertig“ und der Zurück-Knopf: zur Übersicht des Einzeltrainings, oder zurück zur Aufgabe, die im Gesamttraining stehen geblieben ist */
-function herausFertig(){if(herausWarte(herausFertig))return;if(S.heraus.vonGesamt)startGesamt();else vEinzel();}
+function herausFertig(){if(herausWarte(herausFertig))return;if(S.heraus.vonGesamt)return startGesamt();const r=S.heraus.rueck;if(r){S.heraus.rueck=null;return r.teil?teilStart(r.teil,{aufgaben:true,typ:r.typ}):vStart();}vEinzel();}
 
 /* Belohnung. Beim Knacken füllt sich das Zeichen in der Kopfzeile: Die Farbe steigt in 0,45 s von der Spitze unten nach oben, dann pulst es einmal, klein, groß,
    klein, als Transformation um die eigene Mitte (im SVG gerechnet, nicht über transform-origin: Safari). Dazu der eigene Klang, im selben Moment. Mit „Bewegung
@@ -2223,12 +2251,18 @@ function teilKnopf(t,o){o=o||{};const v=teilVoll(t);
   /* mehrere Aufgabentypen: je Typ ein kleines Band nebeneinander, damit zu sehen ist, wie weit jeder ist */
   const innen='<span class="tnr">Teil '+t.nr+'</span><b class="ttl">'+t.titel+'</b><span class="tkz'+(teilMehr(t)&&!v?' tmehr':'')+'">'+(v?'<span class="mk ok">✓ sitzt</span>':teilMehr(t)?teilTypen(t).map(x=>bandHTML(TYP[x.typ])).join(''):bandHTML(t.anw?WERKSTOR:TYP[t.typ],teilBand(t)))+'</span>';
   return o.bild?'<span class="teilk bild'+(v?' sitzt':'')+'" aria-hidden="true">'+innen+'</span>':'<button class="teilk'+(v?' sitzt':'')+'" data-akt="teil" data-teil="'+t.id+'">'+innen+'</button>';}
-/* Startseite mit Teilen: die Teile groß, darunter kleiner die drei bekannten Knöpfe, dann Lernstand und Fußzeile */
+/* Startseite mit Teilen: die Teile groß, darunter kleiner Gesamttraining, „Fordere mich heraus“ und Erklärungen, dann Lernstand und Fußzeile.
+   Die Kachel „Einzeltraining“ entfiel am 01.12.2026 (Lehrkraft, Frage 2, Vorschlag A: dort standen dieselben Aufgabentypen wie in den Teilen, neu war nur „Fordere
+   mich heraus“); an ihrer Stelle steht „Fordere mich heraus“ mit den Zeichen als Stand (wie auf der Kachel der Übersicht), ein Tipp führt in die erste offene
+   Herausforderung. Am Handy: Gesamttraining breit, darunter „Fordere mich heraus“ und Erklärungen nebeneinander. */
+const teilHerausKnopf=()=>{const n=HERAUSF.filter(herausOk).length;
+  return '<button class="mittel fmhst" data-akt="herausstart" aria-label="Fordere mich heraus: '+n+' von '+HERAUSF.length+' geknackt"><b>Fordere mich heraus</b>'+
+    '<span class="fmhz">'+herausZeichen()+(herausAlle()?'<span class="mk ok">✓ alle geknackt</span>':'')+'</span></button>';};
 function teileStart(){
-  S.ansicht='start';S.teilAnw=false;adresse('');
+  S.ansicht='start';S.teilAnw=false;adresse('');const n=(teilOhneGesamt()?0:1)+(HERAUSF?1:0)+1;
   setApp(startKopf()+'<main class="startm teilem"><div class="teilreihe n'+TEILEF.length+'">'+TEILEF.map(t=>teilKnopf(t)).join('')+'</div>'+
-    '<div class="drei'+(teilOhneGesamt()?' n2':'')+'">'+(teilOhneGesamt()?'':'<button class="mittel" data-akt="gesamt"><b>Gesamttraining</b><small>Alles gemischt.</small></button>')+
-    '<button class="mittel" data-akt="einzel"><b>Einzeltraining</b><small>Aufgaben gezielt üben.</small></button>'+
+    '<div class="drei'+(n<3?' n'+n:'')+'">'+(teilOhneGesamt()?'':'<button class="mittel" data-akt="gesamt"><b>Gesamttraining</b><small>Alles gemischt.</small></button>')+
+    (HERAUSF?teilHerausKnopf():'')+
     '<button class="mittel gr" data-akt="erkl"><b>Erklärungen</b><small>Watch &amp; Try.</small></button></div>'+lernHTML()+'</main>'+startFuss());}
 /* In einen Teil: Erklärung, Erkunder, Aufgaben; wer schon gerechnet hat, gleich die Aufgaben */
 function teilStart(id,o){const t=teilVon(id);if(!t)return vStart();o=o||{};clearTimeout(A.auto);
@@ -2249,14 +2283,32 @@ function teilEbene(e,t,x){const z=$('[data-zu]',e);if(z)z.textContent='‹ Start
   e._ende=()=>{if(S.ansicht==='start')adresse('');};e.classList.add('imteil');return e;}
 /* Am Ende der Erklärung: weiter zum Erkunder, sonst zu den Aufgaben */
 function teilNachErkl(t,k,typ){$$('.ebene').forEach(e=>{e._ende=null;e.remove();});
-  const x=typ?teilTypVon(t,typ):null,q=x||t,L=teilErklListe(q);
+  const x=typ?teilTypVon(t,typ):null,q=x||t,L=teilErklListe(q),n=q.erkunderNach;
+  if(q.erkunder&&n!==undefined&&(k||0)===n)return teilErk(t,x,k||0);      // der Erkunder zwischen den Erklärungen (erkunderNach)
   if(k!==undefined&&k+1<L.length)return teilErkl(t,k+1,x);      // die nächste Erklärung des Teils
-  if(q.erkunder){adresse(t.adresse);const e=erkFuer(q.erkunder)({teil:t,typ:x?x.typ:undefined});if(e)teilEbene(e,t,x);return;}
+  if(q.erkunder&&n===undefined)return teilErk(t,x,k);
   teilAufgaben(t,x);}
-function teilAufgaben(t,x){(S.teilDa||(S.teilDa={}))[t.id]=true;$$('.ebene').forEach(e=>{e._ende=null;e.remove();});schliesse();clearTimeout(A.auto);
+function teilErk(t,x,k){adresse(t.adresse);const q=x||t,e=erkFuer(q.erkunder)({teil:t,typ:x?x.typ:undefined,erklNr:k});if(e)teilEbene(e,t,x);return e;}
+/* Nach dem Erkunder: kommt noch eine Erklärung (erkunderNach), dann sie, sonst die Aufgaben */
+const teilNachErkMehr=(t,k,typ)=>{const x=typ?teilTypVon(t,typ):null,q=x||t;return q.erkunderNach!==undefined&&(k||0)+1<teilErklListe(q).length;};
+function teilNachErk(t,k,typ){$$('.ebene').forEach(e=>{e._ende=null;e.remove();});const x=typ?teilTypVon(t,typ):null;
+  if(teilNachErkMehr(t,k,typ))return teilErkl(t,(k||0)+1,x);
+  teilAufgaben(t,x);}
+function teilAufgaben(t,x,vonGesamt){(S.teilDa||(S.teilDa={}))[t.id]=true;$$('.ebene').forEach(e=>{e._ende=null;e.remove();});schliesse();clearTimeout(A.auto);
   if(t.anw){S.teilAnw=true;return startWerk('einzel');}
   const typ=x?x.typ:teilMehr(t)?teilOffenTyp(t).typ:t.typ;S.teilDa[t.id+':'+typ]=true;
-  S.teilAnw=false;S.modus='einzel';S.einzel={id:typ,pkt:0,vollNeu:false,vonGesamt:false,teil:t.id};trainingRahmen();neueAufgabe(true);}
+  S.teilAnw=false;S.modus='einzel';S.einzel={id:typ,pkt:0,vollNeu:false,vonGesamt:!!vonGesamt,teil:t.id};trainingRahmen();neueAufgabe(true);}
+/* Aus dem Gesamttraining in die Aufgaben eines Teils (Lehrkraft 01.12.2026, Frage 2, Vorschlag A): Der Tipp auf den Aufgabentyp über der Aufgabe öffnet das Fenster
+   „Zu Teil n wechseln“ statt „Zum Einzeltraining wechseln“; „Start“ führt in die Aufgaben des Teils (nicht in seine Erklärung), bei einem Teil mit mehreren Typen
+   zum Typ der Aufgabe. Oben links steht dann „‹ Gesamttraining“, der Tipp darauf führt zur angefangenen Aufgabe zurück. */
+const teilVonTyp=id=>TEILEF.find(t=>!t.anw&&teilTypen(t).some(x=>x.typ===id))||null;
+function teilAufgabenTyp(id,vonGesamt){const t=teilVonTyp(id);if(!t)return startEinzel(id,vonGesamt);teilAufgaben(t,teilMehr(t)?teilTypVon(t,id):null,vonGesamt);}
+function teilWechselFrage(id){const t=teilVonTyp(id),T=TYP[id];if(!t||!T)return false;
+  const ov=el('<div class="ov dunkel"><div class="panel efrage" role="dialog" aria-label="Zu Teil '+t.nr+' wechseln"><div class="pkopf"><h2>Zu Teil '+t.nr+' wechseln</h2></div>'+
+    '<div class="reihe"><b>Teil '+t.nr+' · '+T.titel+'</b>'+bandHTML(T)+'<span>'+markeHTML(T,empfohlen())+'</span></div>'+
+    '<p class="klein">Nur Aufgaben dieses Teils.</p><div class="eknoepfe"><button class="kn" data-zu>Abbrechen</button><button class="haupt" data-los>Start</button></div></div></div>');
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))return ov.remove();if(e.target.closest('[data-los]')){ov.remove();teilAufgabenTyp(id,true);}});
+  document.body.appendChild(ov);$('.haupt',ov).focus();return true;}
 /* Über der Aufgabe: „Teil 1 · Punkt und Steigung · Level 1“; der Teil ist antippbar (Fenster zum Teil) */
 const teilWas=()=>{const t=teilVon(S.einzel.teil);return '<p class="was"><span><button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">Teil '+t.nr+' · '+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';};
 /* Fenster zum Teil: Erklärung, Ausprobieren, Weiter üben (jeder Tipp bekommt eine Antwort) */
@@ -2266,19 +2318,18 @@ function teilFenster(){const t=teilVon(S.einzel.teil);if(!t||$('.efrage'))return
   const andere=mehr?teilTypen(t).filter(y=>y.typ!==x.typ).map(y=>'<button class="reihe tandere" data-typ="'+y.typ+'"><b>'+TYP[y.typ].titel+'</b>'+bandHTML(TYP[y.typ])+'<span>'+markeHTML(TYP[y.typ],emp)+'</span></button>').join(''):'';
   const ov=el('<div class="ov dunkel"><div class="panel efrage tfen" role="dialog" aria-label="Teil '+t.nr+'"><div class="pkopf"><h2>Teil '+t.nr+' · '+(mehr?T.titel:t.titel)+'</h2></div>'+
     '<div class="reihe">'+bandHTML(T)+'<span>'+markeHTML(T,emp)+'</span></div>'+
-    '<div class="eknoepfe"><button class="kn gr" data-e>Erklärung</button>'+(x.erkunder?'<button class="kn gr" data-t>Ausprobieren</button>':'')+'<button class="haupt" data-zu>Weiter üben</button></div>'+
+    '<div class="eknoepfe">'+(x.erklNamen?x.erklNamen.map((nm,i)=>'<button class="kn gr" data-e="'+i+'">'+nm+'</button>').join(''):'<button class="kn gr" data-e>Erklärung</button>')+(x.erkunder?'<button class="kn gr" data-t>Ausprobieren</button>':'')+'<button class="haupt" data-zu>Weiter üben</button></div>'+
     (andere?'<p class="klein">Auch in Teil '+t.nr+':</p>'+andere:'')+'</div></div>');
   ov.addEventListener('click',ev=>{if(ev.target===ov||ev.target.closest('[data-zu]'))return ov.remove();
     const r=ev.target.closest('.tandere');if(r){ov.remove();return teilStart(t.id,{typ:r.dataset.typ});}
-    if(ev.target.closest('[data-e]')){ov.remove();erklFuer(teilErklListe(x)[0])();}else if(ev.target.closest('[data-t]')){ov.remove();erkFuer(x.erkunder)();}});
+    const eb=ev.target.closest('[data-e]');if(eb){ov.remove();erklFuer(teilErklListe(x)[+eb.dataset.e||0])();}else if(ev.target.closest('[data-t]')){ov.remove();erkFuer(x.erkunder)();}});
   document.body.appendChild(ov);$('.haupt',ov).focus();}
-/* Nach einer gewerteten Aufgabe im Teil: Band voll heißt Teil geschafft (Krone, dann der nächste Teil); nach 15 Punkten die Krone und weiter im Teil */
+/* Nach einer gewerteten Aufgabe im Teil: Band voll heißt, der Teil sitzt (Krone, dann der nächste Teil) */
 function teilWeiter(){const t=teilVon(S.einzel.teil);
   if(S.einzel.vollNeu){S.kronen++;S.einzel.pkt=0;S.einzel.vollNeu=false;
-    if(teilMehr(t)&&!teilVoll(t)){const T=TYP[S.einzel.id];return zeigeKrone(T.titel+' geschafft!',()=>teilTypNaechster(t,T));}      // ein Typ eines Teils mit mehreren: der nächste Typ wird angeboten
-    return zeigeKrone('Teil '+t.nr+' geschafft!',()=>teilNaechster(t));}
-  if(S.einzel.pkt>=ETAPPE){S.kronen++;S.einzel.pkt=0;return zeigeKrone('15 Punkte geschafft!',()=>{trainingRahmen();neueAufgabe();});}
-  neueAufgabe();}
+    if(teilMehr(t)&&!teilVoll(t)){const T=TYP[S.einzel.id];return zeigeKrone(T.titel+' sitzt!',()=>teilTypNaechster(t,T));}      // ein Typ eines Teils mit mehreren: der nächste Typ wird angeboten
+    return zeigeKrone('Teil '+t.nr+' sitzt!',()=>teilNaechster(t));}
+  neueAufgabe();}      /* die Krone nur, wenn der Teil sitzt; keine Krone mehr nach 15 Punkten (Lehrkraft 01.12.2026: Kronen und Balken nur für echtes Können) */
 /* Der nächste Teil wird angeboten: der erste nach diesem, der noch nicht sitzt */
 function teilNaechster(t){vStart();const rest=TEILEF.slice(TEILEF.indexOf(t)+1),n=rest.find(x=>!teilVoll(x));if(!n)return;
   const ov=el('<div class="ov dunkel"><div class="panel efrage tweiter" role="dialog" aria-label="Nächster Teil"><div class="pkopf"><h2>Teil '+t.nr+' sitzt!</h2></div>'+
@@ -2292,8 +2343,8 @@ function teilTypNaechster(t,T){vStart();const L=teilTypen(t),i=L.findIndex(y=>y.
     '<p class="klein">Weiter in Teil '+t.nr+'?</p><div class="reihe tandere"><b>'+N.titel+'</b>'+bandHTML(N)+'<span></span></div><div class="eknoepfe"><button class="kn" data-zu>Später</button><button class="haupt" data-los>Weiter</button></div></div></div>');
   ov.addEventListener('click',ev=>{if(ev.target===ov||ev.target.closest('[data-zu]'))return ov.remove();if(ev.target.closest('[data-los],.tandere')){ov.remove();teilStart(t.id,{typ:n.typ});}});
   document.body.appendChild(ov);$('.haupt',ov).focus();}
-/* Zurück aus einem Teil: zur Startseite */
-function teilZurueck(){if(imTeil()){vStart();return true;}if(S.teilAnw&&S.ansicht==='werk'){S.teilAnw=false;vStart();return true;}return false;}
+/* Zurück aus einem Teil: zur Startseite, oder zur angefangenen Aufgabe im Gesamttraining, wenn man von dort kam (seit 01.12.2026) */
+function teilZurueck(){if(imTeil()){if(S.einzel.vonGesamt)startGesamt();else vStart();return true;}if(S.teilAnw&&S.ansicht==='werk'){S.teilAnw=false;vStart();return true;}return false;}
 /* Nach der Anwendung im Teil (Teil 4): zur Startseite statt zur Übersicht des Einzeltrainings */
 const teilUebersicht=o=>{if(TEILEF&&S.teilAnw){S.teilAnw=false;return vStart();}return vEinzel(o);};
 
@@ -2373,34 +2424,22 @@ function zeigeFaden(startTeil){
   const st=startTeil?gr.find(g=>g.id===startTeil):null;i=st?st.von:0;
   zeig();return e;}
 
-/* Gesamttraining als Mix (Lehrkraft 29.11.2026): zum Auffrischen, wenn alle Teile gelaufen sind; kleiner als bisher. Jeder Aufgabentyp kommt je Level einmal,
-   einmal richtig steigt auf, nie zweimal derselbe Typ hintereinander; dran ist der Typ mit dem niedrigsten offenen Level (erst alle auf Level 1, dann 2,
-   dann 3). Nach einem Fehler kommt der Typ frühestens zwei Aufgaben später wieder. Die Bänder sind dieselben wie in Teilen und Einzeltraining: Jeder Typ
-   beginnt auf dem Level, das er dort erreicht hat (mit Lernstand auch nach dem Neuladen). Ist alles voll, laufen Aufgaben zum Auffrischen auf dem höchsten
-   Level. Die Anwendung bleibt eine eigene Etappe, das Finale wie sonst. */
-const mixNr=(t,li)=>LEVELNR[t.level[li]];
+/* Gesamttraining als Mix (Lehrkraft 29.11.2026; überarbeitet 01.12.2026: Kronen und Bänder nur für Können). Das Gesamttraining frischt auf. Eine Runde bringt jeden
+   Aufgabentyp je eingeschaltetem Level einmal, erst alle auf Level 1, dann 2, dann 3, nie denselben Typ zweimal hintereinander; nach einem Fehler kommt die Aufgabe in
+   der Runde einmal wieder, mit neuen Zahlen. Die Erfolgsbänder wachsen hier nicht, sie wachsen in den Teilen und im Einzeltraining (bisher stieg ein Typ nach einmal
+   richtig auf, und „gerade oder ungerade“ gelang so mit Raten jedes zweite Mal); zweimal falsch nacheinander setzt „empfohlen“. Eine Etappe sind 15 Punkte aus
+   richtigen Antworten, danach die Krone. Ist die Runde durch, beginnt die nächste. Die Anwendung bleibt eine eigene Etappe, das Finale wie sonst. */
+function mixRunde(){const R=[];TYPEN.filter(t=>t.aktiv).forEach(t=>t.level.forEach((k,li)=>{if(lvAn(t,k))R.push({id:t.id,li,nr:LEVELNR[k],wieder:false});}));return R;}
 function mixNaechste(){
-  const akt=TYPEN.filter(t=>t.aktiv);
-  let kand=akt.map(t=>[t,aktLevel(t)]).filter(x=>x[1]!==null);
-  if(!kand.length){
-    if(!sechsVoll())return null;
-    kand=akt.map(t=>[t,auffrLevel(t)]).filter(x=>x[1]!==null);if(!kand.length)return null;
-    const k=kand.filter(x=>x[0].id!==S.letzter);return pick(k.length?k:kand);}
-  const k2=kand.filter(x=>x[0].id!==S.letzter);if(k2.length)kand=k2;
-  const bereit=kand.filter(([t])=>{const st=S.typ[t.id];return st.faellig===null||st.faellig<=S.pos;}),pool=bereit.length?bereit:kand;
-  const min=Math.min(...pool.map(([t,li])=>mixNr(t,li))),p2=pool.filter(([t,li])=>mixNr(t,li)===min);
-  const z=Math.min(...p2.map(([t])=>S.typ[t.id].zuletzt));
-  return pick(p2.filter(([t])=>S.typ[t.id].zuletzt===z));}
-function mixWerte(t,li,ok,zaehlt){
-  const st=S.typ[t.id];let ereignis=null;st.zuletzt=S.pos;st.faellig=null;
-  if(li>=st.top){
-    if(!zaehlt)st.faellig=S.pos+2;
-    else if(ok){st.falsch=0;st.streak=0;st.sl=-1;st.halb=false;st.top=li+1;ereignis=st.top>=t.level.length?'sitzt':'level';}
-    else{st.streak=0;st.falsch++;st.faellig=S.pos+2;}}
-  S.pos++;return ereignis;}
-/* Ende einer Etappe im Mix: Die erste Etappe läuft, bis alle Bänder voll sind (bei lauter richtigen Antworten neun Aufgaben); danach kommt die Anwendung als eigene
-   Etappe. Mit Fehlern endet sie spätestens nach doppelt so vielen Punkten wie sonst. Sind die Bänder schon voll (Auffrischen), gelten die Punkte wie sonst. */
-function mixEtappeVoll(){if(S.pkt<=0)return false;if(!S.mixVoll&&sechsVoll()){S.mixVoll=true;return true;}return S.pkt>=ETAPPE*(S.mixVoll?1:2);}
+  if(!S.mixR||!S.mixR.length)S.mixR=mixRunde();if(!S.mixR.length)return null;
+  const R=S.mixR,min=Math.min(...R.map(x=>x.nr));let pool=R.filter(x=>x.nr===min&&x.id!==S.letzter);
+  if(!pool.length)pool=R.filter(x=>x.id!==S.letzter);if(!pool.length)pool=R;
+  const w=pick(pool);S.mixAkt=w;return [TYP[w.id],w.li];}
+function mixWerte(t,li,ok,zaehlt){const st=S.typ[t.id],R=S.mixR||[],w=S.mixAkt,i=R.indexOf(w);st.zuletzt=S.pos;
+  if(i>=0)R.splice(i,1);
+  if(ok&&zaehlt)st.falsch=0;else{if(zaehlt)st.falsch++;if(w&&!w.wieder)R.push(Object.assign({},w,{wieder:true}));}
+  S.pos++;return null;}
+function mixEtappeVoll(){return S.pkt>=ETAPPE;}
 
 /* =====================================================================
    Aufgaben „Zahlenjagd“: Ganze Zahlen · Kommazahlen · Brüche · Zahlenmauer · Der Weg über das Feld · Zahlenkarten
@@ -3044,7 +3083,7 @@ function filterName(){const t=lvTyp(),alle=t?t.level:['q','b','w'],an=alle.filte
 function trainingRahmen(){
   const teil=TEILEF&&imTeil()?teilVon(S.einzel.teil):null;      // im Ablauf eines Teils: zurück zur Startseite, Adresse des Teils (Baustein teile)
   S.ansicht='aufgabe';adresse(S.modus==='gesamt'?'gesamttraining':teil?teil.adresse:'einzeltraining');
-  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.modus==='gesamt'||teil?'Start':S.einzel.vonGesamt?'Gesamttraining':'Einzeltraining')+'</button>'+
+  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.modus==='gesamt'||teil&&!S.einzel.vonGesamt?'Start':S.einzel.vonGesamt?'Gesamttraining':'Einzeltraining')+'</button>'+
     '<button class="kn auto" data-akt="menue"><span class="fn">'+filterName()+'</span><span class="pf">▼</span></button>'+
     '<div class="etappe"><span class="el"></span><span class="eb"><i style="width:0%"></i></span></div>'+tonKnopf()+
     '<button class="kn stand" data-akt="stand"><span class="si"><i></i><i></i><i></i></span><span class="wort">Stand</span></button></header>'+
@@ -3054,7 +3093,8 @@ function trainingRahmen(){
 /* Im Einzeltraining steht neben dem Balken nichts: Der Ort steht über der Aufgabe („Einzeltraining · ‹Aufgabentyp› · Level 1“, ortHTML()), die Kopfzeile war sonst zu voll (Lehrkraft 21.11.2026).
    Im Gesamttraining bleibt neben dem Balken die Etappe */
 function zeigeEtappe(){const l=$('.el'),b=$('.eb i');if(!l)return;
-  const p=S.modus==='gesamt'?S.pkt:S.einzel.pkt;l.textContent=S.modus==='gesamt'?'Etappe '+S.etappe:'';b.style.width=Math.min(100,Math.round(p/ETAPPE*100))+'%';}
+  /* Im Teil und im Einzeltraining zeigt der Balken den Lernfortschritt: wie weit der Aufgabentyp bis „sitzt“ ist (Lehrkraft 01.12.2026) */
+  const w=S.modus==='gesamt'?S.pkt/ETAPPE:(S.einzel&&TYP[S.einzel.id]?band(TYP[S.einzel.id]):0);l.textContent=S.modus==='gesamt'?'Etappe '+S.etappe:'';b.style.width=Math.min(100,Math.round(w*100))+'%';}
 function setHaupt(art,an){const h=$('.leiste .haupt');if(!h)return;A.haupt=art;h.hidden=false;h.textContent=art==='pruefen'?'Prüfen':A.weiterText||'Weiter';h.disabled=!an;}
 function toast(t,alt,neu,text){const host=$('.toasts');if(!host)return;
   const e=el('<div class="toast"><b>'+t.titel+'</b>'+bandHTML(t,alt)+'<span class="tx">'+text+'</span></div>');host.appendChild(e);
@@ -3066,6 +3106,7 @@ function startGesamt(){S.modus='gesamt';if(werkDran())return startWerk('gesamt')
    Im Einzeltraining dieses Typs zeigt dasselbe Fenster nur den Hinweis „Du bist schon in diesem Einzeltraining.“ mit „OK“ (Lehrkraft 21.11.2026). */
 function zeigeEinzelFrage(id){const t=TYP[id];if(!t||$('.efrage'))return;clearTimeout(A.auto);
   if(TEILEF&&imTeil()&&S.einzel.id===id)return teilFenster();      // im Teil: das Fenster zum Teil mit Erklärung und Ausprobieren (Baustein teile)
+  if(TEILEF&&S.modus==='gesamt'&&teilWechselFrage(id))return;      // aus dem Gesamttraining: „Zu Teil n wechseln“, in die Aufgaben des Teils (Baustein teile; Lehrkraft 01.12.2026)
   const hier=S.modus==='einzel'&&!!S.einzel&&S.einzel.id===id;
   const ov=el('<div class="ov dunkel"><div class="panel efrage" role="dialog" aria-label="Einzeltraining"><div class="pkopf"><h2>'+(hier?'Einzeltraining':'Zum Einzeltraining wechseln')+'</h2></div>'+
     '<div class="reihe"><b>'+t.titel+'</b>'+bandHTML(t)+'<span>'+markeHTML(t,empfohlen())+'</span></div>'+
@@ -3091,7 +3132,7 @@ function neueAufgabe(wieder){
   else{
     if(S.modus==='gesamt'){const r=naechste();if(!r)return zeigeLeer();t=r[0];li=r[1];}
     else{t=TYP[S.einzel.id];li=aktLevel(t);if(li===null)li=auffrLevel(t);if(li===null)return zeigeLeer();}
-    auf=GEN[t.id][t.level[li]]();S.offen[offenKey()]={t,li,auf};}
+    auf=frischeAufgabe(t,li);S.offen[offenKey()]={t,li,auf};}
   const key=t.level[li];
   Object.keys(A).forEach(k=>delete A[k]);
   Object.assign(A,{nr:++aufgabeNr,t,li,key,auf,form:auf.form,start:performance.now(),gewertet:false,fertig:false,hilfe:false,gezeigt:0,denk:false,versuche:0});
@@ -3101,6 +3142,15 @@ function neueAufgabe(wieder){
   zeigeHilfen();zeigeEtappe();
   if(HINWEISF&&S.modus==='gesamt')hinweisZeige();      // einmal beim ersten Start: der Hinweis über der ersten Aufgabe (Baustein hinweis)
 }
+/* Richtig Gelöstes kommt nicht wieder (Lehrkraft 01.12.2026: „Aufgaben, die man richtig gelöst hat, sollten sich generell nicht wiederholen“; Schüler bekamen in PO1
+   x³ „ständig hintereinander“). Jede Aufgabe hat eine Kennung: sig, wenn ihr Generator sie setzt, sonst aus Form, Frage, Term und Fall. Was in dieser Sitzung
+   richtig und ohne Hilfe gelöst ist, und die Aufgabe direkt davor kommen nicht noch einmal. Die Art im Wechsel bleibt erhalten (die Zähler des Generators werden
+   zurückgesetzt); findet sie nach 20 Versuchen nichts Neues, darf die nächste Art kommen, nach 40 Versuchen auch eine Wiederholung. */
+const aufSig=a=>String(a.sig||[a.form,a.frage,a.term,JSON.stringify(a.fall||a.n||'')].join('|')).replace(/<[^>]+>/g,'');
+function frischeAufgabe(t,li){const key=t.level[li],G=GEN[t.id],L=S.geloest||(S.geloest={}),Z=S.letzteSig||(S.letzteSig={}),vor=Z[t.id];
+  const snap=Object.keys(G).filter(k=>typeof G[k]==='number').map(k=>[k,G[k]]);let auf;
+  for(let i=0;i<40;i++){if(i&&i<20)snap.forEach(([k,v])=>G[k]=v);auf=G[key]();const s=aufSig(auf);if(!L[t.id+'|'+s]&&s!==vor)break;}
+  Z[t.id]=aufSig(auf);return auf;}
 function zeigeLeer(){
   Object.keys(A).forEach(k=>delete A[k]);
   const m=$('.buehne');m.className='buehne eins';
@@ -3287,7 +3337,7 @@ const FORM={
   stapel(auf,m){
     m.className='buehne eins';
     m.innerHTML='<section class="karte">'+wasZeile()+'<p class="frage">'+auf.frage+'</p><div class="denk" hidden></div>'+
-      '<div class="stfeld"><div class="stk"><p class="term">'+auf.term+'</p><span class="sthand">Schieb mich auf eine Antwort.</span></div></div>'+
+      '<div class="stfeld"><div class="stk"><p class="term">'+auf.term+'</p>'+(auf.satz?'<span class="sthand stsatz">'+auf.satz+'</span>':'')+'</div></div>'+      /* kein „Schieb mich auf eine Antwort.“ mehr (Lehrkraft 01.12.2026: Wischen, Schieben, Antippen ist jedem klar); satz: Aussage zum Ergänzen, etwa „Das Ergebnis ist …“ */
       '<div class="stapel">'+auf.stapel.map((s,i)=>'<button class="stp" data-id="'+s.id+'"><b>'+s.html+'</b><span class="stn">'+(i+1)+'</span></button>').join('')+'</div><div class="rueck" hidden></div></section>';
     const k=$('.stk',m),bs=$$('.stp',m);let x0=null,y0=0,dx=0,dy=0,ziel=null;
     const unter=(cx,cy)=>bs.find(b=>{const r=b.getBoundingClientRect();return cx>=r.left&&cx<=r.right&&cy>=r.top-14&&cy<=r.bottom+14;})||null;
@@ -3622,12 +3672,18 @@ const FORM={
 /* Denkanstoß in zwei Stufen (Lehrkraft 22.11.2026): Nennt eine Aufgabe einen zweiten (auf.denk2), zeigt der erste Tipp auf den Knopf den ersten mit einer kleinen 1,
    der zweite Tipp stellt den zweiten mit einer 2 darunter, der dritte schließt. Ohne denk2 bleibt es beim Auf und Zu. A.denk zählt mit: 0 zu, 1 oder 2 offen. */
 const denkHTML=(auf,n)=>!auf.denk2?auf.denk:'<span class="dz"><span>'+auf.denk+'</span><b class="dnr">1</b></span>'+(n>=2?'<span class="dz"><span>'+auf.denk2+'</span><b class="dnr">2</b></span>':'');
+/* Ein Hilfeknopf (Lehrkraft 01.12.2026: „viel zu viele Button“; ein Schüler wusste nicht, dass es einen zweiten Denkanstoß gibt). Denkanstoß, Nächster Schritt und
+   Lösung sind ein Knopf: erst die Denkanstöße (lila, sie kosten nichts), dann die Lösung Schritt für Schritt (Lösungsorange wie die Musterlösungen; ab dem ersten
+   Schritt zählt die Aufgabe nicht). Kleine Punkte im Knopf zeigen, wie viele Stufen es gibt, lila und orange, gefüllt, was gezeigt ist. Direkt zur Lösung geht es
+   nicht. Nach „Prüfen“ steht die Lösung ohnehin da, dann ist der Knopf weg. „Erklärung“ bleibt ein eigener Knopf. */
+function hilfeKnopf(D,d,N,g,fertig,akt){if(fertig||(!D&&!N))return '';const loes=d>=D;if(loes&&g>=N)return '';
+  const pk=(n,k,kl)=>{let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
+  return '<button class="hk hilfe '+(loes?'hl':'hd')+'" data-akt="'+akt+'">'+(loes?'Lösung':'Denkanstoß')+'<span class="hpk" aria-hidden="true">'+pk(D,d,'pd')+pk(N,g,'pl')+'</span></button>';}
+const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
   const n=(a.schritte||[]).length,offen=n&&A.gezeigt<n&&!A.fertig;
-  if(a.denk)s+='<button class="hk'+(A.denk?' an':'')+'" data-akt="denk">Denkanstoß</button>';
-  if(n){s+='<button class="hk" data-akt="schritt"'+(offen?'':' disabled')+'><span class="nl">Nächster </span>Schritt'+(offen?'<span class="nl"> ('+(A.gezeigt+1)+' von '+n+')</span><span class="nk"> '+(A.gezeigt+1)+'/'+n+'</span>':'')+'</button>';
-    s+='<button class="hk" data-akt="loesung"'+(offen?'':' disabled')+'>Lösung</button>';}
+  s+=hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n,A.gezeigt||0,A.fertig||!offen&&n>0&&A.gezeigt>=n,'hilfe');
   if(a.erkl)s+='<button class="hk erkl" data-akt="erklaerung">Erklärung</button>';
   h.innerHTML=s;}
 function hilfeGenutzt(){A.hilfe=true;}
@@ -3649,7 +3705,8 @@ function abgeben(ok,hinweis,art){
     ereignis=werte(A.t,A.li,ok&&art!=='loesung',zaehlt);
     if(ANGEBOTF)angebotMerke(ok&&art!=='loesung',zaehlt);      // nach dem zweiten Fehler nacheinander: beim Tipp auf „Weiter“ die Erklärung anbieten (Baustein angebot)
     delete S.offen[offenKey()];
-    const p=zaehlt?punkteFuer(A.t,A.key):0;if(S.modus==='gesamt'){S.pkt+=p;S.geuebt=true;}else{S.einzel.pkt+=p;if(ereignis==='sitzt')S.einzel.vollNeu=true;}
+    if(ok&&art!=='loesung'&&zaehlt&&A.auf)(S.geloest||(S.geloest={}))[A.t.id+'|'+aufSig(A.auf)]=true;      // richtig und ohne Hilfe: kommt in dieser Sitzung nicht wieder
+    const p=zaehlt&&ok&&art!=='loesung'?punkteFuer(A.t,A.key):0;      /* Punkte nur für eine richtige Antwort ohne Hilfe (Lehrkraft 01.12.2026: wildes Klicken bewegt keinen Balken) */if(S.modus==='gesamt'){S.pkt+=p;S.geuebt=true;}else{S.einzel.pkt+=p;if(ereignis==='sitzt')S.einzel.vollNeu=true;}
     zeigeEtappe();
     if(ok&&zaehlt)Sound.richtig();
     if(ereignis==='level'){toast(A.t,alt,band(A.t),'Level '+LEVELNR[A.key]+' geschafft');Sound.level();}
@@ -3667,6 +3724,17 @@ function abgeben(ok,hinweis,art){
   if(A.fertig){const gl=A.gl||A.auf.gl;if(gl)zeigeGl(typeof gl==='function'?gl():gl);}      // die Gleichung am Graphen, sobald die Lösung dasteht
   if(ok&&erst&&A.key==='q'&&!A.auf.nachher&&!A.auf.bleibt){      /* bleibt: Nach „Prüfen“ ist viel zu sehen, die Aufgabe wartet auf „Weiter“ (ruecklauf, LF3 30.11.2026) */const nr=A.nr;A.auto=setTimeout(()=>{if(A.nr===nr&&S.ansicht==='aufgabe'&&!$('.ov')&&!$('.ebene'))weiter();},1100);}
 }
+/* Unten geht es weiter (Lehrkraft 01.12.2026, am Windrad: Auf den iPads lag etwas zum Antippen unter dem Rand, „Weiter“ war gesperrt, erst Scrollen zeigte es;
+   „so 'n Kreis mit dem Pfeil nach unten“). Ragt Inhalt unter den sichtbaren Rand der Bühne oder einer Erklärung, steht unten in der Mitte ein runder Knopf mit Pfeil
+   nach unten; ein Tipp rollt weiter. Er verschwindet, sobald das Ende sichtbar ist, und solange ein Fenster offen ist. */
+const RUNTER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function runterPruefe(){const eb=$$('.ebene'),wirt=eb.length?$('.exm',eb[eb.length-1]):$('.buehne');let k=$('.runter');
+  const rest=wirt&&wirt.isConnected&&wirt.offsetParent!==null&&!$('.ov')?wirt.scrollHeight-wirt.clientHeight-wirt.scrollTop:0;
+  if(rest<24){if(k)k.remove();return;}
+  if(!k){k=el('<button class="runter" type="button" aria-label="Weiter unten geht es weiter">'+RUNTER+'</button>');document.body.appendChild(k);
+    k.addEventListener('click',()=>{const z=k._wirt;if(z&&z.isConnected)z.scrollBy({top:Math.round(z.clientHeight*.75),behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
+  k._wirt=wirt;const r=wirt.getBoundingClientRect();k.style.left=Math.round(r.left+r.width/2)+'px';k.style.top=Math.round(r.bottom-60)+'px';}
+setInterval(runterPruefe,400);
 /* ---------- Rückblick: die letzte gewertete Aufgabe noch einmal ansehen (Lehrkraft 21.11.2026) ----------
    Verlässt man eine gewertete Aufgabe, bleibt ein Bild ihrer Bühne stehen: eine Kopie, eingefroren, nichts antippbar, nichts zählt.
    „‹ Letzte Aufgabe“ (rechts in der Zeile mit dem Aufgabentyp) zeigt es. Die laufende Aufgabe wird solange aus der Seite genommen
@@ -3687,7 +3755,7 @@ function zeigeLetzte(){if(!S.letzte||S.rueckblick||S.ansicht!=='aufgabe')return;
   m.className=S.letzte.klasse+' rueckblick';Array.from(S.letzte.bild.childNodes).forEach(c=>m.appendChild(c.cloneNode(true)));m.scrollTop=0;
   const L=S.letzte,b=$('.was>span>b',m),d=$('.denk',m),hi=$('.hilfen');
   if(b){const x=el('<button class="wasl" data-akt="einzeltyp" data-typ="'+L.t.id+'"></button>');x.innerHTML=b.innerHTML;b.replaceWith(x);x.insertAdjacentHTML('beforebegin',ortHTML());}
-  L.denkAn=!!(d&&!d.hidden);
+  L.denkAn=d&&!d.hidden?Math.max(1,$$('.dz',d).length):0;      /* offen verlassen: so viele Denkanstöße, wie dastehen; mit dem Hilfeknopf bleibt er offen (seit 01.12.2026), sonst täte der erste Tipp nichts */
   if(hi)hi.innerHTML=(L.auf.denk&&d?'<button class="hk'+(L.denkAn?' an':'')+'" data-akt="ldenk">Denkanstoß</button>':'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');
   h.hidden=false;h.disabled=false;h.textContent='Weiter';S.rueckblick=true;}
 function endeLetzte(){if(!S.rueckblick)return;S.rueckblick=false;const m=$('.buehne'),h=$('.leiste .haupt');
@@ -3708,8 +3776,7 @@ function weiter(){
     if(werkDran())return startWerk('gesamt');           // alle sechs Bänder sind voll, nur das Werkstor fehlt noch
   }else{
     if(TEILEF&&imTeil())return teilWeiter();      // im Teil: Band voll heißt Teil geschafft, dann der nächste Teil (Baustein teile)
-    if(S.einzel.pkt>=ETAPPE){S.kronen++;return zeigeKrone('15 Punkte geschafft!',()=>vEinzel({neu:true}));}
-    if(S.einzel.vollNeu)return vEinzel();
+    if(S.einzel.vollNeu){S.kronen++;S.einzel.vollNeu=false;return zeigeKrone(TYP[S.einzel.id].titel+' sitzt!',()=>vEinzel({neu:true}));}      // die Krone nur, wenn der Aufgabentyp sitzt (Lehrkraft 01.12.2026)
   }
   neueAufgabe();
 }
@@ -3739,12 +3806,12 @@ function zeigeStand(){
     TYPEN.map(t=>t.aktiv?'<button class="reihe" data-typ="'+t.id+'"><b>'+t.titel+'</b>'+bandHTML(t)+'<span>'+markeHTML(t,emp)+'</span></button>':'<div class="reihe aus"><b>'+t.titel+'</b>'+bandHTML(t,0)+'<span>'+markeHTML(t)+'</span></div>').join('')+
     (FALLE?fallReihen():ANW?'<button class="reihe" data-werk="1"><b>'+WERKSTOR.titel+'</b>'+bandHTML(WERKSTOR,werkBand())+'<span>'+werkMarke()+'</span></button>':'')+
     (HERAUSF?herausReihe():'')+      // Fordere mich heraus: eine Zeile mit den Zeichen, ein Tipp öffnet den Bereich (Baustein heraus)
-    '<p class="klein">Tippe eine Zeile an für ihr Einzeltraining.</p></div></div>');
+    '<p class="klein">Tippe eine Zeile an für ihr'+(TEILEF?'e Aufgaben':' Einzeltraining')+'.</p></div></div>');      // mit Teilen führt die Zeile in die Aufgaben des Teils
   const vonG=S.ansicht==='aufgabe'&&(S.modus==='gesamt'||(S.modus==='heraus'?S.heraus.vonGesamt:!!(S.einzel&&S.einzel.vonGesamt)));      // aus einer Aufgabe des Gesamttrainings heraus: Der Rückweg führt dorthin zurück
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))return ov.remove();const r=e.target.closest('.reihe[data-typ]');if(r){ov.remove();return startEinzel(r.dataset.typ,vonG);}
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))return ov.remove();const r=e.target.closest('.reihe[data-typ]');if(r){ov.remove();return TEILEF?teilAufgabenTyp(r.dataset.typ,vonG):startEinzel(r.dataset.typ,vonG);}      // mit Teilen: in die Aufgaben des Teils
     if(e.target.closest('.reihe[data-heraus]')){ov.remove();return herausStart(null,vonG);}
     const f=e.target.closest('.reihe[data-fall]');if(f){ov.remove();return startWerk('einzel',f.dataset.fall);}
-    if(e.target.closest('.reihe[data-werk]')){ov.remove();startWerk('einzel');}});
+    if(e.target.closest('.reihe[data-werk]')){ov.remove();const ta=TEILEF&&TEILEF.find(t=>t.anw);if(ta)return teilAufgaben(ta);startWerk('einzel');}});      // mit Teilen: die Anwendung als ihr Teil (zurück zur Startseite wie aus dem Teil)
   document.body.appendChild(ov);
 }
 function zeigeKrone(text,danach){
@@ -3825,6 +3892,12 @@ function zeigeFinale(danach){
 const schmal=()=>window.innerWidth<=760;
 W.setH=function(text,an,fn){const h=$('.leiste .haupt');if(!h)return;h.hidden=text===null;if(text!==null)h.textContent=text;h.disabled=!an;W.fn=an&&fn?fn:null;};
 W.balken=function(){const L=W.L,b=$('.eb i');if(b)b.style.width=Math.round(Math.min(6,L.ph+(L.sub.fertig?1:0))/6*100)+'%';};
+/* Ein Hilfeknopf auch in der Anwendung (Lehrkraft 01.12.2026, wie in den Aufgaben): erst der Denkanstoß, dann die Lösung Schritt für Schritt; direkt zur Lösung
+   geht es nicht. mit: Hat die Station Schritte (sonst nur der Denkanstoß)? */
+W.hilfeHTML=function(d,mit){const L=W.L;if(!d)return '';const N=mit&&d.schritte?d.schritte.length:0;return hilfeKnopf(d.denk?1:0,L.sub.denk?1:0,N,L.sub.gezeigt||0,!!L.sub.fertig,'whilfe');};
+W.hilfe=function(){const L=W.L,d=L.ph>=1&&L.ph<=5?W.dat(WDAT[L.ph-1]):null;if(!d)return;
+  if(d.denk&&!L.sub.denk){L.sub.denk=true;const e=$('.wrechts .denk');if(e){e.hidden=false;e.innerHTML=d.denk;}W.hilfen();return;}
+  W.schritt(false);};
 W.denk=function(){const L=W.L,d=L.ph>=1&&L.ph<=5?W.dat(WDAT[L.ph-1]):null,e=$('.wrechts .denk');if(!d||!e)return;L.sub.denk=!L.sub.denk;e.hidden=!L.sub.denk;e.innerHTML=d.denk;W.hilfen();};
 /* Urteil an den Antwortknöpfen einer Entscheidung wie bei der Wahl (Lehrkraft 24.11.2026: „Wir haben doch vereinbart, dass das immer oben an der Kante ist“):
    Nur die gewählte trägt das Urteil, ✓ oder ✗ im Kreis an der rechten oberen Ecke (.opts.eck); nach einem Fehler ist die richtige weiß und grün gestrichelt
@@ -4508,13 +4581,16 @@ const AKT={
   ton:()=>{S.ton=!S.ton;$$('.kn.ton').forEach(b=>b.innerHTML=S.ton?TON_AN:TON_AUS);if(!S.ton)return;      // der Ton ist am Anfang aus; das Antippen schaltet ihn ein und lässt ihn sofort hören
     Sound.init();const c=Sound.ctx,los=()=>Sound.richtig();if(c&&c.state!=='running'&&c.resume)c.resume().then(los).catch(()=>{});else los();},
   haupt:()=>{if(S.rueckblick)return endeLetzte();if(S.ansicht==='werk'){if(W.fn)W.fn();return;}if(A.haupt==='pruefen'){const r=A.pruefe();abgeben(r.ok,r.hinweis);}else weiter();},
+  hilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else naechsterSchritt();},
+  hhilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else loesung();},
+  whilfe:()=>W.hilfe(),
   denk:()=>{A.denk=((+A.denk||0)+1)%(A.auf.denk2?3:2);const d=$('.denk');if(d){d.hidden=!A.denk;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();},
   schritt:naechsterSchritt,loesung,
   erklaerung:()=>{clearTimeout(A.auto);erklFuer(A.auf.erkl)();},
   lerkl:()=>{if(S.letzte)erklFuer(S.letzte.auf.erkl)();},
   ldenk:()=>{const L=S.letzte,d=$('.buehne .denk');if(!L||!d)return;L.denkAn=((+L.denkAn||0)+1)%(L.auf.denk2?3:2);d.hidden=!L.denkAn;d.innerHTML=denkHTML(L.auf,L.denkAn);const b=$('[data-akt="ldenk"]');if(b)b.classList.toggle('an',!!L.denkAn);},
   heraus:()=>herausStart(),herausnr:b=>herausWechsel(b.dataset.h),herausfertig:()=>herausFertig(),herauserkl:()=>{erklEbene();},
-  teil:b=>teilStart(b.dataset.teil),
+  teil:b=>teilStart(b.dataset.teil),herausstart:()=>herausStart(),
   plusminus:()=>{adresse('plus-und-minus-am-zahlenstrahl');zeigePlusMinus()._ende=()=>adresse('erklaerungen');},
   klammer:()=>{adresse('minus-vor-der-klammer');zeigeKlammer()._ende=()=>adresse('erklaerungen');},
   zeichen:()=>{adresse('zeichen-umschalten');zeigeZeichen()._ende=()=>adresse('erklaerungen');},
@@ -4539,7 +4615,7 @@ document.addEventListener('pointerdown',()=>Sound.init(),{passive:true});
 const RUHIG=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TIPP={gesamt:['tipp',140],einzel:['tipp',140],erkl:['tipp',140],einzelstart:['tipp',140],werk:['tipp',140],
 heraus:['tipp',140],
-teil:['tipp',140],
+teil:['tipp',140],herausstart:['tipp',140],
 plusminus:['tipp',140],klammer:['tipp',140],zeichen:['tipp',140],ueber:['tipp',140],zehntel:['tipp',140],nenner:['tipp',140],minusbruch:['tipp',140],streifen:['tipp',140],mauer:['tipp',140],mauerbau:['tipp',140],weg:['tipp',140],karten:['tipp',140],tafel:['tipp',140],
 };
 document.addEventListener('click',e=>{Sound.init();const b=e.target.closest('[data-akt]');if(!b||b.disabled)return;const f=AKT[b.dataset.akt];if(!f)return;
@@ -4625,7 +4701,7 @@ const LS={v:1,key:'happymatty:'+(typeof EINHEIT!=='undefined'?EINHEIT:KURZ)+':le
 function lsSpeicher(){try{if(location.protocol==='file:')return null;const s=window.localStorage;if(!s||typeof s.getItem!=='function')return null;s.getItem(LS.key);return s;}catch(e){return null;}}
 /* Was gemerkt wird: nur Zähler und Einstellungen, keine Aufgaben, keine Eingaben, keine Zeiten (S.zeiten, S.offen, S.letzte, S.werk.lauf bleiben weg) */
 function lsDaten(){const typ={};
-  TYPEN.forEach(t=>{const s=S.typ[t.id];typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig};});
+  TYPEN.forEach(t=>{const s=S.typ[t.id];typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig,rate:typeof s.rate==='number'?s.rate:1};});      // rate: Ratechance der Serie (Raten reicht nicht, seit 01.12.2026)
   const d={v:LS.v,merken:true,etappe:S.etappe,pkt:S.pkt,pos:S.pos,letzter:S.letzter,kronen:S.kronen,filter:{q:!!S.filter.q,b:!!S.filter.b,w:!!S.filter.w},ton:!!S.ton,
     geuebt:!!S.geuebt,finale:!!S.finale,typ,werk:{ok:S.werk.ok.slice(),faellig:S.werk.faellig,n:S.werk.n}};
   if(FALLE)d.faelle=fallDaten();      // mehrere Anwendungen: der Stand jedes Falls (Baustein faelle); ohne FAELLE bleibt der Eintrag, wie er war
@@ -4650,7 +4726,8 @@ function lsUebernimm(d){
   for(const t of TYPEN){const s=d.typ[t.id],n=t.level.length;
     if(s===undefined){typ[t.id]=null;continue;}
     if(!obj(s)||!ganz(s.top,0,n)||!ganz(s.streak,0,999)||!ganz(s.sl,-1,n-1)||!ja(s.halb)||!ganz(s.falsch,0,999)||!ganz(s.zuletzt,-1,1e7)||!(s.faellig===null||ganz(s.faellig,0,1e7)))return false;
-    typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig};}
+    if(s.rate!==undefined&&!(typeof s.rate==='number'&&s.rate>0&&s.rate<=1))return false;      // fehlt in Einträgen von vor dem 01.12.2026: dann beginnt die Folge neu
+    typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig,rate:s.rate===undefined?1:s.rate};}
   neuerStand();
   TYPEN.forEach(t=>{if(typ[t.id])S.typ[t.id]=typ[t.id];});
   Object.assign(S,{etappe:d.etappe,pkt:d.pkt,pos:d.pos,letzter:TYP[d.letzter]?d.letzter:null,kronen:d.kronen,filter:{q:f.q,b:f.b,w:f.w},ton:d.ton,geuebt:d.geuebt,finale:d.finale});

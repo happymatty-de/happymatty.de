@@ -337,6 +337,15 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .hk.an{background:#F4EFF7;border-color:var(--lila)}
 .hk.erkl{border-color:var(--gruen);color:var(--gruen);font-weight:700}
 .hk:disabled{opacity:.4;cursor:default}
+/* Ein Knopf für alle Hilfen (Lehrkraft 01.12.2026): erst die Denkanstöße (lila), dann die Lösung (orange, wie Musterlösungen), Punkte zeigen, wie viele es gibt */
+.hk.hilfe{display:inline-flex;align-items:center;gap:.5rem;font-weight:700}.hk.hilfe.hd{border-color:var(--lila);color:#6B4A85;background:#F4EFF7}
+.hk.hilfe.hl{border-color:var(--orange);color:var(--orange);background:#F9E7D9}.hpk{display:inline-flex;gap:.2rem;align-items:center}
+.hpk i{display:block;width:.45rem;height:.45rem;border-radius:50%;border:1.5px solid}.hpk i.pd{border-color:var(--lila)}.hpk i.pd.voll{background:var(--lila)}
+.hpk i.pl{border-color:var(--orange)}.hpk i.pl.voll{background:var(--orange)}
+/* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas kommt (Lehrkraft 01.12.2026, iPad: „so 'n Kreis mit dem Pfeil nach unten“) */
+.runter{position:fixed;z-index:60;width:2.9rem;height:2.9rem;margin-left:-1.45rem;border-radius:50%;border:none;background:var(--blau);box-shadow:0 .25rem .8rem rgba(31,41,51,.32);display:grid;place-items:center;cursor:pointer;animation:runterwipp 1.8s ease-in-out infinite}
+.runter svg{width:1.55rem;height:1.55rem}.runter:hover,.runter:active{background:#00527F}
+@keyframes runterwipp{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@media (prefers-reduced-motion:reduce){.runter{animation:none}}
 .haupt{background:var(--blau);color:#fff;border:0;border-radius:.75rem;min-width:9.5rem;min-height:3rem;font-size:1.3rem;font-weight:700;box-shadow:0 .2rem 0 var(--blau-d);padding:.3rem 1.2rem}
 .haupt:disabled{background:#B9C9D6;box-shadow:none;cursor:default}
 
@@ -753,6 +762,7 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .stk .term{margin:0 0 .3rem}
 .stk.zieht{cursor:grabbing;box-shadow:0 .5rem 1.4rem rgba(31,41,51,.18)}
 .sthand{display:block;color:#9AA4AF;font-size:.85rem}
+.sthand.stsatz{font-family:var(--satz);font-size:1.2rem;color:var(--text)}      /* der Satz unter dem Term, etwa „Das Ergebnis ist …“ (PO1, 01.12.2026) */
 .stk.fertig .sthand{visibility:hidden}
 .stapel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.4rem}
 .stp{position:relative;background:#fff;border:1px solid #89B1CB;border-radius:.8rem;min-height:4.6rem;padding:.5rem .4rem .45rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;color:var(--text);box-shadow:0 .25rem .8rem rgba(31,41,51,.18)}
@@ -1248,7 +1258,146 @@ svg.zieh{touch-action:none}
 .tfregler .tffl{margin:.1rem 0 0;font-size:1.5rem;text-align:right;color:var(--gruen)}
 .tfregler .tffl b{font-family:var(--satz);font-weight:400}
 .ghsvg{overflow:visible}      /* Beschriftungen am Rand bei den Extremfällen (x = 0, andere Seite 0) nicht abschneiden */
+
+/* ---------- Fordere mich heraus (27.11.2026): vier Herausforderungen (src/c_heraus.js) ----------
+   Kopf der Aufgabe: Angabe und Auftrag (fett); nach „Prüfen“ das Bild (Über, auf oder unter? rechts unter dem Urteil, sonst links unter dem Urteil).
+   Eigene Namen mit fh (wie in den QF3-, QF4- und QF5-Trainings). Die Nullstellen lila und pink wie in Info 1 (dort .info1); gemeinsame Nullstellen und Gefragtes orange. */
+.fhnw{white-space:nowrap}
+.fhneu{display:block;margin:0 0 .15rem;font-size:1.1rem;line-height:1.4}
+.fhauf{display:block;margin-top:.15rem;font-size:1.05rem;line-height:1.3}
+/* die Lage im Fallturm als Band wie das Situationsband der Blätter (wie in den QF3- und QF4-Trainings) */
+.fhlage{display:block;font-size:.9rem;line-height:1.3;color:#39424C;background:#F3F7FA;border-left:.22rem solid var(--blau);border-radius:.3rem;padding:.3rem .6rem;margin:0 0 .3rem}
+.karte:has(.fhlage) .fhauf{font-size:1rem}
+/* Felder in einem Satz: ein Feld und das Wort dahinter bleiben in einer Zeile */
+.fhpaar{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.karte:has(.fhpaar) .ein.satz{font-size:1.12rem;gap:.35rem}
+.karte:has(.fhpaar) .ein.satz .feld{height:2.25rem;font-size:1.3rem}
+/* Eine gemeinsame Nullstelle: „c = ☐ oder c = ☐“ in einer Zeile */
+.karte:has(.fhgem) .ein.satz{font-size:1.45rem}
+.karte:has(.fhgem) .ein.satz .sz{flex-wrap:nowrap;gap:.4rem;white-space:nowrap}
+.karte:has(.fhgem) .feld{min-width:3.4rem;height:2.5rem;font-size:1.4rem}
+@media (min-width:761px){.buehne:has(.fhlage){grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}.buehne:has(.fhlage) .rechnung .zeilen{line-height:1.32}.buehne:has(.fhlage) .rechnung .zl{margin:0}}      /* Der Fallturm: rechts lange Zeilen der Lösung, etwas enger */
+@media (min-width:1200px){.buehne:has(.fhlage){grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}}      /* am Laptop ist die Schrift größer: links die lange Lage, rechts ist Platz */
+/* die Bilder nach „Prüfen“ */
+.fhnach svg{display:block;width:100%;height:auto;max-height:none}
+.fhnach{display:block;max-width:16rem;width:100%;margin:.1rem auto 0;animation:rein .35s;--cx1:#85609E;--cx2:#CE65A2}
+.schk~.fhnach{max-width:19rem;margin:.5rem auto 0}
+.fhnach.fhrechts{max-width:19rem;margin:.5rem auto 0}
+.fhnach .glg{font-size:.8rem}
+.fhnach .gt{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}      /* die Zahlen an den Achsen bleiben lesbar, wo eine Kurve sie kreuzt */
+.gpkt.fhlsg,.gbs.fhlsg{fill:var(--orange)}
+.gbs.fhweit{font-size:13px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.fhpf{stroke:var(--orange);stroke-width:2.2;stroke-linecap:round;fill:none}
+.fhpfs{fill:var(--orange)}
+/* Eine gemeinsame Nullstelle: f lila und pink, g blau; Legende unter dem Bild (wie im QF4-Training) */
+.gk.fhf1{stroke:var(--cx1);stroke-width:2.4}
+.gk.fhf2{stroke:var(--cx2);stroke-width:2.4}
+.fhleg{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem .7rem;font-size:.88rem;line-height:1.2;color:#39424C;margin-top:.1rem}
+.fhli{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.fhli svg{width:1.6rem;height:.6rem;flex:none}
+.fhl{stroke-linecap:round;fill:none;stroke-width:3}
+.fhl.fhf1{stroke:var(--cx1)}
+.fhl.fhf2{stroke:var(--cx2)}
+/* Der Fallturm: die Röhre, die Kapsel in gleichen Zeitabständen, Marken; die negative Lösung durchgestrichen */
+.fhturm{display:block;width:100%;height:auto}
+.fhnach:has(.fhturm){max-width:17rem}
+.fhroehre{fill:#EAF3F9;stroke:var(--blau);stroke-width:1.6}
+.fhroehre.fhverl{fill:#fff;stroke-dasharray:5 4}
+.fhmk{stroke:#9AA4AF;stroke-width:1.2;stroke-dasharray:4 3}
+.fhmk.fhorange{stroke:var(--orange);stroke-width:1.6}
+.fhtx{font-family:var(--satz);font-size:14.5px;fill:#39424C}
+.fhtx.fhorange{fill:var(--orange);font-weight:700}
+.fhtx.fhklein{fill:#6E6E6E;font-size:13.5px}
+.fhkap{fill:var(--blau)}
+.fhziel{fill:var(--orange);stroke:#fff;stroke-width:1.5}
+s.fhweg{color:#9AA4AF;text-decoration-thickness:.08em}
+/* Über, auf oder unter?: je Stelle ein Kasten; breit: „bei x = 3“ und der Umschalter in einer Zeile */
+.schtx p:has(.fhst){font-size:1.2rem;line-height:1.25;white-space:nowrap}
+.fhst{font-family:var(--satz)}
+.karte:has(.fhst) .denk{padding:.3rem .7rem}
+@media (min-width:761px){
+.schk:has(.fhst){gap:.35rem}
+.schka:has(.fhst){flex-direction:row;align-items:center;gap:.6rem;padding:.12rem .35rem .12rem .9rem}
+.schka:has(.fhst) .schtx{flex:1;min-height:2.3rem;gap:.5rem}
+.schka:has(.fhst) .schz{flex:none;padding-top:0}
+.schka:has(.fhst) .schu{font-size:1.15rem}
+.schka:has(.fhst) .schu .umsch button{padding:.26rem .65rem;min-width:3.4rem;min-height:0}
+.schka:has(.fhst) .schu .umsch button.fehlt,.schka:has(.fhst) .schu .umsch:not(.wegw).falsch button.fehlt{padding:calc(.26rem - .12rem) calc(.65rem - .12rem)}}
+@media (min-width:761px){.buehne:has(.fhgem){grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.buehne:has(.fhgem) .rechnung .zeilen{line-height:1.34}.buehne:has(.fhst) .rechnung .zeilen{line-height:1.3}.buehne:has(.fhst) .rechnung .zl.text{margin-bottom:.05rem}}
+/* Erst aufräumen: die Gleichung in der Textschrift wie ein Term */
+.term .fhgl2{white-space:normal}
+@media (max-width:760px){
+.schtx p:has(.fhst){font-size:1.1rem}
+.schka:has(.fhst){flex-direction:row;align-items:center;gap:.5rem;padding:.3rem .45rem .3rem .75rem}
+.schka:has(.fhst) .schtx{flex:none;min-height:0}
+.schka:has(.fhst) .schz{flex:1;padding-top:0}
+.karte:has(.fhgem) .ein.satz{font-size:1.25rem}
+.karte:has(.fhgem) .feld{min-width:2.8rem;height:2.4rem;font-size:1.25rem}
+.fhnach{max-width:19rem}}
 /* Eigenes CSS des Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“). */
+
+/* ---------- Fordere mich heraus (27.11.2026): vier Herausforderungen (src/c_heraus.js) ----------
+   Kopf der Aufgabe: Angabe und Auftrag (fett); nach „Prüfen“ das Bild unter dem Urteil in der linken Karte, bei „Auf einen Blick“ je Gleichung eine kleine Skizze.
+   Eigene Namen mit fh (wie in den QF4- und QF5-Trainings). Die Lösungen x₁ lila und x₂ pink wie in Info 1 (dort .info1), p blau und q grün (.cp, .cq im Rahmen). */
+.fhnw{white-space:nowrap}
+.fhx1{color:var(--lila);font-weight:700}
+.fhx2{color:var(--cv);font-weight:700}
+.fhnach,.fhsk{--cx1:#85609E;--cx2:#CE65A2}
+.fhneu{display:block;margin:0 0 .15rem;font-size:1.1rem;line-height:1.4}
+.fhauf{display:block;margin-top:.15rem;font-size:1.05rem;line-height:1.3}
+/* die Lage der Wasserrakete als Band wie das Situationsband der Blätter (wie im QF4-Training) */
+.fhlage{display:block;font-size:.9rem;line-height:1.3;color:#39424C;background:#F3F7FA;border-left:.22rem solid var(--blau);border-radius:.3rem;padding:.3rem .6rem;margin:0 0 .3rem}
+.karte:has(.fhlage) .fhauf{font-size:1rem}
+/* die fehlende Zahl: ein Kästchen in der Farbe der Schrift */
+.fhbox{display:inline-block;width:.78em;height:.86em;border:.1em solid currentColor;border-radius:.12em;vertical-align:-.1em;margin:0 .06em;box-sizing:border-box}
+/* Felder in einem Satz: ein Feld und das Wort dahinter bleiben in einer Zeile */
+.fhpaar{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.karte:has(.fhpaar) .ein.satz{font-size:1.12rem;gap:.35rem}
+.karte:has(.fhpaar) .ein.satz .feld{height:2.25rem;font-size:1.3rem}
+/* Rückwärts zur Gleichung: „x² + ☐ x + ☐ = 0“ in einer Zeile, das Feld für p blau, das für q grün */
+.karte:has(.fhpq) .ein.satz{font-size:1.6rem}
+.karte:has(.fhpq) .ein.satz .sz{flex-wrap:nowrap;gap:.35rem;white-space:nowrap}
+.karte:has(.fhpq) .feld{min-width:3.4rem;height:2.6rem;font-size:1.5rem}
+.karte:has(.fhpq) .feld[data-f=p]{color:var(--blau);font-weight:700}
+.karte:has(.fhpq) .feld[data-f=q]{color:var(--gruen);font-weight:700}
+@media (min-width:761px){.buehne:has(.fhbreit){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.buehne:has(.fhlage){grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}}      /* Eine Lösung ist bekannt, Genau ein Foto: rechts lange Zeilen der Lösung */
+/* die Bilder nach „Prüfen“: unter dem Urteil in der linken Karte */
+.fhnach svg{display:block;width:100%;height:auto;max-height:none}
+.fhnach{display:block;max-width:16rem;width:100%;margin:.1rem auto 0;animation:rein .35s}
+.fhnach .glg{font-size:.8rem}
+.fhnach .gt{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}      /* die Zahlen an den Achsen bleiben lesbar, wo die Mitte sie kreuzt */
+.fhachse{stroke:#6E6E6E;stroke-width:1.6;stroke-dasharray:6 5}
+.fhab line{stroke:var(--orange);stroke-width:2.2;stroke-linecap:round}
+.gpkt.fhlsg,.gbs.fhlsg{fill:var(--orange)}
+/* Rückwärts, bekannt, Foto: die Lösung hat bis zu elf Zeilen, dafür etwas enger */
+.buehne:has(.fhpq) .rechnung .zeilen,.buehne:has(.fhbreit) .rechnung .zeilen,.buehne:has(.fhlage) .rechnung .zeilen{line-height:1.34}
+/* Auf einen Blick: je Gleichung ein Kasten, breit: Gleichung, Skizze und Umschalter in einer Zeile; die Skizze erst nach „Prüfen“ */
+.schtx p:has(.fhgl){font-size:1.2rem;line-height:1.25;white-space:nowrap}
+.fhgl{font-family:var(--satz)}
+.karte:has(.fhgl) .denk{padding:.3rem .7rem}
+.karte:has(.fhgl) .denk .dz+.dz{margin-top:.25rem;padding-top:.25rem}
+.schtx:has(.fhgl) .schbild{width:4.6rem}
+.fhsk{display:block;width:100%;height:auto}
+.fhska{stroke:#6E6E6E;stroke-width:1.6}
+.fhskp{fill:#6E6E6E}
+.fhskk{fill:none;stroke:var(--blau);stroke-width:3;stroke-linecap:round}
+.fhsp1{fill:var(--cx1)}
+.fhsp2{fill:var(--cx2)}
+@media (min-width:761px){
+.buehne:has(.fhgl){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.buehne:has(.fhgl) .rechnung .zeilen{line-height:1.3}
+.schk:has(.fhgl){gap:.3rem}
+.schka:has(.fhgl){flex-direction:row;align-items:center;gap:.6rem;padding:.15rem .4rem .15rem .8rem}
+.schka:has(.fhgl) .schtx{flex:1;min-height:2.4rem;gap:.5rem}
+.schka:has(.fhgl) .schz{flex:none;padding-top:0}
+.schka:has(.fhgl) .schu{font-size:1rem}
+.schka:has(.fhgl) .schu .umsch button{padding:.24rem .5rem;min-width:0;min-height:0}
+.schka:has(.fhgl) .schu .umsch button.fehlt,.schka:has(.fhgl) .schu .umsch:not(.wegw).falsch button.fehlt{padding:calc(.24rem - .12rem) calc(.5rem - .12rem)}}
+@media (max-width:760px){
+.schtx p:has(.fhgl){font-size:1.1rem;white-space:normal}
+.karte:has(.fhpq) .ein.satz{font-size:1.35rem}
+.karte:has(.fhpq) .feld{min-width:2.8rem;height:2.45rem;font-size:1.3rem}
+.fhnach{max-width:19rem}}
 /* Eigenes CSS des QF4-Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“).
    Das Übrige hat QF4 mit QF3 gemeinsam (Abschnitte mit dem Kürzel QF4 in rahmen.css); die neuen Formen „Skizze bauen“ und „Aussagen im Block“ stehen dort
    in eigenen Abschnitten. */
@@ -1364,6 +1513,85 @@ svg.zieh{touch-action:none}
 .sol .rktipp output{white-space:nowrap}
 /* die Angabe einer fremden Rechnung in der Tafel-Runde darf umbrechen */
 .tf-term>span.q4angabe{white-space:normal;display:inline;font-size:1.7rem}
+
+/* ---------- Fordere mich heraus (27.11.2026): vier Herausforderungen (src/c_heraus.js) ----------
+   Kopf der Aufgabe: Lage und Auftrag (fett); nach „Prüfen“ das Bild unter den Feldern der linken Karte, bei „Alle, manche, keine“ rechts oben in der Karte der Lösung.
+   Eigene Namen mit fh (wie im QF5-Training). */
+.fha{color:var(--ca)}
+.fhx1{color:var(--cx1);font-weight:700}
+.fhx2{color:var(--cx2);font-weight:700}
+.fhneu{display:block;margin:0 0 .1rem;font-size:1.05rem;line-height:1.32}
+/* die Lage der Solaranlage als Band wie das Situationsband der Blätter */
+.fhlage{display:block;font-size:.9rem;line-height:1.28;color:#39424C;background:#F3F7FA;border-left:.22rem solid var(--blau);border-radius:.3rem;padding:.3rem .6rem;margin:0 0 .3rem}
+.karte:has(.fhlage) .fhauf{font-size:1rem}
+@media (min-width:761px){.buehne:has(.fhbreit){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}      /* Eine Nullstelle fehlt, Zwei Parabeln: rechts lange Zeilen der Lösung */
+.karte:has(.fhbreit) .term{line-height:1.3}
+.fhpf{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}      /* Zwei Parabeln: ein Punkt zum Eintippen bricht nicht um */
+.karte:has(.fhbreit) .term>span.q4angabe{font-size:1.1rem}
+.fhauf{display:block;margin-top:.15rem;font-size:1.05rem;line-height:1.3}
+.fhpaar{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.karte:has(.fhpaar) .ein.satz{font-size:1.12rem;gap:.35rem}
+.karte:has(.fhpaar) .ein.satz .feld{height:2.25rem;font-size:1.3rem}
+/* Eine Nullstelle fehlt: der Term zum Eintippen wie bei .ein.nsf, aber mit dem Ziffernfeld rechts (einKl satz) */
+.ein.satz:has(.nsa){flex-direction:row;flex-wrap:wrap;align-items:center;font-size:1.6rem;gap:.5rem .45rem}
+.ein.satz:has(.nsa)>span{display:inline-flex;align-items:center;gap:.28rem;white-space:nowrap}
+.ein.satz:has(.nsa) .feld{min-width:2.9rem;height:2.6rem;font-size:1.6rem}
+@media (max-width:760px){.ein.satz:has(.nsa){font-size:1.4rem}.ein.satz:has(.nsa) .feld{min-width:2.5rem;height:2.5rem;font-size:1.4rem}}
+/* die Bilder: vor „Prüfen“ klein (nur die Nullstellen), danach in der linken Karte unter dem Urteil oder daneben */
+.fhbild{display:block;max-width:15rem;margin:.2rem auto .4rem}
+.fhbild svg,.fhnach svg{display:block;width:100%;height:auto;max-height:none}
+.fhnach{display:block;max-width:15rem;margin:0 auto .2rem;animation:rein .35s}
+.fhnach.fhunter{width:100%;max-width:16rem;margin:.1rem auto 0}
+.fhnach.fhoben{width:100%;max-width:21rem;margin:0 auto .1rem}
+.fhnach.fhunter .glg,.fhnach.fhoben .glg{font-size:.8rem}
+.fhsp .keinezeile{margin:0 0 .45rem}
+/* Eine Nullstelle fehlt, Zwei Parabeln: bis zu elf Zeilen der Lösung unter dem Bild, dafür etwas enger */
+.buehne:has(.fhbreit) .rechnung .zeilen{line-height:1.36}
+.buehne:has(.fhzw) .fhnach.fhoben{max-width:15.5rem}
+.fhneben{display:flex;align-items:flex-start;gap:.7rem;margin-top:.25rem}
+.fhsp{flex:1;min-width:0;display:flex;flex-direction:column}
+.fhsp .rueck{margin:0}
+.fhneben .fhnach.fhlinks{flex:0 0 14.5rem;max-width:14.5rem;margin:0}
+.fhneben .fhnach .glg{font-size:.8rem}
+/* Linien im Bild: die Symmetrieachse grau gestrichelt, die Grenze der Wallbox pink, die Lösung orange, die vier Parabeln der Art blau und grün, je einmal gestrichelt */
+.fhachse{stroke:#6E6E6E;stroke-width:1.6;stroke-dasharray:6 5}
+.fhnach .gt{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}      /* die Zahlen an den Achsen bleiben lesbar, wo die Symmetrieachse sie kreuzt */
+.fhgrenze{stroke:var(--cx2);stroke-width:2.6}
+.gbs.fhgr{fill:var(--cx2)}
+.gpkt.fhlsg,.gbs.fhlsg{fill:var(--orange)}
+.gk.fhf1{stroke:var(--blau)}
+.gk.fhf2{stroke:var(--blau);stroke-dasharray:7 5}
+.gk.fhf3{stroke:var(--gruen)}
+.gk.fhf4{stroke:var(--gruen);stroke-dasharray:7 5}
+.fhleg{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem .7rem;font-size:.92rem;line-height:1.2;color:#39424C;margin-top:.1rem}
+.fhli{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.fhli svg{width:1.6rem;height:.6rem;flex:none}
+.fhl{stroke-linecap:round;fill:none;stroke-width:3}
+.fhl.fhf1{stroke:var(--blau)}
+.fhl.fhf2{stroke:var(--blau);stroke-dasharray:5 4}
+.fhl.fhf3{stroke:var(--gruen)}
+.fhl.fhf4{stroke:var(--gruen);stroke-dasharray:5 4}
+/* Alle, manche, keine: je Aussage ein Kasten mit Text und Umschalter in einer Zeile (breit), der Grund nach „Prüfen“ orange darunter */
+.schtx p:has(.fhaus){font-size:.98rem;line-height:1.22}
+.karte:has(.fhaus) .denk{padding:.3rem .7rem}
+.karte:has(.fhaus) .denk .dz+.dz{margin-top:.25rem;padding-top:.25rem}
+.schtx:has(.fhaus){flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.schtx:has(.fhaus) p{flex:none}
+.schtx:has(.fhaus) .schbild{width:auto}
+.fhwert{display:block;font-family:var(--hand);font-size:.95rem;--mg:.95rem;line-height:1.2;color:var(--orange)}
+@media (min-width:761px){
+.buehne:has(.fhaus){grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.schk:has(.fhaus){gap:.3rem}
+.schka:has(.fhaus){flex-direction:row;align-items:center;gap:.6rem;padding:.15rem .35rem .15rem .7rem}
+.schka:has(.fhaus) .schtx{flex:1;min-height:2.1rem}
+.schka:has(.fhaus) .schz{flex:none;padding-top:0}
+.schka:has(.fhaus) .schu{font-size:.92rem}
+.schka:has(.fhaus) .schu .umsch button{padding:.26rem .42rem;min-width:0;min-height:0}
+.schka:has(.fhaus) .schu .umsch button.fehlt,.schka:has(.fhaus) .schu .umsch:not(.wegw).falsch button.fehlt{padding:calc(.26rem - .12rem) calc(.42rem - .12rem)}}
+@media (max-width:760px){
+.fhneben{flex-direction:column;align-items:stretch}
+.fhneben .fhnach.fhlinks{flex:none;max-width:19rem;width:100%;margin:.2rem auto 0}
+.fhnach{max-width:19rem}}
 /* Eigenes CSS des QF5-Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“).
    Die Fälle (Baustein faelle) und die neuen Formen „Ansatz bauen“ (bauen) und „Weg bauen“ (weg) stehen dort in eigenen Abschnitten. */
 
@@ -1554,6 +1782,64 @@ svg.zieh{touch-action:none}
 .tf-term>span.q5tfa{white-space:normal;display:inline;font-size:1.6rem}
 .q5tfsz{max-width:24rem;margin:0 auto}
 .q5tfsz .q5sz{max-height:none}
+
+/* ---------- Fordere mich heraus (26.11.2026): vier Herausforderungen, Thema „Das Modell ändert sich“ (src/c_heraus.js) ----------
+   Kopf der Aufgabe: Lage, Änderung, Auftrag; bei „Was ändert sich?“ daneben ein kleines Bild der alten Lage. Nach „Prüfen“: das Bild der Lösung mit dem alten Modell
+   grau gestrichelt, dem neuen grün, und einer Legende darunter (keine Zahlen an Pfeilen). Eigene Namen mit fh. */
+.gk.fhalt{stroke:#9AA4AF;stroke-width:2.4;stroke-dasharray:7 6}
+.gk.fhlauf{stroke:var(--gruen);stroke-width:8;opacity:.28}
+.q5lin.fhalt{stroke:#9AA4AF;stroke-width:2.2;stroke-dasharray:6 5}
+.gpkt.fhalt{fill:#9AA4AF}
+.gbs.fhalt{fill:#6E7A86}
+.fhvor{display:none}
+.fhbild{display:block;max-width:17rem;margin:.2rem auto .4rem}
+.fhvor svg,.fhbild svg,.fhnach svg{display:block;width:100%;height:auto;max-height:none}
+.fhneu{display:block;margin:0 0 .1rem;font-size:1.05rem;line-height:1.32}
+.fhauf{display:block;margin-top:.15rem;font-size:1.05rem;line-height:1.3}
+.fhnach{display:block;max-width:15rem;margin:0 auto .4rem;animation:rein .35s}
+.fhleg{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem .9rem;font-family:var(--hand);font-size:1rem;line-height:1.2;color:#39424C;margin-top:.1rem}
+.fhli{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.fhli svg{width:1.6rem;height:.6rem;flex:none}
+.fhl{stroke-linecap:round;fill:none}
+.fhl.alt{stroke:#9AA4AF;stroke-width:2.4;stroke-dasharray:5 4}
+.fhl.neu{stroke:var(--gruen);stroke-width:3}
+.fhl.lauf{stroke:var(--gruen);stroke-width:7;opacity:.4}
+.fhl.wand{stroke:var(--q5s);stroke-width:2.6}
+.fhpaar{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+/* Rückmeldung und Bild nebeneinander unter den Feldern (eingabe, nach „Prüfen“) */
+.fhneben{display:flex;align-items:flex-start;gap:.7rem;margin-top:.25rem}
+.karte:has(.fhauf) .q5lage{margin-bottom:.28rem}
+@media (min-width:761px){.buehne:has(.fhbreit){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}      /* Weniger Wasser: rechts braucht die lange Rechnung Platz */
+.karte:has(.fhpaar) .ein.satz{font-size:1.12rem;gap:.35rem}
+.karte:has(.fhpaar) .ein.satz .feld{height:2.25rem;font-size:1.3rem}
+.fhsp{flex:1;min-width:0;display:flex;flex-direction:column}
+.fhsp .rueck{margin:0}
+.fhneben .fhnach.fhlinks{flex:0 0 12.2rem;max-width:12.2rem;margin:0}
+.karte:has(.fhbreit) .fhneben .fhnach.fhlinks,.karte:has(.fhklein) .fhneben .fhnach.fhlinks{flex-basis:11.2rem;max-width:11.2rem}      /* Weniger Wasser und Gefahrbremsung: längerer Text, das Bild etwas kleiner */
+.fhneben .fhleg{font-size:.9rem;gap:0 .6rem;flex-wrap:nowrap}
+.fhneben .fhli svg{width:1.2rem}
+/* Was ändert sich?: je Größe ein Kasten mit Text und Umschalter in einer Zeile (breit), die linke Karte etwas breiter; am Handy wie in der Form */
+.schtx p:has(.fhgr){font-size:1rem;line-height:1.25}
+.karte:has(.fhgr) .denk{padding:.3rem .7rem}
+.karte:has(.fhgr) .denk .dz+.dz{margin-top:.25rem;padding-top:.25rem}
+.schtx:has(.fhgr){flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.schtx:has(.fhgr) p{flex:none}
+.schtx:has(.fhgr) .schbild{width:auto}
+.fhwert{display:block;font-family:var(--hand);font-size:1.08rem;--mg:1.08rem;line-height:1.3;color:var(--orange)}
+@media (min-width:761px){
+.buehne:has(.fhgr){grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.schk:has(.fhgr){gap:.3rem}
+.schka:has(.fhgr){flex-direction:row;align-items:center;gap:.6rem;padding:.15rem .35rem .15rem .7rem}
+.schka:has(.fhgr) .schtx{flex:1;min-height:2.1rem}
+.schka:has(.fhgr) .schz{flex:none;padding-top:0}
+.schka:has(.fhgr) .schu{font-size:.92rem}
+.schka:has(.fhgr) .schu .umsch button{padding:.26rem .42rem;min-width:0;min-height:0}
+.schka:has(.fhgr) .schu .umsch button.fehlt,.schka:has(.fhgr) .schu .umsch:not(.wegw).falsch button.fehlt{padding:calc(.26rem - .12rem) calc(.42rem - .12rem)}}
+@media (max-width:760px){
+.fhvor{display:block;max-width:15rem;margin:.1rem auto .4rem}
+.fhneben{flex-direction:column;align-items:stretch}
+.fhneben .fhnach.fhlinks{flex:none;max-width:19rem;width:100%;margin:.2rem auto 0}
+.fhnach{max-width:19rem}}
 
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
@@ -2073,7 +2359,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Die ganze Reihe im Mix: alle 29 Aufgabentypen der Trainings QF1 bis QF5, eingebunden aus ihren Quellenordnern (build.py, quellen), dazu „Einmal alles“.
    Ablauf, Stand und Startseite kommen aus dem Baustein powercheck, der Hinweis beim ersten Start aus dem Baustein hinweis.
    ===================================================================== */
-const VERSION='v4';
+const VERSION='v5';
 const EINHEIT='quadratische-funktionen/powercheck';      // Ordner auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='PowerCheck',KURZ='QFPC';
 /* Kopfzeile der Startseite: Fach · Thema, ohne Teilthema (der PowerCheck gehört zur ganzen Reihe) */
@@ -2104,6 +2390,13 @@ const HERAUSF=typeof HERAUS!=='undefined'?HERAUS:null;
    HINWEIS (Baustein hinweis): einmal beim ersten Start ein kurzer Hinweis über der ersten Aufgabe. Ohne diese Einstellungen bleibt alles, wie es ist. */
 const PCF=typeof POWERCHECK!=='undefined'?POWERCHECK:null;
 const HINWEISF=typeof HINWEIS!=='undefined'?HINWEIS:null;
+/* Teile (LF3, 29.11.2026; Bausteine teile, angebot, faden, mix): TEILE gliedert das Training in Teile mit eigener Startseite und eigenem Ablauf; ANGEBOT bietet nach
+   zwei Fehlern nacheinander die Erklärung an; FADEN macht die Tafel-Runde zum Faden aus Aufgaben, Erklärungen und Erkundern; MIX macht das Gesamttraining zum
+   Mix (einmal richtig steigt auf). Ohne diese Einstellungen bleibt alles, wie es ist. */
+const TEILEF=typeof TEILE!=='undefined'?TEILE:null;
+const ANGEBOTF=typeof ANGEBOT!=='undefined'&&!!ANGEBOT;
+const FADENF=typeof FADEN!=='undefined'&&!!FADEN;
+const MIXF=typeof MIX!=='undefined'&&!!MIX;
 function neuerStand(){TYPEN.forEach(t=>S.typ[t.id]={top:0,streak:0,sl:-1,halb:false,falsch:0,zuletzt:-1,faellig:null});S.werk={ok:[false,false,false],faellig:3,lauf:{},n:0};if(FALLE)fallStand();if(HERAUSF)herausStand();if(PCF)pcNeu();}
 neuerStand();
 const A={};                                        // die aktuelle Aufgabe
@@ -2129,9 +2422,18 @@ const punkteFuer=(t,key)=>(t.punkte&&t.punkte[key])||PUNKTE[key];
 function empfohlen(){              // höchstens zwei Marken zugleich: die mit den meisten Fehlern nacheinander
   return TYPEN.filter(t=>t.aktiv&&!voll(t)&&S.typ[t.id].falsch>=2).sort((a,b)=>S.typ[b.id].falsch-S.typ[a.id].falsch).slice(0,2).map(t=>t.id);}
 
+/* Raten reicht nicht (Lehrkraft 01.12.2026): Ein Level gilt erst als geschafft, wenn ein Zufallstreffer die Folge richtiger Antworten mit höchstens 5 % schafft.
+   Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
+   lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
+const RATEN_GRENZE=.05;
+const RATEN={wahl:a=>1/(a.opts||[1,1]).length,stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+  aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
+  schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
+function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
 /* Der Ablauf des Gesamttrainings (Checkpoint 3) */
 function naechste(){
   if(PCF)return pcNaechste();      // PowerCheck: Blöcke je Level, Mix über die Blätter (Baustein powercheck)
+  if(MIXF&&S.modus==='gesamt')return mixNaechste();      // Gesamttraining als Mix: niedrigstes Level zuerst, nie derselbe Typ zweimal (Baustein mix)
   const akt=TYPEN.filter(t=>t.aktiv);
   let kand=akt.map(t=>[t,aktLevel(t)]).filter(x=>x[1]!==null);
   if(!kand.length){
@@ -2147,14 +2449,15 @@ function naechste(){
 }
 function werte(t,li,ok,zaehlt){
   if(PCF)return pcWerte(t,li,ok,zaehlt);      // PowerCheck: einmal richtig heißt aufsteigen
+  if(MIXF&&S.modus==='gesamt')return mixWerte(t,li,ok,zaehlt);      // Gesamttraining als Mix: einmal richtig heißt aufsteigen (Baustein mix)
   const st=S.typ[t.id],key=t.level[li];let ereignis=null;
   st.zuletzt=S.pos;st.faellig=null;
   if(li>=st.top){
-    if(st.sl!==li){st.sl=li;st.streak=0;}
+    if(st.sl!==li){st.sl=li;st.streak=0;st.rate=1;}
     if(!zaehlt)st.faellig=S.pos+3;
-    else if(ok){st.streak++;st.falsch=0;if(key!=='q'||st.streak>=2)st.halb=true;
-      if(st.streak>=NOETIG[key]){st.top=li+1;st.streak=0;st.sl=-1;st.halb=false;ereignis=st.top>=t.level.length?'sitzt':'level';}}
-    else{st.streak=0;st.falsch++;st.faellig=S.pos+3;}
+    else if(ok){st.streak++;st.falsch=0;st.rate=(st.rate===undefined?1:st.rate)*rateChance(A.auf);if(key!=='q')st.halb=true;      // Level 1: kein halber Schritt, er käme auch durch Raten
+      if(st.streak>=((t.noetig&&t.noetig[key])||NOETIG[key])&&st.rate<=RATEN_GRENZE){st.top=li+1;st.streak=0;st.rate=1;st.sl=-1;st.halb=false;ereignis=st.top>=t.level.length?'sitzt':'level';}}
+    else{st.streak=0;st.rate=1;st.falsch++;st.faellig=S.pos+3;}
   }
   S.pos++;return ereignis;
 }
@@ -2259,23 +2562,29 @@ function fenster(pts,o){o=o||{};let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]).conc
    - Nie zwei Aufgaben vom selben Blatt hintereinander; in jeder Etappe möglichst alle Blätter.
    - Nach Block 3 zeigt der Zwischenstand, was offen ist; der große Knopf führt mit den offenen Typen weiter, in Runden nach denselben Regeln.
    - Statt eines Erfolgsbands je Aufgabentyp eins je Blatt. Bänder wachsen nur.
+   - Band erst bei Beweis (Lehrkraft 01.12.2026, „Raten reicht nicht“ im PowerCheck): Der Ablauf bleibt schnell, aber ein erreichtes Level zählt für Band, „✓ sitzt“
+     und Finale erst, wenn Raten ausgeschlossen ist. Die Chancen der richtigen Antworten ohne Hilfe auf noch nicht bestätigten Leveln werden multipliziert
+     (rateChance, RATEN_GRENZE aus kern.js); bei höchstens 5 % gilt alles bis zum erreichten Level als bestätigt (S.pc.b). Ein Fehler dort setzt die Folge zurück.
+     Ein erratbares Level 1 bestätigt sich so mit Level 2; ein Typ, dessen Folge am Ende noch zu leicht zu erraten ist (nur ein Level, Drei Stapel), kommt in den
+     Runden nach Block 3 auf seinem höchsten Level wieder, bis sie reicht.
    ===================================================================== */
 const PC_K=['q','b','w'];
-function pcNeu(){S.pc={d:0,f:{},n:{},wdh:{},lb:null,eb:[],ee:1,zeig:false,ea:{ok:[],faellig:false,n:0,lauf:null}};}
+function pcNeu(){S.pc={d:0,f:{},n:{},wdh:{},p:{},b:{},lb:null,eb:[],ee:1,zeig:false,ea:{ok:[],faellig:false,n:0,lauf:null}};}
 /* d: der Durchgang. 0, 1, 2 sind die Blöcke Level 1, 2, 3; ab 3 die Runden mit den offenen Typen. f[id]: in welchem Durchgang der Typ fertig ist (geschafft oder
-   zweimal falsch). n[id]: [Durchgang, Versuche darin]. wdh[id]: ab welcher Aufgabe die Wiederholung dran ist. lb: Blatt der letzten Aufgabe. eb, ee: Blätter der
+   zweimal falsch). n[id]: [Durchgang, Versuche darin]. wdh[id]: ab welcher Aufgabe die Wiederholung dran ist. p[id]: Ratechance der richtigen Antworten seit der
+   letzten Bestätigung; b[id]: bestätigte Level (Band erst bei Beweis, oben). lb: Blatt der letzten Aufgabe. eb, ee: Blätter der
    laufenden Etappe und ihre Nummer. zeig: nach Block 3 (und nach jeder Runde) den Zwischenstand zeigen. ea: das verbindende Stück (unten). */
 
 /* Welches Level ein Typ im Durchgang d übt (Index in t.level), oder null */
 function pcAuftrag(t,d){
   if(!t.aktiv)return null;
-  if(d>=3)return aktLevel(t);                    // Runden: das erste eingeschaltete Level, das noch nicht geschafft ist
+  if(d>=3){const a=aktLevel(t);if(a!==null)return a;return pcVoll(t)?null:auffrLevel(t);}      // Runden: das erste eingeschaltete Level, das noch nicht geschafft ist; ist alles erreicht, aber noch nicht bestätigt, das höchste
   const k=PC_K[d],i=t.level.indexOf(k),st=S.typ[t.id];
   if(!S.filter[k]||i<0||st.top>i)return null;
   for(let j=i-1;j>=0;j--)if(S.filter[t.level[j]])return st.top>j?i:null;      // das nächste eingeschaltete Level darunter muss geschafft sein
   return i;}
 const pcOffen=d=>TYPEN.filter(t=>S.pc.f[t.id]!==d&&pcAuftrag(t,d)!==null);
-const pcTypOffen=t=>t.aktiv&&aktLevel(t)!==null;
+const pcTypOffen=t=>t.aktiv&&(aktLevel(t)!==null||!pcVoll(t)&&auffrLevel(t)!==null);
 /* Ist der Durchgang fertig, kommt der nächste. Nach dem ersten Block, in dem geübt wurde, und danach nach jedem Durchgang ist das verbindende Stück dran,
    solange es nicht sitzt; nach Block 3 und nach jeder Runde zeigt der Zwischenstand, was offen ist (weiter() zeigt ihn). */
 function pcWeiterschalten(){let n=0;
@@ -2305,9 +2614,12 @@ function pcNaechste(){
 /* Zum Auffrischen: ein Typ von einem anderen Blatt auf einem Level, das er schon geschafft hat */
 const pcAuffrischen=lb=>TYPEN.filter(t=>t.aktiv&&t.blatt!==lb).map(t=>{for(let j=Math.min(S.typ[t.id].top,t.level.length)-1;j>=0;j--)if(S.filter[t.level[j]])return [t,j];return null;}).filter(Boolean);
 function pcWerte(t,li,ok,zaehlt){
-  const st=S.typ[t.id],gut=ok&&zaehlt,d=S.pc.d,auftrag=S.pc.f[t.id]!==d&&pcAuftrag(t,d)===li;let ereignis=null;      // auftrag: die Aufgabe des Durchgangs, nicht zum Auffrischen
+  const st=S.typ[t.id],gut=ok&&zaehlt,d=S.pc.d,auftrag=S.pc.f[t.id]!==d&&pcAuftrag(t,d)===li,b0=pcBest(t);let ereignis=null;      // auftrag: die Aufgabe des Durchgangs, nicht zum Auffrischen
   st.zuletzt=S.pos;st.faellig=null;
-  if(gut&&li>=st.top){st.top=li+1;st.streak=0;st.sl=-1;st.halb=false;ereignis=st.top>=t.level.length?'sitzt':'level';}
+  if(gut&&li>=st.top){st.top=li+1;st.streak=0;st.sl=-1;st.halb=false;}
+  if(li>=b0){if(!gut)delete S.pc.p[t.id];      // Band erst bei Beweis: Ein Fehler auf einem unbestätigten Level setzt die Folge zurück
+    else{const p=(S.pc.p[t.id]===undefined?1:S.pc.p[t.id])*rateChance(A.auf);if(p<=RATEN_GRENZE){S.pc.b[t.id]=st.top;delete S.pc.p[t.id];}else S.pc.p[t.id]=p;}}
+  const b1=pcBest(t);if(b1>b0)ereignis=b1>=t.level.length?'sitzt':'level';      // Meldung und „✓ sitzt“ erst, wenn das Level bestätigt ist
   if(auftrag){const nn=S.pc.n[t.id]&&S.pc.n[t.id][0]===d?S.pc.n[t.id][1]+1:1;S.pc.n[t.id]=[d,nn];
     if(gut){st.falsch=0;S.pc.f[t.id]=d;delete S.pc.wdh[t.id];}
     else{st.falsch++;if(nn>=2){S.pc.f[t.id]=d;delete S.pc.wdh[t.id];}else S.pc.wdh[t.id]=S.pos+2;}}
@@ -2315,10 +2627,13 @@ function pcWerte(t,li,ok,zaehlt){
 
 /* ---------- Blätter, Bänder, Marken ---------- */
 const pcBlatt=id=>PCF.blaetter.find(b=>b.id===id);
+const pcBest=t=>Math.min(S.pc.b[t.id]||0,S.typ[t.id].top);      // bestätigte Level (Band erst bei Beweis)
+const pcVoll=t=>pcBest(t)>=t.level.length;
+const pcSechsVoll=()=>TYPEN.filter(t=>t.aktiv).every(pcVoll);
 const pcTypen=b=>TYPEN.filter(t=>t.blatt===b.id&&t.aktiv);
-function pcBlattBand(b){let s=0,n=0;pcTypen(b).forEach(t=>{s+=Math.min(S.typ[t.id].top,t.level.length);n+=t.level.length;});return n?s/n:0;}
-const pcBlattVoll=b=>pcTypen(b).every(voll);
-const pcEmp=t=>!voll(t)&&S.typ[t.id].falsch>=2;      // zweimal nacheinander falsch: Marke „empfohlen“, bis der Typ aufsteigt
+function pcBlattBand(b){let s=0,n=0;pcTypen(b).forEach(t=>{s+=Math.min(pcBest(t),t.level.length);n+=t.level.length;});return n?s/n:0;}      // nur bestätigte Level
+const pcBlattVoll=b=>pcTypen(b).every(pcVoll);
+const pcEmp=t=>!pcVoll(t)&&S.typ[t.id].falsch>=2;      // zweimal nacheinander falsch: Marke „empfohlen“, bis der Typ aufsteigt
 const PC_SITZT='<span class="mk ok">✓ sitzt</span>',pcEmpMarke=()=>'<span class="mk voll">'+PFEIL+'empfohlen</span>';
 const pcMarke=b=>pcBlattVoll(b)?PC_SITZT:pcTypen(b).some(pcEmp)?pcEmpMarke():'';
 
@@ -2333,8 +2648,8 @@ const pcEaVoll=()=>!!pcSt()&&pcSt().schritte.every((_,i)=>S.pc.ea.ok[i]);
 const pcEaBand=()=>pcSt().schritte.filter((_,i)=>S.pc.ea.ok[i]).length/pcSt().schritte.length;
 const pcEaErlaubt=()=>!!(S.filter.b||S.filter.w);
 function pcWerkDran(){const E=S.pc.ea;if(!pcSt()||pcEaVoll()||!pcEaErlaubt())return false;
-  return !!(E.lauf&&E.lauf.modus==='gesamt')||(E.faellig&&S.pkt===0)||sechsVoll();}
-const pcAlleVoll=()=>sechsVoll()&&(!pcSt()||pcEaVoll());
+  return !!(E.lauf&&E.lauf.modus==='gesamt')||(E.faellig&&S.pkt===0)||pcSechsVoll();}
+const pcAlleVoll=()=>pcSechsVoll()&&(!pcSt()||pcEaVoll());
 const pcEtappeText=()=>'PowerCheck. Etappe '+S.etappe+(pcWerkDran()?': '+pcSt().titel+'.':'.');
 
 /* ---------- Ansichten ---------- */
@@ -2367,7 +2682,7 @@ const pcEaKachel=()=>'<button class="ka breit" data-akt="werk"><span class="kt">
 /* Ein Tipp auf ein Blatt zeigt seine Aufgabentypen mit Marke und führt ins Training (in einem neuen Tab, damit der Stand bleibt). Bei „empfohlen“ führt der Weg
    ins Einzeltraining des Trainings; den Aufgabentyp tippt man dort an (eine eigene Adresse je Typ haben die Trainings noch nicht). */
 function pcBlattFenster(id){const b=pcBlatt(id);if(!b)return;schliesse();
-  const reihe=t=>'<div class="reihe pcz"><b>'+t.titel+'</b><span class="pczm">'+(voll(t)?PC_SITZT:pcEmp(t)?pcEmpMarke()+'<a class="pcueb" href="'+b.url+'#einzeltraining" target="_blank" rel="noopener">Im Training üben ›</a>':'')+'</span></div>';
+  const reihe=t=>'<div class="reihe pcz"><b>'+t.titel+'</b><span class="pczm">'+(pcVoll(t)?PC_SITZT:pcEmp(t)?pcEmpMarke()+'<a class="pcueb" href="'+b.url+'#einzeltraining" target="_blank" rel="noopener">Im Training üben ›</a>':'')+'</span></div>';
   const ov=el('<div class="ov dunkel"><div class="panel pcblatt" role="dialog" aria-label="'+b.titel.replace(/<[^>]+>/g,'')+'"><div class="pkopf"><h2>'+b.titel+'</h2><span class="luft"></span><button class="kn" data-zu>Schließen</button></div>'+
     pcTypen(b).map(reihe).join('')+'<p class="pczum"><a class="haupt" href="'+b.url+'" target="_blank" rel="noopener">Zum Training ›</a></p></div></div>');
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))ov.remove();});document.body.appendChild(ov);}
@@ -2441,14 +2756,16 @@ function pcStueckEnde(noch){const L=S.pc.ea.lauf;if(!L)return vEinzel();const st
   danach();}
 
 /* ---------- Lernstand: nur Zähler, keine Aufgaben und Eingaben ---------- */
-function pcDaten(){const P=S.pc;return {d:P.d,f:P.f,n:P.n,wdh:P.wdh,lb:P.lb,eb:P.eb.slice(),ee:P.ee,zeig:P.zeig,ea:{ok:P.ea.ok.map(Boolean),faellig:!!P.ea.faellig,n:P.ea.n}};}
+function pcDaten(){const P=S.pc;return {d:P.d,f:P.f,n:P.n,wdh:P.wdh,p:P.p,b:P.b,lb:P.lb,eb:P.eb.slice(),ee:P.ee,zeig:P.zeig,ea:{ok:P.ea.ok.map(Boolean),faellig:!!P.ea.faellig,n:P.ea.n}};}
 function pcGueltig(d){const ganz=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),kurz=x=>typeof x==='string'&&x.length<=40;
   if(!obj(d)||!ganz(d.d,0,9999)||!obj(d.f)||!obj(d.n)||!obj(d.wdh)||!(d.lb===null||kurz(d.lb))||!Array.isArray(d.eb)||d.eb.length>20||!d.eb.every(kurz)||!ganz(d.ee,1,9999)||typeof d.zeig!=='boolean')return false;
   if(!Object.values(d.f).every(x=>ganz(x,0,9999))||!Object.values(d.wdh).every(x=>ganz(x,0,1e7)))return false;
   if(!Object.values(d.n).every(x=>Array.isArray(x)&&x.length===2&&ganz(x[0],0,9999)&&ganz(x[1],0,99)))return false;
+  if(d.p!==undefined&&!(obj(d.p)&&Object.values(d.p).every(x=>typeof x==='number'&&x>0&&x<=1)))return false;      // Band erst bei Beweis (seit 01.12.2026); fehlt in älteren Einträgen
+  if(d.b!==undefined&&!(obj(d.b)&&Object.values(d.b).every(x=>ganz(x,0,9))))return false;
   const e=d.ea;return obj(e)&&Array.isArray(e.ok)&&e.ok.length<=12&&e.ok.every(x=>typeof x==='boolean')&&typeof e.faellig==='boolean'&&ganz(e.n,0,1e7);}
 function pcUebernimm(d){const nur=o=>{const r={};Object.keys(o).forEach(k=>{if(TYP[k])r[k]=o[k];});return r;};
-  Object.assign(S.pc,{d:d.d,f:nur(d.f),n:nur(d.n),wdh:nur(d.wdh),lb:d.lb,eb:d.eb.slice(),ee:d.ee,zeig:d.zeig});
+  Object.assign(S.pc,{d:d.d,f:nur(d.f),n:nur(d.n),wdh:nur(d.wdh),p:nur(d.p||{}),b:d.b?nur(d.b):Object.fromEntries(TYPEN.map(t=>[t.id,S.typ[t.id].top])),lb:d.lb,eb:d.eb.slice(),ee:d.ee,zeig:d.zeig});      // ein Eintrag von vor dem 01.12.2026: das Erreichte gilt als bestätigt
   S.pc.ea.ok=d.ea.ok.slice();S.pc.ea.faellig=d.ea.faellig;S.pc.ea.n=d.ea.n;S.pc.ea.lauf=null;}
 
 /* Der Hinweis (Lehrkraft 26.11.2026): Wer den PowerCheck startet, sieht einmal, wie er abläuft, damit jemand, dem Level 1 zu leicht ist, gleich weiß, dass er
@@ -2479,7 +2796,7 @@ QUELLEN.qf1=(function(){
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v13.3';
+const VERSION='v15';
 const EINHEIT='vom-term-zur-parabel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:vom-term-zur-parabel:lernstand)
 const TITEL='Vom Term zur Parabel',KURZ='QF1';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Strecken &amp; Verschieben'; // Kopfzeile der Startseite, wie _einheit.json
@@ -2962,10 +3279,10 @@ const {glParabel}=QUELLEN.qf1.G;
 QUELLEN.qf2=(function(){
 /* =====================================================================
    QF2-Training „Nullstellen ohne Formel“: Einstellung
-   Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
+   Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v11.3';
+const VERSION='v14';
 const EINHEIT='nullstellen-ohne-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:nullstellen-ohne-formel:lernstand)
 const TITEL='Nullstellen ohne Formel',KURZ='QF2';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Hoch- &amp; Tiefpunkt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -2982,6 +3299,10 @@ const TYPEN=[
 const WERKSTOR={id:'gehege',titel:'Das Hühnergehege'};
 
 const ANW=true;
+/* Fordere mich heraus (Plan des Chats vom 27.11.2026; Lehrkraft: „Es ist für die besseren Schüler gedacht.“): der Bereich für die Starken, eine Einstellung des Rahmens
+   (Baustein heraus), wie in LF2, QF3 und QF4 als breite Kachel ganz unten unter der Kachel der Anwendung. Vier Herausforderungen in dieser Reihenfolge, Thema: Nullstellen
+   mit Köpfchen; ihre Aufgaben stehen in c_heraus.js (HGEN). */
+const HERAUS=[{id:'lage',titel:'Über, auf oder unter?'},{id:'raeumen',titel:'Erst aufräumen'},{id:'gemeinsam',titel:'Eine gemeinsame Nullstelle'},{id:'fall',titel:'Der Fallturm'}];
 
 /* =====================================================================
    Aufgaben QF2: je Aufgabentyp und Level ein Erzeuger mit neuen Zahlen
@@ -3486,10 +3807,10 @@ QUELLEN_LISTE.push(QUELLEN.qf2);
 QUELLEN.qf3=(function(){
 /* =====================================================================
    QF3-Training „Die p,q-Formel“: Einstellung
-   Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
+   Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v9.3';
+const VERSION='v12';
 const EINHEIT='die-pq-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:die-pq-formel:lernstand)
 const TITEL='Die <i>p</i>,<i>q</i>-Formel',KURZ='QF3';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Gleichungen lösen'; // Kopfzeile der Startseite, wie _einheit.json
@@ -3505,6 +3826,10 @@ const TYPEN=[
    zum ersten Mal nach Etappe 2; solange nicht alle drei Schritte sitzen, zwei Etappen später wieder, mit neuer Rakete (wie das Werkstor in QF1) */
 const WERKSTOR={id:'rakete',titel:'Die Wasserrakete'};
 const ANW=true;
+/* Fordere mich heraus (Plan des Chats vom 27.11.2026; Lehrkraft: „Es ist für die besseren Schüler gedacht.“): der Bereich für die Starken, eine Einstellung des Rahmens
+   (Baustein heraus), wie in LF2 und QF4 als breite Kachel ganz unten unter der Kachel der Anwendung. Vier Herausforderungen in dieser Reihenfolge, Thema: die p,q-Formel
+   verstehen statt nur anwenden; ihre Aufgaben stehen in c_heraus.js (HGEN). */
+const HERAUS=[{id:'blick',titel:'Auf einen Blick'},{id:'rueck',titel:'Rückwärts zur Gleichung'},{id:'bekannt',titel:'Eine Lösung ist bekannt'},{id:'foto',titel:'Genau ein Foto'}];
 
 /* =====================================================================
    Aufgaben QF3: je Aufgabentyp und Level ein Erzeuger mit neuen Zahlen
@@ -4127,9 +4452,9 @@ const {idx,X,polyTeile,bruch,wurzel,klg,CP,CQ,PL,QL,ganz,zl}=QUELLEN.qf3.G;
 QUELLEN.qf4=(function(){
 /* =====================================================================
    QF4-Training „Nullstellen bestimmen die Funktion“: Einstellung
-   Titel, Kopfzeile, Aufgabentypen und Anwendung. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
+   Titel, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v1';
+const VERSION='v4';
 const EINHEIT='nullstellen-bestimmen-die-funktion';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Nullstellen bestimmen die Funktion',KURZ='QF4';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -4147,6 +4472,10 @@ const TYPEN=[
 ];
 const WERKSTOR={id:'solar',titel:'Die Solaranlage'};      // die Anwendung zum Anfassen; der Name der Konstanten stammt aus dem QF1-Training
 const ANW=true;
+/* Fordere mich heraus (Plan des Chats vom 26.11.2026, Lehrkraft: „Es ist für die besseren Schüler gedacht.“): der Bereich für die Starken, eine Einstellung des Rahmens
+   (Baustein heraus), wie in LF2 als breite Kachel ganz unten unter der Kachel der Anwendung. Vier Herausforderungen in dieser Reihenfolge; ihre Aufgaben stehen in
+   c_heraus.js (HGEN). */
+const HERAUS=[{id:'familie',titel:'Alle, manche, keine'},{id:'fehlt',titel:'Eine Nullstelle fehlt'},{id:'zwei',titel:'Zwei Parabeln'},{id:'grenze',titel:'Die Grenze gesucht'}];
 
 /* =====================================================================
    Aufgaben QF4: je Aufgabentyp und Level ein Erzeuger mit neuen Zahlen
@@ -4952,9 +5281,9 @@ QUELLEN_LISTE.push(QUELLEN.qf4);
 QUELLEN.qf5=(function(){
 /* =====================================================================
    QF5-Training „Der Korbwurf“ (Anwendungstraining „Modellierung“): Einstellung
-   Titel, Kopfzeile, Aufgabentypen und Fälle. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
+   Titel, Kopfzeile, Aufgabentypen, Fälle und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v1';
+const VERSION='v4';
 const EINHEIT='der-korbwurf';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Der Korbwurf',KURZ='QF5';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -4981,6 +5310,10 @@ const FAELLE=[
 const GRUPPEN={typen:'Modellierungsgrundlagen',faelle:'Fälle'};      // die Namen der Lehrkraft für die beiden Teile des Trainings (25.11.2026)
 let WERKSTOR=FAELLE[0];
 const ANW=true;
+/* Fordere mich heraus (Plan des Chats vom 26.11.2026, Lehrkraft: „Es ist für die besseren Schüler gedacht.“): der Bereich für die Starken, eine Einstellung des Rahmens
+   (Baustein heraus), hier als dritte Gruppe unter den Fällen. Vier Herausforderungen zum Thema „Das Modell ändert sich“ in dieser Reihenfolge; ihre Aufgaben stehen in
+   c_heraus.js (HGEN). */
+const HERAUS=[{id:'aendert',titel:'Was ändert sich?'},{id:'tank',titel:'Weniger Wasser'},{id:'bar',titel:'Die Bar'},{id:'gefahr',titel:'Gefahrbremsung'}];
 
 /* =====================================================================
    QF5-Training „Der Korbwurf“ (Modellierung): Aufgaben der sechs Modellierungsgrundlagen
@@ -5950,10 +6283,7 @@ const pdfAdresse=n=>(/^https?:$/.test(location.protocol)?THEMA_URL+EINHEIT+'/int
 W.hilfen=function(){const L=W.L,h=$('.hilfen');if(!h)return;
   if(L.solo){h.innerHTML=L.ph>=6?'':'<button class="hk" data-akt="wloesung"'+(L.sub.fertig?' disabled':'')+'>Lösung</button><a class="hk q5pdf" href="'+pdfAdresse(L.g.pdf)+'" target="_blank" rel="noopener">Aufgabe als PDF</a>';return;}
   const d=L.ph>=1&&L.ph<=5?W.dat(WDAT[L.ph-1]):null;let s='';
-  if(d&&d.denk)s+='<button class="hk'+(L.sub.denk?' an':'')+'" data-akt="wdenk">Denkanstoß</button>';
-  if(d&&d.schritte&&d.ein){const N=d.schritte.length,gz=L.sub.gezeigt||0,offen=!L.sub.fertig&&gz<N;
-    s+='<button class="hk" data-akt="wschritt"'+(offen?'':' disabled')+'><span class="nl">Nächster </span>Schritt'+(offen?'<span class="nl"> ('+(gz+1)+' von '+N+')</span><span class="nk"> '+(gz+1)+'/'+N+'</span>':'')+'</button>'+
-      '<button class="hk" data-akt="wloesung"'+(offen?'':' disabled')+'>Lösung</button>';}
+  s+=W.hilfeHTML(d,d&&d.ein);      /* ein Hilfeknopf wie in den Aufgaben (Lehrkraft 01.12.2026); beim Tipp und in der Auflösung gibt es keine Station (d null) */
   s+='<button class="hk erkl" data-akt="werkl">Erklärung</button>';
   h.innerHTML=s;};
 W.wert=function(ok,hilfe,name){const L=W.L,si=L.ph<=2?0:L.ph<=4?1:2,zaehlt=ok&&!hilfe;if(!zaehlt)L.ok[si]=false;
@@ -6350,6 +6680,7 @@ TYPEN.forEach(t=>{const g=QUELLEN[t.blatt].GEN[t.quelle];GEN[t.id]={};
    ===================================================================== */
 function vStart(){
   if(PCF)return pcStart();      // PowerCheck: zwei Knöpfe, „PowerCheck“ und „Stand“ (Baustein powercheck)
+  if(TEILEF)return teileStart();      // Teile: die Teile als große Knöpfe, darunter Gesamttraining, Einzeltraining, Erklärungen (Baustein teile)
   S.ansicht='start';adresse('');
   setApp(startKopf()+
     '<main class="startm"><button class="gross" data-akt="gesamt"><b>'+(S.geuebt?'Weiter':'Start')+'</b><small>'+(S.geuebt?etappeText():'Gesamttraining. Alles gemischt.')+'</small></button>'+
@@ -6372,12 +6703,12 @@ const werkMarke=()=>werkVoll()?'<span class="mk ok">✓ sitzt</span>':'';
 function werkKachel(){return '<button class="ka breit" data-akt="werk"><span class="kt"><b>'+WERKSTOR.titel+'</b><span class="mk dg">Anwendung</span></span><div class="kz">'+bandHTML(WERKSTOR,werkBand())+'<span class="ms">'+werkMarke()+'</span></div></button>';}
 function vEinzel(o){
   if(PCF)return pcStand(o);      // PowerCheck: statt der Übersicht des Einzeltrainings der Stand mit einem Band je Blatt
-  o=o||{};S.ansicht='einzel';adresse('einzeltraining');const emp=empfohlen();
+  o=o||{};S.ansicht='einzel';adresse('einzeltraining');const emp=empfohlen();if(TEILEF)S.teilAnw=false;
   const titel=o.geschafft?'Etappe '+o.geschafft+' geschafft!':o.titel||'Einzeltraining';
   setApp('<header class="kopf"><button class="kn" data-akt="start">‹ Start</button><h1>'+titel+'</h1><span class="luft"></span>'+kronenHTML(o.neu)+tonKnopf()+'</header>'+
     '<main class="seite">'+(o.geschafft||o.titel?(o.finale&&HERAUSF&&!herausAlle()?herausKnopf():'<button class="gross flach" data-akt="gesamt"><b>Weiter</b><small>'+etappeText()+'</small></button>'):'')+      // nach dem Finale führt der große Knopf in den Bereich „Fordere mich heraus“, solange dort nicht alles geknackt ist (Baustein heraus)
     '<div class="zs"><span>Einzelne Aufgaben gezielt üben.</span></div>'+      // ohne das Wort „Zwischenstand“: Die Erfolgsbänder erklären sich selbst (Lehrkraft 21.11.2026)
-    (FALLE?fallUebersicht(emp):'<div class="kacheln">'+TYPEN.map(t=>kachel(t,emp)).join('')+(ANW?werkKachel():'')+(HERAUSF?herausKachel():'')+'</div>')+'</main>');      // mit mehreren Anwendungen (FAELLE): zwei Gruppen mit Überschrift, je Fall eine Kachel (Baustein faelle). Mit HERAUS: ganz unten die Kachel „Fordere mich heraus“ (Baustein heraus); in einem Training mit Fällen käme der Bereich als dritte Gruppe unter die Fälle, das ist noch nicht gebaut
+    (FALLE?fallUebersicht(emp):'<div class="kacheln">'+TYPEN.map(t=>kachel(t,emp)).join('')+(ANW?werkKachel():'')+(HERAUSF?herausKachel():'')+'</div>')+'</main>');      // mit mehreren Anwendungen (FAELLE): zwei Gruppen mit Überschrift, je Fall eine Kachel (Baustein faelle). Mit HERAUS: ganz unten die Kachel „Fordere mich heraus“ (Baustein heraus); in einem Training mit Fällen ist der Bereich die dritte Gruppe unter den Fällen (fallUebersicht, Baustein faelle; QF5)
 }
 /* Übersicht der Erklärungen (Variante B, Lehrkraft 24.11.2026): je Kachel nur der Titel (das Thema), wo nötig eine graue Unterzeile, und die Marke Watch, Try
    oder Talk; keine Nummern („Info 1“, „Aufgabe 5“), nicht die Wörter „Erklärung“ und „Erkunder“, keine Zeile „Infoboxen · Watch: zusehen …“ mehr. Reihenfolge
@@ -6395,8 +6726,9 @@ function vErkl(){
 /* ---------- Training: Rahmen ---------- */
 function filterName(){const t=lvTyp(),alle=t?t.level:['q','b','w'],an=alle.filter(k=>t?lvAn(t,k):S.filter[k]);return an.length===alle.length&&alle.length>1?'Automatik':'Level '+an.map(k=>LEVELNR[k]).join(' + ');}
 function trainingRahmen(){
-  S.ansicht='aufgabe';adresse(S.modus==='gesamt'?'gesamttraining':'einzeltraining');
-  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.modus==='gesamt'?'Start':S.einzel.vonGesamt?'Gesamttraining':'Einzeltraining')+'</button>'+
+  const teil=TEILEF&&imTeil()?teilVon(S.einzel.teil):null;      // im Ablauf eines Teils: zurück zur Startseite, Adresse des Teils (Baustein teile)
+  S.ansicht='aufgabe';adresse(S.modus==='gesamt'?'gesamttraining':teil?teil.adresse:'einzeltraining');
+  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.modus==='gesamt'||teil&&!S.einzel.vonGesamt?'Start':S.einzel.vonGesamt?'Gesamttraining':'Einzeltraining')+'</button>'+
     '<button class="kn auto" data-akt="menue"><span class="fn">'+filterName()+'</span><span class="pf">▼</span></button>'+
     '<div class="etappe"><span class="el"></span><span class="eb"><i style="width:0%"></i></span></div>'+tonKnopf()+
     '<button class="kn stand" data-akt="stand"><span class="si"><i></i><i></i><i></i></span><span class="wort">Stand</span></button></header>'+
@@ -6406,7 +6738,8 @@ function trainingRahmen(){
 /* Im Einzeltraining steht neben dem Balken nichts: Der Ort steht über der Aufgabe („Einzeltraining · ‹Aufgabentyp› · Level 1“, ortHTML()), die Kopfzeile war sonst zu voll (Lehrkraft 21.11.2026).
    Im Gesamttraining bleibt neben dem Balken die Etappe */
 function zeigeEtappe(){const l=$('.el'),b=$('.eb i');if(!l)return;
-  const p=S.modus==='gesamt'?S.pkt:S.einzel.pkt;l.textContent=S.modus==='gesamt'?'Etappe '+S.etappe:'';b.style.width=Math.min(100,Math.round(p/ETAPPE*100))+'%';}
+  /* Im Teil und im Einzeltraining zeigt der Balken den Lernfortschritt: wie weit der Aufgabentyp bis „sitzt“ ist (Lehrkraft 01.12.2026) */
+  const w=S.modus==='gesamt'?S.pkt/ETAPPE:(S.einzel&&TYP[S.einzel.id]?band(TYP[S.einzel.id]):0);l.textContent=S.modus==='gesamt'?'Etappe '+S.etappe:'';b.style.width=Math.min(100,Math.round(w*100))+'%';}
 function setHaupt(art,an){const h=$('.leiste .haupt');if(!h)return;A.haupt=art;h.hidden=false;h.textContent=art==='pruefen'?'Prüfen':A.weiterText||'Weiter';h.disabled=!an;}
 function toast(t,alt,neu,text){const host=$('.toasts');if(!host)return;
   const e=el('<div class="toast"><b>'+t.titel+'</b>'+bandHTML(t,alt)+'<span class="tx">'+text+'</span></div>');host.appendChild(e);
@@ -6417,6 +6750,8 @@ function startGesamt(){S.modus='gesamt';if(werkDran())return startWerk('gesamt')
    Wer so hineinkommt, hat oben links „‹ Gesamttraining“ und landet mit einem Tipp wieder bei der Aufgabe, die dort stehen geblieben ist.
    Im Einzeltraining dieses Typs zeigt dasselbe Fenster nur den Hinweis „Du bist schon in diesem Einzeltraining.“ mit „OK“ (Lehrkraft 21.11.2026). */
 function zeigeEinzelFrage(id){const t=TYP[id];if(!t||$('.efrage'))return;clearTimeout(A.auto);
+  if(TEILEF&&imTeil()&&S.einzel.id===id)return teilFenster();      // im Teil: das Fenster zum Teil mit Erklärung und Ausprobieren (Baustein teile)
+  if(TEILEF&&S.modus==='gesamt'&&teilWechselFrage(id))return;      // aus dem Gesamttraining: „Zu Teil n wechseln“, in die Aufgaben des Teils (Baustein teile; Lehrkraft 01.12.2026)
   const hier=S.modus==='einzel'&&!!S.einzel&&S.einzel.id===id;
   const ov=el('<div class="ov dunkel"><div class="panel efrage" role="dialog" aria-label="Einzeltraining"><div class="pkopf"><h2>'+(hier?'Einzeltraining':'Zum Einzeltraining wechseln')+'</h2></div>'+
     '<div class="reihe"><b>'+t.titel+'</b>'+bandHTML(t)+'<span>'+markeHTML(t,empfohlen())+'</span></div>'+
@@ -6442,7 +6777,7 @@ function neueAufgabe(wieder){
   else{
     if(S.modus==='gesamt'){const r=naechste();if(!r)return zeigeLeer();t=r[0];li=r[1];}
     else{t=TYP[S.einzel.id];li=aktLevel(t);if(li===null)li=auffrLevel(t);if(li===null)return zeigeLeer();}
-    auf=GEN[t.id][t.level[li]]();S.offen[offenKey()]={t,li,auf};}
+    auf=frischeAufgabe(t,li);S.offen[offenKey()]={t,li,auf};}
   const key=t.level[li];
   Object.keys(A).forEach(k=>delete A[k]);
   Object.assign(A,{nr:++aufgabeNr,t,li,key,auf,form:auf.form,start:performance.now(),gewertet:false,fertig:false,hilfe:false,gezeigt:0,denk:false,versuche:0});
@@ -6452,6 +6787,15 @@ function neueAufgabe(wieder){
   zeigeHilfen();zeigeEtappe();
   if(HINWEISF&&S.modus==='gesamt')hinweisZeige();      // einmal beim ersten Start: der Hinweis über der ersten Aufgabe (Baustein hinweis)
 }
+/* Richtig Gelöstes kommt nicht wieder (Lehrkraft 01.12.2026: „Aufgaben, die man richtig gelöst hat, sollten sich generell nicht wiederholen“; Schüler bekamen in PO1
+   x³ „ständig hintereinander“). Jede Aufgabe hat eine Kennung: sig, wenn ihr Generator sie setzt, sonst aus Form, Frage, Term und Fall. Was in dieser Sitzung
+   richtig und ohne Hilfe gelöst ist, und die Aufgabe direkt davor kommen nicht noch einmal. Die Art im Wechsel bleibt erhalten (die Zähler des Generators werden
+   zurückgesetzt); findet sie nach 20 Versuchen nichts Neues, darf die nächste Art kommen, nach 40 Versuchen auch eine Wiederholung. */
+const aufSig=a=>String(a.sig||[a.form,a.frage,a.term,JSON.stringify(a.fall||a.n||'')].join('|')).replace(/<[^>]+>/g,'');
+function frischeAufgabe(t,li){const key=t.level[li],G=GEN[t.id],L=S.geloest||(S.geloest={}),Z=S.letzteSig||(S.letzteSig={}),vor=Z[t.id];
+  const snap=Object.keys(G).filter(k=>typeof G[k]==='number').map(k=>[k,G[k]]);let auf;
+  for(let i=0;i<40;i++){if(i&&i<20)snap.forEach(([k,v])=>G[k]=v);auf=G[key]();const s=aufSig(auf);if(!L[t.id+'|'+s]&&s!==vor)break;}
+  Z[t.id]=aufSig(auf);return auf;}
 function zeigeLeer(){
   Object.keys(A).forEach(k=>delete A[k]);
   const m=$('.buehne');m.className='buehne eins';
@@ -6464,8 +6808,8 @@ const weich=h=>h.replace(/Normalparabel/g,'Normal\u00ADparabel').replace(/Scheit
 // Aufgabenkopf: der Aufgabentyp (fett, blau) führt über ein kleines Fenster in sein Einzeltraining; im Einzeltraining dieses Typs sagt das Fenster nur, dass man schon dort ist. Das Level steht nur als Zahl da.
 // Davor steht der Ort, „Gesamttraining ·“ oder „Einzeltraining ·“: Der Knopf oben links nennt nur den Rückweg, nicht den Ort. Auch der Ort ist blau und antippbar (AKT.ort):
 // „Einzeltraining“ führt zur Übersicht des Einzeltrainings, „Gesamttraining“ öffnet nur den Hinweis, dass man schon dort ist (Lehrkraft 21.11.2026)
-const ortHTML=()=>'<span class="waso"><button class="wasol" data-akt="ort">'+(S.modus==='einzel'?'Einzeltraining':'Gesamttraining')+'</button> · </span>';
-const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';
+const ortHTML=()=>TEILEF&&imTeil()?'':'<span class="waso"><button class="wasol" data-akt="ort">'+(S.modus==='einzel'?'Einzeltraining':'Gesamttraining')+'</button> · </span>';
+const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():TEILEF&&imTeil()?teilWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';
 const kopfTeil=auf=>{const t=auf.term?'<p class="term">'+auf.term+'</p>':'';return wasZeile()+(auf.termOben?t:'')+'<p class="frage">'+auf.frage+'</p>'+(auf.termOben?'':t)+'<div class="denk" hidden></div>';};      // termOben: der Term steht über der Frage („f(x) = 2x + 1. In welchem Punkt …“; LF2, Fordere mich heraus)
 const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt">'+titel+'</h3><div class="vor"></div><div class="zeilen"></div><p class="leer">'+(leer||'')+'</p></section>';
 function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
@@ -6624,7 +6968,7 @@ const FORM={
       if(k==='del')s=s.slice(0,-1);else if(k==='−')s=s.startsWith('−')?s.slice(1):'−'+s;
       else if(k===','){if(!s.includes(',')&&!s.includes('/')&&/\d$/.test(s))s+=',';}
       else if(k==='/'){if(auf.bruch&&!s.includes('/')&&!s.includes(',')&&/\d$/.test(s))s+='/';}
-      else if(/^\d$/.test(k)){if(s.replace(/[−,\/]/g,'').length<4)s+=k;}
+      else if(/^\d$/.test(k)){if(s.replace(/[−,\/]/g,'').length<(auf.stellen||4))s+=k;}
       if(s!==(w[id]||''))felder[aktiv].classList.remove('ok','falsch','folge');w[id]=s;zeig();};
     $$('.tasten button',m).forEach(b=>b.addEventListener('click',()=>A.taste(b.dataset.k)));
     felder.forEach((f,i)=>f.addEventListener('click',()=>{if(A.fertig)return;aktiv=i;zeig();}));
@@ -6881,7 +7225,7 @@ const FORM={
   stapel(auf,m){
     m.className='buehne eins';
     m.innerHTML='<section class="karte">'+wasZeile()+'<p class="frage">'+auf.frage+'</p><div class="denk" hidden></div>'+
-      '<div class="stfeld"><div class="stk"><p class="term">'+auf.term+'</p><span class="sthand">Schieb mich auf eine Antwort.</span></div></div>'+
+      '<div class="stfeld"><div class="stk"><p class="term">'+auf.term+'</p>'+(auf.satz?'<span class="sthand stsatz">'+auf.satz+'</span>':'')+'</div></div>'+      /* kein „Schieb mich auf eine Antwort.“ mehr (Lehrkraft 01.12.2026: Wischen, Schieben, Antippen ist jedem klar); satz: Aussage zum Ergänzen, etwa „Das Ergebnis ist …“ */
       '<div class="stapel">'+auf.stapel.map((s,i)=>'<button class="stp" data-id="'+s.id+'"><b>'+s.html+'</b><span class="stn">'+(i+1)+'</span></button>').join('')+'</div><div class="rueck" hidden></div></section>';
     const k=$('.stk',m),bs=$$('.stp',m);let x0=null,y0=0,dx=0,dy=0,ziel=null;
     const unter=(cx,cy)=>bs.find(b=>{const r=b.getBoundingClientRect();return cx>=r.left&&cx<=r.right&&cy>=r.top-14&&cy<=r.bottom+14;})||null;
@@ -7089,7 +7433,7 @@ const FORM={
       if(!F.length)return {ok:true};
       const i=F[0],t=auf.teile[zu[i]],anders=T.some((z,k)=>k!==i&&z.html===t.html);
       const h=anders?t.html+' gehört an eine andere Stelle der Formel.':(t.hinweis||'Dieses Teil gehört nicht in die Formel.');
-      return {ok:false,hinweis:(F.length>1?['Vorne','Unter der Wurzel zuerst','Unter der Wurzel danach'][i]+': ':'')+h};};      // stimmen mehrere nicht, sagt die Rückmeldung, von welcher Stelle sie spricht
+      return {ok:false,hinweis:(F.length>1?(auf.stellen||['Vorne','Unter der Wurzel zuerst','Unter der Wurzel danach'])[i]+': ':'')+h};};      // stimmen mehrere nicht, sagt die Rückmeldung, von welcher Stelle sie spricht; auf.stellen (freiwillig, LF3 29.11.2026): die Namen der Stellen einer anderen Formel
     A.sperre=()=>{if(!A.geprueft)T.forEach((t,i)=>gib(i));
       $$('.pchips .chip',m).forEach(b=>{b.disabled=true;if(!b.classList.contains('weg'))b.classList.add('uebrig');});
       if(A.geprueft&&T.some((t,i)=>!fest[i]&&!passt(zu[i],i))){let v=auf.vorlage;T.forEach((t,i)=>{v=v.replace('<span class="ps" data-s="'+i+'"></span>',t.html);});      // bei einem Fehler darunter die richtige Formel
@@ -7281,12 +7625,18 @@ const FORM={
 /* Denkanstoß in zwei Stufen (Lehrkraft 22.11.2026): Nennt eine Aufgabe einen zweiten (auf.denk2), zeigt der erste Tipp auf den Knopf den ersten mit einer kleinen 1,
    der zweite Tipp stellt den zweiten mit einer 2 darunter, der dritte schließt. Ohne denk2 bleibt es beim Auf und Zu. A.denk zählt mit: 0 zu, 1 oder 2 offen. */
 const denkHTML=(auf,n)=>!auf.denk2?auf.denk:'<span class="dz"><span>'+auf.denk+'</span><b class="dnr">1</b></span>'+(n>=2?'<span class="dz"><span>'+auf.denk2+'</span><b class="dnr">2</b></span>':'');
+/* Ein Hilfeknopf (Lehrkraft 01.12.2026: „viel zu viele Button“; ein Schüler wusste nicht, dass es einen zweiten Denkanstoß gibt). Denkanstoß, Nächster Schritt und
+   Lösung sind ein Knopf: erst die Denkanstöße (lila, sie kosten nichts), dann die Lösung Schritt für Schritt (Lösungsorange wie die Musterlösungen; ab dem ersten
+   Schritt zählt die Aufgabe nicht). Kleine Punkte im Knopf zeigen, wie viele Stufen es gibt, lila und orange, gefüllt, was gezeigt ist. Direkt zur Lösung geht es
+   nicht. Nach „Prüfen“ steht die Lösung ohnehin da, dann ist der Knopf weg. „Erklärung“ bleibt ein eigener Knopf. */
+function hilfeKnopf(D,d,N,g,fertig,akt){if(fertig||(!D&&!N))return '';const loes=d>=D;if(loes&&g>=N)return '';
+  const pk=(n,k,kl)=>{let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
+  return '<button class="hk hilfe '+(loes?'hl':'hd')+'" data-akt="'+akt+'">'+(loes?'Lösung':'Denkanstoß')+'<span class="hpk" aria-hidden="true">'+pk(D,d,'pd')+pk(N,g,'pl')+'</span></button>';}
+const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
   const n=(a.schritte||[]).length,offen=n&&A.gezeigt<n&&!A.fertig;
-  if(a.denk)s+='<button class="hk'+(A.denk?' an':'')+'" data-akt="denk">Denkanstoß</button>';
-  if(n){s+='<button class="hk" data-akt="schritt"'+(offen?'':' disabled')+'><span class="nl">Nächster </span>Schritt'+(offen?'<span class="nl"> ('+(A.gezeigt+1)+' von '+n+')</span><span class="nk"> '+(A.gezeigt+1)+'/'+n+'</span>':'')+'</button>';
-    s+='<button class="hk" data-akt="loesung"'+(offen?'':' disabled')+'>Lösung</button>';}
+  s+=hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n,A.gezeigt||0,A.fertig||!offen&&n>0&&A.gezeigt>=n,'hilfe');
   if(a.erkl)s+='<button class="hk erkl" data-akt="erklaerung">Erklärung</button>';
   h.innerHTML=s;}
 function hilfeGenutzt(){A.hilfe=true;}
@@ -7300,20 +7650,22 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
     S.zeiten.push({typ:A.t.titel,key:A.key,s:Math.round((performance.now()-A.start)/100)/10,ok:ok&&art!=='loesung',hilfe:!zaehlt});
     ereignis=werte(A.t,A.li,ok&&art!=='loesung',zaehlt);
+    if(ANGEBOTF)angebotMerke(ok&&art!=='loesung',zaehlt);      // nach dem zweiten Fehler nacheinander: beim Tipp auf „Weiter“ die Erklärung anbieten (Baustein angebot)
     delete S.offen[offenKey()];
-    const p=zaehlt?punkteFuer(A.t,A.key):0;if(S.modus==='gesamt'){S.pkt+=p;S.geuebt=true;}else{S.einzel.pkt+=p;if(ereignis==='sitzt')S.einzel.vollNeu=true;}
+    if(ok&&art!=='loesung'&&zaehlt&&A.auf)(S.geloest||(S.geloest={}))[A.t.id+'|'+aufSig(A.auf)]=true;      // richtig und ohne Hilfe: kommt in dieser Sitzung nicht wieder
+    const p=zaehlt&&ok&&art!=='loesung'?punkteFuer(A.t,A.key):0;      /* Punkte nur für eine richtige Antwort ohne Hilfe (Lehrkraft 01.12.2026: wildes Klicken bewegt keinen Balken) */if(S.modus==='gesamt'){S.pkt+=p;S.geuebt=true;}else{S.einzel.pkt+=p;if(ereignis==='sitzt')S.einzel.vollNeu=true;}
     zeigeEtappe();
     if(ok&&zaehlt)Sound.richtig();
     if(ereignis==='level'){toast(A.t,alt,band(A.t),'Level '+LEVELNR[A.key]+' geschafft');Sound.level();}
     if(ereignis==='sitzt'){toast(A.t,alt,1,'✓ sitzt');Sound.sitzt();}}
   }
-  const emp=!ok&&art!=='loesung'&&erst&&A.auf.erkl&&(S.typ[A.t.id]||{}).falsch>=2?'Tipp: Die Erklärung zeigt es Schritt für Schritt.':'';
+  const emp=!ANGEBOTF&&!ok&&art!=='loesung'&&erst&&A.auf.erkl&&(S.typ[A.t.id]||{}).falsch>=2?'Tipp: Die Erklärung zeigt es Schritt für Schritt.':'';
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
@@ -7323,8 +7675,19 @@ function abgeben(ok,hinweis,art){
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}}
   setHaupt('weiter',true);zeigeHilfen();
   if(A.fertig){const gl=A.gl||A.auf.gl;if(gl)zeigeGl(typeof gl==='function'?gl():gl);}      // die Gleichung am Graphen, sobald die Lösung dasteht
-  if(ok&&erst&&A.key==='q'&&!A.auf.nachher){const nr=A.nr;A.auto=setTimeout(()=>{if(A.nr===nr&&S.ansicht==='aufgabe'&&!$('.ov')&&!$('.ebene'))weiter();},1100);}
+  if(ok&&erst&&A.key==='q'&&!A.auf.nachher&&!A.auf.bleibt){      /* bleibt: Nach „Prüfen“ ist viel zu sehen, die Aufgabe wartet auf „Weiter“ (ruecklauf, LF3 30.11.2026) */const nr=A.nr;A.auto=setTimeout(()=>{if(A.nr===nr&&S.ansicht==='aufgabe'&&!$('.ov')&&!$('.ebene'))weiter();},1100);}
 }
+/* Unten geht es weiter (Lehrkraft 01.12.2026, am Windrad: Auf den iPads lag etwas zum Antippen unter dem Rand, „Weiter“ war gesperrt, erst Scrollen zeigte es;
+   „so 'n Kreis mit dem Pfeil nach unten“). Ragt Inhalt unter den sichtbaren Rand der Bühne oder einer Erklärung, steht unten in der Mitte ein runder Knopf mit Pfeil
+   nach unten; ein Tipp rollt weiter. Er verschwindet, sobald das Ende sichtbar ist, und solange ein Fenster offen ist. */
+const RUNTER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function runterPruefe(){const eb=$$('.ebene'),wirt=eb.length?$('.exm',eb[eb.length-1]):$('.buehne');let k=$('.runter');
+  const rest=wirt&&wirt.isConnected&&wirt.offsetParent!==null&&!$('.ov')?wirt.scrollHeight-wirt.clientHeight-wirt.scrollTop:0;
+  if(rest<24){if(k)k.remove();return;}
+  if(!k){k=el('<button class="runter" type="button" aria-label="Weiter unten geht es weiter">'+RUNTER+'</button>');document.body.appendChild(k);
+    k.addEventListener('click',()=>{const z=k._wirt;if(z&&z.isConnected)z.scrollBy({top:Math.round(z.clientHeight*.75),behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
+  k._wirt=wirt;const r=wirt.getBoundingClientRect();k.style.left=Math.round(r.left+r.width/2)+'px';k.style.top=Math.round(r.bottom-60)+'px';}
+setInterval(runterPruefe,400);
 /* ---------- Rückblick: die letzte gewertete Aufgabe noch einmal ansehen (Lehrkraft 21.11.2026) ----------
    Verlässt man eine gewertete Aufgabe, bleibt ein Bild ihrer Bühne stehen: eine Kopie, eingefroren, nichts antippbar, nichts zählt.
    „‹ Letzte Aufgabe“ (rechts in der Zeile mit dem Aufgabentyp) zeigt es. Die laufende Aufgabe wird solange aus der Seite genommen
@@ -7345,7 +7708,7 @@ function zeigeLetzte(){if(!S.letzte||S.rueckblick||S.ansicht!=='aufgabe')return;
   m.className=S.letzte.klasse+' rueckblick';Array.from(S.letzte.bild.childNodes).forEach(c=>m.appendChild(c.cloneNode(true)));m.scrollTop=0;
   const L=S.letzte,b=$('.was>span>b',m),d=$('.denk',m),hi=$('.hilfen');
   if(b){const x=el('<button class="wasl" data-akt="einzeltyp" data-typ="'+L.t.id+'"></button>');x.innerHTML=b.innerHTML;b.replaceWith(x);x.insertAdjacentHTML('beforebegin',ortHTML());}
-  L.denkAn=!!(d&&!d.hidden);
+  L.denkAn=d&&!d.hidden?Math.max(1,$$('.dz',d).length):0;      /* offen verlassen: so viele Denkanstöße, wie dastehen; mit dem Hilfeknopf bleibt er offen (seit 01.12.2026), sonst täte der erste Tipp nichts */
   if(hi)hi.innerHTML=(L.auf.denk&&d?'<button class="hk'+(L.denkAn?' an':'')+'" data-akt="ldenk">Denkanstoß</button>':'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');
   h.hidden=false;h.disabled=false;h.textContent='Weiter';S.rueckblick=true;}
 function endeLetzte(){if(!S.rueckblick)return;S.rueckblick=false;const m=$('.buehne'),h=$('.leiste .haupt');
@@ -7356,16 +7719,17 @@ function endeLetzte(){if(!S.rueckblick)return;S.rueckblick=false;const m=$('.bue
 function weiter(){
   clearTimeout(A.auto);if(!A.gewertet)return;
   if(A.heraus)return herausWeiter();
+  if(ANGEBOTF&&angebotZeige())return;      // Kurz die Erklärung ansehen? (Baustein angebot)
   if(A.weiter)return A.weiter();      // eigener Ablauf eines Bausteins (PowerCheck: das verbindende Stück)      // Fordere mich heraus: der blaue Knopf nach „Prüfen“ (Baustein heraus)
-  if(!S.finale&&alleVoll()){S.finale=true;return zeigeFinale(()=>vEinzel({titel:'Alles sitzt!',finale:true}));}
+  if(!S.finale&&alleVoll()&&!(TEILEF&&teilOhneFinale())){S.finale=true;return zeigeFinale(()=>vEinzel({titel:'Alles sitzt!',finale:true}));}      // OHNE_FINALE: Bau in Stufen, das Finale kommt erst, wenn alles gebaut ist (Baustein teile)
   if(S.modus==='gesamt'){
     if(PCF)pcWeiterschalten();      // PowerCheck: Ist der Block fertig, kommt der nächste (Baustein powercheck)
-    if(S.pkt>=ETAPPE){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}
+    if(MIXF?mixEtappeVoll():S.pkt>=ETAPPE){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}      // Mix: die erste Etappe endet, wenn alle Bänder voll sind (Baustein mix)
     if(PCF&&S.pc.zeig){S.pc.zeig=false;return vEinzel({offen:true});}      // PowerCheck: nach Block 3 zeigt der Zwischenstand, was offen ist
     if(werkDran())return startWerk('gesamt');           // alle sechs Bänder sind voll, nur das Werkstor fehlt noch
   }else{
-    if(S.einzel.pkt>=ETAPPE){S.kronen++;return zeigeKrone('15 Punkte geschafft!',()=>vEinzel({neu:true}));}
-    if(S.einzel.vollNeu)return vEinzel();
+    if(TEILEF&&imTeil())return teilWeiter();      // im Teil: Band voll heißt Teil geschafft, dann der nächste Teil (Baustein teile)
+    if(S.einzel.vollNeu){S.kronen++;S.einzel.vollNeu=false;return zeigeKrone(TYP[S.einzel.id].titel+' sitzt!',()=>vEinzel({neu:true}));}      // die Krone nur, wenn der Aufgabentyp sitzt (Lehrkraft 01.12.2026)
   }
   neueAufgabe();
 }
@@ -7395,12 +7759,12 @@ function zeigeStand(){
     TYPEN.map(t=>t.aktiv?'<button class="reihe" data-typ="'+t.id+'"><b>'+t.titel+'</b>'+bandHTML(t)+'<span>'+markeHTML(t,emp)+'</span></button>':'<div class="reihe aus"><b>'+t.titel+'</b>'+bandHTML(t,0)+'<span>'+markeHTML(t)+'</span></div>').join('')+
     (FALLE?fallReihen():ANW?'<button class="reihe" data-werk="1"><b>'+WERKSTOR.titel+'</b>'+bandHTML(WERKSTOR,werkBand())+'<span>'+werkMarke()+'</span></button>':'')+
     (HERAUSF?herausReihe():'')+      // Fordere mich heraus: eine Zeile mit den Zeichen, ein Tipp öffnet den Bereich (Baustein heraus)
-    '<p class="klein">Tippe eine Zeile an für ihr Einzeltraining.</p></div></div>');
+    '<p class="klein">Tippe eine Zeile an für ihr'+(TEILEF?'e Aufgaben':' Einzeltraining')+'.</p></div></div>');      // mit Teilen führt die Zeile in die Aufgaben des Teils
   const vonG=S.ansicht==='aufgabe'&&(S.modus==='gesamt'||(S.modus==='heraus'?S.heraus.vonGesamt:!!(S.einzel&&S.einzel.vonGesamt)));      // aus einer Aufgabe des Gesamttrainings heraus: Der Rückweg führt dorthin zurück
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))return ov.remove();const r=e.target.closest('.reihe[data-typ]');if(r){ov.remove();return startEinzel(r.dataset.typ,vonG);}
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))return ov.remove();const r=e.target.closest('.reihe[data-typ]');if(r){ov.remove();return TEILEF?teilAufgabenTyp(r.dataset.typ,vonG):startEinzel(r.dataset.typ,vonG);}      // mit Teilen: in die Aufgaben des Teils
     if(e.target.closest('.reihe[data-heraus]')){ov.remove();return herausStart(null,vonG);}
     const f=e.target.closest('.reihe[data-fall]');if(f){ov.remove();return startWerk('einzel',f.dataset.fall);}
-    if(e.target.closest('.reihe[data-werk]')){ov.remove();startWerk('einzel');}});
+    if(e.target.closest('.reihe[data-werk]')){ov.remove();const ta=TEILEF&&TEILEF.find(t=>t.anw);if(ta)return teilAufgaben(ta);startWerk('einzel');}});      // mit Teilen: die Anwendung als ihr Teil (zurück zur Startseite wie aus dem Teil)
   document.body.appendChild(ov);
 }
 function zeigeKrone(text,danach){
@@ -7623,6 +7987,12 @@ POWERCHECK.stueck={id:'einmal-alles',titel:'Einmal alles',marke:'Alle Themeneinh
 const schmal=()=>window.innerWidth<=760;
 W.setH=function(text,an,fn){const h=$('.leiste .haupt');if(!h)return;h.hidden=text===null;if(text!==null)h.textContent=text;h.disabled=!an;W.fn=an&&fn?fn:null;};
 W.balken=function(){const L=W.L,b=$('.eb i');if(b)b.style.width=Math.round(Math.min(6,L.ph+(L.sub.fertig?1:0))/6*100)+'%';};
+/* Ein Hilfeknopf auch in der Anwendung (Lehrkraft 01.12.2026, wie in den Aufgaben): erst der Denkanstoß, dann die Lösung Schritt für Schritt; direkt zur Lösung
+   geht es nicht. mit: Hat die Station Schritte (sonst nur der Denkanstoß)? */
+W.hilfeHTML=function(d,mit){const L=W.L;if(!d)return '';const N=mit&&d.schritte?d.schritte.length:0;return hilfeKnopf(d.denk?1:0,L.sub.denk?1:0,N,L.sub.gezeigt||0,!!L.sub.fertig,'whilfe');};
+W.hilfe=function(){const L=W.L,d=L.ph>=1&&L.ph<=5?W.dat(WDAT[L.ph-1]):null;if(!d)return;
+  if(d.denk&&!L.sub.denk){L.sub.denk=true;const e=$('.wrechts .denk');if(e){e.hidden=false;e.innerHTML=d.denk;}W.hilfen();return;}
+  W.schritt(false);};
 W.denk=function(){const L=W.L,d=L.ph>=1&&L.ph<=5?W.dat(WDAT[L.ph-1]):null,e=$('.wrechts .denk');if(!d||!e)return;L.sub.denk=!L.sub.denk;e.hidden=!L.sub.denk;e.innerHTML=d.denk;W.hilfen();};
 /* Urteil an den Antwortknöpfen einer Entscheidung wie bei der Wahl (Lehrkraft 24.11.2026: „Wir haben doch vereinbart, dass das immer oben an der Kante ist“):
    Nur die gewählte trägt das Urteil, ✓ oder ✗ im Kreis an der rechten oberen Ecke (.opts.eck); nach einem Fehler ist die richtige weiß und grün gestrichelt
@@ -7700,8 +8070,9 @@ function werkWeiter(nochmal){
   if(!S.finale&&alleVoll()){S.finale=true;return zeigeFinale(nochmal?neu:()=>vEinzel({titel:'Alles sitzt!',finale:true}));}
   if(modus==='gesamt'){const n=S.etappe;S.etappe++;S.pkt=0;S.kronen++;S.geuebt=true;S.werk.faellig=n+2;       // noch nicht alles geschafft: zwei Etappen später noch einmal, mit neuen Zahlen
     return zeigeKrone('Etappe '+n+' geschafft!',()=>vEinzel({geschafft:n,neu:true}));}
-  if(!verdient)return nochmal?neu():vEinzel();
-  S.kronen++;zeigeKrone(WERKSTOR.titel+' geschafft!',nochmal?neu:()=>vEinzel({neu:true}));
+  const ueb=o=>TEILEF?teilUebersicht(o):vEinzel(o);      // nach der Anwendung im Teil zur Startseite (Baustein teile)
+  if(!verdient)return nochmal?neu():ueb();
+  S.kronen++;zeigeKrone(WERKSTOR.titel+' geschafft!',nochmal?neu:()=>ueb({neu:true}));
 }
 
 /* Ebene über der Seite: Kopf mit Zurück, Titel, Marke (Watch, Try, Talk) und Ton (aus dem QF3-Training).
@@ -7780,12 +8151,15 @@ const AKT={
   einzelstart:b=>startEinzel(b.dataset.typ),
   einzeltyp:b=>zeigeEinzelFrage(b.dataset.typ),
   ort:()=>{if(S.modus==='gesamt')return zeigeGesamtHinweis();clearTimeout(A.auto);clearTimeout(W.timer);W.lauf++;vEinzel();},
-  zurueck:()=>{clearTimeout(A.auto);clearTimeout(W.timer);W.lauf++;if(S.modus==='heraus')return herausFertig();if(S.modus==='gesamt')vStart();else if(S.ansicht==='aufgabe'&&S.einzel&&S.einzel.vonGesamt)startGesamt();else vEinzel();},
+  zurueck:()=>{clearTimeout(A.auto);clearTimeout(W.timer);W.lauf++;if(S.modus==='heraus')return herausFertig();if(TEILEF&&teilZurueck())return;if(S.modus==='gesamt')vStart();else if(S.ansicht==='aufgabe'&&S.einzel&&S.einzel.vonGesamt)startGesamt();else vEinzel();},
   werk:()=>startWerk('einzel'),wst:b=>W.zeigeStation(+b.dataset.s),wnoch:()=>werkWeiter(true),wneu:()=>werkNeu(),wdenk:()=>W.denk(),wschritt:()=>W.schritt(false),wloesung:()=>W.schritt(true),
   menue:zeigeMenue,stand:zeigeStand,letzte:zeigeLetzte,
   ton:()=>{S.ton=!S.ton;$$('.kn.ton').forEach(b=>b.innerHTML=S.ton?TON_AN:TON_AUS);if(!S.ton)return;      // der Ton ist am Anfang aus; das Antippen schaltet ihn ein und lässt ihn sofort hören
     Sound.init();const c=Sound.ctx,los=()=>Sound.richtig();if(c&&c.state!=='running'&&c.resume)c.resume().then(los).catch(()=>{});else los();},
   haupt:()=>{if(S.rueckblick)return endeLetzte();if(S.ansicht==='werk'){if(W.fn)W.fn();return;}if(A.haupt==='pruefen'){const r=A.pruefe();abgeben(r.ok,r.hinweis);}else weiter();},
+  hilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else naechsterSchritt();},
+  hhilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else loesung();},
+  whilfe:()=>W.hilfe(),
   denk:()=>{A.denk=((+A.denk||0)+1)%(A.auf.denk2?3:2);const d=$('.denk');if(d){d.hidden=!A.denk;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();},
   schritt:naechsterSchritt,loesung,
   erklaerung:()=>{clearTimeout(A.auto);erklFuer(A.auf.erkl)();},
@@ -7867,7 +8241,7 @@ const LS={v:1,key:'happymatty:'+(typeof EINHEIT!=='undefined'?EINHEIT:KURZ)+':le
 function lsSpeicher(){try{if(location.protocol==='file:')return null;const s=window.localStorage;if(!s||typeof s.getItem!=='function')return null;s.getItem(LS.key);return s;}catch(e){return null;}}
 /* Was gemerkt wird: nur Zähler und Einstellungen, keine Aufgaben, keine Eingaben, keine Zeiten (S.zeiten, S.offen, S.letzte, S.werk.lauf bleiben weg) */
 function lsDaten(){const typ={};
-  TYPEN.forEach(t=>{const s=S.typ[t.id];typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig};});
+  TYPEN.forEach(t=>{const s=S.typ[t.id];typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig,rate:typeof s.rate==='number'?s.rate:1};});      // rate: Ratechance der Serie (Raten reicht nicht, seit 01.12.2026)
   const d={v:LS.v,merken:true,etappe:S.etappe,pkt:S.pkt,pos:S.pos,letzter:S.letzter,kronen:S.kronen,filter:{q:!!S.filter.q,b:!!S.filter.b,w:!!S.filter.w},ton:!!S.ton,
     geuebt:!!S.geuebt,finale:!!S.finale,typ,werk:{ok:S.werk.ok.slice(),faellig:S.werk.faellig,n:S.werk.n}};
   if(FALLE)d.faelle=fallDaten();      // mehrere Anwendungen: der Stand jedes Falls (Baustein faelle); ohne FAELLE bleibt der Eintrag, wie er war
@@ -7892,7 +8266,8 @@ function lsUebernimm(d){
   for(const t of TYPEN){const s=d.typ[t.id],n=t.level.length;
     if(s===undefined){typ[t.id]=null;continue;}
     if(!obj(s)||!ganz(s.top,0,n)||!ganz(s.streak,0,999)||!ganz(s.sl,-1,n-1)||!ja(s.halb)||!ganz(s.falsch,0,999)||!ganz(s.zuletzt,-1,1e7)||!(s.faellig===null||ganz(s.faellig,0,1e7)))return false;
-    typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig};}
+    if(s.rate!==undefined&&!(typeof s.rate==='number'&&s.rate>0&&s.rate<=1))return false;      // fehlt in Einträgen von vor dem 01.12.2026: dann beginnt die Folge neu
+    typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig,rate:s.rate===undefined?1:s.rate};}
   neuerStand();
   TYPEN.forEach(t=>{if(typ[t.id])S.typ[t.id]=typ[t.id];});
   Object.assign(S,{etappe:d.etappe,pkt:d.pkt,pos:d.pos,letzter:TYP[d.letzter]?d.letzter:null,kronen:d.kronen,filter:{q:f.q,b:f.b,w:f.w},ton:d.ton,geuebt:d.geuebt,finale:d.finale});
