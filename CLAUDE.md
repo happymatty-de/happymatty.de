@@ -65,6 +65,35 @@ In dieses Repository schreiben zwei Arten von Chats (Entscheidung 14.11.2026):
   Sitzung an, und Claude Code übernimmt alles (Ablauf in der `CLAUDE.md` von
   `unterrichtsmaterial`).
 
+### Mehrere Chats zugleich
+
+Patrick lässt Chats aus mehreren Projekten zugleich an der Website arbeiten, weil ein neues
+Training Stunden dauern kann (Entscheidung 01.12.2026). Jeder Chat arbeitet mit einer eigenen
+Kopie; auf GitHub sieht man ihn erst, wenn er hochlädt (Anlass 01.12.2026: Die Werkstatt sollte die
+Datenschutzerklärung ändern, während ein anderer Chat das Training Potenzfunktionen baute, und
+hätte davon nichts gemerkt). Deshalb:
+
+1. **Baustellen-Notiz.** Vor jeder Arbeit liest der Chat `_werkzeuge/baustellen.md`. Wer länger
+   als ein paar Minuten baut (etwa ein Training, einen Seitentyp, die Saison), trägt sich dort zu
+   Beginn ein und lädt den Eintrag sofort auf `main` hoch: Projekt, Gegenstand, Zweig, Dateien und
+   Ordner, die er ändern wird, Beginn mit Datum und Uhrzeit. Nach der Veröffentlichung trägt er
+   sich im selben Commit wieder aus. Steht dort ein Eintrag zu denselben Dateien, sagt der Chat es
+   Patrick, bevor er anfängt. Ist ein Eintrag älter als einen Tag, fragt er Patrick, ob er noch
+   gilt, statt ihn selbst zu löschen (ein Chat kann abgebrochen sein, ohne sich auszutragen).
+   Kleine Änderungen (ein Satz, eine Zahl) brauchen keinen Eintrag; sie holen den Stand unmittelbar
+   vorher und laden sofort hoch.
+2. **Lange Arbeiten auf einem eigenen Zweig.** Wer länger baut, arbeitet auf einem Zweig
+   `baustelle-<gegenstand>` und lädt Zwischenstände dorthin, nicht auf `main`. Online geht er in
+   einem kurzen Schritt am Ende: neuesten Stand von `main` holen, den Zweig daraufsetzen
+   (`git rebase`), `python3 _werkzeuge/bauen.py`, prüfen, auf `main` hochladen. Einen Zweig kann
+   eine Cloud-Sitzung nicht löschen; er bleibt liegen, bis Patrick ihn auf GitHub löscht, und stört
+   nicht.
+3. **Unmittelbar vor dem Hochladen den neuesten Stand holen** (`git pull --rebase`, Ablauf bei
+   Änderungen) und danach das Skript noch einmal laufen lassen, auch ohne Konflikt, damit die
+   Übersichten die Einträge des anderen Chats behalten. Konflikte in Dateien, die das Skript nicht
+   baut (diese CLAUDE.md, `stil/`, Datenschutzerklärung), löst der Chat so, dass beide Änderungen
+   erhalten bleiben; ist das nicht eindeutig, fragt er Patrick. Nie `git push --force`.
+
 ## Begriffe
 
 - **Thema**: das Gebiet einer Lernreihe, z. B. Lineare Funktionen (`/lineare-funktionen`).
@@ -103,7 +132,8 @@ auch über mehrere Schuljahre und für mehrere Klassen.
 
 - Online ist, was auf `main` liegt; GitHub Pages veröffentlicht es etwa eine Minute nach dem Hochladen.
 - Claude speichert Änderungen direkt auf `main` und lädt sie hoch. Kein Pull Request, kein Merge
-  durch Patrick (Entscheidung 10.11.2026: Jeder Klick kostet Aufmerksamkeit).
+  durch Patrick (Entscheidung 10.11.2026: Jeder Klick kostet Aufmerksamkeit). Längere Arbeiten
+  laufen bis zur Veröffentlichung auf einem eigenen Zweig (Wer schreibt was, Mehrere Chats zugleich).
 - Commits tragen die Identität `happymatty-de <353878744+happymatty-de@users.noreply.github.com>`
   (im Repository mit `git config user.name` und `git config user.email` setzen), nie eine private
   Adresse: Das Repository ist öffentlich, jede Adresse im Verlauf bleibt dort sichtbar.
@@ -965,7 +995,11 @@ später denselben Weg nutzen.
   ausschließlich die berufliche Anschrift „Patrick Saul, c/o BBS Betzdorf-Kirchen, Auf dem
   Molzberg 14, 57548 Kirchen“. Die private Anschrift kommt nie auf die Seite. Kontakt ist
   kontakt@happymatty.de (seit 01.12.2026; INWX „Mail Easy“ leitet an Patricks Postfach weiter,
-  Verwaltung in Froxlor; vorher happymatty.de@gmail.com, Google sperrte das Konto am 01.12.2026). Neue Seiten bekommen die Fußzeile mit Datenschutzerklärung und
+  Verwaltung in Froxlor; vorher happymatty.de@gmail.com, Google sperrte das Konto am 01.12.2026).
+  Die Datenschutzerklärung nennt für E-Mails keine Anbieter, nur dass sie die Nachrichten in
+  Deutschland verarbeiten (Patrick 01.12.2026: Bei welchem Anbieter sein Postfach liegt, soll nicht
+  öffentlich werden; die DSGVO lässt Kategorien von Empfängern zu). Auch diese Datei ist öffentlich,
+  deshalb steht der Anbieter des Postfachs nirgends im Repository. Neue Seiten bekommen die Fußzeile mit Datenschutzerklärung und
   Impressum (Link `/impressum/`, im selben Grau und mit derselben Gestaltung); auf den
   interaktiven Seiten steht sie am Fuß der Startseite, die Links öffnen dort einen neuen Tab.
 - Fremde Inhalte brauchen eine freie Lizenz und werden im Impressum unter „Quellen“ genannt
