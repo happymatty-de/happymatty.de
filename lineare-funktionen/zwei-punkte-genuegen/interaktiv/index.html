@@ -342,6 +342,8 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .hk.hilfe.hl{border-color:var(--orange);color:var(--orange);background:#F9E7D9}.hpk{display:inline-flex;gap:.2rem;align-items:center}
 .hpk i{display:block;width:.45rem;height:.45rem;border-radius:50%;border:1.5px solid}.hpk i.pd{border-color:var(--lila)}.hpk i.pd.voll{background:var(--lila)}
 .hpk i.pl{border-color:var(--orange)}.hpk i.pl.voll{background:var(--orange)}
+.hneu .hk.hilfe.benutzt,.hneu .hk.hilfe.hd:active,.hneu .hk.hilfe.hl:active{background:#fff}.hneu .hk.hilfe.hd:active{border-color:var(--lila)}.hneu .hk.hilfe.hl:active{border-color:var(--orange)}
+.hneu .hk.hilfe.aus{cursor:default}.hneu .hk.hilfe.aus:active{transform:none}      /* Erprobung an LF3 (HILFE_NEU): benutzt weiß, ausgeschöpft bleibt er stehen und tut nichts */
 .hneu .hk.erkl{background:#E3EFDF}.hneu .hk.erkl:active:not(:disabled){background:#fff;border-color:var(--gruen)}      /* Erprobung an LF3 (HILFE_NEU, Lehrkraft 01.12.2026): „Erklärung“ immer hellgrün, beim Antippen weiß wie die Kacheln */
 /* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas kommt (Lehrkraft 01.12.2026, iPad: „so 'n Kreis mit dem Pfeil nach unten“) */
 .runter{position:fixed;z-index:60;width:2.9rem;height:2.9rem;margin-left:-1.45rem;border-radius:50%;border:none;background:var(--blau);box-shadow:0 .25rem .8rem rgba(31,41,51,.32);display:grid;place-items:center;cursor:pointer;animation:runterwipp 1.8s ease-in-out infinite}
@@ -638,7 +640,8 @@ button.reihe:hover{background:#EDF4FA;border-color:#8DB9D9}
 .chip:hover:not(:disabled){background:#EDF4FA}
 .kn:hover,.hk:hover:not(:disabled),.tasten button:hover,.st:hover:not(:disabled),.umsch button:hover:not(.an){background:#EDF4FA;border-color:#8DB9D9}
 .hk.erkl:hover{background:#E3EFDF;border-color:var(--gruen)}
-.hneu .hk.erkl:hover{background:#fff;border-color:var(--gruen)}      /* Erprobung an LF3 (HILFE_NEU): beim Darüberfahren weiß */
+.hneu .hk.erkl:hover{background:#fff;border-color:var(--gruen)}
+.hneu .hk.hilfe.hd:hover{background:#F4EFF7;border-color:var(--lila)}.hneu .hk.hilfe.hl:hover{background:#F9E7D9;border-color:var(--orange)}.hneu .hk.hilfe.benutzt:hover{background:#fff}      /* HILFE_NEU: Darüberfahren ändert nichts, sonst sähe ein neuer Knopf unter der Maus wie benutzt aus */      /* Erprobung an LF3 (HILFE_NEU): beim Darüberfahren weiß */
 .kn.ealle:hover{background:#E3EFDF;border-color:var(--gruen)}
 .punkte button:hover i{transform:scale(1.4)}
 .link:hover{color:#5B6672}}
@@ -1257,7 +1260,7 @@ svg.zieh{touch-action:none}
 .wsr .z{font-family:var(--satz);font-weight:700}
 .wsr.gut{color:var(--gruen)}
 .wsr.schlecht{color:var(--rot)}
-.punkte button[data-stopp] i{border-radius:.12rem;transform:rotate(45deg) scale(.92)}      /* Stopp-Schritte als kleine Rauten in der Punktreihe */
+/* Stopp-Schritte sind Kreise wie alle (Lehrkraft 01.12.2026: „diese Unterscheidung brauchen wir da nicht … Wir können das alles in Kreisen lassen“; vorher Rauten) */
 .lf3w .ex-text{font-size:1.15rem;min-height:4.4rem}      /* bis drei Zeilen; das feste Feld oben braucht den Platz */
 .lf3w .wbx svg.graph{max-height:min(62dvh,30rem)}
 /* ---------- Festes Feld (Lehrkraft 30.11.2026): oben in jeder Erklärung die Ausgangslage, in jedem Schritt dieselbe und an derselben Stelle ---------- */
@@ -1714,7 +1717,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v5';
+const VERSION='v6';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -3227,7 +3230,7 @@ const denkHTML=(auf,n)=>!auf.denk2?auf.denk:'<span class="dz"><span>'+auf.denk+'
    Lösung sind ein Knopf: erst die Denkanstöße (lila, sie kosten nichts), dann die Lösung Schritt für Schritt (Lösungsorange wie die Musterlösungen; ab dem ersten
    Schritt zählt die Aufgabe nicht). Kleine Punkte im Knopf zeigen, wie viele Stufen es gibt, lila und orange, gefüllt, was gezeigt ist. Direkt zur Lösung geht es
    nicht. Nach „Prüfen“ steht die Lösung ohnehin da, dann ist der Knopf weg. „Erklärung“ bleibt ein eigener Knopf. */
-function hilfeKnopf(D,d,N,g,fertig,akt){if(fertig||(!D&&!N))return '';const loes=d>=D;if(loes&&g>=N)return '';
+function hilfeKnopf(D,d,N,g,fertig,akt){if(HILFE_NEU)return hilfeKnopfNeu(D,d,N,g,fertig,akt);if(fertig||(!D&&!N))return '';const loes=d>=D;if(loes&&g>=N)return '';
   const pk=(n,k,kl)=>{let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
   /* Punkte nur für die laufende Stufe und nur, wenn es davon mehr als eine gibt (HILFE_NEU, Erprobung an LF3, Lehrkraft 01.12.2026: „leere Kreise werden nur
      angezeigt, wenn es mehr wie eine Lösung oder einen Denkanstoß gibt“; die gezeigten Denkanstöße stehen in der Lösung nicht mehr, Lila neben Orange „sieht ziemlich blöd aus“) */
@@ -3236,6 +3239,17 @@ function hilfeKnopf(D,d,N,g,fertig,akt){if(fertig||(!D&&!N))return '';const loes
 /* Erprobung an LF3 (Lehrkraft 01.12.2026), zuschaltbar mit HILFE_NEU=true in einstellung.js: Punkte im Hilfeknopf nur bei mehr als einer Stufe derselben Art,
    „Erklärung“ immer hellgrün, beim Darüberfahren und Antippen weiß (wie die Kacheln der Webseite). */
 const HILFE_NEU=typeof HILFE_NEU_AN!=='undefined'&&!!HILFE_NEU_AN;
+/* Der Knopf bleibt stehen (HILFE_NEU, Lehrkraft 01.12.2026, 22:22: „Button sollten nicht verrutschen, sondern der Erklärbutton bleibt, wo er ist“; vorher verschwand
+   der Knopf nach der letzten Stufe, „Erklärung“ rutschte an seine Stelle und wurde aus Versehen getippt). Unbenutzt ist er gefüllt (lila bzw. orange), ab dem ersten
+   Tipp seiner Art weiß („damit ist dann klar, er ist benutzt worden“); ist alles gezeigt oder die Aufgabe geprüft, bleibt er weiß stehen und tut nichts mehr (ohne
+   data-akt, Klasse aus). Nach „Prüfen“ zeigt er den Endstand: „Lösung“ mit allen Punkten, ohne Schritte „Denkanstoß“. */
+function hilfeKnopfNeu(D,d,N,g,fertig,akt){if(!D&&!N)return '';
+  const pk=(n,k,kl)=>{if(n<2)return '';let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
+  let lab,kl,ben,aus,pkt;
+  if(fertig){const l=N>0;lab=l?'Lösung':'Denkanstoß';kl=l?'hl':'hd';ben=aus=true;pkt=l?pk(N,N,'pl'):pk(D,D,'pd');}
+  else if(d<D||!N){lab='Denkanstoß';kl='hd';ben=d>0;aus=d>=D;pkt=pk(D,d,'pd');}
+  else{lab='Lösung';kl='hl';ben=g>0;aus=g>=N;pkt=pk(N,g,'pl');}
+  return '<button class="hk hilfe '+kl+(ben?' benutzt':'')+(aus?' aus':'')+'"'+(aus?' aria-disabled="true"':' data-akt="'+akt+'"')+'>'+lab+(pkt?'<span class="hpk" aria-hidden="true">'+pkt+'</span>':'')+'</button>';}
 if(HILFE_NEU&&typeof document!=='undefined'&&document.documentElement)document.documentElement.classList.add('hneu');
 const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
