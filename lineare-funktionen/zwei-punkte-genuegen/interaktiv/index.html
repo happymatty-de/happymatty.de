@@ -342,6 +342,7 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .hk.hilfe.hl{border-color:var(--orange);color:var(--orange);background:#F9E7D9}.hpk{display:inline-flex;gap:.2rem;align-items:center}
 .hpk i{display:block;width:.45rem;height:.45rem;border-radius:50%;border:1.5px solid}.hpk i.pd{border-color:var(--lila)}.hpk i.pd.voll{background:var(--lila)}
 .hpk i.pl{border-color:var(--orange)}.hpk i.pl.voll{background:var(--orange)}
+.hneu .hk.erkl{background:#E3EFDF}.hneu .hk.erkl:active:not(:disabled){background:#fff;border-color:var(--gruen)}      /* Erprobung an LF3 (HILFE_NEU, Lehrkraft 01.12.2026): „Erklärung“ immer hellgrün, beim Antippen weiß wie die Kacheln */
 /* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas kommt (Lehrkraft 01.12.2026, iPad: „so 'n Kreis mit dem Pfeil nach unten“) */
 .runter{position:fixed;z-index:60;width:2.9rem;height:2.9rem;margin-left:-1.45rem;border-radius:50%;border:none;background:var(--blau);box-shadow:0 .25rem .8rem rgba(31,41,51,.32);display:grid;place-items:center;cursor:pointer;animation:runterwipp 1.8s ease-in-out infinite}
 .runter svg{width:1.55rem;height:1.55rem}.runter:hover,.runter:active{background:#00527F}
@@ -637,6 +638,7 @@ button.reihe:hover{background:#EDF4FA;border-color:#8DB9D9}
 .chip:hover:not(:disabled){background:#EDF4FA}
 .kn:hover,.hk:hover:not(:disabled),.tasten button:hover,.st:hover:not(:disabled),.umsch button:hover:not(.an){background:#EDF4FA;border-color:#8DB9D9}
 .hk.erkl:hover{background:#E3EFDF;border-color:var(--gruen)}
+.hneu .hk.erkl:hover{background:#fff;border-color:var(--gruen)}      /* Erprobung an LF3 (HILFE_NEU): beim Darüberfahren weiß */
 .kn.ealle:hover{background:#E3EFDF;border-color:var(--gruen)}
 .punkte button:hover i{transform:scale(1.4)}
 .link:hover{color:#5B6672}}
@@ -1712,7 +1714,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v4';
+const VERSION='v5';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -1740,6 +1742,9 @@ const TEILE_ALLE=[
   {id:'t4',nr:4,titel:'Die Infusion',anw:true,erkl:'situation',adresse:'teil-4'}
 ];
 const TEILE=TEILE_ALLE.slice(0,Math.min(4,STUFE));
+/* Erprobung (Lehrkraft 01.12.2026, „wir machen das beim … 2 Punkte genügen … mal meine neue Fassung“): Punkte im Hilfeknopf nur, wenn es mehr als einen
+   Denkanstoß oder mehr als einen Schritt der Lösung gibt, und nur die der laufenden Stufe; „Erklärung“ hellgrün, beim Darüberfahren und Antippen weiß */
+const HILFE_NEU_AN=true;
 const ANGEBOT=true;      // nach zwei Fehlern nacheinander die Erklärung anbieten (Baustein angebot)
 const FADEN=true;        // die Tafel-Runde als Faden aus Aufgaben, Erklärungen und Erkundern (Baustein faden)
 const MIX=true;          // das Gesamttraining als Mix: einmal richtig steigt auf (Baustein mix)
@@ -3224,7 +3229,14 @@ const denkHTML=(auf,n)=>!auf.denk2?auf.denk:'<span class="dz"><span>'+auf.denk+'
    nicht. Nach „Prüfen“ steht die Lösung ohnehin da, dann ist der Knopf weg. „Erklärung“ bleibt ein eigener Knopf. */
 function hilfeKnopf(D,d,N,g,fertig,akt){if(fertig||(!D&&!N))return '';const loes=d>=D;if(loes&&g>=N)return '';
   const pk=(n,k,kl)=>{let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
-  return '<button class="hk hilfe '+(loes?'hl':'hd')+'" data-akt="'+akt+'">'+(loes?'Lösung':'Denkanstoß')+'<span class="hpk" aria-hidden="true">'+pk(D,d,'pd')+pk(N,g,'pl')+'</span></button>';}
+  /* Punkte nur für die laufende Stufe und nur, wenn es davon mehr als eine gibt (HILFE_NEU, Erprobung an LF3, Lehrkraft 01.12.2026: „leere Kreise werden nur
+     angezeigt, wenn es mehr wie eine Lösung oder einen Denkanstoß gibt“; die gezeigten Denkanstöße stehen in der Lösung nicht mehr, Lila neben Orange „sieht ziemlich blöd aus“) */
+  const pkt=HILFE_NEU?(loes?(N>1?pk(N,g,'pl'):''):(D>1?pk(D,d,'pd'):'')):pk(D,d,'pd')+pk(N,g,'pl');
+  return '<button class="hk hilfe '+(loes?'hl':'hd')+'" data-akt="'+akt+'">'+(loes?'Lösung':'Denkanstoß')+(pkt?'<span class="hpk" aria-hidden="true">'+pkt+'</span>':'')+'</button>';}
+/* Erprobung an LF3 (Lehrkraft 01.12.2026), zuschaltbar mit HILFE_NEU=true in einstellung.js: Punkte im Hilfeknopf nur bei mehr als einer Stufe derselben Art,
+   „Erklärung“ immer hellgrün, beim Darüberfahren und Antippen weiß (wie die Kacheln der Webseite). */
+const HILFE_NEU=typeof HILFE_NEU_AN!=='undefined'&&!!HILFE_NEU_AN;
+if(HILFE_NEU&&typeof document!=='undefined'&&document.documentElement)document.documentElement.classList.add('hneu');
 const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
@@ -3898,7 +3910,7 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P'}
       zeilen:[zl(BL+' fehlt noch.',null,true)]},
     {neu:1,titel:'Zurücklaufen',text:'Von '+V('P')+' aus zur y-Achse: 3 Schritte nach links. Bei '+CM(V('m')+' = 2')+' geht es je Schritt nach links 2 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),
       zeilen:lauf},
-    {titel:'Stopp: Wo endet der Weg?',text:'Von '+pkt(0,P)+' aus 6 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),zeilen:lauf,
+    {titel:'Wo endet der Weg?',text:'Von '+pkt(0,P)+' aus 6 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),zeilen:lauf,
       stopp:{frage:'Welcher Punkt der y-Achse ist es?',opts:[{html:P_(0,-2),ok:true},{html:P_(0,4),hinweis:P_(0,4)+' hat nur die Höhe von '+V('P')+'. Du musst bis zur y-Achse laufen.'},{html:P_(0,10),hinweis:'Nach links geht es bei '+CM(V('m')+' = 2')+' nach unten, nicht nach oben.'}]}},
     {titel:BL+' ist gefunden',text:'Die Gerade schneidet die y-Achse bei −2.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr,linien:[{m:2,b:-2,neu:1}],bpkt:-2}),gl,
       zeilen:[...lauf,zl('4 − 6 = −2',null,true),zl(CB(V('b')+' = −2')),zl(mbFn(stg(2),-2,'f',true))]},
@@ -3921,13 +3933,13 @@ function schSt(){const K=()=>gitterK([-1,6],[-1,9],28),p1={x:1,y:2},p2={x:4,y:8}
     {neu:1,titel:'Zwei Punkte, keine Steigung',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Die Steigung steht nirgends.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
     {neu:1,titel:'Das Steigungsdreieck',text:'Von '+PN(1)+' nach '+PN(2)+': 3 nach rechts, 6 nach oben.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
       zeilen:[zl(ML+' = Höhe durch Länge',null,true),zl(ML+' = '+bruch('6','3')+' = '+CM('2'))]},
-    {titel:'Stopp: Höhe ohne Kästchen',text:'Die Höhe geht vom y-Wert 2 bis zum y-Wert 8.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
+    {titel:'Höhe ohne Kästchen',text:'Die Höhe geht vom y-Wert 2 bis zum y-Wert 8.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
       stopp:{frage:'Welche Rechnung ergibt die Höhe?',opts:[{html:C2('8')+' − '+C1('2'),ok:true},{html:C2('4')+' − '+C1('1'),hinweis:'Das sind die x-Werte: die Länge, nicht die Höhe.'},{html:C2('8')+' + '+C1('2'),hinweis:'Der Unterschied zweier Zahlen: minus, nicht plus.'}]}},
     {titel:'Höhe und Länge sind Differenzen',text:'Oben die y-Werte, unten die x-Werte, beide Male erst '+PN(2)+', dann '+PN(1)+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
       zeilen:[zl('Höhe: '+C2('8')+' − '+C1('2')+' = 6',null,true),zl('Länge: '+C2('4')+' − '+C1('1')+' = 3',null,true)]},
     {neu:1,titel:'Die Formel',text:'Mit Buchstaben: '+PN(1)+'('+X1+' | '+Y1+') und '+PN(2)+'('+X2+' | '+Y2+').',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{...dr,tl:svgI('x')+'₂ − '+svgI('x')+'₁',th:svgI('y')+'₂ − '+svgI('y')+'₁'}}),
       zeilen:[zl(FORMEL),zl('= '+einges(p1,p2)+' = '+bruch('6','3')+' = '+CM('2'))]},
-    {titel:'Stopp: andersherum?',text:'Was passiert, wenn '+PN(1)+' und '+PN(2)+' oben und unten tauschen?',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),zeilen:[zl(bruch(C1('2')+' − '+C2('8'),C1('1')+' − '+C2('4')))],
+    {titel:'Andersherum?',text:'Was passiert, wenn '+PN(1)+' und '+PN(2)+' oben und unten tauschen?',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),zeilen:[zl(bruch(C1('2')+' − '+C2('8'),C1('1')+' − '+C2('4')))],
       stopp:{frage:'Wie groß ist '+bruch(C1('2')+' − '+C2('8'),C1('1')+' − '+C2('4'))+'?',opts:[{html:bruch('−6','−3')+' = 2',ok:true},{html:bruch('−6','−3')+' = −2',hinweis:'Minus durch Minus ergibt Plus: wieder 2.'},{html:bruch('6','−3')+' = −2',hinweis:'Oben auch tauschen: 2 − 8 = −6.'}],gut:'Richtig: Gleiche Reihenfolge oben und unten, dann ist es egal, welcher Punkt zuerst kommt.'}},
     {neu:1,titel:'Der ganze Weg',text:'Koordinaten in die Formel einsetzen, oben und unten ausrechnen, kürzen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
       zeilen:[zl(FORMEL),zl('= '+einges(p1,p2)),zl('= '+bruch('6','3')),zl('= '+CM('2'))]}],
@@ -3943,7 +3955,7 @@ function schMm(){const p1={x:-2,y:1},p2={x:2,y:9};
   return mitFeld([
     {neu:1,titel:'Zwei Minus hintereinander',text:'In der Formel steht schon ein Minus. Ist die Koordinate von '+PN(1)+' negativ, kommt ein zweites dazu.',bild:()=>bildSVG(gitterK([-3,4],[-1,10],26),{punkte:[P1(p1,false),P2(p2,false)],linien:[{m:2,b:5}]}),
       zeilen:[zl('Unten: '+C2('2')+' − '+C1('(−2)'))]},
-    {titel:'Stopp: Wie viel ist das?',text:'Unten ausrechnen.',bild:()=>bildSVG(gitterK([-3,4],[-1,10],26),{punkte:[P1(p1,false),P2(p2,false)],linien:[{m:2,b:5}]}),zeilen:[zl(C2('2')+' − '+C1('(−2)'))],
+    {titel:'Wie viel ist das?',text:'Unten ausrechnen.',bild:()=>bildSVG(gitterK([-3,4],[-1,10],26),{punkte:[P1(p1,false),P2(p2,false)],linien:[{m:2,b:5}]}),zeilen:[zl(C2('2')+' − '+C1('(−2)'))],
       stopp:{frage:C2('2')+' − '+C1('(−2)')+' = ?',opts:[{html:'4',ok:true},{html:'0',hinweis:'Minus minus ist nicht null: 2 − (−2) = 2 + 2.'},{html:'−4',hinweis:'Von −2 bis 2 geht es nach oben: positiv.'}]}},
     {neu:1,titel:'Minus minus heißt plus',text:'Von −2 bis 2 sind es 4 Schritte. Genau das rechnet die Differenz.',bild:zahlstrahl,
       zeilen:[zl(C2('2')+' − '+C1('(−2)')+' = 2 + 2 = 4')]},
@@ -3960,7 +3972,7 @@ function schGl(){const K=()=>gitterK([-2,5],[-1,9],28),p1={x:1,y:3},p2={x:3,y:7}
     {neu:1,titel:'Gesucht: die ganze Gleichung',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Es fehlen '+ML+' und '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
     {neu:1,titel:'1. Erst '+ML,text:'Wie in Teil 2: die Steigung aus den beiden Punkten.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{x0:1,y0:3,x1:3,y1:7,zahlen:true}}),
       zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+bruch('4','2')+' = '+CM('2'))]},
-    {titel:'Stopp: Wie geht es weiter?',text:CM(V('m')+' = 2')+' steht. Jetzt fehlt '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li}),zeilen:[zl(fn('f',CM('2')+X+' + '+BL))],
+    {titel:'Wie geht es weiter?',text:CM(V('m')+' = 2')+' steht. Jetzt fehlt '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li}),zeilen:[zl(fn('f',CM('2')+X+' + '+BL))],
       stopp:{frage:'Woher kommt '+BL+'?',lang:true,opts:[{html:'einen Punkt einsetzen',ok:true},{html:CB(V('b')+' = 3')+' ablesen',hinweis:'3 ist der y-Wert von '+PN(1)+'. '+PN(1)+' liegt nicht auf der y-Achse.'},{html:'fertig: '+fn('f','2'+X),hinweis:BL+' fehlt noch: Die Gerade geht nicht durch den Ursprung.'}]}},
     {neu:1,titel:'2. Dann '+BL,text:'Wie in Teil 1: '+PN(1)+' einsetzen und nach '+BL+' auflösen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),
       zeilen:[zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'(1) = 3'),zl(F_+'2 · 1 + '+BL+' = 3'),zl(F_+'2 + '+BL+' = 3','| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1))]},
@@ -4072,7 +4084,7 @@ function schSit(){const g=INF.zahlen(0),p1={x:g.t1,y:g.v1},p2={x:g.t2,y:g.v2},B=
     {neu:1,titel:'Zwei Ablesungen',text:'Ein Infusionsbeutel, die Pumpe läuft gleichmäßig. Nach '+g.t1+' Minuten zeigt die Skala '+mlT(g.v1)+', nach '+g.t2+' Minuten '+mlT(g.v2)+'. Wie viel ist nach '+dauer(g.tq)+' noch drin?',bild:B(g.v2)},
     {neu:1,titel:'Was auf die Achsen kommt',text:'Die Zeit läuft: '+IX+' in Minuten. Der Inhalt hängt von der Zeit ab: '+IF+' in ml.',bild:G({}),
       zeilen:[zl(IX+': Zeit in min',null,true),zl(IF+': Inhalt in ml',null,true)]},
-    {titel:'Stopp: Welcher Punkt?',text:'Jede Ablesung wird ein Punkt: erst die Zeit, dann der Inhalt.',bild:G({}),zeilen:[zl(pkt(1,p1))],
+    {titel:'Welcher Punkt?',text:'Jede Ablesung wird ein Punkt: erst die Zeit, dann der Inhalt.',bild:G({}),zeilen:[zl(pkt(1,p1))],
       stopp:{frage:'Welcher Punkt gehört zur zweiten Ablesung?',opts:[{html:P_(g.t2,g.v2),ok:true},{html:P_(g.v2,g.t2),hinweis:'Erst die Zeit '+IX+', dann der Inhalt '+IF+'.'},
         {html:P_(g.t2,g.v1-g.v2),hinweis:'Der y-Wert ist die Ablesung: '+mlT(g.v2)+', nicht der Unterschied.'}],gut:'Genau: '+pkt(2,p2)+'.'}},
     {neu:1,titel:'Jetzt wie in Teil 3',text:'Zwei Punkte, eine Gerade: erst '+ML+', dann '+BL+'.',bild:G({punkte:true}),

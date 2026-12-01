@@ -342,6 +342,7 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .hk.hilfe.hl{border-color:var(--orange);color:var(--orange);background:#F9E7D9}.hpk{display:inline-flex;gap:.2rem;align-items:center}
 .hpk i{display:block;width:.45rem;height:.45rem;border-radius:50%;border:1.5px solid}.hpk i.pd{border-color:var(--lila)}.hpk i.pd.voll{background:var(--lila)}
 .hpk i.pl{border-color:var(--orange)}.hpk i.pl.voll{background:var(--orange)}
+.hneu .hk.erkl{background:#E3EFDF}.hneu .hk.erkl:active:not(:disabled){background:#fff;border-color:var(--gruen)}      /* Erprobung an LF3 (HILFE_NEU, Lehrkraft 01.12.2026): „Erklärung“ immer hellgrün, beim Antippen weiß wie die Kacheln */
 /* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas kommt (Lehrkraft 01.12.2026, iPad: „so 'n Kreis mit dem Pfeil nach unten“) */
 .runter{position:fixed;z-index:60;width:2.9rem;height:2.9rem;margin-left:-1.45rem;border-radius:50%;border:none;background:var(--blau);box-shadow:0 .25rem .8rem rgba(31,41,51,.32);display:grid;place-items:center;cursor:pointer;animation:runterwipp 1.8s ease-in-out infinite}
 .runter svg{width:1.55rem;height:1.55rem}.runter:hover,.runter:active{background:#00527F}
@@ -637,6 +638,7 @@ button.reihe:hover{background:#EDF4FA;border-color:#8DB9D9}
 .chip:hover:not(:disabled){background:#EDF4FA}
 .kn:hover,.hk:hover:not(:disabled),.tasten button:hover,.st:hover:not(:disabled),.umsch button:hover:not(.an){background:#EDF4FA;border-color:#8DB9D9}
 .hk.erkl:hover{background:#E3EFDF;border-color:var(--gruen)}
+.hneu .hk.erkl:hover{background:#fff;border-color:var(--gruen)}      /* Erprobung an LF3 (HILFE_NEU): beim Darüberfahren weiß */
 .kn.ealle:hover{background:#E3EFDF;border-color:var(--gruen)}
 .punkte button:hover i{transform:scale(1.4)}
 .link:hover{color:#5B6672}}
@@ -1836,7 +1838,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag vom 30.11.2026 (planung/).
    Das Training kommt vor dem Blatt und führt ein (wie LF3 „Zwei Punkte genügen“): Teile, Tafel-Runde als Faden, Gesamttraining als Mix.
    ===================================================================== */
-const VERSION='v9';
+const VERSION='v10';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 · 5 Teil 5 (Das Windrad) · 6 Fordere mich heraus · 7 Gesamttraining (fertig) */
 const STUFE=7;
@@ -3489,7 +3491,14 @@ const denkHTML=(auf,n)=>!auf.denk2?auf.denk:'<span class="dz"><span>'+auf.denk+'
    nicht. Nach „Prüfen“ steht die Lösung ohnehin da, dann ist der Knopf weg. „Erklärung“ bleibt ein eigener Knopf. */
 function hilfeKnopf(D,d,N,g,fertig,akt){if(fertig||(!D&&!N))return '';const loes=d>=D;if(loes&&g>=N)return '';
   const pk=(n,k,kl)=>{let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
-  return '<button class="hk hilfe '+(loes?'hl':'hd')+'" data-akt="'+akt+'">'+(loes?'Lösung':'Denkanstoß')+'<span class="hpk" aria-hidden="true">'+pk(D,d,'pd')+pk(N,g,'pl')+'</span></button>';}
+  /* Punkte nur für die laufende Stufe und nur, wenn es davon mehr als eine gibt (HILFE_NEU, Erprobung an LF3, Lehrkraft 01.12.2026: „leere Kreise werden nur
+     angezeigt, wenn es mehr wie eine Lösung oder einen Denkanstoß gibt“; die gezeigten Denkanstöße stehen in der Lösung nicht mehr, Lila neben Orange „sieht ziemlich blöd aus“) */
+  const pkt=HILFE_NEU?(loes?(N>1?pk(N,g,'pl'):''):(D>1?pk(D,d,'pd'):'')):pk(D,d,'pd')+pk(N,g,'pl');
+  return '<button class="hk hilfe '+(loes?'hl':'hd')+'" data-akt="'+akt+'">'+(loes?'Lösung':'Denkanstoß')+(pkt?'<span class="hpk" aria-hidden="true">'+pkt+'</span>':'')+'</button>';}
+/* Erprobung an LF3 (Lehrkraft 01.12.2026), zuschaltbar mit HILFE_NEU=true in einstellung.js: Punkte im Hilfeknopf nur bei mehr als einer Stufe derselben Art,
+   „Erklärung“ immer hellgrün, beim Darüberfahren und Antippen weiß (wie die Kacheln der Webseite). */
+const HILFE_NEU=typeof HILFE_NEU_AN!=='undefined'&&!!HILFE_NEU_AN;
+if(HILFE_NEU&&typeof document!=='undefined'&&document.documentElement)document.documentElement.classList.add('hneu');
 const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
@@ -4204,13 +4213,13 @@ function schEx(){
     {neu:1,titel:'Worum geht es?',text:'Die Graphen von '+xn(2)+' und '+xn(3)+' sehen ganz verschieden aus: Links liegt der eine oben, der andere unten. Nur der Exponent ist anders.',bild:gZiel,gl:glZiel},
     {neu:1,titel:'Basis, Exponent, Potenz',text:'Die Potenz 2'+HO(4)+' hat die Basis 2 und den Exponenten 4. Der Exponent sagt, wie oft die Basis als Faktor dasteht.',bild:begriffBild,htmlBild:true,
       zeilen:[zl('2'+HO(4)+' = 2 · 2 · 2 · 2 = 16'),zl('Bei '+fn('f',xn(4))+' ist '+X+' die Basis und 4 der Exponent.',null,true)]},
-    {titel:'Stopp: die Basis',text:'Eine negative Zahl als Basis steht in Klammern.',bild:()=>zweiBild(false),bildNach:()=>zweiBild(true),htmlBild:true,
+    {titel:'Die Basis',text:'Eine negative Zahl als Basis steht in Klammern.',bild:()=>zweiBild(false),bildNach:()=>zweiBild(true),htmlBild:true,
       stopp:{frage:'Bei welcher Potenz ist −2 die Basis?',opts:[{html:pot(-2,4),ok:true},{html:'−2'+HO(4),hinweis:'Ohne Klammer ist die Basis 2. Das Minus steht davor: −2'+HO(4)+' = −16.'},
         {html:'bei beiden',hinweis:'Nur mit Klammer gehört das Minus zur Basis: '+pot(-2,4)+' = 16, aber −2'+HO(4)+' = −16.'}],
         gut:'Richtig: Die Klammer macht −2 zur Basis. Ohne Klammer ist die Basis 2: −2'+HO(4)+' = −16.'}},
     {neu:1,titel:'Gerader Exponent: Paare',text:'Bei '+pot(-2,4)+' steht −2 viermal als Faktor da. Je zwei bilden ein Paar, und Minus mal Minus ergibt Plus.',bild:()=>faktorBild(-2,4),htmlBild:true,
       zeilen:[zl('Gerader Exponent: Jeder Faktor hat einen Partner. Das Ergebnis ist positiv.',null,true)]},
-    {titel:'Stopp: ungerader Exponent',text:'Bei '+pot(-2,3)+' steht −2 dreimal als Faktor da.',bild:()=>faktorBild(-2,3,{offen:true}),bildNach:()=>faktorBild(-2,3),htmlBild:true,
+    {titel:'Ungerader Exponent',text:'Bei '+pot(-2,3)+' steht −2 dreimal als Faktor da.',bild:()=>faktorBild(-2,3,{offen:true}),bildNach:()=>faktorBild(-2,3),htmlBild:true,
       stopp:{frage:'Wie viel ist '+pot(-2,3)+'?',opts:[{html:'−8',ok:true},{html:'8',hinweis:'Ein Paar ergibt 4. Ein Faktor −2 bleibt ohne Partner: 4 · (−2) = −8.'},{html:'−6',hinweis:'Hoch 3 heißt dreimal als Faktor, nicht mal 3.'}],
         gut:'Richtig: Ein Faktor hat keinen Partner. Bei ungeradem Exponenten bleibt das Minus.'}},
     {neu:1,titel:'Gerade: links wie rechts',text:fn('f',xn(4))+': Für −2 und 2 kommt dasselbe heraus. Der Graph ist achsensymmetrisch zur y-Achse und verläuft von links oben nach rechts oben.',bild:g4,
@@ -4219,14 +4228,14 @@ function schEx(){
     {titel:'Ungerade: links mit Minus',text:fn('f',xn(3))+': Für −2 kommt −8 heraus, für 2 kommt 8 heraus. Der Graph ist punktsymmetrisch zum Ursprung und verläuft von links unten nach rechts oben.',bild:g3,
       gl:()=>glKurve(K3(),fn('f',xn(3)),p3,'lr',{frei:[[-2,-8],[2,8],[0,0]]}),
       zeilen:[zl(fw('f',-2)+' = '+pot(-2,3)+' = −8'),zl(fw('f',2)+' = 2'+HO(3)+' = 8')]},
-    {titel:'Stopp: Wie verläuft der Graph?',text:fn('f',xn(5))+': Bei '+X+' = −2 steht −2 fünfmal als Faktor da.',bild:()=>faktorBild(-2,5),htmlBild:true,
+    {titel:'Wie verläuft der Graph?',text:fn('f',xn(5))+': Bei '+X+' = −2 steht −2 fünfmal als Faktor da.',bild:()=>faktorBild(-2,5),htmlBild:true,
       stopp:{frage:'Wie verläuft der Graph von '+fn('f',xn(5))+'?',kl:'reihen',opts:[{html:verlaufOpt('oo'),hinweis:'Ein Minus bleibt übrig: Links liegt der Graph unten.'},{html:verlaufOpt('uo'),ok:true},
         {html:verlaufOpt('uu'),hinweis:'Rechts sind die Funktionswerte positiv: 2'+HO(5)+' = 32.'}],gut:'Richtig: ungerader Exponent, wie bei '+xn(3)+'.'}},
     {neu:1,titel:'Flacher und steiler als die Normalparabel',text:'Beide Graphen gehen durch <span class="nw">(−1 | 1)</span>, <span class="nw">(0 | 0)</span> und <span class="nw">(1 | 1)</span>. Dazwischen und daneben unterscheiden sie sich.',
       bild:()=>gNP(p4,true),gl:()=>glNP(p4,xn(4)),
       zeilen:[zl('0,5'+HO(2)+' = 0,25, aber 0,5'+HO(4)+' = 0,0625'),zl('Zwischen 0 und 1 macht der größere Exponent die Zahl kleiner.',null,true),
         zl('2'+HO(2)+' = 4, aber 2'+HO(4)+' = 16'),zl('Größer als 1: Der größere Exponent macht die Zahl größer.',null,true)]},
-    {titel:'Stopp: flacher oder steiler?',text:'Vergleiche '+fn('f',xn(6))+' mit der Normalparabel an der Stelle 0,5.',bild:()=>gNP(null,false),gl:()=>glNP(null),bildNach:()=>graphBild(KNP(),{kurven:[{f:p2,kl:'norm'},{f:p6,kl:'lg'}],punkte:[{x:.5,y:.25,kl:'pg'},pkt5(p6,'pg')]}),glNach:()=>glNP(p6,xn(6)),
+    {titel:'Flacher oder steiler?',text:'Vergleiche '+fn('f',xn(6))+' mit der Normalparabel an der Stelle 0,5.',bild:()=>gNP(null,false),gl:()=>glNP(null),bildNach:()=>graphBild(KNP(),{kurven:[{f:p2,kl:'norm'},{f:p6,kl:'lg'}],punkte:[{x:.5,y:.25,kl:'pg'},pkt5(p6,'pg')]}),glNach:()=>glNP(p6,xn(6)),
       stopp:{frage:'Was ist kleiner?',opts:[{html:'0,5'+HO(6),ok:true},{html:'0,5'+HO(2),hinweis:'0,5'+HO(2)+' = 0,25, aber 0,5'+HO(6)+' = 0,015625. Zwischen 0 und 1 macht der größere Exponent die Zahl kleiner.'},
         {html:'beide gleich',hinweis:'Gleich sind sie nur bei 0 und bei 1. Dazwischen macht der größere Exponent die Zahl kleiner.'}],
         gut:'Richtig: 0,5'+HO(6)+' = 0,015625. Der Graph von '+xn(6)+' liegt zwischen 0 und 1 fast auf der x-Achse.'}},
@@ -4305,7 +4314,7 @@ function schFa(){const p3=x=>Math.pow(x,3),p4=x=>Math.pow(x,4);
     {titel:'Stauchen',text:fn('f',CA('0,5')+xn(3))+': Der Faktor 0,5 halbiert jeden Funktionswert. Der Graph wird gestaucht.',bild:gT,
       gl:()=>glRef3(K3(),x=>.5*p3(x),'0,5'+xn(3),[[2,8],[2,4],[1.6,8],[1.2,8],[1.6,4],[2.4,4],[2.8,4]]),
       zeilen:[zl(fw('f',2)+' = '+CA('0,5')+' · 2'+HO(3)+' = 0,5 · 8 = 4')]},
-    {titel:'Stopp: negativer Faktor',text:fn('f',CA('−')+xn(3))+': Der Faktor ist −1. Aus jedem Funktionswert wird seine Gegenzahl.',bild:g0,gl:()=>glRef3(K3(),null,'',[[2,8]]),bildNach:gM,glNach:()=>glRef3(K3(),x=>-p3(x),'−'+xn(3),[[2,8],[2,-8]]),
+    {titel:'Negativer Faktor',text:fn('f',CA('−')+xn(3))+': Der Faktor ist −1. Aus jedem Funktionswert wird seine Gegenzahl.',bild:g0,gl:()=>glRef3(K3(),null,'',[[2,8]]),bildNach:gM,glNach:()=>glRef3(K3(),x=>-p3(x),'−'+xn(3),[[2,8],[2,-8]]),
       stopp:{frage:'Wie verläuft der Graph von '+fn('f','−'+xn(3))+'?',kl:'reihen',opts:[{html:verlaufOpt('uo'),hinweis:'Ohne Minus verläuft er so. Mit Minus wird aus 8 die −8.'},{html:verlaufOpt('ou'),ok:true},
         {html:verlaufOpt('uu'),hinweis:'Links wird aus −8 die 8: Dort liegt der Graph oben.'}],gut:'Richtig: Der Graph wird an der x-Achse gespiegelt.'}},
     {titel:'Spiegeln',text:fn('f',CA('−')+xn(3))+': Der Graph wird an der x-Achse gespiegelt. Er verläuft von links oben nach rechts unten.',bild:gM,
@@ -4331,7 +4340,7 @@ function schAp(){const f=x=>-3*Math.pow(x,3),P=[{x:2,y:-24,t:'P(2 | −24)',dx:-
   return mitFeld([
     {neu:1,titel:'Der Punkt liegt auf dem Graphen',text:'An der Stelle 2 ist der Funktionswert −24.',bild:g0,zeilen:[z1,z2]},
     {titel:'Einsetzen',text:'Für '+X+' steht 2 da, für den Funktionswert −24. Nur '+AL+' ist noch unbekannt.',bild:g0,zeilen:[z2,z3]},
-    {titel:'Stopp: die Potenz ausrechnen',text:AL+' · 2'+HO(3)+' = −24. Zuerst wird die Potenz ausgerechnet.',bild:g0,
+    {titel:'Die Potenz ausrechnen',text:AL+' · 2'+HO(3)+' = −24. Zuerst wird die Potenz ausgerechnet.',bild:g0,
       stopp:{frage:'Was steht dann da?',opts:[{html:AL+' · 8 = −24',ok:true},{html:AL+' · 6 = −24',hinweis:'Hoch 3 heißt dreimal als Faktor: 2 · 2 · 2 = 8, nicht 2 · 3.'},{html:'(2'+AL+')'+HO(3)+' = −24',hinweis:'Der Exponent gehört nur zur 2, nicht zu '+AL+'.'}],
         gut:'Richtig: 2'+HO(3)+' = 8.'}},
     {titel:'Auflösen',text:'Durch 8 teilen, dann steht '+AL+' allein.',bild:g0,zeilen:[z4,z5]},
@@ -4381,7 +4390,7 @@ const pgBlick=()=>'<div class="pgbl"><div class="pgb gr"><b>gerader Exponent</b>
 function schPg(){const p4=x=>Math.pow(x,4),p3=x=>Math.pow(x,3);
   return mitFeld([
     {neu:1,titel:'Worum geht es?',text:xn(4)+' = '+KC('16')+' fragt: Welche Zahlen hoch 4 ergeben 16? Die waagerechte Linie zeigt die Höhe 16. Wo sie den Graphen trifft, liegt eine Lösung.',bild:()=>linienBild(KPG(),p4,16),gl:()=>glLinie(p4,4)},
-    {titel:'Stopp: Wie oft trifft die Linie?',text:xn(4)+' = '+KC('16')+': Jeder Treffpunkt von Linie und Graph gehört zu einer Lösung.',bild:()=>linienBild(KPG(),p4,16),gl:()=>glLinie(p4,4),
+    {titel:'Wie oft trifft die Linie?',text:xn(4)+' = '+KC('16')+': Jeder Treffpunkt von Linie und Graph gehört zu einer Lösung.',bild:()=>linienBild(KPG(),p4,16),gl:()=>glLinie(p4,4),
       bildNach:()=>linienBild(KPG(),p4,16,[-2,2]),
       stopp:{frage:'Wie viele Lösungen hat '+xn(4)+' = 16?',opts:[{html:'keine',hinweis:'Die Linie trifft den Graphen: Es gibt Lösungen.'},{html:'eine',hinweis:'Auch links trifft die Linie den Graphen: '+pot(-2,4)+' = 16.'},{html:'zwei',ok:true}],gut:'Richtig: bei −2 und bei 2.'}},
     {neu:1,titel:'Die Wurzel fragt rückwärts',text:'Hoch 4 rechnet von 2 nach 16. Die vierte Wurzel fragt rückwärts: Welche positive Zahl hoch 4 ergibt 16?',bild:()=>rueckBild(2,4,16),htmlBild:true,
@@ -4392,7 +4401,7 @@ function schPg(){const p4=x=>Math.pow(x,4),p3=x=>Math.pow(x,3);
       zeilen:[zl(xn(4)+' = −16'+BLITZ),zl(NEGP,null,true),zl(menge([]))]},
     {titel:'Rechte Seite null',text:xn(4)+' = '+KC('0')+': Nur 0 hoch 4 ergibt 0. Die Linie ist die x-Achse, sie trifft den Graphen nur im Ursprung.',bild:()=>linienBild(KPG(),p4,0,[0]),gl:()=>glLinie(p4,4),
       zeilen:[zl(xn(4)+' = 0'),zl(X+' = 0'),zl(menge([0]))]},
-    {neu:1,titel:'Stopp: ungerader Exponent',text:xn(3)+' = '+KC('−8')+': Der Graph kommt von links unten.',bild:()=>linienBild(KPG(),p3,-8),gl:()=>glLinie(p3,3),bildNach:()=>linienBild(KPG(),p3,-8,[-2]),
+    {neu:1,titel:'Ungerader Exponent',text:xn(3)+' = '+KC('−8')+': Der Graph kommt von links unten.',bild:()=>linienBild(KPG(),p3,-8),gl:()=>glLinie(p3,3),bildNach:()=>linienBild(KPG(),p3,-8,[-2]),
       stopp:{frage:'Wie viele Lösungen hat '+xn(3)+' = −8?',opts:[{html:'keine',hinweis:'Links liegt der Graph unten. Dort trifft ihn die Linie: '+pot(-2,3)+' = −8.'},{html:'eine',ok:true},{html:'zwei',hinweis:'Der Graph steigt überall: Die Linie trifft ihn nur einmal.'}],
         gut:'Richtig: genau eine, bei −2.'}},
     {titel:'Ungerader Exponent: eine Lösung',text:nwurzel(3,'−8')+' fragt: Welche Zahl hoch 3 ergibt −8? Antwort: −2, denn bei ungeradem Exponenten bleibt das Minus. Es ist dieselbe Frage wie bei 16, keine Ausnahme.',bild:()=>linienBild(KPG(),p3,-8,[-2]),gl:()=>glLinie(p3,3),
@@ -4449,7 +4458,7 @@ function schNeg(){const P1=[[2,.5],[.5,2],[-2,-.5]];
   return mitFeld([
     {neu:1,titel:'Warum „1 durch“?',text:'Wird der Exponent um 1 kleiner, wird der Wert halb so groß. Die Treppe geht unter 0 weiter: 2'+HM(1)+' ist die Hälfte von 1.',bild:()=>treppe(-1),htmlBild:true,
       zeilen:[zl('2'+HO(0)+' = 1'),zl('2'+HM(1)+' = '+bruch('1','2')+' = 0,5'),zl('Jede Stufe nach unten: durch 2 teilen.',null,true)]},
-    {neu:1,titel:'Stopp: eine Stufe weiter',text:'Die Treppe geht noch eine Stufe nach unten.',bild:()=>treppe(-2,true),bildNach:()=>treppe(-2),htmlBild:true,
+    {neu:1,titel:'Eine Stufe weiter',text:'Die Treppe geht noch eine Stufe nach unten.',bild:()=>treppe(-2,true),bildNach:()=>treppe(-2),htmlBild:true,
       stopp:{frage:'Wie viel ist 2'+HM(2)+'?',opts:[{html:'−4',hinweis:'Das Minus im Exponenten macht keine negative Zahl: die Hälfte von 0,5.'},{html:'0,25',ok:true},{html:'4',hinweis:'4 ist 2'+HO(2)+'. Eine Stufe unter 0,5 liegt die Hälfte davon.'}],
         gut:'Richtig: 2'+HM(2)+' = '+bruch('1','4')+' = 0,25.'}},
     {titel:'Hoch minus heißt 1 durch',text:X+HM(1)+' heißt: 1 durch '+X+'. '+X+HM(2)+' heißt: 1 durch '+X+HO(2)+'. Aus dem Malnehmen wird ein Teilen.',bild:negFormel,htmlBild:true,
@@ -4457,7 +4466,7 @@ function schNeg(){const P1=[[2,.5],[.5,2],[-2,-.5]];
     {titel:'Die Hyperbel',text:fn('f',X+HM(1))+': Große '+X+' ergeben kleine Funktionswerte, kleine '+X+' große. Der Graph heißt Hyperbel und hat zwei Äste.',
       bild:hwBild('inv1',[[2,.5,'(2 | 0,5)',8,-10],[.5,2,'(0,5 | 2)',10,4],[-2,-.5,'(−2 | −0,5)',-8,20,'end']]),gl:()=>hwGlH('inv1','f',{von:.25,frei:P1.concat([[2.6,.9],[1.3,2.1],[-3,-.1]])}),
       zeilen:[zl(fw('f',2)+' = '+bruch('1','2')+' = 0,5'),zl(fw('f',.5)+' = '+bruch('1','0,5')+' = 2'),zl(fw('f',-2)+' = '+bruch('1','−2')+' = −0,5')]},
-    {titel:'Stopp: die Stelle 0',text:fn('f',X+HM(1))+' = '+bruch('1',X)+': Was passiert an der Stelle 0?',bild:hwBild('inv1'),gl:()=>hwGlH('inv1'),
+    {titel:'Die Stelle 0',text:fn('f',X+HM(1))+' = '+bruch('1',X)+': Was passiert an der Stelle 0?',bild:hwBild('inv1'),gl:()=>hwGlH('inv1'),
       stopp:{frage:'Wie groß ist '+fw('f',0)+'?',lang:true,opts:[{html:'0',hinweis:'1 durch 0 ist nicht 0: Durch 0 kann man nicht teilen.'},{html:'1',hinweis:'1 durch 0 ist nicht 1: Durch 0 kann man nicht teilen.'},{html:'Das gibt es nicht.',ok:true}],
         gut:'Richtig: Durch 0 kann man nicht teilen. Der Definitionsbereich ist '+X+' ≠ 0.'}},
     {titel:'Immer näher, nie erreicht',text:'Für große '+X+' kommt der Graph der x-Achse immer näher, erreicht sie aber nie: 1 durch '+X+' wird nie 0. Nahe bei 0 werden die Funktionswerte riesig.',bild:hwBild('inv1'),gl:()=>hwGlH('inv1'),
@@ -4499,7 +4508,7 @@ function schWz(){
       gl:()=>glKurve(KW(),fn('g',xn(2)),WZQ,'lg',{von:1.2,bis:3,frei:[[3,9]]}),zeilen:[zl('3'+HO(2)+' = 9'),zl(nwurzel(2,'9')+' = 3')]},
     {titel:'Gespiegelt',text:'Aus dem Punkt (3 | 9) wird (9 | 3): Die beiden Zahlen tauschen. Die halbe Parabel wird an der Linie '+'<i>y</i> = '+X+' gespiegelt.',bild:wzBild(1),gl:wzGl3,
       zeilen:[zl(fw('f',9)+' = '+nwurzel(2,'9')+' = 3')]},
-    {titel:'Stopp: negative Zahlen',text:fn('f',nwurzel(2,X))+': Was passiert für negative '+X+'?',bild:wzBild(1),gl:wzGl3,
+    {titel:'Negative Zahlen',text:fn('f',nwurzel(2,X))+': Was passiert für negative '+X+'?',bild:wzBild(1),gl:wzGl3,
       stopp:{frage:'Wie groß ist '+nwurzel(2,'−4')+'?',lang:true,opts:[{html:'−2',hinweis:pot(-2,2)+' = 4, nicht −4.'},{html:'2',hinweis:'2'+HO(2)+' = 4, nicht −4.'},{html:'Das gibt es nicht.',ok:true}],
         gut:'Richtig: '+nwurzel(2,'−4')+' fragt: Welche Zahl hoch 2 ergibt −4? Keine, denn ein Quadrat ist nie negativ. Der Definitionsbereich ist '+X+' ≥ 0.'}},
     {neu:1,titel:'Der Graph',text:'Der Graph beginnt in (0 | 0) und steigt immer langsamer. Links von der y-Achse gibt es keinen Graphen.',bild:wzBild(3),
@@ -4564,7 +4573,7 @@ function schWind(){const g=WG();
     {neu:1,titel:'Rückwärts gerechnet',text:'Bei welchem Wind liefert die Anlage 500 kW? Jetzt ist die Leistung gegeben: eine waagerechte Linie in der Höhe 500. Wo sie den Graphen trifft, steht der Wind. Rechnen wie in Teil 3: erst durch 0,5 teilen, dann die dritte Wurzel.',
       bild:()=>windRueck(true),gl:()=>windGl(null,{von:4,bis:8.5}),
       zeilen:[zl('0,5 · '+v3+' = 500','| : 0,5'),zl(v3+' = 1000',NW(3)),zl(WV+' = 10'),zl('Bei 10 m/s Wind liefert die Anlage 500 kW.',null,true)]},
-    {titel:'Stopp: Was bedeutet a?',text:WP+' = '+AL+' · '+v3+': Für '+WV+' = 1 bleibt nur der Faktor übrig, denn 1'+HO(3)+' = 1.',bild:()=>windGraphMit(g,{kurve:true,bis:11}),gl:()=>windGl(),
+    {titel:'Was bedeutet a?',text:WP+' = '+AL+' · '+v3+': Für '+WV+' = 1 bleibt nur der Faktor übrig, denn 1'+HO(3)+' = 1.',bild:()=>windGraphMit(g,{kurve:true,bis:11}),gl:()=>windGl(),
       stopp:{frage:'Welche Leistung liefert die Anlage mit '+WP+' = 0,5 · '+v3+' bei 1 m/s Wind?',lang:true,opts:[{html:'0,5 kW',ok:true},{html:'1 kW',hinweis:'1'+HO(3)+' = 1, und dann mal 0,5.'},{html:'1,5 kW',hinweis:'Hoch 3 heißt nicht mal 3: 0,5 · 1 · 1 · 1.'}],
         gut:'Richtig: '+AL+' ist die Leistung bei 1 m/s Wind.'}},
     {neu:1,titel:'a aus einer Messung',text:'Ist '+AL+' nicht bekannt, hilft eine Messung: Bei 6 m/s Wind liefert die Anlage 108 kW. Der Punkt (6 | 108) liegt auf dem Graphen. Einsetzen, dann nach '+AL+' auflösen.',
