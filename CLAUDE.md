@@ -963,8 +963,9 @@ später denselben Weg nutzen.
 - Patrick Saul darf als Autor genannt werden.
 - Das Impressum ist geklärt und online (`/impressum`, Entscheidung 14.11.2026). Als Anschrift gilt
   ausschließlich die berufliche Anschrift „Patrick Saul, c/o BBS Betzdorf-Kirchen, Auf dem
-  Molzberg 14, 57548 Kirchen“. Die private Anschrift kommt nie auf die Seite. Kontakt bleibt
-  happymatty.de@gmail.com. Neue Seiten bekommen die Fußzeile mit Datenschutzerklärung und
+  Molzberg 14, 57548 Kirchen“. Die private Anschrift kommt nie auf die Seite. Kontakt ist
+  kontakt@happymatty.de (seit 01.12.2026; INWX „Mail Easy“ leitet an Patricks Postfach weiter,
+  Verwaltung in Froxlor; vorher happymatty.de@gmail.com, Google sperrte das Konto am 01.12.2026). Neue Seiten bekommen die Fußzeile mit Datenschutzerklärung und
   Impressum (Link `/impressum/`, im selben Grau und mit derselben Gestaltung); auf den
   interaktiven Seiten steht sie am Fuß der Startseite, die Links öffnen dort einen neuen Tab.
 - Fremde Inhalte brauchen eine freie Lizenz und werden im Impressum unter „Quellen“ genannt
