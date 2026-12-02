@@ -7,3 +7,4 @@ Muster: `- Projekt · Gegenstand · Zweig · Dateien und Ordner · seit TT.MM.JJ
 
 ## Laufend
 
+- HappyMatty Werkstatt · Notiz mit dem Stift in allen Trainings und im PowerCheck · main (ein Commit am Ende) · `*/*/interaktiv/`, `quadratische-funktionen/powercheck/`, `_einheit.json` und `_thema.json` der Trainings · seit 02.12.2026 15:45
