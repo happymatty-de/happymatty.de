@@ -1300,16 +1300,27 @@ svg.zieh{touch-action:none}
 /* Lehrkraft 02.12.2026: x-Wert Akzentlila, y-Wert Akzentbraun (ersetzt Pink und Gelb vom 30.11.2026, die ihr nicht gefielen) */
 .kx{color:var(--cu)}
 .ky{color:var(--cb)}
-/* Koordinate mit Klammer (Lehrkraft 02.12.2026): Zahl, darunter eine schwarze Klammer mit kurz hochgebogenen Enden und einem Strich zur kleinen Variablen */
+/* Hinweisklammer (Lehrkraft 02.12.2026, probeweise): liegende geschweifte Klammer, schwarz und fein, unter der 3 und der 4 zum kleinen x und y, über f(3) mit der Spitze
+   nach oben zum y; Größe steht am SVG (hinweisklammer() in e_erkl.js) */
 .kkl{display:inline-flex;flex-direction:column;align-items:center;vertical-align:baseline;line-height:1.15}
-.kkk{display:block;width:.64em;height:.56em;margin-top:.04em;overflow:visible}
-.kkk path{fill:none;stroke:var(--text);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
-.kkb{font-size:.72em;line-height:1;margin-top:.05em;font-style:italic}
+.kkk,.kkok{display:block;overflow:visible}
+.kkk path,.kkok path{fill:none;stroke:var(--text);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.kkk{margin-top:.02em}
+.kkb{font-size:.72em;line-height:1;margin-top:.04em;font-style:italic}
+.kko{position:relative;display:inline-block}
+.kkok{position:absolute;left:50%;bottom:calc(100% - .02em);transform:translateX(-50%)}
+.rz.rzoben{padding-top:.8em}
 /* Rechenzeilen mit Gleichheitszeichen untereinander (Lehrkraft 02.12.2026): linke Spalte so breit wie „2 · 3 + b“, der Pfeil unmittelbar davor */
 .rz{display:inline-grid;grid-template-columns:1.3em 3.25em auto auto;align-items:baseline;white-space:nowrap}
 .rzl{text-align:right}
 .rze{padding:0 .25em}
 .rzg{grid-column:2/5;text-align:left}
+/* Watch und Try in einer Erklärung (Lehrkraft 02.12.2026): die Try-Seite baut sich in .wtry, dessen Kinder Bild und Text der Seite sind */
+.wtry:not([hidden]){display:contents}
+.exm.wt>[hidden]{display:none!important}
+.eka .mkpaar{margin-top:auto;display:inline-flex;align-items:center;gap:.35rem}
+.eka .mkpaar .mk{margin-top:0}
+.mkund{font-family:var(--hand);color:var(--grau);font-size:1.05rem;line-height:1}
 /* Verschieber am Anfang von „Punkt und Steigung“ (Lehrkraft 02.12.2026): Term, Regler für b, nach dem Treffer die graue Zeile zum Weg */
 .wregler{margin-top:.2rem}
 .mitregler .wz,.mitregler .ex-text{min-height:0}
@@ -1387,7 +1398,8 @@ svg.zieh{touch-action:none}
 .brpf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.9em;line-height:1.08;margin:.15em .1em .3em}
 .brpf .brz{border-bottom:.08em solid currentColor;padding:0 .25em .04em}
 .brpf .brn{padding-top:.04em}
-.brpf .brpfeil svg{display:block;color:inherit;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.brpf .brpfeil svg{display:block;fill:none;stroke:var(--grau);      /* Pfeile im Standardgrau (Lehrkraft 02.12.2026: sonst zu viel Orange) */
+  stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 .brpf .brpfeil:first-child svg{height:.72em;width:.6em;margin-bottom:.1em}
 .brpf .brpfeil:last-child svg{width:.8em;height:.6em;margin-top:.1em}
 .lf3w .ex-text:empty{display:none}      /* ein Schritt ohne Satz (Wo endet der Weg?) lässt keine Lücke */
@@ -1775,7 +1787,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v19';
+const VERSION='v20';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -1800,7 +1812,7 @@ const HERAUS=STUFE<5?undefined:[{id:'vz',titel:'Vorzeichen aus zwei Punkten'},{i
 const TEILE_ALLE=[
   {id:'t1',nr:1,titel:'Punkt und Steigung',typ:'ps',erkl:'ps',adresse:'teil-1'},
   {id:'t2',nr:2,titel:'Steigung aus zwei Punkten',typ:'st',erkl:'st',erkunder:'ziehen',adresse:'teil-2'},
-  {id:'t3',nr:3,titel:'Gleichung aus zwei Punkten',typ:'gl',erkl:'gl',erkunder:'gleichung',adresse:'teil-3'},
+  {id:'t3',nr:3,titel:'Gleichung aus zwei Punkten',typ:'gl',erkl:'gl',adresse:'teil-3'},
   {id:'t4',nr:4,titel:'Die Infusion',anw:true,erkl:'situation',adresse:'teil-4'}
 ];
 const TEILE=TEILE_ALLE.slice(0,Math.min(4,STUFE));
@@ -2853,7 +2865,7 @@ function erklKachelnHTML(){
   return '<div class="ekacheln">'+
     ekaHTML('ps','Punkt und Steigung','Watch')+      /* ohne „Gerade verschieben“: seit 02.12.2026 die ersten Seiten der Erklärung (Lehrkraft) */
     (STUFE>=2?ekaHTML('st','Steigung aus zwei Punkten','Watch')+ekaHTML('mm','Minus minus','Watch','beim Einsetzen')+ekaHTML('erkunder2','Steigung aus zwei Punkten','Try','Punkte ziehen'):'')+
-    (STUFE>=3?ekaHTML('gl','Gleichung aus zwei Punkten','Watch')+ekaHTML('erkunder3','Gleichung aus zwei Punkten','Try','Gleichung einstellen'):'')+
+    (STUFE>=3?ekaPaarHTML('gl','Gleichung aus zwei Punkten'):'')+
     (STUFE>=4?ekaHTML('situation','Die Infusion','Watch','zwei Punkte aus einer Situation'):'')+
     ekaHTML('tafel','Tafel-Runde','Talk','mit der ganzen Klasse')+
     '</div>';}
@@ -3901,7 +3913,7 @@ function ebene(titel,marke,innen,o){o=o||{};
   const zur=unten?unten._name:ausAufgabe?'Aufgabe':'Erklärungen',alle=o.alle!==false&&!unten&&(ausAufgabe||o.bleibt)&&!PCF;      // im PowerCheck gibt es keine Übersicht der Erklärungen
   const e=el('<div class="ebene"><div class="innen"><header class="kopf"><button class="kn" data-zu>‹ '+zur+'</button>'+(alle?'<button class="kn ealle" data-alle>Alle Erklärungen</button>':'')+
     '<h1>'+titel+'</h1>'+(marke?'<span class="mk dg">'+marke+'</span>':'')+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
-  e._name=o.name||'Erklärungen';e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
+  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
   if(unten){unten.inert=true;unten.setAttribute('aria-hidden','true');}
   e._zu=()=>{e.remove();if(e._ende)e._ende();
     if(unten&&unten.isConnected){unten.inert=false;unten.removeAttribute('aria-hidden');adresse(unten._adr);}};
@@ -3911,6 +3923,9 @@ function ebene(titel,marke,innen,o){o=o||{};
     const adr=(location.hash||'').replace('#','');e._zu();adresse(adr);erklEbene();});
   document.body.appendChild(e);return e;
 }
+/* Der letzte Knopf einer Erklärung (Lehrkraft 02.12.2026, statt „Von vorn“): Er schließt die Ebene und sagt, wohin es geht, in die Aufgabe darunter (mit allem,
+   was dort eingegeben war), zur Tafel-Runde oder zur Übersicht der Erklärungen. */
+function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur Aufgabe':u==='Tafel-Runde'?'Zurück zur Tafel-Runde':'Zu den Erklärungen';}
 /* Die Übersicht der Erklärungen als Ebene (aus „Alle Erklärungen“): dieselben Kacheln wie die Ansicht „Erklärungen“; ihre Adresse bleibt die der Aufgabe
    bzw. der Tafel-Runde darunter. Was eine Kachel öffnet, legt sich darüber und führt mit „‹ Erklärungen“ hierher zurück. */
 function erklEbene(){const adr=(location.hash||'').replace('#','');
@@ -3952,11 +3967,19 @@ const bruchPf=(z,n)=>'<span class="brpf"><span class="brpfeil">'+PF_HOCH+'</span
 const KX=t=>'<span class="kx">'+t+'</span>',KY=t=>'<span class="ky">'+t+'</span>';      // beim Einsetzen: x-Wert lila, y-Wert braun (Teil 1; Lehrkraft 02.12.2026)
 /* Koordinate mit Klammer darunter (Lehrkraft 02.12.2026): unter der Zahl eine schwarze Klammer mit kurz hochgebogenen Enden, aus ihrer Mitte ein Strich nach unten
    zum kleinen x oder y; so ist klar, was x und was y ist, bevor eingesetzt wird */
-const KKL=(t,kl,b)=>'<span class="kkl"><span class="'+kl+'">'+t+'</span><svg class="kkk" viewBox="0 0 14 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 0.6V4H12.5V0.6M7 4V10"/></svg><i class="kkb '+kl+'">'+b+'</i></span>';
+/* Hinweisklammer (Lehrkraft 02.12.2026, probeweise statt der eckigen): eine liegende geschweifte Klammer, schwarz und fein, als Pfad gezeichnet.
+   w, h: Breite und Höhe in Hundertstel em (viewBox im selben Verhältnis wie die Größe, also nicht verzerrt); spitzeOben: die Spitze zeigt nach oben. */
+function hinweisklammer(w,h,spitzeOben,kl){const a=1.5,m=h*.5,t=h-1.5,r=Math.min(h*.42,w/4),c=w/2,Y=y=>spitzeOben?h-y:y;
+  const d='M'+a+' '+Y(a)+'Q'+a+' '+Y(m)+' '+(a+r)+' '+Y(m)+'L'+(c-r)+' '+Y(m)+'Q'+c+' '+Y(m)+' '+c+' '+Y(t)+'Q'+c+' '+Y(m)+' '+(c+r)+' '+Y(m)+'L'+(w-a-r)+' '+Y(m)+'Q'+(w-a)+' '+Y(m)+' '+(w-a)+' '+Y(a);
+  return '<svg class="'+kl+'" viewBox="0 0 '+w+' '+h+'" style="width:'+(w/100)+'em;height:'+(h/100)+'em" aria-hidden="true"><path d="'+d+'"/></svg>';}
+/* Koordinate mit Hinweisklammer darunter zum kleinen x oder y: so ist klar, was x und was y ist, bevor eingesetzt wird */
+const KKL=(t,kl,b)=>'<span class="kkl"><span class="'+kl+'">'+t+'</span>'+hinweisklammer(70,40,false,'kkk')+'<i class="kkb '+kl+'">'+b+'</i></span>';
+/* f(3) mit Hinweisklammer darüber, Spitze nach oben zum y (Lehrkraft 02.12.2026: „y ist f(3)“) */
+const KKO=t=>'<span class="kko">'+hinweisklammer(150,40,true,'kkok')+t+'</span>';
 /* Rechenzeilen mit Gleichheitszeichen untereinander (Lehrkraft 02.12.2026): Spalten Folgepfeil · linke Seite (rechtsbündig) · = · rechte Seite.
    Die linke Spalte ist so breit wie die breiteste linke Seite der Kette (2 · 3 + b, Klasse rzl in style.css); der Pfeil steht unmittelbar davor (Skill mathe,
    Gestaltung, Wo der Pfeil steht). RZP: eine Zeile ohne Gleichheitszeichen, linksbündig ab der linken Spalte. */
-const RZ=(pf,l,r)=>'<span class="rz"><span class="rzp">'+(pf?'⇒':'')+'</span><span class="rzl">'+l+'</span><span class="rze">=</span><span class="rzr">'+r+'</span></span>';
+const RZ=(pf,l,r,kl)=>'<span class="rz'+(kl?' '+kl:'')+'"><span class="rzp">'+(pf?'⇒':'')+'</span><span class="rzl">'+l+'</span><span class="rze">=</span><span class="rzr">'+r+'</span></span>';
 const RZP=t=>'<span class="rz"><span class="rzp"></span><span class="rzg">'+t+'</span></span>';
 
 /* ---------- Watch mit Stopp: der Spieler ----------
@@ -3986,6 +4009,9 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
     bild.innerHTML=bildVon(s);bild.classList.toggle('text',!!s.htmlBild);
     /* s.regler: ein Schritt zum Selbst-Verschieben (Lehrkraft 02.12.2026: die Verschieber gehören in die Erklärung, nicht als eigene Erklärung daneben) */
     wirt.classList.toggle('mitregler',!!s.regler);
+    /* s.erkunder: eine Try-Seite am Ende einer Erklärung (Lehrkraft 02.12.2026: Watch und Try zusammenlegen); sie baut sich in .wtry statt Bild und Text */
+    const wt=$('.wtry',wirt),wx=$(':scope > .ext',wirt);wt.hidden=!s.erkunder;bild.hidden=!!s.erkunder;if(wx)wx.hidden=!!s.erkunder;
+    if(s.erkunder){wt.innerHTML='';s.erkunder(wt);}else if(wt.innerHTML)wt.innerHTML='';
     if(s.regler){rg.hidden=false;s.regler.baue(rg,bild,()=>{if(o.melde)o.melde();});}else{rg.hidden=true;rg.innerHTML='';}
     /* Zeilen, die schon im zuletzt gezeigten Schritt standen, stehen sofort da; nur die neuen erscheinen nacheinander (Skill interaktiv, Seitengestaltung, Bewegung:
        was schon steht, wird nicht noch einmal animiert) */
@@ -4001,7 +4027,7 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
     halt(){lauf++;timers.forEach(clearTimeout);},
     antworte(n){if(SCH[i].stopp&&antw[i]===undefined){const b=$$('.wstopp .opt',wirt)[n];if(b)b.click();}}};      // für die Prüfläufe
   return C;}
-const WATCH_INNEN='<div class="bild wbx"></div><div class="ext"><div class="wfeld" hidden></div><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div><div class="wregler" hidden></div><div class="wstopp" hidden></div></div>';
+const WATCH_INNEN='<div class="bild wbx"></div><div class="ext"><div class="wfeld" hidden></div><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div><div class="wregler" hidden></div><div class="wstopp" hidden></div></div><div class="wtry lf3try" hidden></div>';
 /* als Ebene (Watch); o.teil: im Ablauf eines Teils (am Ende „Weiter“ zum Erkunder, Baustein teile) */
 function watch(titel,SCH,kl,o){o=o||{};
   const e=ebene(titel,'Watch','<main class="exm wt">'+WATCH_INNEN+'</main><footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+
@@ -4010,8 +4036,12 @@ function watch(titel,SCH,kl,o){o=o||{};
   e.classList.add('watch','lf3w',...(kl||'').split(' ').filter(Boolean));
   const P=spieler($('.exm',e),SCH,{melde:()=>{const i=P.i,last=i===SCH.length-1;
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=last?(o.teil?'Weiter':'Von vorn'):'Weiter';h.disabled=P.gesperrt();}});
-  e._schritt=d=>{if(d>0){const r=P.weiter();if(r===false){if(o.teil)return teilNachErkl(o.teil);P.geh(0);}}else P.zurueck();};
+    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=last?(o.teil?'Weiter':ebeneEndeText(e)):'Weiter';h.disabled=P.gesperrt();
+    const mk=$('.kopf .mk',e);if(mk)mk.textContent=SCH[i].erkunder?'Try':'Watch';}});
+  /* Am Ende nicht mehr „Von vorn“ (Lehrkraft 02.12.2026: man tippt weiter, ohne zu lesen, und landet unbemerkt wieder am Anfang): Der letzte Knopf schließt
+     die Erklärung und führt dorthin zurück, wo sie geöffnet wurde, in die Aufgabe (mit allem, was dort eingegeben war) oder zur Übersicht der Erklärungen
+     (ebeneEndeText in teile/ebene.js). Im Ablauf eines Teils geht es wie bisher weiter. */
+  e._schritt=d=>{if(d>0){const r=P.weiter();if(r===false){if(o.teil)return teilNachErkl(o.teil);e._zu();}}else P.zurueck();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>P.geh(+b.dataset.j)));
   $('.wbx',e).addEventListener('click',()=>{if(!P.gesperrt())e._schritt(1);});
@@ -4056,11 +4086,11 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',
   /* Lehrkraft 02.12.2026: 3 lila, 4 braun; unter beiden die Klammer zu x und y; f(3) = 4 in eigener Zeile unter dem Punkt; die Gleichheitszeichen untereinander.
      Die Farben stehen, wo der Punkt steht und wo seine Zahlen eingesetzt erscheinen (f(3) = 4 und 2 · 3 + b = 4). */
   const x3=KX('3'),y4=KY('4'),Pk=V('P')+'('+KKL('3','kx','x')+' | '+KKL('4','ky','y')+')';
-  const rech=[zl(RZ(false,V('f')+'('+X+')','2'+X+' + '+BL)),zl(RZP(Pk)),zl(RZ(true,V('f')+'('+x3+')',y4)),zl(RZ(true,'2 · '+x3+' + '+BL,y4))];
+  const rech=[zl(RZ(false,V('f')+'('+X+')','2'+X+' + '+BL)),zl(RZP(Pk)),zl(RZ(true,KKO(V('f')+'('+x3+')'),y4,'rzoben')),zl(RZ(true,'2 · '+x3+' + '+BL,y4))];
   /* Die beiden Verschieber vorweg (Lehrkraft 02.12.2026): steigend wie bisher (P(2 | 3), m = 1), dann fallend mit m = −1/3 und b = 4, P(6 | 2), damit
      keine Zahl doppelt vorkommt (b = 3 hätte die 3 aus dem Bruch wiederholt; mit b = 2 läge P bei x = 6 auf der x-Achse) */
-  const v1=verschieber({K:()=>geradeK(),P:{x:2,y:3},s:stg(1),b0:-2,bmin:-5,bmax:5,lauf:'2-mal einen Schritt nach links und 1 nach unten'});
-  const v2=verschieber({K:()=>koord([-2,7],[-2,6],{ex:30,lx:1,ly:1,label:'Koordinatensystem mit Gerade'}),P:{x:6,y:2},s:stg(-1,3),b0:-1,bmin:-2,bmax:6,lauf:'2-mal 3 Schritte nach links und 1 nach oben'});
+  const v1=verschieber({K:()=>geradeK(),P:{x:2,y:3},s:stg(1),b0:-2,bmin:-5,bmax:5,lauf:'1 Schritt nach links und 1 nach unten – so oft, bis die y-Achse erreicht ist'});
+  const v2=verschieber({K:()=>koord([-2,7],[-2,6],{ex:30,lx:1,ly:1,label:'Koordinatensystem mit Gerade'}),P:{x:6,y:2},s:stg(-1,3),b0:-1,bmin:-2,bmax:6,lauf:'3 Schritte nach links und 1 nach oben – so oft, bis die y-Achse erreicht ist'});
   const schieb='<span class="exfrage">Schiebe die Gerade durch '+V('P')+'.</span>';
   return mitFeld([
     {neu:1,titel:'Gerade verschieben',text:schieb,bild:v1.bild,regler:v1,feld:[V('m')+' = 1',pkt(0,{x:2,y:3}),fn('f',X+' + '+BL)]},
@@ -4080,7 +4110,7 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',
     /* Überschrift nur „b rechnerisch finden“, die Frage darunter in Indie Flower im Standardgrau (Lehrkraft 02.12.2026: oben standen zwei Fragen hintereinander) */
     {neu:1,titel:BL+' rechnerisch finden',text:'<span class="exfrage">Wie können wir Punkt und Gleichung zusammenbringen?</span>',bild:()=>bildSVG(K(),{punkte:[pk]}),
       zeilen:rech.slice(0,2)},      // die beiden Angaben untereinander, schon in ihren Farben wie auf den folgenden Seiten (Lehrkraft 02.12.2026)
-    {titel:'Punkt in Funktion einsetzen',text:V('P')+' liegt auf der Geraden. Also '+x3+'&nbsp;für&nbsp;'+X+' einsetzen, heraus kommt '+y4+'.',bild:()=>bildSVG(K(),{punkte:[pk]}),
+    {titel:'Punkt in Funktion einsetzen',text:V('P')+' liegt auf der Geraden. Also '+x3+'&nbsp;für&nbsp;'+KX(X)+' einsetzen, heraus kommt '+y4+' = '+KY(V('y'))+'.',bild:()=>bildSVG(K(),{punkte:[pk]}),
       zeilen:rech},
     /* Die Rechnung läuft in einem Schritt bis zur Gleichung (Lehrkraft 30.11.2026: „Es gibt keinen didaktischen Grund, jetzt an der Stelle einfach aufzuhören“);
        diese Seite ist zugleich der ganze Weg an einem Stück (Skill interaktiv, Training: Erklärer) */
@@ -4144,7 +4174,10 @@ function schGl(){const K=()=>gitterK([-2,5],[-1,9],28),p1={x:1,y:3},p2={x:3,y:7}
     {neu:1,titel:'3. Probe am zweiten Punkt',text:PN(2)+' einsetzen: Kommt sein y-Wert heraus, stimmt die Gleichung.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),gl,
       zeilen:[zl(V('f')+'(3) = 2 · 3 + 1 = 7 ✓'),zl(PN(2)+' liegt auf der Geraden.',null,true)]},
     {neu:1,titel:'Der ganze Weg',text:'Erst '+ML+', dann einen Punkt einsetzen und '+BL+' ausrechnen, die Gleichung aufschreiben, mit dem zweiten Punkt prüfen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),gl,
-      zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+CM('2')),zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'(1) = 3'),zl(F_+'2 · 1 + '+BL+' = 3','| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1)),zl('Probe: '+V('f')+'(3) = 7 ✓',null,true)]}],
+      zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+CM('2')),zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'(1) = 3'),zl(F_+'2 · 1 + '+BL+' = 3','| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1)),zl('Probe: '+V('f')+'(3) = 7 ✓',null,true)]},
+    /* Die Try-Seite „Gleichung einstellen“ am Ende (Lehrkraft 02.12.2026: Watch und Try zusammenlegen, „nach den Watch-Seiten direkt die Try-Seite“) */
+    {neu:1,titel:'Gleichung einstellen',erkunder:w=>baueZiehen(w,{gleichung:true})}],
+
     [pkt(1,p1),pkt(2,p2),fn('f',ML+X+' + '+BL)]);}
 function zeigeGlErkl(o){return watch('Gleichung aus zwei Punkten',schGl(),'lf3gl',o);}
 
@@ -4264,6 +4297,8 @@ function zeigeSituation(o){return watch('Zwei Punkte aus einer Situation',schSit
 const ERKL={ps:zeigePs,st:zeigeSt,mm:zeigeMm,gl:zeigeGlErkl,situation:zeigeSituation};
 const ERK={schieben:zeigeSchieben,drehen:zeigeDrehen,ziehen:zeigeZiehen,gleichung:zeigeGleichungErk};
 const ERK_BAU={schieben:w=>baueSchieben(w),drehen:w=>baueDrehen(w),ziehen:w=>baueZiehen(w),gleichung:w=>baueZiehen(w,{gleichung:true})};
+/* Kachel einer Erklärung mit Watch- und Try-Seiten (Lehrkraft 02.12.2026): unten beide Marken, dazwischen ein kleines „und“ in Indie Flower im Standardgrau */
+const ekaPaarHTML=(akt,titel,unter)=>'<button class="eka" data-akt="'+akt+'"><b>'+titel+'</b>'+(unter?'<span class="nr">'+unter+'</span>':'')+'<span class="mkpaar"><span class="mk dg">Watch</span><span class="mkund">und</span><span class="mk dg">Try</span></span></button>';
 const SCH_ERKL={ps:schPs,st:schSt,mm:schMm,gl:schGl,situation:schSit};
 
 
@@ -4401,8 +4436,7 @@ const TAFEL=[
         zl('3. Die Gleichung aufschreiben: '+V('f')+'('+X+') = '+ML+X+' + '+BL+'.',null,true),zl('4. Probe mit dem anderen Punkt.',null,true)]};}},
   /* 2 Erklärung: Gleichung aus zwei Punkten, dieselbe wie im Training */
   {teil:'t3',art:'erkl',typ:'Gleichung aus zwei Punkten',kl:'watch lf3w lf3gl',baue:(h,o)=>watchIn(h,schGl(),o)},
-  /* 3 Ausprobieren: Gleichung einstellen, derselbe Erkunder wie im Training */
-  {teil:'t3',art:'try',typ:'Gleichung einstellen',kl:'lf3t lf3zieh',baue:h=>{h.innerHTML='<div class="exm erkx lf3try fdtry"></div>';baueZiehen($('.exm',h),{gleichung:true});return null;}},
+  /* (bis 02.12.2026 hier „Gleichung einstellen“ als Ausprobieren; seitdem die letzte Seite der Erklärung davor) */
   /* 4 Zeile für Zeile: Steigung als Bruch */
   {teil:'t3',art:'aufgabe',typ:'Gleichung aus zwei Punkten',form:'Zeile für Zeile',arten:['a','b','c','d','e'],gen(art){
     const F={a:[2,3,6,5],b:[-3,4,3,0],c:[4,1,8,4],d:[-2,-4,4,-1],e:[-5,3,5,-1]}[art],p1={x:F[0],y:F[1]},p2={x:F[2],y:F[3]},dx=p2.x-p1.x,dy=p2.y-p1.y,s=stg(dy,dx),b=p1.y-s.w*p1.x;
@@ -4537,7 +4571,8 @@ const AKT={
   situation:()=>{adresse('zwei-punkte-aus-einer-situation');zeigeSituation()._ende=()=>adresse('erklaerungen');},
   erkunder:()=>AKT.ps(),      /* früher „Gerade verschieben“, seit 02.12.2026 Teil der Erklärung „Punkt und Steigung“ */
   erkunder2:()=>{adresse('punkte-ziehen');zeigeZiehen()._ende=()=>adresse('erklaerungen');},
-  erkunder3:()=>{adresse('gleichung-einstellen');zeigeGleichungErk()._ende=()=>adresse('erklaerungen');},
+  /* „Gleichung einstellen“ ist seit 02.12.2026 die letzte Seite von „Gleichung aus zwei Punkten“: die alte Adresse öffnet die Erklärung auf dieser Seite */
+  erkunder3:()=>{adresse('gleichung-aus-zwei-punkten');const e=zeigeGlErkl();e._spieler.geh(e._spieler.n-1);e._ende=()=>adresse('erklaerungen');},
   tafel:()=>{adresse('tafel-runde');zeigeFaden()._ende=()=>adresse('erklaerungen');},
   voll:b=>{const d=document,w=d.documentElement,an=d.fullscreenElement||d.webkitFullscreenElement,nein=()=>blase(b,'Vollbild ist hier nicht möglich. Am iPad und am Computer geht es, wenn die Seite direkt in Safari oder Chrome geöffnet ist.');
     if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return nein();
