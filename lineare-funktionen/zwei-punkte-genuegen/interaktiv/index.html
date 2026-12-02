@@ -1329,6 +1329,14 @@ svg.zieh{touch-action:none}
 .wregler .bwert{color:var(--grau);font-weight:700}
 .wregler .bwert.ok{color:var(--blau)}
 .wregler .vlauf{min-height:2.2rem;margin-top:.35rem}
+/* Steigung aus zwei Punkten (Lehrkraft 02.12.2026): Wort in Indie Flower grau vor der Gleichung, Formelzeile mit = untereinander, zwei Rechnungen nebeneinander */
+.rzw{display:inline-grid;grid-template-columns:3.4em auto auto auto;align-items:baseline;white-space:nowrap}
+.rzwort{font-family:var(--hand);color:var(--grau)}
+.rzw .rzl{text-align:left}
+.rzf{display:inline-grid;grid-template-columns:4.1em auto auto;align-items:center;white-space:nowrap}
+.rzsp{display:inline-grid;grid-template-columns:auto auto auto;align-items:center;row-gap:.35em;white-space:nowrap}
+.rzzwei{display:flex;gap:2.2em;flex-wrap:wrap;align-items:flex-start}
+.rzf .rzl,.rzsp .rzl{text-align:right}
 .exfrage{font-family:var(--hand);color:var(--grau);font-size:1.45rem;line-height:1.25}
 /* Gerade verschieben (Teil 1): b grau, solange die Gerade nicht durch P geht (Lehrkraft 30.11.2026) */
 .bgr{color:var(--grau)}
@@ -1787,7 +1795,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v20';
+const VERSION='v21';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -1811,7 +1819,7 @@ const HERAUS=STUFE<5?undefined:[{id:'vz',titel:'Vorzeichen aus zwei Punkten'},{i
    Teil 1 ohne Erkunder seit 02.12.2026 (Lehrkraft): „Gerade verschieben“ ist in die Erklärung „Punkt und Steigung“ gewandert, als ihre ersten beiden Seiten. */
 const TEILE_ALLE=[
   {id:'t1',nr:1,titel:'Punkt und Steigung',typ:'ps',erkl:'ps',adresse:'teil-1'},
-  {id:'t2',nr:2,titel:'Steigung aus zwei Punkten',typ:'st',erkl:'st',erkunder:'ziehen',adresse:'teil-2'},
+  {id:'t2',nr:2,titel:'Steigung aus zwei Punkten',typ:'st',erkl:'st',adresse:'teil-2'},
   {id:'t3',nr:3,titel:'Gleichung aus zwei Punkten',typ:'gl',erkl:'gl',adresse:'teil-3'},
   {id:'t4',nr:4,titel:'Die Infusion',anw:true,erkl:'situation',adresse:'teil-4'}
 ];
@@ -2864,7 +2872,7 @@ const ekaHTML=(akt,titel,marke,unter)=>'<button class="eka" data-akt="'+akt+'"><
 function erklKachelnHTML(){
   return '<div class="ekacheln">'+
     ekaHTML('ps','Punkt und Steigung','Watch')+      /* ohne „Gerade verschieben“: seit 02.12.2026 die ersten Seiten der Erklärung (Lehrkraft) */
-    (STUFE>=2?ekaHTML('st','Steigung aus zwei Punkten','Watch')+ekaHTML('mm','Minus minus','Watch','beim Einsetzen')+ekaHTML('erkunder2','Steigung aus zwei Punkten','Try','Punkte ziehen'):'')+
+    (STUFE>=2?ekaPaarHTML('st','Steigung aus zwei Punkten')+ekaHTML('mm','Minus minus','Watch','beim Einsetzen'):'')+
     (STUFE>=3?ekaPaarHTML('gl','Gleichung aus zwei Punkten'):'')+
     (STUFE>=4?ekaHTML('situation','Die Infusion','Watch','zwei Punkte aus einer Situation'):'')+
     ekaHTML('tafel','Tafel-Runde','Talk','mit der ganzen Klasse')+
@@ -4103,7 +4111,7 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',
     /* ohne „6 nach unten“; der graue Weg erscheint erst mit der Antwort (Lehrkraft 02.12.2026) */
     {titel:'Wo endet der Weg?',text:'',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),
       stopp:{frage:'Welcher Punkt der y-Achse ist es?',bildDanach:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),zeilenDanach:lauf,
-        opts:[{html:P_(0,-2),ok:true},{html:P_(0,4),hinweis:P_(0,4)+' hat nur die Höhe von '+V('P')+'. Du musst bis zur y-Achse laufen.'},{html:P_(0,10),hinweis:'Nach links geht es bei '+CM(V('m')+' = 2')+' nach unten, nicht nach oben.'}]}},
+        opts:[{html:P_(0,4),hinweis:P_(0,4)+' hat nur die Höhe von '+V('P')+'. Du musst bis zur y-Achse laufen.'},{html:P_(0,-2),ok:true},{html:P_(0,10),hinweis:'Nach links geht es bei '+CM(V('m')+' = 2')+' nach unten, nicht nach oben.'}]}},
     {titel:BL+' ist gefunden',text:'Die Gerade schneidet die y-Achse bei −2.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr,linien:[{m:2,b:-2,neu:1}],bpkt:-2}),gl,
       zeilen:[zl(CB(V('b')+' = −2')),zl(mbFn(stg(2),-2,'f',true))]},
     /* Nur die Frage (Lehrkraft 02.12.2026): wie Punkt und Gleichung zusammenkommen; noch kein f(3) = 4, kein Zurücklaufen im Bild */
@@ -4122,22 +4130,36 @@ function zeigePs(o){return watch('Punkt und Steigung',schPs(),'lf3ps',o);}
 
 /* ---------- Erklärung 2: Steigung aus zwei Punkten (Teil 2) ----------
    Ein Beispiel, P₁(1 | 2) und P₂(4 | 8): vom Steigungsdreieck zur Formel. */
+/* Lehrkraft 02.12.2026 (dritte Runde): Δ-Schreibweise, erst mathematisch, dann in Worten; die Formel allgemein, dann mit Zahlen; „vertauscht“ ohne Stopp am Ende,
+   danach die Try-Seite „Punkte ziehen“ (Watch und Try zusammengelegt) */
+const DY='Δ'+V('y'),DX='Δ'+V('x');
+const DREI=(wort,l,r)=>'<span class="rzw"><span class="rzwort">'+wort+'</span><span class="rzl">'+l+'</span><span class="rze">=</span><span class="rzr">'+r+'</span></span>';      // Wort in Indie Flower, dann die Gleichung; = untereinander
+const FZ=(l,r)=>'<span class="rzf"><span class="rzl">'+l+'</span><span class="rze">=</span><span class="rzr">'+r+'</span></span>';      // Formelzeile: linke Seite fest breit (m = Δy/Δx), dann = und der Rest
+const SPALTE=z=>'<span class="rzsp">'+z.map(([l,r])=>'<span class="rzl">'+l+'</span><span class="rze">=</span><span class="rzr">'+r+'</span>').join('')+'</span>';
 function schSt(){const K=()=>gitterK([-1,6],[-1,9],28),p1={x:1,y:2},p2={x:4,y:8},pk=[P1(p1,false),P2(p2,false)],li=[{m:2,b:0}];
   const dr={x0:1,y0:2,x1:4,y1:8,zahlen:true};
+  const MDELTA=ML+' = '+bruch(DY,DX);
+  const formel=zl(FZ(MDELTA,bruch(Y2+' − '+Y1,X2+' − '+X1)));
   return mitFeld([
-    {neu:1,titel:'Zwei Punkte, keine Steigung',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Die Steigung steht nirgends.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
+    {neu:1,titel:'Zwei Punkte, Steigung gesucht',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Die Steigung steht nirgends.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
+    /* m = Δy/Δx = Änderung der Höhe / Änderung der Länge: erst mathematisch, dann in Worten, beides als Bruch; beide m gleich groß */
     {neu:1,titel:'Das Steigungsdreieck',text:'Von '+PN(1)+' nach '+PN(2)+': 3 nach rechts, 6 nach oben.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
-      zeilen:[zl(ML+' = Höhe durch Länge',null,true),zl(ML+' = '+bruch('6','3')+' = '+CM('2'))]},
+      zeilen:[zl(MDELTA+' = '+bruch('Änderung der Höhe','Änderung der Länge')),zl(ML+' = '+bruch('6','3')+' = '+CM('2'))]},
     {titel:'Höhe ohne Kästchen',text:'Die Höhe geht vom y-Wert 2 bis zum y-Wert 8.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
-      stopp:{frage:'Welche Rechnung ergibt die Höhe?',opts:[{html:C2('8')+' − '+C1('2'),ok:true},{html:C2('4')+' − '+C1('1'),hinweis:'Das sind die x-Werte: die Länge, nicht die Höhe.'},{html:C2('8')+' + '+C1('2'),hinweis:'Der Unterschied zweier Zahlen: minus, nicht plus.'}]}},
+      stopp:{frage:'Welche Rechnung ergibt die Höhe?',opts:[{html:C2('4')+' − '+C1('1'),hinweis:'Das sind die x-Werte: die Länge, nicht die Höhe.'},{html:C2('8')+' + '+C1('2'),hinweis:'Der Unterschied zweier Zahlen: minus, nicht plus.'},{html:C2('8')+' − '+C1('2'),ok:true}]}},
     {titel:'Höhe und Länge sind Differenzen',text:'Oben die y-Werte, unten die x-Werte, beide Male erst '+PN(2)+', dann '+PN(1)+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
-      zeilen:[zl('Höhe: '+C2('8')+' − '+C1('2')+' = 6',null,true),zl('Länge: '+C2('4')+' − '+C1('1')+' = 3',null,true)]},
+      zeilen:[zl(DREI('Höhe:',DY,C2('8')+' − '+C1('2')+' = 6')),zl(DREI('Länge:',DX,C2('4')+' − '+C1('1')+' = 3'))]},
+    /* nur die Formel, allgemein (Lehrkraft: die Rechnung mit Zahlen von dieser Seite weg) */
     {neu:1,titel:'Die Formel',text:'Mit Buchstaben: '+PN(1)+'('+X1+' | '+Y1+') und '+PN(2)+'('+X2+' | '+Y2+').',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{...dr,tl:svgI('x')+'₂ − '+svgI('x')+'₁',th:svgI('y')+'₂ − '+svgI('y')+'₁'}}),
-      zeilen:[zl(FORMEL),zl('= '+einges(p1,p2)+' = '+bruch('6','3')+' = '+CM('2'))]},
-    {titel:'Andersherum?',text:'Was passiert, wenn '+PN(1)+' und '+PN(2)+' oben und unten tauschen?',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),zeilen:[zl(bruch(C1('2')+' − '+C2('8'),C1('1')+' − '+C2('4')))],
-      stopp:{frage:'Wie groß ist '+bruch(C1('2')+' − '+C2('8'),C1('1')+' − '+C2('4'))+'?',opts:[{html:bruch('−6','−3')+' = 2',ok:true},{html:bruch('−6','−3')+' = −2',hinweis:'Minus durch Minus ergibt Plus: wieder 2.'},{html:bruch('6','−3')+' = −2',hinweis:'Oben auch tauschen: 2 − 8 = −6.'}],gut:'Richtig: Gleiche Reihenfolge oben und unten, dann ist es egal, welcher Punkt zuerst kommt.'}},
-    {neu:1,titel:'Der ganze Weg',text:'Koordinaten in die Formel einsetzen, oben und unten ausrechnen, kürzen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
-      zeilen:[zl(FORMEL),zl('= '+einges(p1,p2)),zl('= '+bruch('6','3')),zl('= '+CM('2'))]}],
+      zeilen:[formel]},
+    /* die Formel, darunter die Zahlen; das erste = der Zahlenzeile unter dem = vor der Formel mit Buchstaben */
+    {titel:'Der ganze Weg',text:'Koordinaten in die Formel einsetzen, oben und unten ausrechnen, kürzen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
+      zeilen:[formel,zl(FZ('',einges(p1,p2)+' = '+bruch('6','3')+' = '+CM('2')))]},
+    /* vertauscht (Lehrkraft): ohne Stopp und ohne Satz, links die Rechnung wie bisher, rechts mit vertauschten Punkten, beide bis zum Ergebnis */
+    {neu:1,titel:PN(1)+' und '+PN(2)+' in der Rechnung vertauscht',text:'',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
+      zeilen:[zl('<span class="rzzwei">'+SPALTE([[ML,einges(p1,p2)],['',bruch('6','3')],['',CM('2')]])+SPALTE([[ML,bruch(C1('2')+' − '+C2('8'),C1('1')+' − '+C2('4'))],['',bruch('−6','−3')],['',CM('2')]])+'</span>'),
+        zl('Welchen Punkt man als ersten und welchen als zweiten wählt, ist egal.',null,true)]},
+    {neu:1,titel:'Punkte ziehen',erkunder:w=>baueZiehen(w)}],
     [pkt(1,p1),pkt(2,p2),ML+' = ?']);}
 function zeigeSt(o){return watch('Steigung aus zwei Punkten',schSt(),'lf3st',o);}
 
@@ -4151,7 +4173,7 @@ function schMm(){const p1={x:-2,y:1},p2={x:2,y:9};
     {neu:1,titel:'Zwei Minus hintereinander',text:'In der Formel steht schon ein Minus. Ist die Koordinate von '+PN(1)+' negativ, kommt ein zweites dazu.',bild:()=>bildSVG(gitterK([-3,4],[-1,10],26),{punkte:[P1(p1,false),P2(p2,false)],linien:[{m:2,b:5}]}),
       zeilen:[zl('Unten: '+C2('2')+' − '+C1('(−2)'))]},
     {titel:'Wie viel ist das?',text:'Unten ausrechnen.',bild:()=>bildSVG(gitterK([-3,4],[-1,10],26),{punkte:[P1(p1,false),P2(p2,false)],linien:[{m:2,b:5}]}),zeilen:[zl(C2('2')+' − '+C1('(−2)'))],
-      stopp:{frage:C2('2')+' − '+C1('(−2)')+' = ?',opts:[{html:'4',ok:true},{html:'0',hinweis:'Minus minus ist nicht null: 2 − (−2) = 2 + 2.'},{html:'−4',hinweis:'Von −2 bis 2 geht es nach oben: positiv.'}]}},
+      stopp:{frage:C2('2')+' − '+C1('(−2)')+' = ?',opts:[{html:'0',hinweis:'Minus minus ist nicht null: 2 − (−2) = 2 + 2.'},{html:'−4',hinweis:'Von −2 bis 2 geht es nach oben: positiv.'},{html:'4',ok:true}]}},
     {neu:1,titel:'Minus minus heißt plus',text:'Von −2 bis 2 sind es 4 Schritte. Genau das rechnet die Differenz.',bild:zahlstrahl,
       zeilen:[zl(C2('2')+' − '+C1('(−2)')+' = 2 + 2 = 4')]},
     {neu:1,titel:'Der ganze Weg',text:'Mit Klammern einsetzen, dann ausrechnen.',bild:()=>bildSVG(gitterK([-3,4],[-1,10],26),{punkte:[P1(p1,false),P2(p2,false)],linien:[{m:2,b:5}],dreieck:{x0:-2,y0:1,x1:2,y1:9,zahlen:true}}),
@@ -4168,7 +4190,7 @@ function schGl(){const K=()=>gitterK([-2,5],[-1,9],28),p1={x:1,y:3},p2={x:3,y:7}
     {neu:1,titel:'1. Erst '+ML,text:'Wie in Teil 2: die Steigung aus den beiden Punkten.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{x0:1,y0:3,x1:3,y1:7,zahlen:true}}),
       zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+bruch('4','2')+' = '+CM('2'))]},
     {titel:'Wie geht es weiter?',text:CM(V('m')+' = 2')+' steht. Jetzt fehlt '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li}),zeilen:[zl(fn('f',CM('2')+X+' + '+BL))],
-      stopp:{frage:'Woher kommt '+BL+'?',lang:true,opts:[{html:'einen Punkt einsetzen',ok:true},{html:CB(V('b')+' = 3')+' ablesen',hinweis:'3 ist der y-Wert von '+PN(1)+'. '+PN(1)+' liegt nicht auf der y-Achse.'},{html:'fertig: '+fn('f','2'+X),hinweis:BL+' fehlt noch: Die Gerade geht nicht durch den Ursprung.'}]}},
+      stopp:{frage:'Woher kommt '+BL+'?',lang:true,opts:[{html:CB(V('b')+' = 3')+' ablesen',hinweis:'3 ist der y-Wert von '+PN(1)+'. '+PN(1)+' liegt nicht auf der y-Achse.'},{html:'fertig: '+fn('f','2'+X),hinweis:BL+' fehlt noch: Die Gerade geht nicht durch den Ursprung.'},{html:'einen Punkt einsetzen',ok:true}]}},
     {neu:1,titel:'2. Dann '+BL,text:'Wie in Teil 1: '+PN(1)+' einsetzen und nach '+BL+' auflösen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),
       zeilen:[zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'(1) = 3'),zl(F_+'2 · 1 + '+BL+' = 3'),zl(F_+'2 + '+BL+' = 3','| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1))]},
     {neu:1,titel:'3. Probe am zweiten Punkt',text:PN(2)+' einsetzen: Kommt sein y-Wert heraus, stimmt die Gleichung.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),gl,
@@ -4284,7 +4306,7 @@ function schSit(){const g=INF.zahlen(0),p1={x:g.t1,y:g.v1},p2={x:g.t2,y:g.v2},B=
     {neu:1,titel:'Was auf die Achsen kommt',text:'Die Zeit läuft: '+IX+' in Minuten. Der Inhalt hängt von der Zeit ab: '+IF+' in ml.',bild:G({}),
       zeilen:[zl(IX+': Zeit in min',null,true),zl(IF+': Inhalt in ml',null,true)]},
     {titel:'Welcher Punkt?',text:'Jede Ablesung wird ein Punkt: erst die Zeit, dann der Inhalt.',bild:G({}),zeilen:[zl(pkt(1,p1))],
-      stopp:{frage:'Welcher Punkt gehört zur zweiten Ablesung?',opts:[{html:P_(g.t2,g.v2),ok:true},{html:P_(g.v2,g.t2),hinweis:'Erst die Zeit '+IX+', dann der Inhalt '+IF+'.'},
+      stopp:{frage:'Welcher Punkt gehört zur zweiten Ablesung?',opts:[{html:P_(g.v2,g.t2),hinweis:'Erst die Zeit '+IX+', dann der Inhalt '+IF+'.'},{html:P_(g.t2,g.v2),ok:true},
         {html:P_(g.t2,g.v1-g.v2),hinweis:'Der y-Wert ist die Ablesung: '+mlT(g.v2)+', nicht der Unterschied.'}],gut:'Genau: '+pkt(2,p2)+'.'}},
     {neu:1,titel:'Jetzt wie in Teil 3',text:'Zwei Punkte, eine Gerade: erst '+ML+', dann '+BL+'.',bild:G({punkte:true}),
       zeilen:[zl(pkt(1,p1)+', '+pkt(2,p2)),zl(ML+' = '+bruch(C2(zahl(g.v2))+' − '+C1(zahl(g.v1)),C2(zahl(g.t2))+' − '+C1(zahl(g.t1)))+' = '+bruch(zahl(g.v2-g.v1),zahl(g.t2-g.t1))+' = '+CM(zahl(g.m)))]},
@@ -4397,8 +4419,7 @@ const TAFEL=[
         zl(ML+' = '+bruch(zahl(dy),zahl(dx))+' = '+CM(dy===0?'0':mText(s)))].concat(dy===0?[zl('Gleiche y-Werte: Die Gerade ist waagerecht.',null,true)]:[])};}},
   /* 3 Erklärung: Steigung aus zwei Punkten, dieselbe wie im Training */
   {teil:'t2',art:'erkl',typ:'Steigung aus zwei Punkten',kl:'watch lf3w lf3st',baue:(h,o)=>watchIn(h,schSt(),o)},
-  /* 4 Ausprobieren: Punkte ziehen, derselbe Erkunder wie im Training */
-  {teil:'t2',art:'try',typ:'Punkte ziehen',kl:'lf3t lf3zieh',baue:h=>{h.innerHTML='<div class="exm erkx lf3try fdtry"></div>';baueZiehen($('.exm',h),{});return null;}},
+  /* (bis 02.12.2026 hier „Punkte ziehen“ als Ausprobieren; seitdem die letzte Seite der Erklärung davor) */
   /* 5 Zeile für Zeile: negative Koordinaten, das Minus minus beim Einsetzen */
   {teil:'t2',art:'aufgabe',typ:'Steigung aus zwei Punkten',form:'Zeile für Zeile',arten:['a','b','c','d','e'],gen(art){
     const F={a:[-2,3,4,-9],b:[-3,-5,1,7],c:[2,-4,-2,8],d:[-6,-1,-2,1],e:[-1,-7,3,-3]}[art],p1={x:F[0],y:F[1]},p2={x:F[2],y:F[3]};
@@ -4570,7 +4591,8 @@ const AKT={
   gl:()=>{adresse('gleichung-aus-zwei-punkten');zeigeGlErkl()._ende=()=>adresse('erklaerungen');},
   situation:()=>{adresse('zwei-punkte-aus-einer-situation');zeigeSituation()._ende=()=>adresse('erklaerungen');},
   erkunder:()=>AKT.ps(),      /* früher „Gerade verschieben“, seit 02.12.2026 Teil der Erklärung „Punkt und Steigung“ */
-  erkunder2:()=>{adresse('punkte-ziehen');zeigeZiehen()._ende=()=>adresse('erklaerungen');},
+  /* „Punkte ziehen“ ist seit 02.12.2026 die letzte Seite von „Steigung aus zwei Punkten“: die alte Adresse öffnet die Erklärung auf dieser Seite */
+  erkunder2:()=>{adresse('steigung-aus-zwei-punkten');const e=zeigeSt();e._spieler.geh(e._spieler.n-1);e._ende=()=>adresse('erklaerungen');},
   /* „Gleichung einstellen“ ist seit 02.12.2026 die letzte Seite von „Gleichung aus zwei Punkten“: die alte Adresse öffnet die Erklärung auf dieser Seite */
   erkunder3:()=>{adresse('gleichung-aus-zwei-punkten');const e=zeigeGlErkl();e._spieler.geh(e._spieler.n-1);e._ende=()=>adresse('erklaerungen');},
   tafel:()=>{adresse('tafel-runde');zeigeFaden()._ende=()=>adresse('erklaerungen');},
