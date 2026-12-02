@@ -1745,7 +1745,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v15';
+const VERSION='v16';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2321,7 +2321,9 @@ function mixEtappeVoll(){return S.pkt>=ETAPPE;}
    - Mehrere Striche zugleich (je Zeiger einer); ein Finger nimmt dem Pencil den Strich nicht mehr weg.
    - Handballen: Ein Finger schreibt nur, wenn der Pencil seit 3 s nicht mehr auf oder über der Fläche war (Lehrkraft 02.12.2026, 15:01: „auf 3 Sekunden stellen,
      da man sonst schnell mit der Hand kleine Striche zeichnet“; vorher 1 s). Setzt der Pencil auf, verschwinden die Fingerstriche der letzten Sekunde, auch schon
-     beendete (das war die Hand, die vor dem Pencil aufkam). Danach schreibt der Finger wieder.
+     beendete (das war die Hand, die vor dem Pencil aufkam), und aus den 5 s davor die kleinen (Weg unter 25 px, etwa ein Kästchen; Lehrkraft 15:10: „die letzten
+     5 Sekunden“). Größere Fingerstriche aus diesen 5 s bleiben: Wer mit einem halb kaputten Pencil zum Finger wechselt und dann den Pencil wieder versucht, verliert
+     sonst seine Notiz. Danach schreibt der Finger wieder.
    Tastatur (Lehrkraft 02.12.2026, 14:38, am MacBook): „auf dieser Fläche eben auch mit der Tastatur etwas schreiben … vielleicht gerade eine Hilfenotiz … wir dürfen
    das nicht zu kompliziert machen“. Auf Geräten mit Maus oder Trackpad (hover und feiner Zeiger) liegt deshalb über dem Karo ein Textfeld: Die Maus setzt die
    Schreibmarke, man tippt; zeichnen mit der Maus entfällt dort. Pencil und Finger zeichnen weiter, auch über dem Textfeld (es bekommt dabei nie den Fokus).
@@ -2356,7 +2358,9 @@ function notizBaue(karte){const l=$(':scope>p.leer',karte);if(!l||!l.textContent
     const pen=e.pointerType==='pen';
     if(pen){const jetzt=Date.now();NZ.pen=jetzt;let weg1=false;
       aktiv.forEach((s,id)=>{if(!s.pen)aktiv.delete(id);});
-      for(let i=striche.length-1;i>=0;i--){const s=striche[i];if(!s.pen&&s.t&&jetzt-s.t<1000){striche.splice(i,1);weg1=true;}}      // Handstriche kurz vor dem Pencil
+      const weg_=s=>{let w=0;for(let i=1;i<s.p.length;i++)w+=Math.hypot(s.p[i].x-s.p[i-1].x,s.p[i].y-s.p[i-1].y);return w;};
+      for(let i=striche.length-1;i>=0;i--){const s=striche[i];if(s.pen||!s.t)continue;const alt=jetzt-s.t;
+        if(alt<1000||(alt<5000&&weg_(s)<25)){striche.splice(i,1);weg1=true;}}      // Handstriche kurz vor dem Pencil
       if(weg1)male();}
     else if(e.pointerType==='touch'&&Date.now()-NZ.pen<3000)return;      // die Hand, die beim Schreiben aufliegt
     e.preventDefault();try{f.setPointerCapture(e.pointerId);}catch(_){}
