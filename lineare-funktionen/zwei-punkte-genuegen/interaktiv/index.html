@@ -1227,14 +1227,22 @@ svg.zieh{touch-action:none}
 .rechnung.mitnotiz{position:relative;min-height:15rem}
 @media (min-width:761px){.rechnung.mitnotiz{min-height:max(15rem,calc(100dvh - 12.5rem))}}      /* am iPad quer reicht die Fläche bis fast zur Leiste */
 .rechnung.mitnotiz>*:not(.nzfl){position:relative;z-index:1}
+.rechnung.mitnotiz>p.leer{pointer-events:none}      /* „Wegwischen“ steht in der Zeile des Auftrags */
 .nzfl{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;top:3rem;z-index:0;border-radius:.5rem;
   background-color:#fff;background-image:linear-gradient(#E3E8EE 1px,transparent 1px),linear-gradient(90deg,#E3E8EE 1px,transparent 1px);background-size:1.5rem 1.5rem;background-position:-1px -1px;
   transition:opacity .3s}
-.nzcv{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.nzweg{position:absolute;top:.35rem;right:.35rem;font-size:.85rem;min-height:2rem;padding:.15rem .6rem;color:var(--blau);border-color:#B9C4D0}
+.nzfl{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.nzcv{display:block;width:100%;height:100%;cursor:crosshair}
+.nztx{display:none}
+@media (hover:hover) and (pointer:fine){      /* Maus oder Trackpad: tippen; am iPad gibt es das Textfeld nicht (Scribble) */
+  .nztx{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:.5rem;background:transparent;resize:none;outline:none;
+    font:1.05rem/1.5rem var(--satz);color:#1F2933;padding:0 .45rem;overflow:auto;cursor:text;-webkit-user-select:text;user-select:text}
+  .nztx::placeholder{color:#B4BDC7}
+  .nztx:focus{box-shadow:inset 0 0 0 2px #B9D3E8}}
+.nzweg{position:absolute;top:-2.5rem;right:0;touch-action:manipulation;-webkit-user-select:none;font-size:.85rem;min-height:2rem;padding:.15rem .6rem;color:var(--blau);border-color:#B9C4D0}
 .nzweg:hover{background:#EEF4FA}
 .nzfl.nzalt{opacity:.25;pointer-events:none}
-.nzfl.nzalt .nzcv{cursor:default}
+.nzfl.nzalt .nztx{cursor:default}
 /* Eigenes CSS des Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“). */
 
 /* =====================================================================
@@ -1737,7 +1745,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v13';
+const VERSION='v14';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2313,14 +2321,22 @@ function mixEtappeVoll(){return S.pkt>=ETAPPE;}
    - Mehrere Striche zugleich (je Zeiger einer); ein Finger nimmt dem Pencil den Strich nicht mehr weg.
    - Handballen: Ein Finger schreibt nur, wenn der Pencil seit 1 s nicht mehr auf oder über der Fläche war; setzt der Pencil auf, verschwindet ein gerade laufender
      Fingerstrich (das war die Hand). Danach schreibt der Finger wieder.
+   Tastatur (Lehrkraft 02.12.2026, 14:38, am MacBook): „auf dieser Fläche eben auch mit der Tastatur etwas schreiben … vielleicht gerade eine Hilfenotiz … wir dürfen
+   das nicht zu kompliziert machen“. Auf Geräten mit Maus oder Trackpad (hover und feiner Zeiger) liegt deshalb über dem Karo ein Textfeld: Die Maus setzt die
+   Schreibmarke, man tippt; zeichnen mit der Maus entfällt dort. Pencil und Finger zeichnen weiter, auch über dem Textfeld (es bekommt dabei nie den Fokus).
+   Am iPad gibt es kein Textfeld: Über einem Textfeld macht iPadOS aus dem Pencil Handschrift-Eingabe (Scribble). Tasten im Textfeld gehen nicht an die Aufgabe
+   (kein „Prüfen“ mit Enter, keine Ziffern ins Antwortfeld); Esc verlässt das Textfeld.
    Die Striche liegen nur im Speicher der Seite: Mit der nächsten Aufgabe ist die Fläche neu und leer. Nach „Prüfen“ (die Lösung steht in der Karte) verblasst die
    Notiz deutlich, und die Lösung steht darüber (Skill interaktiv, Seitengestaltung: Kommt die Lösung über etwas Eigenes, verblasst das Eigene). */
 const NZ={pen:0};      // Zeitpunkt des letzten Pencil-Ereignisses (aufgesetzt oder schwebend)
 addEventListener('pointermove',e=>{if(e.pointerType==='pen')NZ.pen=Date.now();},{passive:true});
 function notizBaue(karte){const l=$(':scope>p.leer',karte);if(!l||!l.textContent.trim()||$(':scope>.nzfl',karte))return;
   karte.classList.add('mitnotiz');
-  const f=el('<div class="nzfl"><canvas class="nzcv" aria-label="Fläche für Notizen"></canvas><button type="button" class="hk nzweg" hidden>Wegwischen</button></div>');
-  karte.appendChild(f);const cv=$('canvas',f),weg=$('.nzweg',f),striche=[],aktiv=new Map();
+  const f=el('<div class="nzfl"><canvas class="nzcv" aria-hidden="true"></canvas><textarea class="nztx" aria-label="Notiz" placeholder="Notiz tippen" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><button type="button" class="hk nzweg" hidden>Wegwischen</button></div>');
+  karte.appendChild(f);const cv=$('canvas',f),tx=$('.nztx',f),weg=$('.nzweg',f),striche=[],aktiv=new Map();
+  const wegZeigen=()=>{const z=!!(striche.length||tx.value);if(weg.hidden===z)weg.hidden=!z;};
+  tx.addEventListener('input',wegZeigen);
+  tx.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')tx.blur();});      // Tasten bleiben im Textfeld
   const lage=()=>{if(!l.hidden&&l.offsetParent)f.style.top=(l.offsetTop+l.offsetHeight+8)+'px';if(!f.classList.contains('nzalt'))karte._nzH=karte.offsetHeight;
     const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
     if(w&&h&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h;male();}};
@@ -2333,23 +2349,24 @@ function notizBaue(karte){const l=$(':scope>p.leer',karte);if(!l||!l.textContent
   function male(){const c=ctx();c.clearRect(0,0,cv.width,cv.height);striche.forEach(s=>strich(c,s,0));}
   let rect=null;const punkt=e=>({x:e.clientX-rect.left,y:e.clientY-rect.top,d:e.pressure});
   /* iPadOS: Berührungen gehören ganz der Fläche (kein Scribble, keine Geste, kein Abbruch des Strichs) */
-  ['touchstart','touchmove','touchend'].forEach(t=>cv.addEventListener(t,e=>{if(!f.classList.contains('nzalt')&&e.cancelable)e.preventDefault();},{passive:false}));
-  cv.addEventListener('pointerdown',e=>{if(f.classList.contains('nzalt')||(e.button||0)>0)return;
+  ['touchstart','touchmove','touchend'].forEach(t=>f.addEventListener(t,e=>{if(e.target!==weg&&!f.classList.contains('nzalt')&&e.cancelable)e.preventDefault();},{passive:false}));
+  const tippen=()=>getComputedStyle(tx).display!=='none';
+  f.addEventListener('pointerdown',e=>{if(f.classList.contains('nzalt')||(e.button||0)>0||e.target===weg||(e.pointerType==='mouse'&&tippen()))return;      // die Maus setzt dort die Schreibmarke
     const pen=e.pointerType==='pen';
     if(pen){NZ.pen=Date.now();let weg1=false;aktiv.forEach((s,id)=>{if(!s.pen){aktiv.delete(id);const i=striche.indexOf(s);if(i>=0)striche.splice(i,1);weg1=true;}});if(weg1)male();}
     else if(e.pointerType==='touch'&&Date.now()-NZ.pen<1000)return;      // die Hand, die beim Schreiben aufliegt
-    e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
-    rect=cv.getBoundingClientRect();const s={pen,p:[punkt(e)]};aktiv.set(e.pointerId,s);striche.push(s);strich(ctx(),s,0);weg.hidden=false;});
-  cv.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s)return;e.preventDefault();if(s.pen)NZ.pen=Date.now();const n=s.p.length;
+    e.preventDefault();try{f.setPointerCapture(e.pointerId);}catch(_){}
+    rect=cv.getBoundingClientRect();const s={pen,p:[punkt(e)]};aktiv.set(e.pointerId,s);striche.push(s);strich(ctx(),s,0);wegZeigen();});
+  f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s)return;e.preventDefault();if(s.pen)NZ.pen=Date.now();const n=s.p.length;
     const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x)));strich(ctx(),s,n);});
   const ende=e=>{const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)NZ.pen=Date.now();};
-  cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
-  weg.addEventListener('click',()=>{striche.length=0;aktiv.clear();male();weg.hidden=true;});
+  f.addEventListener('pointerup',ende);f.addEventListener('pointercancel',ende);
+  weg.addEventListener('click',()=>{striche.length=0;aktiv.clear();male();tx.value='';weg.hidden=true;});
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(lage).observe(karte);
   requestAnimationFrame(lage);}
 /* nach „Prüfen“: Die Lösung steht in der Karte, die Notiz tritt zurück */
 function notizAlt(karte){const f=$(':scope>.nzfl',karte);if(!f||f.classList.contains('nzalt'))return;const l=$(':scope>p.leer',karte);
-  if((l&&l.hidden)||$('.zeilen>*,.ezeilen>*,.vor>*',karte)){f.classList.add('nzalt');$('.nzweg',f).hidden=true;
+  if((l&&l.hidden)||$('.zeilen>*,.ezeilen>*,.vor>*',karte)){f.classList.add('nzalt');$('.nzweg',f).hidden=true;const t=$('.nztx',f);t.readOnly=true;t.blur();
     if(karte._nzH)karte.style.minHeight=karte._nzH+'px';}}      // die Karte bleibt so hoch wie beim Schreiben, damit die ganze Notiz unter der Lösung zu sehen ist
 function notizPruefe(){$$('.rechnung').forEach(k=>{notizBaue(k);notizAlt(k);});}
 if(typeof MutationObserver!=='undefined')new MutationObserver(notizPruefe).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
