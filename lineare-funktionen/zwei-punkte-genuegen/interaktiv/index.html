@@ -1745,7 +1745,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v14';
+const VERSION='v15';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2319,8 +2319,9 @@ function mixEtappeVoll(){return S.pkt>=ETAPPE;}
    - Berührungen auf der Fläche verhindern das, was iPadOS sonst daraus macht (touchstart und touchmove mit preventDefault, nicht passiv): Ohne das hält Safari den
      Pencil für Handschrift (Scribble) oder eine Geste, bricht den Strich nach kurzer Zeit ab (pointercancel) und es bleibt nur ein Punkt.
    - Mehrere Striche zugleich (je Zeiger einer); ein Finger nimmt dem Pencil den Strich nicht mehr weg.
-   - Handballen: Ein Finger schreibt nur, wenn der Pencil seit 1 s nicht mehr auf oder über der Fläche war; setzt der Pencil auf, verschwindet ein gerade laufender
-     Fingerstrich (das war die Hand). Danach schreibt der Finger wieder.
+   - Handballen: Ein Finger schreibt nur, wenn der Pencil seit 3 s nicht mehr auf oder über der Fläche war (Lehrkraft 02.12.2026, 15:01: „auf 3 Sekunden stellen,
+     da man sonst schnell mit der Hand kleine Striche zeichnet“; vorher 1 s). Setzt der Pencil auf, verschwinden die Fingerstriche der letzten Sekunde, auch schon
+     beendete (das war die Hand, die vor dem Pencil aufkam). Danach schreibt der Finger wieder.
    Tastatur (Lehrkraft 02.12.2026, 14:38, am MacBook): „auf dieser Fläche eben auch mit der Tastatur etwas schreiben … vielleicht gerade eine Hilfenotiz … wir dürfen
    das nicht zu kompliziert machen“. Auf Geräten mit Maus oder Trackpad (hover und feiner Zeiger) liegt deshalb über dem Karo ein Textfeld: Die Maus setzt die
    Schreibmarke, man tippt; zeichnen mit der Maus entfällt dort. Pencil und Finger zeichnen weiter, auch über dem Textfeld (es bekommt dabei nie den Fokus).
@@ -2353,10 +2354,13 @@ function notizBaue(karte){const l=$(':scope>p.leer',karte);if(!l||!l.textContent
   const tippen=()=>getComputedStyle(tx).display!=='none';
   f.addEventListener('pointerdown',e=>{if(f.classList.contains('nzalt')||(e.button||0)>0||e.target===weg||(e.pointerType==='mouse'&&tippen()))return;      // die Maus setzt dort die Schreibmarke
     const pen=e.pointerType==='pen';
-    if(pen){NZ.pen=Date.now();let weg1=false;aktiv.forEach((s,id)=>{if(!s.pen){aktiv.delete(id);const i=striche.indexOf(s);if(i>=0)striche.splice(i,1);weg1=true;}});if(weg1)male();}
-    else if(e.pointerType==='touch'&&Date.now()-NZ.pen<1000)return;      // die Hand, die beim Schreiben aufliegt
+    if(pen){const jetzt=Date.now();NZ.pen=jetzt;let weg1=false;
+      aktiv.forEach((s,id)=>{if(!s.pen)aktiv.delete(id);});
+      for(let i=striche.length-1;i>=0;i--){const s=striche[i];if(!s.pen&&s.t&&jetzt-s.t<1000){striche.splice(i,1);weg1=true;}}      // Handstriche kurz vor dem Pencil
+      if(weg1)male();}
+    else if(e.pointerType==='touch'&&Date.now()-NZ.pen<3000)return;      // die Hand, die beim Schreiben aufliegt
     e.preventDefault();try{f.setPointerCapture(e.pointerId);}catch(_){}
-    rect=cv.getBoundingClientRect();const s={pen,p:[punkt(e)]};aktiv.set(e.pointerId,s);striche.push(s);strich(ctx(),s,0);wegZeigen();});
+    rect=cv.getBoundingClientRect();const s={pen,t:Date.now(),p:[punkt(e)]};aktiv.set(e.pointerId,s);striche.push(s);strich(ctx(),s,0);wegZeigen();});
   f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s)return;e.preventDefault();if(s.pen)NZ.pen=Date.now();const n=s.p.length;
     const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x)));strich(ctx(),s,n);});
   const ende=e=>{const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)NZ.pen=Date.now();};
