@@ -1230,7 +1230,7 @@ svg.zieh{touch-action:none}
 .nzfl{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;top:3rem;z-index:0;border-radius:.5rem;
   background-color:#fff;background-image:linear-gradient(#E3E8EE 1px,transparent 1px),linear-gradient(90deg,#E3E8EE 1px,transparent 1px);background-size:1.5rem 1.5rem;background-position:-1px -1px;
   transition:opacity .3s}
-.nzcv{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.nzcv{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .nzweg{position:absolute;top:.35rem;right:.35rem;font-size:.85rem;min-height:2rem;padding:.15rem .6rem;color:var(--blau);border-color:#B9C4D0}
 .nzweg:hover{background:#EEF4FA}
 .nzfl.nzalt{opacity:.25;pointer-events:none}
@@ -1737,7 +1737,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v12';
+const VERSION='v13';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2305,34 +2305,46 @@ function mixEtappeVoll(){return S.pkt>=ETAPPE;}
 
 /* Notiz mit dem Stift (Lehrkraft 02.12.2026): „dass der Schüler da tatsächlich mit dem Stift draufschreiben kann, wenn er am iPad sitzt … es soll natürlich nicht
    wirklich gespeichert werden, sondern es ist ja quasi nur so eine temporäre Notiz … und dann … Karo-Kästchen“. Pencil und Finger schreiben beide („die Leih-iPads
-   … haben zwar Stifte, aber die funktionieren nur noch zur Hälfte oder gar nicht“); über der Fläche scrollt der Finger deshalb nicht. Hat das Gerät einmal einen
-   Pencil gemeldet, schreibt nur noch der Pencil, damit die aufgelegte Hand keine Striche macht.
+   … haben zwar Stifte, aber die funktionieren nur noch zur Hälfte oder gar nicht“); über der Fläche scrollt der Finger deshalb nicht.
+   Erster Versuch am iPad Air mit Pencil Pro (Lehrkraft 02.12.2026, 14:25): Beim normal schnellen Schreiben kam nur die Hälfte der Striche an, und nach dem ersten
+   Pencil-Strich schrieb der Finger gar nicht mehr. Deshalb seit LF3 v13:
+   - Berührungen auf der Fläche verhindern das, was iPadOS sonst daraus macht (touchstart und touchmove mit preventDefault, nicht passiv): Ohne das hält Safari den
+     Pencil für Handschrift (Scribble) oder eine Geste, bricht den Strich nach kurzer Zeit ab (pointercancel) und es bleibt nur ein Punkt.
+   - Mehrere Striche zugleich (je Zeiger einer); ein Finger nimmt dem Pencil den Strich nicht mehr weg.
+   - Handballen: Ein Finger schreibt nur, wenn der Pencil seit 1 s nicht mehr auf oder über der Fläche war; setzt der Pencil auf, verschwindet ein gerade laufender
+     Fingerstrich (das war die Hand). Danach schreibt der Finger wieder.
    Die Striche liegen nur im Speicher der Seite: Mit der nächsten Aufgabe ist die Fläche neu und leer. Nach „Prüfen“ (die Lösung steht in der Karte) verblasst die
    Notiz deutlich, und die Lösung steht darüber (Skill interaktiv, Seitengestaltung: Kommt die Lösung über etwas Eigenes, verblasst das Eigene). */
-const NZ={stift:false};
+const NZ={pen:0};      // Zeitpunkt des letzten Pencil-Ereignisses (aufgesetzt oder schwebend)
+addEventListener('pointermove',e=>{if(e.pointerType==='pen')NZ.pen=Date.now();},{passive:true});
 function notizBaue(karte){const l=$(':scope>p.leer',karte);if(!l||!l.textContent.trim()||$(':scope>.nzfl',karte))return;
   karte.classList.add('mitnotiz');
   const f=el('<div class="nzfl"><canvas class="nzcv" aria-label="Fläche für Notizen"></canvas><button type="button" class="hk nzweg" hidden>Wegwischen</button></div>');
-  karte.appendChild(f);const cv=$('canvas',f),weg=$('.nzweg',f),striche=[];let akt=null;
+  karte.appendChild(f);const cv=$('canvas',f),weg=$('.nzweg',f),striche=[],aktiv=new Map();
   const lage=()=>{if(!l.hidden&&l.offsetParent)f.style.top=(l.offsetTop+l.offsetHeight+8)+'px';if(!f.classList.contains('nzalt'))karte._nzH=karte.offsetHeight;
     const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
     if(w&&h&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h;male();}};
-  const ctx=()=>{const c=cv.getContext('2d'),d=window.devicePixelRatio||1;c.setTransform(d,0,0,d,0,0);c.lineCap='round';c.lineJoin='round';c.strokeStyle='#1F2933';return c;};
+  const c2=cv.getContext('2d');
+  const ctx=()=>{const d=window.devicePixelRatio||1;c2.setTransform(d,0,0,d,0,0);c2.lineCap='round';c2.lineJoin='round';c2.strokeStyle='#1F2933';c2.fillStyle='#1F2933';return c2;};
   const breite=(p,s)=>s.pen?1.1+2.2*(p.d||.5):2.2;
-  const strich=(c,s,ab)=>{const P=s.p;if(P.length===1&&ab===0){c.beginPath();c.fillStyle='#1F2933';c.arc(P[0].x,P[0].y,breite(P[0],s)/2,0,7);c.fill();return;}
+  const strich=(c,s,ab)=>{const P=s.p;if(P.length===1&&ab===0){c.beginPath();c.arc(P[0].x,P[0].y,breite(P[0],s)/2,0,7);c.fill();return;}
     for(let i=Math.max(1,ab);i<P.length;i++){const a=P[i-1],b=P[i],m0=i>1?{x:(P[i-2].x+a.x)/2,y:(P[i-2].y+a.y)/2}:a,m1={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
       c.beginPath();c.lineWidth=breite(b,s);c.moveTo(m0.x,m0.y);c.quadraticCurveTo(a.x,a.y,m1.x,m1.y);c.stroke();}};
   function male(){const c=ctx();c.clearRect(0,0,cv.width,cv.height);striche.forEach(s=>strich(c,s,0));}
-  const punkt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,d:e.pressure};};
+  let rect=null;const punkt=e=>({x:e.clientX-rect.left,y:e.clientY-rect.top,d:e.pressure});
+  /* iPadOS: Berührungen gehören ganz der Fläche (kein Scribble, keine Geste, kein Abbruch des Strichs) */
+  ['touchstart','touchmove','touchend'].forEach(t=>cv.addEventListener(t,e=>{if(!f.classList.contains('nzalt')&&e.cancelable)e.preventDefault();},{passive:false}));
   cv.addEventListener('pointerdown',e=>{if(f.classList.contains('nzalt')||(e.button||0)>0)return;
-    if(e.pointerType==='pen')NZ.stift=true;else if(e.pointerType==='touch'&&NZ.stift)return;
+    const pen=e.pointerType==='pen';
+    if(pen){NZ.pen=Date.now();let weg1=false;aktiv.forEach((s,id)=>{if(!s.pen){aktiv.delete(id);const i=striche.indexOf(s);if(i>=0)striche.splice(i,1);weg1=true;}});if(weg1)male();}
+    else if(e.pointerType==='touch'&&Date.now()-NZ.pen<1000)return;      // die Hand, die beim Schreiben aufliegt
     e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
-    akt={id:e.pointerId,pen:e.pointerType==='pen',p:[punkt(e)]};striche.push(akt);strich(ctx(),akt,0);weg.hidden=false;});
-  cv.addEventListener('pointermove',e=>{if(!akt||e.pointerId!==akt.id)return;e.preventDefault();const n=akt.p.length;
-    const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>akt.p.push(punkt(x)));strich(ctx(),akt,n);});
-  const ende=e=>{if(akt&&e.pointerId===akt.id)akt=null;};
+    rect=cv.getBoundingClientRect();const s={pen,p:[punkt(e)]};aktiv.set(e.pointerId,s);striche.push(s);strich(ctx(),s,0);weg.hidden=false;});
+  cv.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s)return;e.preventDefault();if(s.pen)NZ.pen=Date.now();const n=s.p.length;
+    const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x)));strich(ctx(),s,n);});
+  const ende=e=>{const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)NZ.pen=Date.now();};
   cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
-  weg.addEventListener('click',()=>{striche.length=0;male();weg.hidden=true;});
+  weg.addEventListener('click',()=>{striche.length=0;aktiv.clear();male();weg.hidden=true;});
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(lage).observe(karte);
   requestAnimationFrame(lage);}
 /* nach „Prüfen“: Die Lösung steht in der Karte, die Notiz tritt zurück */
