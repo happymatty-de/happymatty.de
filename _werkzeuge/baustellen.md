@@ -7,3 +7,4 @@ Muster: `- Projekt · Gegenstand · Zweig · Dateien und Ordner · seit TT.MM.JJ
 
 ## Laufend
 
+- HappyMatty Werkstatt · Hilfeknopf in allen Trainings · baustelle-hilfeknopf · alle `*/interaktiv/`, `quadratische-funktionen/powercheck/` · seit 02.12.2026 01:16
