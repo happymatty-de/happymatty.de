@@ -1890,7 +1890,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Teile, Fordere mich heraus. Training zuerst, in Teilen wie LF3.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 30.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v9';
+const VERSION='v10';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Zahlenmauer, Weg, Zahlenkarten) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -4033,7 +4033,7 @@ function ebene(titel,marke,innen,o){o=o||{};
   const zur=unten?unten._name:ausAufgabe?'Aufgabe':'Erklärungen',alle=o.alle!==false&&!unten&&(ausAufgabe||o.bleibt)&&!PCF;      // im PowerCheck gibt es keine Übersicht der Erklärungen
   const e=el('<div class="ebene"><div class="innen"><header class="kopf"><button class="kn" data-zu>‹ '+zur+'</button>'+(alle?'<button class="kn ealle" data-alle>Alle Erklärungen</button>':'')+
     '<h1>'+titel+'</h1>'+(marke?'<span class="mk dg">'+marke+'</span>':'')+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
-  e._name=o.name||'Erklärungen';e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
+  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
   if(unten){unten.inert=true;unten.setAttribute('aria-hidden','true');}
   e._zu=()=>{e.remove();if(e._ende)e._ende();
     if(unten&&unten.isConnected){unten.inert=false;unten.removeAttribute('aria-hidden');adresse(unten._adr);}};
@@ -4043,6 +4043,9 @@ function ebene(titel,marke,innen,o){o=o||{};
     const adr=(location.hash||'').replace('#','');e._zu();adresse(adr);erklEbene();});
   document.body.appendChild(e);return e;
 }
+/* Der letzte Knopf einer Erklärung (Lehrkraft 02.12.2026, statt „Von vorn“): Er schließt die Ebene und sagt, wohin es geht, in die Aufgabe darunter (mit allem,
+   was dort eingegeben war), zur Tafel-Runde oder zur Übersicht der Erklärungen. */
+function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur Aufgabe':u==='Tafel-Runde'?'Zurück zur Tafel-Runde':'Zu den Erklärungen';}
 /* Die Übersicht der Erklärungen als Ebene (aus „Alle Erklärungen“): dieselben Kacheln wie die Ansicht „Erklärungen“; ihre Adresse bleibt die der Aufgabe
    bzw. der Tafel-Runde darunter. Was eine Kachel öffnet, legt sich darüber und führt mit „‹ Erklärungen“ hierher zurück. */
 function erklEbene(){const adr=(location.hash||'').replace('#','');
@@ -4099,8 +4102,9 @@ function watch(titel,SCH,kl,o){o=o||{};
   e.classList.add('watch','zjw',...(kl||'').split(' ').filter(Boolean));
   const P=spieler($('.exm',e),SCH,{melde:()=>{const i=P.i,last=i===SCH.length-1;
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=last?(o.teil?'Weiter':'Von vorn'):'Weiter';h.disabled=P.gesperrt();}});
-  e._schritt=d=>{if(d>0){const r=P.weiter();if(r===false){if(o.teil)return teilNachErkl(o.teil,o.erklNr,o.typ);P.geh(0);}}else P.zurueck();};
+    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=last?(o.teil?'Weiter':ebeneEndeText(e)):'Weiter';h.disabled=P.gesperrt();}});
+  /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
+  e._schritt=d=>{if(d>0){const r=P.weiter();if(r===false){if(o.teil)return teilNachErkl(o.teil,o.erklNr,o.typ);e._zu();}}else P.zurueck();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>P.geh(+b.dataset.j)));
   $('.wbx',e).addEventListener('click',()=>{if(!P.gesperrt())e._schritt(1);});

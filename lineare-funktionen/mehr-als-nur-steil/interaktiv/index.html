@@ -1861,7 +1861,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v14';
+const VERSION='v15';
 const EINHEIT='mehr-als-nur-steil';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:mehr-als-nur-steil:lernstand)
 const TITEL='Mehr als nur steil',KURZ='LF2';
 const FACH='Mathematik',THEMA='Lineare Funktionen',THEMA_URL='/lineare-funktionen/',TEILTHEMA='Steigung und y-Achsenabschnitt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -4071,7 +4071,7 @@ function ebene(titel,marke,innen,o){o=o||{};
   const zur=unten?unten._name:ausAufgabe?'Aufgabe':'Erklärungen',alle=o.alle!==false&&!unten&&(ausAufgabe||o.bleibt)&&!PCF;      // im PowerCheck gibt es keine Übersicht der Erklärungen
   const e=el('<div class="ebene"><div class="innen"><header class="kopf"><button class="kn" data-zu>‹ '+zur+'</button>'+(alle?'<button class="kn ealle" data-alle>Alle Erklärungen</button>':'')+
     '<h1>'+titel+'</h1>'+(marke?'<span class="mk dg">'+marke+'</span>':'')+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
-  e._name=o.name||'Erklärungen';e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
+  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
   if(unten){unten.inert=true;unten.setAttribute('aria-hidden','true');}
   e._zu=()=>{e.remove();if(e._ende)e._ende();
     if(unten&&unten.isConnected){unten.inert=false;unten.removeAttribute('aria-hidden');adresse(unten._adr);}};
@@ -4081,6 +4081,9 @@ function ebene(titel,marke,innen,o){o=o||{};
     const adr=(location.hash||'').replace('#','');e._zu();adresse(adr);erklEbene();});
   document.body.appendChild(e);return e;
 }
+/* Der letzte Knopf einer Erklärung (Lehrkraft 02.12.2026, statt „Von vorn“): Er schließt die Ebene und sagt, wohin es geht, in die Aufgabe darunter (mit allem,
+   was dort eingegeben war), zur Tafel-Runde oder zur Übersicht der Erklärungen. */
+function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur Aufgabe':u==='Tafel-Runde'?'Zurück zur Tafel-Runde':'Zu den Erklärungen';}
 /* Die Übersicht der Erklärungen als Ebene (aus „Alle Erklärungen“): dieselben Kacheln wie die Ansicht „Erklärungen“; ihre Adresse bleibt die der Aufgabe
    bzw. der Tafel-Runde darunter. Was eine Kachel öffnet, legt sich darüber und führt mit „‹ Erklärungen“ hierher zurück. */
 function erklEbene(){const adr=(location.hash||'').replace('#','');
@@ -4657,15 +4660,16 @@ function go(t,s,opts={}){
     p.steps.forEach(st=>{const b=document.createElement('button');const i=tab.steps.indexOf(st);b.type='button';b.className=i<s?'fertig':i===s?'aktiv':'';b.title=st.t;b.setAttribute('aria-label','Schritt: '+st.t);
       b.addEventListener('click',()=>{Sound.init();go(t,i);});d.appendChild(b);});
     g.appendChild(d);D.gruppen.appendChild(g);});}
-  if(D.weiter)D.weiter.textContent=s===tab.steps.length-1?'Von vorn':'Weiter';
+  /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung (ebeneEndeText im Rahmen); der Auto-Lauf läuft weiter im Kreis */
+  if(D.weiter)D.weiter.textContent=s===tab.steps.length-1&&!auto?ebeneEndeText(D.e):'Weiter';
   if(opts.tick!==false){if(reiter)Sound.tab();else if(neuerTeil)Sound.neu();else Sound.tick();}
   if(step.ding!=null&&anim)setTimeout(()=>{if(mySeq===seq)Sound.ding();},step.ding+(neuerTeil?WECHSEL:0));
   const pbar=D.pbar;pbar.style.transition='none';pbar.style.width='0';
   if(auto){const rest=step.dur||7000;void pbar.offsetWidth;pbar.style.transition=`width ${rest}ms linear`;pbar.style.width='100%';
     autoTimer=setTimeout(()=>{if(mySeq===seq)next({tick:true});},rest);}
 }
-// Weiter bleibt in der Erklärung: am Ende beginnt sie von vorn
-function next(o={}){const tab=TABS[cur.t];go(cur.t,(cur.s+1)%tab.steps.length,o);}
+// Weiter bleibt in der Erklärung; am Ende schließt ein Tipp sie (seit 02.12.2026), nur der Auto-Lauf beginnt von vorn
+function next(o={}){const tab=TABS[cur.t];if(!auto&&o.tick!==true&&cur.s===tab.steps.length-1&&D&&D.e)return D.e._zu();go(cur.t,(cur.s+1)%tab.steps.length,o);}
 function prev(){const tab=TABS[cur.t];go(cur.t,(cur.s-1+tab.steps.length)%tab.steps.length);}
 function setAuto(on){auto=on;if(D&&D.autoB){D.autoB.classList.toggle('an',on);D.autoB.textContent=on?(D.try?'Vorführung läuft':'Auto läuft'):(D.try?'Vorführen':'Auto');}
   if(on)go(cur.t,cur.s,{anim:true,tick:false});
