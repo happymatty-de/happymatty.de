@@ -1333,6 +1333,13 @@ svg.zieh{touch-action:none}
 .hvzbild{width:100%;margin:0 auto}
 .schbild:has(.hvzbild){width:min(6.2rem,30%)}      /* die beiden Punkte und die Gerade im Gitter: größer als die Skizze in LF2 */
 .hvzbild svg{display:block;width:100%;height:auto}
+/* Bruch mit Pfeilen in „Punkt und Steigung“, Seite „Zurücklaufen“ (Lehrkraft 02.12.2026): Pfeil nach oben über dem Zähler, nach rechts unter dem Nenner */
+.brpf{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.9em;line-height:1.08;margin:.15em .1em .3em}
+.brpf .brz{border-bottom:.08em solid currentColor;padding:0 .25em .04em}
+.brpf .brn{padding-top:.04em}
+.brpf .brpfeil svg{display:block;color:inherit;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brpf .brpfeil:first-child svg{height:1em;width:.85em;margin-bottom:.08em}
+.brpf .brpfeil:last-child svg{width:1.1em;height:.85em;margin-top:.08em}
 
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
@@ -1717,7 +1724,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v9';
+const VERSION='v10';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -3857,6 +3864,9 @@ function bildSVG(K,o){o=o||{};let ku='',mk='';
   return K.svg(ku,mk);}
 const P1=(p,re)=>({x:p.x,y:p.y,kl:'p1',name:'P',sub:'1',re}),P2=(p,re)=>({x:p.x,y:p.y,kl:'p2',name:'P',sub:'2',re});
 const mitFeld=(S,feld)=>{S.feld=feld;return S;};      // Schritte mit ihrer Ausgangslage (Spieler, SCH.feld)
+/* Bruch mit Pfeilen: über dem Zähler nach oben, unter dem Nenner nach rechts (die Richtung einer positiven Steigung) */
+const PF_HOCH='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 11.5V1.5M1.5 5L5 1.5L8.5 5"/></svg>',PF_RECHTS='<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M0.5 5H10.5M7 1.5L10.5 5L7 8.5"/></svg>';
+const bruchPf=(z,n)=>'<span class="brpf"><span class="brpfeil">'+PF_HOCH+'</span><span class="brz">'+z+'</span><span class="brn">'+n+'</span><span class="brpfeil">'+PF_RECHTS+'</span></span>';
 const KX=t=>'<span class="kx">'+t+'</span>',KY=t=>'<span class="ky">'+t+'</span>';      // beim Einsetzen: x-Wert und y-Wert je in eigener Farbe (Teil 1)
 
 /* ---------- Watch mit Stopp: der Spieler ----------
@@ -3929,15 +3939,17 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',
   return mitFeld([
     {neu:1,titel:'Gegeben: Punkt und Steigung',text:'Die Gerade hat die Steigung '+CM(V('m')+' = 2')+' und geht durch '+pkt(0,P)+'. Wo schneidet die Gerade die y-Achse?',bild:()=>bildSVG(K(),{punkte:[pk]}),
       zeilen:[zl(BL+' fehlt noch.',null,true)]},
-    {neu:1,titel:'Zurücklaufen',text:'Von '+V('P')+' aus zur y-Achse: 3 Schritte nach links. Bei '+CM(V('m')+' = 2')+' geht es je Schritt nach links 2 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),
-      zeilen:lauf},
+    /* m als Bruch mit Pfeilen (Lehrkraft 02.12.2026): unter dem Nenner nach rechts, über dem Zähler nach oben, so wie die Steigung läuft; zur y-Achse geht es rückwärts */
+    {neu:1,titel:'Zurücklaufen',text:'Von '+V('P')+' aus zur y-Achse.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),
+      zeilen:[zl(CM(V('m')+' = 2 = '+bruchPf('2','1'))),zl('Laufe rückwärts, bis du an der y-Achse bist.',null,true)]},
     {titel:'Wo endet der Weg?',text:'Von '+pkt(0,P)+' aus 6 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),zeilen:lauf,
       stopp:{frage:'Welcher Punkt der y-Achse ist es?',bildDanach:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),
         opts:[{html:P_(0,-2),ok:true},{html:P_(0,4),hinweis:P_(0,4)+' hat nur die Höhe von '+V('P')+'. Du musst bis zur y-Achse laufen.'},{html:P_(0,10),hinweis:'Nach links geht es bei '+CM(V('m')+' = 2')+' nach unten, nicht nach oben.'}]}},
     {titel:BL+' ist gefunden',text:'Die Gerade schneidet die y-Achse bei −2.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr,linien:[{m:2,b:-2,neu:1}],bpkt:-2}),gl,
       zeilen:[...lauf,zl('4 − 6 = −2',null,true),zl(CB(V('b')+' = −2')),zl(mbFn(stg(2),-2,'f',true))]},
     /* Nur die Frage (Lehrkraft 02.12.2026): wie Punkt und Gleichung zusammenkommen; noch kein f(3) = 4, kein Zurücklaufen im Bild */
-    {neu:1,titel:'Wie können wir '+BL+' rechnerisch finden?',text:'Ohne Gitter, nur mit '+pkt(0,P)+' und '+fn('f','2'+X+' + '+BL)+': Wie passen Punkt und Gleichung zusammen?',bild:()=>bildSVG(K(),{punkte:[pk]})},
+    {neu:1,titel:'Wie können wir '+BL+' rechnerisch finden?',text:'Ohne Gitter: Wie bekommen wir Punkt und Gleichung zusammen?',bild:()=>bildSVG(K(),{punkte:[pk]}),
+      zeilen:[rech[0],zl(Pk)]},      // die beiden Angaben untereinander, schon in ihren Farben wie auf den folgenden Seiten (Lehrkraft 02.12.2026)
     {titel:'Punkt in Funktion einsetzen',text:V('P')+' liegt auf der Geraden. Also '+x3+'&nbsp;für&nbsp;'+X+' einsetzen, heraus kommt '+y4+'.',bild:()=>bildSVG(K(),{punkte:[pk]}),
       zeilen:rech},
     /* Die Rechnung läuft in einem Schritt bis zur Gleichung (Lehrkraft 30.11.2026: „Es gibt keinen didaktischen Grund, jetzt an der Stelle einfach aufzuhören“);

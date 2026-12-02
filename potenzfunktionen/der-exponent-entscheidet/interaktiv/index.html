@@ -1839,7 +1839,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag vom 30.11.2026 (planung/).
    Das Training kommt vor dem Blatt und führt ein (wie LF3 „Zwei Punkte genügen“): Teile, Tafel-Runde als Faden, Gesamttraining als Mix.
    ===================================================================== */
-const VERSION='v11';
+const VERSION='v12';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 · 5 Teil 5 (Das Windrad) · 6 Fordere mich heraus · 7 Gesamttraining (fertig) */
 const STUFE=7;
@@ -4218,7 +4218,7 @@ function schEx(){
   const g4=()=>graphBild(K4(),{kurven:[{f:p4,kl:'lg'}],linien:[[-2,16,2,16]],punkte:[{x:-2,y:16,kl:'pg',t:'(−2 | 16)',dx:9,dy:21},{x:2,y:16,kl:'pg',t:'(2 | 16)',dx:-9,dy:21,anker:'end'},{x:0,y:0,kl:'pg'}]});
   const g3=()=>graphBild(K3(),{kurven:[{f:p3,kl:'lr'}],linien:[[-2,-8,2,8]],punkte:[{x:-2,y:-8,kl:'pr',t:'(−2 | −8)',dx:10,dy:6},{x:2,y:8,kl:'pr',t:'(2 | 8)',dx:-10,dy:6,anker:'end'},{x:0,y:0,kl:'pr'}]});
   const pkt5=(f,kl)=>({x:.5,y:f(.5),kl});
-  const gNP=(f,mitPkt)=>graphBild(KNP(),{kurven:[{f:p2,kl:'norm'}].concat(f?[{f,kl:'lg'}]:[]),punkte:mitPkt?[{x:.5,y:.25,kl:'pg'},pkt5(f,'pg'),{x:1,y:1,kl:'pp',t:'(1 | 1)',dx:10,dy:16},{x:-1,y:1,kl:'pp',t:'(−1 | 1)',dx:-10,dy:16,anker:'end'}]:[]});
+  const gNP=(f,mitPkt)=>graphBild(KNP(),{kurven:[{f:p2,kl:'norm'}].concat(f?[{f,kl:'lg'}]:[]),punkte:mitPkt?[{x:.5,y:.25,kl:'pg'},pkt5(f,'pg'),{x:1,y:1,kl:'pg',t:'(1 | 1)',dx:10,dy:16},{x:-1,y:1,kl:'pg',t:'(−1 | 1)',dx:-10,dy:16,anker:'end'}]:[]});
   const glNP=(f,T)=>{const K=KNP(),L=[glKurve(K,fn('g',xn(2))+' <span class="glz">Normalparabel</span>',p2,'lg',{andere:f?[f]:[]})];if(f)L.push(glKurve(K,fn('f',T),f,'lg',{andere:[p2]}));return L;};
   return mitFeld([
     {neu:1,titel:'Worum geht es?',text:'Die Graphen von '+xn(2)+' und '+xn(3)+' sehen ganz verschieden aus: Links liegt der eine oben, der andere unten. Nur der Exponent ist anders.',bild:gZiel,gl:glZiel},
@@ -4454,7 +4454,8 @@ function zeigeSuchen(o){return tryEbene('x suchen',baueSuchen,'po1su',o);}
    (gerader); Blau bleibt dem Faktor a. Jeder Graph mit Gleichung, auch der gestrichelte zum Vergleich. Ohne das Wort Asymptote. */
 const KH=()=>koord([-4,4],[-4,4],{ex:38,lx:1,ly:1,label:'Koordinatensystem mit Hyperbel'});
 const HWKL={inv1:'lr',inv2:'lg',wz:'ld',q:'lg',k:'lr'},HWNORM={inv1:'normr',inv2:'norm'};
-const hwBild=(k,pkt,dazu)=>()=>{const K=KH();return K.svg((dazu?hwKurve(K,dazu,HWNORM[dazu]):'')+hwKurve(K,k,HWKL[k]),(pkt||[]).map(p=>K.pkt(p[0],p[1],'pp',p[2]||'',p[3]===undefined?9:p[3],p[4]===undefined?-9:p[4],p[5])).join(''));};
+/* Punkte auf dem Graphen in seiner Farbe (Lehrkraft 02.12.2026: „Punkte, wenn sie auf den Graphen liegen, in der Farbe des Graphen“) */
+const hwBild=(k,pkt,dazu)=>()=>{const K=KH();return K.svg((dazu?hwKurve(K,dazu,HWNORM[dazu]):'')+hwKurve(K,k,HWKL[k]),(pkt||[]).map(p=>K.pkt(p[0],p[1],{lr:'pr',lg:'pg',ld:'pd'}[HWKL[k]]||'pp',p[2]||'',p[3]===undefined?9:p[3],p[4]===undefined?-9:p[4],p[5])).join(''));};
 /* die Gleichung am Hyperbelast; frei: Stellen, an denen sie nicht liegen soll (Punkte mit Beschriftung) */
 const hwGlH=(k,name,o)=>glKurve(KH(),fn(name||'f',HW[k].t),HW[k].f,HWKL[k],o||{von:.25});
 /* Die Treppe: 2³ = 8 bis 2⁻¹ (mit frage: dazu 2⁻² = ?, mit voll: 2⁻² = 0,25). Rechts zwischen den Stufen „: 2“ */
@@ -4703,7 +4704,7 @@ const TAFEL=[
       schritte:[zl('<span class="'+(ger(k)?'pgr':'prt')+'">'+fw('f',s)+' = '+pot(s,k)+' = '+zg(f(s))+'</span>'),zl('<span class="'+(ger(n)?'pgr':'prt')+'">'+fw('g',s)+' = '+pot(s,n)+' = '+zg(g(s))+'</span>'),
         zl('Zwischen 0 und 1 liegt der Graph von '+V('f')+' höher: Der kleinere Exponent gewinnt.',null,true),zl('Bei (1 | 1) treffen sich beide. Rechts davon liegt der Graph von '+V('g')+' höher.',null,true)],
       gl:m=>m>=3?[glKurve(K,fn('f',xn(k)),f,ger(k)?'lg':'lr',{andere:[g]}),glKurve(K,fn('g',xn(n)),g,ger(n)?'lg':'lr',{andere:[f]})]:null,
-      zeig(m,r){const svg=$('svg',r);$('.tz-m',svg).innerHTML=(m>=1?K.pkt(.5===s?.5:s,f(s),ger(k)?'pg':'pr'):'')+(m>=2?K.pkt(s,g(s),ger(n)?'pg':'pr'):'')+(m>=4?K.pkt(1,1,'pp','(1 | 1)',-10,-8,'end'):'');
+      zeig(m,r){const svg=$('svg',r);$('.tz-m',svg).innerHTML=(m>=1?K.pkt(.5===s?.5:s,f(s),ger(k)?'pg':'pr'):'')+(m>=2?K.pkt(s,g(s),ger(n)?'pg':'pr'):'')+(m>=4?K.pkt(1,1,ger(k)===ger(n)?(ger(k)?'pg':'pr'):'pp','(1 | 1)',-10,-8,'end'):'');
         $('.tz-k',svg).innerHTML=m>=3?'<path class="gk '+(ger(k)?'norm':'normr')+'" d="'+K.pfad(f)+'"/><path class="gk '+(ger(n)?'lg':'lr')+'" d="'+K.pfad(g)+'"/>':'';}};}},
   /* 7 Fehler finden: jede Art ein anderer typischer Fehler */
   {teil:'t1',art:'aufgabe',typ:'Gerade und ungerade Exponenten',form:'Fehler finden',arten:['klammer','gerade','ungerade','mal','sym','gross'],gen(art){const wer=pick(NAMEN);let Z,i,h,ri,term='';
