@@ -1223,6 +1223,18 @@ svg.zieh{touch-action:none}
 .sp.rlb.fehlt{fill:#fff;stroke:var(--gruen);stroke-width:2.8;stroke-dasharray:4.5 3}
 .sp.rlp{fill:#39424C}
 .rltr{stroke-width:2.6}
+/* Baustein notiz (LF3, 02.12.2026): auf der Fläche „Rechne mit dem Stift.“ mit Pencil, Finger oder Maus schreiben, auf Karo; nichts wird gespeichert */
+.rechnung.mitnotiz{position:relative;min-height:15rem}
+@media (min-width:761px){.rechnung.mitnotiz{min-height:max(15rem,calc(100dvh - 12.5rem))}}      /* am iPad quer reicht die Fläche bis fast zur Leiste */
+.rechnung.mitnotiz>*:not(.nzfl){position:relative;z-index:1}
+.nzfl{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;top:3rem;z-index:0;border-radius:.5rem;
+  background-color:#fff;background-image:linear-gradient(#E3E8EE 1px,transparent 1px),linear-gradient(90deg,#E3E8EE 1px,transparent 1px);background-size:1.5rem 1.5rem;background-position:-1px -1px;
+  transition:opacity .3s}
+.nzcv{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.nzweg{position:absolute;top:.35rem;right:.35rem;font-size:.85rem;min-height:2rem;padding:.15rem .6rem;color:var(--blau);border-color:#B9C4D0}
+.nzweg:hover{background:#EEF4FA}
+.nzfl.nzalt{opacity:.25;pointer-events:none}
+.nzfl.nzalt .nzcv{cursor:default}
 /* Eigenes CSS des Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“). */
 
 /* =====================================================================
@@ -1725,7 +1737,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v11';
+const VERSION='v12';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2290,6 +2302,45 @@ function mixWerte(t,li,ok,zaehlt){const st=S.typ[t.id],R=S.mixR||[],w=S.mixAkt,i
   if(ok&&zaehlt)st.falsch=0;else{if(zaehlt)st.falsch++;if(w&&!w.wieder)R.push(Object.assign({},w,{wieder:true}));}
   S.pos++;return null;}
 function mixEtappeVoll(){return S.pkt>=ETAPPE;}
+
+/* Notiz mit dem Stift (Lehrkraft 02.12.2026): „dass der Schüler da tatsächlich mit dem Stift draufschreiben kann, wenn er am iPad sitzt … es soll natürlich nicht
+   wirklich gespeichert werden, sondern es ist ja quasi nur so eine temporäre Notiz … und dann … Karo-Kästchen“. Pencil und Finger schreiben beide („die Leih-iPads
+   … haben zwar Stifte, aber die funktionieren nur noch zur Hälfte oder gar nicht“); über der Fläche scrollt der Finger deshalb nicht. Hat das Gerät einmal einen
+   Pencil gemeldet, schreibt nur noch der Pencil, damit die aufgelegte Hand keine Striche macht.
+   Die Striche liegen nur im Speicher der Seite: Mit der nächsten Aufgabe ist die Fläche neu und leer. Nach „Prüfen“ (die Lösung steht in der Karte) verblasst die
+   Notiz deutlich, und die Lösung steht darüber (Skill interaktiv, Seitengestaltung: Kommt die Lösung über etwas Eigenes, verblasst das Eigene). */
+const NZ={stift:false};
+function notizBaue(karte){const l=$(':scope>p.leer',karte);if(!l||!l.textContent.trim()||$(':scope>.nzfl',karte))return;
+  karte.classList.add('mitnotiz');
+  const f=el('<div class="nzfl"><canvas class="nzcv" aria-label="Fläche für Notizen"></canvas><button type="button" class="hk nzweg" hidden>Wegwischen</button></div>');
+  karte.appendChild(f);const cv=$('canvas',f),weg=$('.nzweg',f),striche=[];let akt=null;
+  const lage=()=>{if(!l.hidden&&l.offsetParent)f.style.top=(l.offsetTop+l.offsetHeight+8)+'px';if(!f.classList.contains('nzalt'))karte._nzH=karte.offsetHeight;
+    const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
+    if(w&&h&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h;male();}};
+  const ctx=()=>{const c=cv.getContext('2d'),d=window.devicePixelRatio||1;c.setTransform(d,0,0,d,0,0);c.lineCap='round';c.lineJoin='round';c.strokeStyle='#1F2933';return c;};
+  const breite=(p,s)=>s.pen?1.1+2.2*(p.d||.5):2.2;
+  const strich=(c,s,ab)=>{const P=s.p;if(P.length===1&&ab===0){c.beginPath();c.fillStyle='#1F2933';c.arc(P[0].x,P[0].y,breite(P[0],s)/2,0,7);c.fill();return;}
+    for(let i=Math.max(1,ab);i<P.length;i++){const a=P[i-1],b=P[i],m0=i>1?{x:(P[i-2].x+a.x)/2,y:(P[i-2].y+a.y)/2}:a,m1={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      c.beginPath();c.lineWidth=breite(b,s);c.moveTo(m0.x,m0.y);c.quadraticCurveTo(a.x,a.y,m1.x,m1.y);c.stroke();}};
+  function male(){const c=ctx();c.clearRect(0,0,cv.width,cv.height);striche.forEach(s=>strich(c,s,0));}
+  const punkt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,d:e.pressure};};
+  cv.addEventListener('pointerdown',e=>{if(f.classList.contains('nzalt')||(e.button||0)>0)return;
+    if(e.pointerType==='pen')NZ.stift=true;else if(e.pointerType==='touch'&&NZ.stift)return;
+    e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    akt={id:e.pointerId,pen:e.pointerType==='pen',p:[punkt(e)]};striche.push(akt);strich(ctx(),akt,0);weg.hidden=false;});
+  cv.addEventListener('pointermove',e=>{if(!akt||e.pointerId!==akt.id)return;e.preventDefault();const n=akt.p.length;
+    const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>akt.p.push(punkt(x)));strich(ctx(),akt,n);});
+  const ende=e=>{if(akt&&e.pointerId===akt.id)akt=null;};
+  cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+  weg.addEventListener('click',()=>{striche.length=0;male();weg.hidden=true;});
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(lage).observe(karte);
+  requestAnimationFrame(lage);}
+/* nach „Prüfen“: Die Lösung steht in der Karte, die Notiz tritt zurück */
+function notizAlt(karte){const f=$(':scope>.nzfl',karte);if(!f||f.classList.contains('nzalt'))return;const l=$(':scope>p.leer',karte);
+  if((l&&l.hidden)||$('.zeilen>*,.ezeilen>*,.vor>*',karte)){f.classList.add('nzalt');$('.nzweg',f).hidden=true;
+    if(karte._nzH)karte.style.minHeight=karte._nzH+'px';}}      // die Karte bleibt so hoch wie beim Schreiben, damit die ganze Notiz unter der Lösung zu sehen ist
+function notizPruefe(){$$('.rechnung').forEach(k=>{notizBaue(k);notizAlt(k);});}
+if(typeof MutationObserver!=='undefined')new MutationObserver(notizPruefe).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 
 /* =====================================================================
    Aufgaben LF3 „Zwei Punkte genügen“: Punkt und Steigung · Steigung aus zwei Punkten · Gleichung aus zwei Punkten
