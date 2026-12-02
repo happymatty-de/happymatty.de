@@ -1238,7 +1238,8 @@ svg.zieh{touch-action:none}
 .gk.lb{stroke:var(--blau)}
 .gpkt.p1,.gbs.p1,.zpkt.p1{fill:var(--cu)}
 .gpkt.p2,.gbs.p2,.zpkt.p2{fill:var(--cv)}
-.gpkt.pp,.gbs.pp{fill:#39424C}
+/* Punkte auf der Geraden in ihrer Farbe (Lehrkraft 02.12.2026: „Punkte, wenn sie auf den Graphen liegen, in der Farbe des Graphen“); P liegt in LF3 immer auf der grünen Geraden */
+.gpkt.pp,.gbs.pp,.sp.rlp{fill:var(--gruen)}
 .gpkt.bpkt,.gbs.bpkt{fill:var(--blau)}
 .gbs{font-family:var(--satz);font-size:17px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 /* Steigungsdreieck (Lehrkraft 22.11.2026): orange nur die waagerechte und die senkrechte Seite, die Fläche hellorange */
@@ -1716,7 +1717,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v8';
+const VERSION='v9';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -3862,21 +3863,28 @@ const KX=t=>'<span class="kx">'+t+'</span>',KY=t=>'<span class="ky">'+t+'</span>
    SCH: Schritte {neu (beginnt einen Abschnitt), titel, text, zeilen [{h,op,text}], bild(): SVG oder HTML, stopp {frage, opts [{html, ok, hinweis}], lang: Antworten untereinander}, gl(): Schild};
    SCH.feld: die Ausgangslage im festen Feld oben, eine Liste von Angaben (Gegebenes, dann die gesuchte Gleichung oder Zahl).
    Der Spieler zeichnet in den Wirt (.wbx, .ex-titel, .ex-text, .wz, .wstopp) und meldet jede Änderung an o.melde(). */
-function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0;const timers=[],antw={};
+function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],antw={};
   const bild=$('.wbx',wirt),wz=$('.wz',wirt),sp=$('.wstopp',wirt),fe=$('.wfeld',wirt);
   if(SCH.feld){fe.innerHTML=SCH.feld.map(t=>'<span class="wfa">'+t+'</span>').join('');fe.hidden=false;}      // die Ausgangslage, in jedem Schritt dieselbe
   const zeile=(r,neu)=>'<div class="zl'+(r.text?' text':'')+(neu?' neu':'')+'"><span>'+(r.text?mtext(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</div>';
-  const zeigZeilen=(s,j)=>{wz.innerHTML=(s.zeilen||[]).slice(0,j).map((r,n)=>zeile(r,n===j-1)).join('');if(s.nachZeile)s.nachZeile(bild,j);};
+  const zeigZeilen=(s,j,still)=>{wz.innerHTML=(s.zeilen||[]).slice(0,j).map((r,n)=>zeile(r,!still&&n===j-1)).join('');if(s.nachZeile)s.nachZeile(bild,j);};
   const stoppHTML=(s,k)=>{const a=antw[k],st=s.stopp;
     return '<p class="wsf">'+st.frage+'</p><div class="opts eck wsopts n'+st.opts.length+(st.lang?' lang':'')+'">'+st.opts.map((x,n)=>'<button class="opt'+(a===undefined?'':n===a?(x.ok?' ok':' falsch'):(x.ok&&!st.opts[a].ok?' fehlt':' uebrig'))+'" data-n="'+n+'"'+(a===undefined?'':' disabled')+'>'+x.html+'</button>').join('')+'</div>'+
       (a===undefined?'':'<p class="wsr '+(st.opts[a].ok?'gut':'schlecht')+'"><span class="z">'+(st.opts[a].ok?'✓':'✗')+'</span><span>'+(st.opts[a].ok?(st.gut||'Richtig.'):st.opts[a].hinweis)+'</span></p>');};
+  /* stopp.bildDanach: das Bild nach der Antwort (Lehrkraft 02.12.2026: Vor der Antwort zeigt das Bild die Lösung nicht schon an) */
+  const bildVon=s=>s.stopp&&s.stopp.bildDanach&&antw[i]!==undefined?s.stopp.bildDanach():s.bild?s.bild():'';
   const zeigStopp=()=>{const s=SCH[i];if(!s.stopp){sp.innerHTML='';sp.hidden=true;return;}sp.hidden=false;sp.innerHTML=stoppHTML(s,i);
-    $$('.opt',sp).forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();if(antw[i]!==undefined)return;antw[i]=+b.dataset.n;if(SCH[i].stopp.opts[antw[i]].ok)Sound.richtig();zeigStopp();if(o.melde)o.melde();}));};
+    $$('.opt',sp).forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();if(antw[i]!==undefined)return;antw[i]=+b.dataset.n;if(SCH[i].stopp.opts[antw[i]].ok)Sound.richtig();
+      if(SCH[i].stopp.bildDanach)bild.innerHTML=bildVon(SCH[i]);zeigStopp();if(o.melde)o.melde();}));};
   const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;
     $('.ex-titel',wirt).innerHTML=s.titel;$('.ex-text',wirt).innerHTML=s.text||'';
-    bild.innerHTML=s.bild?s.bild():'';bild.classList.toggle('text',!!s.htmlBild);
-    const n=(s.zeilen||[]).length;zeigZeilen(s,RUHIG?n:0);
-    if(!RUHIG)for(let j=1;j<=n;j++)timers.push(setTimeout(()=>{if(nr===lauf&&wirt.isConnected)zeigZeilen(s,j);},250+j*ZEIT));
+    bild.innerHTML=bildVon(s);bild.classList.toggle('text',!!s.htmlBild);
+    /* Zeilen, die schon im zuletzt gezeigten Schritt standen, stehen sofort da; nur die neuen erscheinen nacheinander (Skill interaktiv, Seitengestaltung, Bewegung:
+       was schon steht, wird nicht noch einmal animiert) */
+    const n=(s.zeilen||[]).length,vor=zuletzt>=0?SCH[zuletzt].zeilen||[]:[];let k=0;
+    while(k<n&&k<vor.length&&vor[k].h===s.zeilen[k].h&&vor[k].op===s.zeilen[k].op&&!!vor[k].text===!!s.zeilen[k].text)k++;
+    zuletzt=i;zeigZeilen(s,RUHIG?n:k,true);
+    if(!RUHIG)for(let j=k+1;j<=n;j++)timers.push(setTimeout(()=>{if(nr===lauf&&wirt.isConnected)zeigZeilen(s,j);},250+(j-k)*ZEIT));
     zeigStopp();zeigeGl(s.gl?s.gl()||[]:[],bild);if(o.melde)o.melde();};
   const C={get i(){return i;},n:SCH.length,SCH,zeig,
     gesperrt:()=>!!(SCH[i].stopp&&antw[i]===undefined),
@@ -3906,8 +3914,12 @@ function watch(titel,SCH,kl,o){o=o||{};
 function watchIn(host,SCH,o){host.innerHTML='<div class="exm wt fdw">'+WATCH_INNEN+'</div>';return spieler($('.exm',host),SCH,o);}
 
 /* ---------- Erklärung 1: Punkt und Steigung (Teil 1) ----------
-   Ein Beispiel, P(3 | 4) mit m = 2 (Auftrag): vom Zurücklaufen im Gitter zum Rechnen, bis zur fertigen Gleichung; am Ende der ganze Weg an einem Stück. */
-function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P'},tr={x:3,y:4,n:3,dx:-1,m:2};
+   Ein Beispiel, P(3 | 4) mit m = 2 (Auftrag): vom Zurücklaufen im Gitter zum Rechnen, bis zur fertigen Gleichung.
+   P ist grün wie die Gerade, auf der er liegt (Lehrkraft 02.12.2026: „Punkte, wenn sie auf den Graphen liegen, in der Farbe des Graphen“).
+   Beim Stopp „Wo endet der Weg?“ zeigt das Bild vor der Antwort nur den ersten Schritt der Treppe, erst danach den ganzen Weg (Lehrkraft 02.12.2026: „die orangene
+   Linie zeigt quasi schon die Lösung an“). Der Teil „rechnen“ hat drei Seiten, jede mit etwas Neuem: die Frage, das Einsetzen, das Auflösen bis zur Gleichung
+   (Lehrkraft 02.12.2026: die Seiten 5, 6 und 7 waren „nahezu identisch“; f(3) = 4 erst auf der zweiten, das Zurücklaufen nicht mehr im Bild). */
+function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',re:false},tr={x:3,y:4,n:3,dx:-1,m:2},tr1={...tr,bis:1};
   const gl=()=>glGerade(fn('f','2'+X+' − 2'),{m:2,b:-2},'lg',{frei:[[3,4],[0,-2],[1,4],[2,2],[1,0]]});
   const lauf=[zl('3 Schritte nach links, je 2 nach unten',null,true),zl('3 · 2 = 6 nach unten',null,true)];      // was beim Zurücklaufen schon gezählt ist
   /* Einsetzen (Lehrkraft 30.11.2026): x-Wert und y-Wert je in eigener Farbe, damit zu sehen ist, wo was eingesetzt wird; die Rechnung beginnt wie von Hand
@@ -3917,19 +3929,21 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P'}
   return mitFeld([
     {neu:1,titel:'Gegeben: Punkt und Steigung',text:'Die Gerade hat die Steigung '+CM(V('m')+' = 2')+' und geht durch '+pkt(0,P)+'. Wo schneidet die Gerade die y-Achse?',bild:()=>bildSVG(K(),{punkte:[pk]}),
       zeilen:[zl(BL+' fehlt noch.',null,true)]},
-    {neu:1,titel:'Zurücklaufen',text:'Von '+V('P')+' aus zur y-Achse: 3 Schritte nach links. Bei '+CM(V('m')+' = 2')+' geht es je Schritt nach links 2 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),
+    {neu:1,titel:'Zurücklaufen',text:'Von '+V('P')+' aus zur y-Achse: 3 Schritte nach links. Bei '+CM(V('m')+' = 2')+' geht es je Schritt nach links 2 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),
       zeilen:lauf},
-    {titel:'Wo endet der Weg?',text:'Von '+pkt(0,P)+' aus 6 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),zeilen:lauf,
-      stopp:{frage:'Welcher Punkt der y-Achse ist es?',opts:[{html:P_(0,-2),ok:true},{html:P_(0,4),hinweis:P_(0,4)+' hat nur die Höhe von '+V('P')+'. Du musst bis zur y-Achse laufen.'},{html:P_(0,10),hinweis:'Nach links geht es bei '+CM(V('m')+' = 2')+' nach unten, nicht nach oben.'}]}},
+    {titel:'Wo endet der Weg?',text:'Von '+pkt(0,P)+' aus 6 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),zeilen:lauf,
+      stopp:{frage:'Welcher Punkt der y-Achse ist es?',bildDanach:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),
+        opts:[{html:P_(0,-2),ok:true},{html:P_(0,4),hinweis:P_(0,4)+' hat nur die Höhe von '+V('P')+'. Du musst bis zur y-Achse laufen.'},{html:P_(0,10),hinweis:'Nach links geht es bei '+CM(V('m')+' = 2')+' nach unten, nicht nach oben.'}]}},
     {titel:BL+' ist gefunden',text:'Die Gerade schneidet die y-Achse bei −2.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr,linien:[{m:2,b:-2,neu:1}],bpkt:-2}),gl,
       zeilen:[...lauf,zl('4 − 6 = −2',null,true),zl(CB(V('b')+' = −2')),zl(mbFn(stg(2),-2,'f',true))]},
-    /* Die Rechnung läuft in einem Schritt bis b (Lehrkraft 30.11.2026: „Es gibt keinen didaktischen Grund, jetzt an der Stelle einfach aufzuhören“; der Stopp
-       „nach b auflösen“ mit der Frage nach | − 6 entfiel: Der kleine Rechenschritt ist nicht so zentral, dass er den Fluss unterbrechen soll) */
-    {neu:1,titel:'Ohne Gitter: rechnen',text:'Statt zu laufen: '+Pk+' in die Gleichung einsetzen. '+x3+'&nbsp;für&nbsp;'+X+', heraus kommt '+y4+'. Dann nach '+BL+' auflösen.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),
-      zeilen:[...rech,zl(F_+'6 + '+BL+' = 4','| − 6'),zl(F_+CB(V('b')+' = −2'))]},
-    {titel:'Die 6 ist der Weg nach unten',text:'Dieselbe 6 wie beim Zurücklaufen: 3 Schritte, je 2 nach unten.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr,bpkt:-2}),
-      zeilen:[...rech,zl(F_+'6 + '+BL+' = 4','| − 6'),zl(F_+CB(V('b')+' = −2'))]},
-    {neu:1,titel:'Der ganze Weg',text:'Punkt einsetzen, ausrechnen, nach '+BL+' auflösen, die Gleichung aufschreiben.',bild:()=>bildSVG(K(),{punkte:[pk],linien:[{m:2,b:-2}],bpkt:-2}),gl,
+    /* Nur die Frage (Lehrkraft 02.12.2026): wie Punkt und Gleichung zusammenkommen; noch kein f(3) = 4, kein Zurücklaufen im Bild */
+    {neu:1,titel:'Wie können wir '+BL+' rechnerisch finden?',text:'Ohne Gitter, nur mit '+pkt(0,P)+' und '+fn('f','2'+X+' + '+BL)+': Wie passen Punkt und Gleichung zusammen?',bild:()=>bildSVG(K(),{punkte:[pk]})},
+    {titel:'Punkt in Funktion einsetzen',text:V('P')+' liegt auf der Geraden. Also '+x3+'&nbsp;für&nbsp;'+X+' einsetzen, heraus kommt '+y4+'.',bild:()=>bildSVG(K(),{punkte:[pk]}),
+      zeilen:rech},
+    /* Die Rechnung läuft in einem Schritt bis zur Gleichung (Lehrkraft 30.11.2026: „Es gibt keinen didaktischen Grund, jetzt an der Stelle einfach aufzuhören“);
+       diese Seite ist zugleich der ganze Weg an einem Stück (Skill interaktiv, Training: Erklärer) */
+    {titel:BL+' ausrechnen',text:'Nach '+BL+' auflösen, dann die Gleichung aufschreiben. Die 6 ist dieselbe wie beim Zurücklaufen: 3 Schritte, je 2 nach unten.',
+      bild:()=>bildSVG(K(),{punkte:[pk],linien:[{m:2,b:-2,neu:1}],bpkt:-2}),gl,
       zeilen:[...rech,zl(F_+'6 + '+BL+' = 4','| − 6'),zl(F_+CB(V('b')+' = −2')),zl(mbFn(stg(2),-2,'f',true))]}],
     [V('m')+' = 2',pkt(0,P),fn('f','2'+X+' + '+BL)]);}
 function zeigePs(o){return watch('Punkt und Steigung',schPs(),'lf3ps',o);}
