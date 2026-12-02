@@ -335,13 +335,16 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .hilfen{display:flex;gap:.45rem;flex-wrap:wrap;flex:1;min-width:0}
 .hk{background:#fff;border:1.5px solid #B9C4D0;border-radius:.55rem;padding:.3rem .75rem;font-size:.97rem;min-height:2.5rem;color:#39424C;white-space:nowrap}
 .hk.an{background:#F4EFF7;border-color:var(--lila)}
-.hk.erkl{border-color:var(--gruen);color:var(--gruen);font-weight:700}
+.hk.erkl{border-color:var(--gruen);color:var(--gruen);font-weight:700;background:#E3EFDF}      /* „Erklärung“ immer hellgrün, beim Darüberfahren und Antippen weiß wie die Kacheln (Lehrkraft 01.12.2026) */
 .hk:disabled{opacity:.4;cursor:default}
 /* Ein Knopf für alle Hilfen (Lehrkraft 01.12.2026): erst die Denkanstöße (lila), dann die Lösung (orange, wie Musterlösungen), Punkte zeigen, wie viele es gibt */
-.hk.hilfe{display:inline-flex;align-items:center;gap:.5rem;font-weight:700}.hk.hilfe.hd{border-color:var(--lila);color:#6B4A85;background:#F4EFF7}
+.hk.hilfe{display:inline-grid;align-items:center;justify-items:center;font-weight:700}.hk.hilfe>.hin{grid-area:1/1;display:inline-flex;align-items:center;gap:.5rem}.hk.hilfe[data-breit]::after{content:attr(data-breit);grid-area:1/1;visibility:hidden;padding-right:var(--hb,0px);white-space:nowrap}      /* gleich breit in jeder Stufe: unsichtbar die andere Aufschrift mit ihren Kreisen (hilfeKnopf()) */.hk.hilfe.hd{border-color:var(--lila);color:#6B4A85;background:#F4EFF7}
 .hk.hilfe.hl{border-color:var(--orange);color:var(--orange);background:#F9E7D9}.hpk{display:inline-flex;gap:.2rem;align-items:center}
 .hpk i{display:block;width:.45rem;height:.45rem;border-radius:50%;border:1.5px solid}.hpk i.pd{border-color:var(--lila)}.hpk i.pd.voll{background:var(--lila)}
 .hpk i.pl{border-color:var(--orange)}.hpk i.pl.voll{background:var(--orange)}
+.hk.hilfe.benutzt,.hk.hilfe.hd:active,.hk.hilfe.hl:active{background:#fff}.hk.hilfe.hd:active{border-color:var(--lila)}.hk.hilfe.hl:active{border-color:var(--orange)}
+.hk.hilfe.aus{cursor:default}.hk.hilfe.aus:active{transform:none}      /* Hilfeknopf (Lehrkraft 01.12.2026, an LF3 erprobt): benutzt weiß, ausgeschöpft bleibt er stehen und tut nichts */
+.hk.erkl:active:not(:disabled){background:#fff;border-color:var(--gruen)}
 /* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas kommt (Lehrkraft 01.12.2026, iPad: „so 'n Kreis mit dem Pfeil nach unten“) */
 .runter{position:fixed;z-index:60;width:2.9rem;height:2.9rem;margin-left:-1.45rem;border-radius:50%;border:none;background:var(--blau);box-shadow:0 .25rem .8rem rgba(31,41,51,.32);display:grid;place-items:center;cursor:pointer;animation:runterwipp 1.8s ease-in-out infinite}
 .runter svg{width:1.55rem;height:1.55rem}.runter:hover,.runter:active{background:#00527F}
@@ -633,7 +636,8 @@ button.reihe:hover{background:#EDF4FA;border-color:#8DB9D9}
 .formw button:hover:not(.an){background:#E3EFDF}
 .chip:hover:not(:disabled){background:#EDF4FA}
 .kn:hover,.hk:hover:not(:disabled),.tasten button:hover,.st:hover:not(:disabled),.umsch button:hover:not(.an){background:#EDF4FA;border-color:#8DB9D9}
-.hk.erkl:hover{background:#E3EFDF;border-color:var(--gruen)}
+.hk.erkl:hover{background:#fff;border-color:var(--gruen)}
+.hk.hilfe.hd:hover{background:#F4EFF7;border-color:var(--lila)}.hk.hilfe.hl:hover{background:#F9E7D9;border-color:var(--orange)}.hk.hilfe.benutzt:hover{background:#fff}      /* Darüberfahren ändert den Hilfeknopf nicht, sonst sähe ein neuer Knopf unter der Maus wie benutzt aus */
 .kn.ealle:hover{background:#E3EFDF;border-color:var(--gruen)}
 .punkte button:hover i{transform:scale(1.4)}
 .link:hover{color:#5B6672}}
@@ -1838,7 +1842,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v12';
+const VERSION='v13';
 const EINHEIT='mehr-als-nur-steil';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:mehr-als-nur-steil:lernstand)
 const TITEL='Mehr als nur steil',KURZ='LF2';
 const FACH='Mathematik',THEMA='Lineare Funktionen',THEMA_URL='/lineare-funktionen/',TEILTHEMA='Steigung und y-Achsenabschnitt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -3493,15 +3497,28 @@ const FORM={
 
 /* ---------- Hilfen ---------- */
 /* Denkanstoß in zwei Stufen (Lehrkraft 22.11.2026): Nennt eine Aufgabe einen zweiten (auf.denk2), zeigt der erste Tipp auf den Knopf den ersten mit einer kleinen 1,
-   der zweite Tipp stellt den zweiten mit einer 2 darunter, der dritte schließt. Ohne denk2 bleibt es beim Auf und Zu. A.denk zählt mit: 0 zu, 1 oder 2 offen. */
+   der zweite Tipp stellt den zweiten mit einer 2 darunter, der nächste bringt den ersten Schritt der Lösung (seit 01.12.2026). A.denk zählt mit: 0 zu, 1 oder 2 offen. */
 const denkHTML=(auf,n)=>!auf.denk2?auf.denk:'<span class="dz"><span>'+auf.denk+'</span><b class="dnr">1</b></span>'+(n>=2?'<span class="dz"><span>'+auf.denk2+'</span><b class="dnr">2</b></span>':'');
 /* Ein Hilfeknopf (Lehrkraft 01.12.2026: „viel zu viele Button“; ein Schüler wusste nicht, dass es einen zweiten Denkanstoß gibt). Denkanstoß, Nächster Schritt und
    Lösung sind ein Knopf: erst die Denkanstöße (lila, sie kosten nichts), dann die Lösung Schritt für Schritt (Lösungsorange wie die Musterlösungen; ab dem ersten
-   Schritt zählt die Aufgabe nicht). Kleine Punkte im Knopf zeigen, wie viele Stufen es gibt, lila und orange, gefüllt, was gezeigt ist. Direkt zur Lösung geht es
-   nicht. Nach „Prüfen“ steht die Lösung ohnehin da, dann ist der Knopf weg. „Erklärung“ bleibt ein eigener Knopf. */
-function hilfeKnopf(D,d,N,g,fertig,akt){if(fertig||(!D&&!N))return '';const loes=d>=D;if(loes&&g>=N)return '';
-  const pk=(n,k,kl)=>{let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
-  return '<button class="hk hilfe '+(loes?'hl':'hd')+'" data-akt="'+akt+'">'+(loes?'Lösung':'Denkanstoß')+'<span class="hpk" aria-hidden="true">'+pk(D,d,'pd')+pk(N,g,'pl')+'</span></button>';}
+   Schritt zählt die Aufgabe nicht). Direkt zur Lösung geht es nicht. „Erklärung“ bleibt ein eigener Knopf, hellgrün, beim Darüberfahren und Antippen weiß.
+   Fassung für alle Trainings seit 02.12.2026, an LF3 erprobt (v5 bis v7, Lehrkraft 01.12.2026):
+   - Kleine Kreise nur für die laufende Stufe und nur, wenn es davon mehr als eine gibt („leere Kreise werden nur angezeigt, wenn es mehr wie eine Lösung oder einen
+     Denkanstoß gibt“; die gezeigten Denkanstöße stehen in der Lösung nicht mehr, Lila neben Orange „sieht ziemlich blöd aus“).
+   - Der Knopf bleibt stehen („Button sollten nicht verrutschen, sondern der Erklärbutton bleibt, wo er ist“). Unbenutzt ist er gefüllt (lila bzw. orange), ab dem
+     ersten Tipp seiner Art weiß („damit ist dann klar, er ist benutzt worden“); ist alles gezeigt oder die Aufgabe geprüft, bleibt er weiß stehen und tut nichts
+     mehr (ohne data-akt, Klasse aus). Nach „Prüfen“ zeigt er den Endstand: „Lösung“ mit allen Kreisen, ohne Schritte „Denkanstoß“. */
+function hilfeKnopf(D,d,N,g,fertig,akt){if(!D&&!N)return '';
+  const pk=(n,k,kl)=>{if(n<2)return '';let t='';for(let i=0;i<n;i++)t+='<i class="'+kl+(i<k?' voll':'')+'"></i>';return t;};
+  let lab,kl,ben,aus,pkt;
+  if(fertig){const l=N>0;lab=l?'Lösung':'Denkanstoß';kl=l?'hl':'hd';ben=aus=true;pkt=l?pk(N,N,'pl'):pk(D,D,'pd');}
+  else if(d<D||!N){lab='Denkanstoß';kl='hd';ben=d>0;aus=d>=D;pkt=pk(D,d,'pd');}
+  else{lab='Lösung';kl='hl';ben=g>0;aus=g>=N;pkt=pk(N,g,'pl');}
+  /* Gleich breit in jeder Stufe (von Claude, 02.12.2026): Unsichtbar liegt die andere Aufschrift mit ihren Kreisen im Knopf (::after mit data-breit und --hb),
+     so wird der Knopf so breit wie seine breiteste Stufe, und „Erklärung“ rückt auch beim Wechsel von „Denkanstoß“ zu „Lösung“ nicht. */
+  const n2=l=>l?(N>1?N:0):(D>1?D:0),gl=lab==='Lösung'?(D?'Denkanstoß':''):(N?'Lösung':''),gn=n2(gl==='Lösung');
+  const geist=gl?' data-breit="'+gl+'" style="--hb:'+(gn?(.65*gn-.2+.5).toFixed(2)+'rem':'0px')+'"':'';
+  return '<button class="hk hilfe '+kl+(ben?' benutzt':'')+(aus?' aus':'')+'"'+(aus?' aria-disabled="true"':' data-akt="'+akt+'"')+geist+'><span class="hin">'+lab+(pkt?'<span class="hpk" aria-hidden="true">'+pkt+'</span>':'')+'</span></button>';}
 const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
@@ -3540,9 +3557,12 @@ function abgeben(ok,hinweis,art){
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
   else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
-  else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026; Umformung wählen legt nach einer falschen Wahl die übrigen Zeilen hin)
+  else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
-    if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}}
+    if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
+    /* Nach „Prüfen“ steht alles da, auch die Denkanstöße (Lehrkraft 01.12.2026, 22:37: „wenn man auf Prüfen geht, dann sollte alles angezeigt werden,
+       durchaus eben auch der Denkanstoß und die gesamte Lösung“); der Hilfeknopf zeigt dazu den Endstand. Die Regel als zweite Zeile der Rückmeldung entfällt dann. */
+    if(A.auf.denk&&!(ok&&erst&&A.key==='q'&&!A.auf.nachher&&!A.auf.bleibt)){A.denk=denkZahl(A.auf);      /* nicht, wo es nach einer richtigen Antwort gleich von selbst weitergeht (der Kasten spränge kurz auf); im Rückblick steht er */const dk=$('.denk');if(dk){dk.hidden=false;dk.innerHTML=denkHTML(A.auf,A.denk);}}}
   setHaupt('weiter',true);zeigeHilfen();
   if(A.fertig){const gl=A.gl||A.auf.gl;if(gl)zeigeGl(typeof gl==='function'?gl():gl);}      // die Gleichung am Graphen, sobald die Lösung dasteht
   if(ok&&erst&&A.key==='q'&&!A.auf.nachher&&!A.auf.bleibt){      /* bleibt: Nach „Prüfen“ ist viel zu sehen, die Aufgabe wartet auf „Weiter“ (ruecklauf, LF3 30.11.2026) */const nr=A.nr;A.auto=setTimeout(()=>{if(A.nr===nr&&S.ansicht==='aufgabe'&&!$('.ov')&&!$('.ebene'))weiter();},1100);}
@@ -3578,8 +3598,9 @@ function zeigeLetzte(){if(!S.letzte||S.rueckblick||S.ansicht!=='aufgabe')return;
   m.className=S.letzte.klasse+' rueckblick';Array.from(S.letzte.bild.childNodes).forEach(c=>m.appendChild(c.cloneNode(true)));m.scrollTop=0;
   const L=S.letzte,b=$('.was>span>b',m),d=$('.denk',m),hi=$('.hilfen');
   if(b){const x=el('<button class="wasl" data-akt="einzeltyp" data-typ="'+L.t.id+'"></button>');x.innerHTML=b.innerHTML;b.replaceWith(x);x.insertAdjacentHTML('beforebegin',ortHTML());}
-  L.denkAn=d&&!d.hidden?Math.max(1,$$('.dz',d).length):0;      /* offen verlassen: so viele Denkanstöße, wie dastehen; mit dem Hilfeknopf bleibt er offen (seit 01.12.2026), sonst täte der erste Tipp nichts */
-  if(hi)hi.innerHTML=(L.auf.denk&&d?'<button class="hk'+(L.denkAn?' an':'')+'" data-akt="ldenk">Denkanstoß</button>':'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');
+  if(hi){const D=denkZahl(L.auf),N=(L.auf.schritte||[]).length;      /* Rückblick wie nach „Prüfen“: Denkanstöße offen, der Hilfeknopf im Endstand, ohne Wirkung (Lehrkraft 01.12.2026, 22:37: „wenn man die Aufgabe zurückgeht, … dann ist das halt immer noch so“) */
+    if(d&&D){d.hidden=false;d.innerHTML=denkHTML(L.auf,D);}
+    hi.innerHTML=hilfeKnopf(D,D,N,N,true,'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');}
   h.hidden=false;h.disabled=false;h.textContent='Weiter';S.rueckblick=true;}
 function endeLetzte(){if(!S.rueckblick)return;S.rueckblick=false;const m=$('.buehne'),h=$('.leiste .haupt');
   if(m&&RB){m.textContent='';m.className=RB.klasse;m.appendChild(RB.frag);m.scrollTop=RB.scroll;
@@ -4840,7 +4861,6 @@ const AKT={
   schritt:naechsterSchritt,loesung,
   erklaerung:()=>{clearTimeout(A.auto);erklFuer(A.auf.erkl)();},
   lerkl:()=>{if(S.letzte)erklFuer(S.letzte.auf.erkl)();},
-  ldenk:()=>{const L=S.letzte,d=$('.buehne .denk');if(!L||!d)return;L.denkAn=((+L.denkAn||0)+1)%(L.auf.denk2?3:2);d.hidden=!L.denkAn;d.innerHTML=denkHTML(L.auf,L.denkAn);const b=$('[data-akt="ldenk"]');if(b)b.classList.toggle('an',!!L.denkAn);},
   heraus:()=>herausStart(),herausnr:b=>herausWechsel(b.dataset.h),herausfertig:()=>herausFertig(),herauserkl:()=>{erklEbene();},
   werkl:()=>{clearTimeout(W.timer);(ERKL[W.erkl]||zeigeInfo1)();},
   info1:()=>{adresse('info-1');zeigeInfo1()._ende=()=>adresse('erklaerungen');},
