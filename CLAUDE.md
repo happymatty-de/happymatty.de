@@ -763,11 +763,12 @@ Skript; eine Änderung daran macht in der Regel die HappyMatty Werkstatt und pr�
   Zurück-Knopf „‹“ mit Smiley vom 11.11.2026 ab: Der Pfeil wirkte hässlich, und „happymatty“ stand
   nirgends). Die Startseite eines Trainings beginnt wie die übrige Website:
   1. Oben eine Zeile wie die Kopfleiste: links das Logo (`/stil/icon-192.png` mit „happymatty.de“,
-     Libertinus Sans fett, `#1F2933`), ohne „‹“. Das Logo ist der Zurück-Link
-     (`<a class="logo" id="heim" href="/">`): Ein Tipp führt dorthin zurück, wo man herkam
-     (`history.back()`, wenn die vorige Seite auf happymatty.de lag), bei einem Direktlink zur
-     Startseite. Nicht „Zurück“ beschriften: Unten gibt es meist schon einen Zurück-Knopf für die
-     Schritte. Rechts in derselben Zeile die Knöpfe der Seite (Kronen, Ton, Vollbild).
+     Libertinus Sans fett, `#1F2933`), ohne „‹“. Das Logo führt immer zur Startseite
+     `/` (`<a class="logo" id="heim" href="/">`, ein einfacher Link; Patrick 03.12.2026: „wenn man
+     auf Happy Matty drückt, kommt man immer auf die Startseite. Das sollte generell so sein.“);
+     vorher führte ein Tipp mit `history.back()` dorthin zurück, wo man herkam. Nicht „Zurück“
+     beschriften: Unten gibt es meist schon einen Zurück-Knopf für die Schritte. Rechts in
+     derselben Zeile die Knöpfe der Seite (Kronen, Ton, Vollbild).
   2. Darunter mittig die Kopfzeile in Indie Flower wie auf der Übersicht der Themeneinheit:
      „Mathematik · Thema · Teilthema“ (grau, grün, lila; Teilthema aus `_einheit.json`), Fach und
      Thema als Links wie dort, darunter eine dünne blaue Linie.
@@ -783,7 +784,7 @@ Skript; eine Änderung daran macht in der Regel die HappyMatty Werkstatt und pr�
   „‹ Start“) bleiben, wie sie sind; wie sie gebaut sind, steht in `Trainingsrahmen.md` im Backup
   `unterrichtsmaterial`. Eine Erklär-App, die starr auf einen Bildschirm passt
   (`/lineare-funktionen/mehr-als-nur-steil/interaktiv`), bekommt die volle Kopfzeile nur, wenn sie
-  bei 1024 × 768 ohne Scrollen passt; sonst nur das Logo mit „happymatty.de“ als Zurück-Link.
+  bei 1024 × 768 ohne Scrollen passt; sonst nur das Logo mit „happymatty.de“ als Link zur Startseite.
   Die Fußzeile der interaktiven Seiten bekommt sie ebenso nur, wenn sie dann noch ohne Scrollen
   passt; sonst steht deren Text klein in der Zeile unter dem Titel. Dort brechen bei
   4:3 quer die Reiter unter Logo und Titel um. Claude setzt die Kopfzeile bei jeder Übernahme
