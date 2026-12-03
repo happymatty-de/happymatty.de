@@ -94,6 +94,7 @@ ZWECK = {  # Text unter dem Kartentitel, vor „(PDF, n Seiten)“
     'ueben': 'Üben',
     'notentabelle': 'Welche Note zu deinen Punkten gehört',
 }
+KARTEN = ('aufgabenblatt', 'musterloesung', 'interaktiv')   # übliche Reihenfolge auf der Übersicht
 GESPERRT_LOESUNG = 'Noch nicht freigeschaltet'
 GESPERRT_INTERAKTIV = 'Noch nicht vorhanden'
 GESPERRT_KLASSENARBEIT = 'Wird am Freitag nach der Klassenarbeit veröffentlicht'
@@ -265,7 +266,7 @@ class Einheit:
         self.eintraege = []
         self.ok = d is not None and schluessel(ort, d, (
             'titel', 'kennung', 'teilthema', 'beschreibung', 'bildungsgaenge', 'bereiche', 'platz',
-            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'kurztest'))
+            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'kurztest', 'karten'))
         if not self.ok:
             unlesbar.add(ordner)
             return
@@ -284,6 +285,15 @@ class Einheit:
                 melde(ort, f'unbekannter Bereich „{b}“ (vorgesehen: {", ".join(BEREICHE)}; '
                            f'neue Bereiche legt nur Claude Code an)')
         self.platz = wert(ort, d, 'platz', 'zahl') or 0
+        # Reihenfolge der drei Karten auf der Übersicht; ohne Eintrag Aufgabenblatt, Musterlösung,
+        # Interaktiv (erste andere: LF3 „Zwei Punkte genügen“, Training zuerst, 03.12.2026).
+        self.karten = list(KARTEN)
+        if 'karten' in d:
+            k = wert(ort, d, 'karten', 'liste')
+            if k is not None and sorted(k) != sorted(KARTEN):
+                melde(ort, f'„karten“ muss jede der Karten {", ".join(KARTEN)} genau einmal nennen')
+            elif k is not None:
+                self.karten = k
 
         t, bg = self.titel, self.bildungsgaenge
         self.aufgabenblatt = Dok(f'{ort} › aufgabenblatt', d.get('aufgabenblatt'), ordner)
@@ -706,13 +716,15 @@ def baue_einheit(e):
     kopf = (kopfleiste(f'/{t.slug}/', t.titel) + kopf_thema(t, e.teilthema)
             + f'  <h1>{esc(e.titel)}</h1>\n'
             + f'  <p class="badges">{badges_links(e.bildungsgaenge)}</p>\n')
-    karten = [pdf_karte(by[e.aufgabenblatt]) if e.aufgabenblatt.freigegeben
-              else graue_karte('Aufgabenblatt', GESPERRT_INTERAKTIV)]
-    karten.append(pdf_karte(by[e.musterloesung]) if e.musterloesung.freigegeben
-                  else graue_karte('Musterlösung', GESPERRT_LOESUNG))
-    karten.append(karte('interaktiv', url(e.interaktiv.pfad), 'Interaktiv', esc(e.interaktiv.text))
-                  if e.interaktiv.freigegeben else graue_karte('Interaktiv', GESPERRT_INTERAKTIV))
-    bloecke = [kopf, liste(karten)]
+    je = {
+        'aufgabenblatt': pdf_karte(by[e.aufgabenblatt]) if e.aufgabenblatt.freigegeben
+                         else graue_karte('Aufgabenblatt', GESPERRT_INTERAKTIV),
+        'musterloesung': pdf_karte(by[e.musterloesung]) if e.musterloesung.freigegeben
+                         else graue_karte('Musterlösung', GESPERRT_LOESUNG),
+        'interaktiv': karte('interaktiv', url(e.interaktiv.pfad), 'Interaktiv', esc(e.interaktiv.text))
+                      if e.interaktiv.freigegeben else graue_karte('Interaktiv', GESPERRT_INTERAKTIV),
+    }
+    bloecke = [kopf, liste([je[k] for k in e.karten])]
     if e.probetest_online:
         p = e.probetest
         bloecke.append('  <h2 class="themenkopf" id="probetest">Probetest</h2>\n'

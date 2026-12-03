@@ -279,6 +279,7 @@ Alles Neue heißt nach Skill `mathe` (Dateinamen), wie LF1: `LF1_Kurztest_1_v19.
 | `bildungsgaenge` | Liste der Bildungsgänge, die die Einheit bearbeiten (Kennzeichen, Einstiegsseiten, Zählung). Ein weiterer Eintrag zeigt die Einheit auch unter diesem Bildungsgang |
 | `bereiche` | Liste weiterer Bereiche, vorgesehen: `"Grundlagen"`. Noch ohne Seite; das Skript prüft nur den Namen. Sonst `[]` |
 | `platz` | Platz in der Reihe (1, 2, 3 …): Reihenfolge auf der Themenseite |
+| `karten` | freiwillig: Reihenfolge der drei Karten auf der Übersicht, eine Liste mit `"aufgabenblatt"`, `"musterloesung"` und `"interaktiv"`, jedes genau einmal. Ohne Eintrag Aufgabenblatt, Musterlösung, Interaktiv (erste andere: LF3, `["interaktiv", "aufgabenblatt", "musterloesung"]`, 03.12.2026: Der Unterricht beginnt mit dem Training) |
 | `aufgabenblatt`, `musterloesung`, `interaktiv` | je ein Dokument (Pflicht) |
 | `probetest` | `test`, `loesung`, `notentabelle`, je ein Dokument. Weglassen, wenn es keinen Probetest gibt |
 | `kurztest` | `fassungen` (Liste, je `fassung` als Zahl, `test`, `loesung`) und `notentabelle`. Weglassen, wenn es keinen Kurztest gibt |
@@ -430,7 +431,8 @@ Jedes Arbeitsblatt (jede Themeneinheit) hat einen Ordner. Darin liegt alles, was
   am 12.11.2026 ersatzlos, ohne Weiterleitung: Patrick hatte sie nirgends weitergegeben. Das gilt
   nur für PDFs; Seitenadressen bekommen weiter eine Weiterleitung (Grundsatz oben).
 - Die Übersicht zeigt immer drei Karten in dieser Reihenfolge: Aufgabenblatt, Musterlösung,
-  Interaktiv. Was nicht freigegeben ist, steht als graue Karte ohne Link (Klasse `gesperrt`):
+  Interaktiv; eine Einheit kann sie mit `karten` in `_einheit.json` anders ordnen (LF3: Interaktiv,
+  Aufgabenblatt, Musterlösung; Patrick 03.12.2026). Was nicht freigegeben ist, steht als graue Karte ohne Link (Klasse `gesperrt`):
   Musterlösung „Noch nicht freigeschaltet“, Interaktiv „Noch nicht vorhanden“; kommt das Training vor dem
   Blatt, steht auch das Aufgabenblatt so da, „Noch nicht vorhanden“ (erste: LF3, 29.11.2026).
   So sehen die Schüler, dass eine Lösung kommt (Entscheidung 10.11.2026).
