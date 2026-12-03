@@ -1340,14 +1340,28 @@ svg.zieh{touch-action:none}
 /* Watch und Try ohne „und“, mit kleinem Abstand nebeneinander auf gleicher Grundlinie (Lehrkraft 03.12.2026) */
 .eka .mkpaar{margin-top:auto;display:inline-flex;align-items:baseline;gap:.3em}
 .eka .mkpaar .mk{margin-top:0}
-/* Verschieber am Anfang von „Punkt und Steigung“ (Lehrkraft 02.12.2026): Term, Regler für b, nach dem Treffer die graue Zeile zum Weg */
-.wregler{margin-top:.2rem}
-.mitregler .wz,.mitregler .ex-text{min-height:0}
-.wregler .vterm{font-family:var(--satz);font-size:1.45rem;margin:.1rem 0 .3rem}
-.wregler .sl input{width:100%}
-.wregler .bwert{color:var(--grau);font-weight:700}
-.wregler .bwert.ok{color:var(--blau)}
-.wregler .vlauf{min-height:2.2rem;margin-top:.35rem}
+/* Rückwärts zur y-Achse (v24, Lehrkraft 03.12.2026): am Anfang von „Punkt und Steigung“ ein Ablauf statt der Regler. Groß m in Orange, daneben
+   klein der Bruch mit Pfeilen; rechts „Noch einmal“ (↻). Im Bild ziehen sich die Seiten der Dreiecke (rls.zieh), Fläche, Punkte und Längen blenden ein (auf). */
+.wgross{margin:.15rem 0 .1rem}
+.rlm{display:flex;align-items:center;gap:.8rem;min-height:3.6rem}
+.rlmi{display:inline-flex;align-items:center;gap:.45em;font-family:var(--satz)}
+.rlmw{font-size:2.15rem;line-height:1.1;white-space:nowrap}
+.rlmw .cm,.rlmk .cm{font-weight:400}
+.rlmk{font-size:1.5rem;white-space:nowrap}
+.rlnoch{margin-left:auto;flex:none;width:2.6rem;height:2.6rem;border-radius:50%;border:1.5px solid var(--rand);background:#fff;color:var(--grau);display:grid;place-items:center;padding:0;cursor:pointer}
+.rlnoch svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rlnoch:hover{border-color:var(--blau);color:var(--blau)}
+.rlnoch:active{background:#E0EDF8}
+.rlnoch[hidden]{display:none}
+@media (max-width:760px){.rlm{min-height:0;gap:.5rem}.rlmw{font-size:1.75rem}.rlmk{font-size:1.25rem}.rlnoch{width:2.3rem;height:2.3rem}.lf3ps .wz:empty{min-height:0}}      /* am Handy kleiner und ohne leere Zeilen, damit der Stopp näher heranrückt */
+.rls.zieh{stroke-dasharray:1;stroke-dashoffset:1;animation:zeichne .7s ease-in-out forwards}
+.rlf.auf,.rld.auf,.rlz.auf{animation:rlauf .3s ease-out both}
+@keyframes rlauf{from{opacity:0}to{opacity:1}}
+.rld{fill:var(--orange)}
+.wfeld{overflow:hidden}      /* die Landung von b im Feld bleibt im Rahmen (Skill interaktiv, Seitengestaltung, Klang und Bild) */
+.wfeld .pg{color:var(--gruen)}      /* P im Feld grün wie im Bild (Lehrkraft 03.12.2026) */
+.rlland{display:inline-block;animation:rlland 1.4s cubic-bezier(.2,.7,.25,1) both}
+@keyframes rlland{from{transform:scale(2.3)}to{transform:none}}
 /* Steigung aus zwei Punkten (Lehrkraft 02.12.2026): Wort in Indie Flower grau vor der Gleichung, Formelzeile mit = untereinander, zwei Rechnungen nebeneinander */
 .rzw{display:inline-grid;grid-template-columns:3.4em auto auto auto;align-items:baseline;white-space:nowrap}
 .rzwort{font-family:var(--hand);color:var(--grau)}
@@ -1811,7 +1825,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v23';
+const VERSION='v24';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -1832,7 +1846,8 @@ const ANW=STUFE>=4;
 /* Fordere mich heraus (Auftrag, Abschnitt 10): vier Herausforderungen in dieser Reihenfolge; ihre Aufgaben stehen in c_heraus.js (HGEN) */
 const HERAUS=STUFE<5?undefined:[{id:'vz',titel:'Vorzeichen aus zwei Punkten'},{id:'fehlt',titel:'Fehlende Koordinate'},{id:'vorg',titel:'Steigung vorgegeben'},{id:'proz',titel:'Steigung in Prozent'}];
 /* Teile (Auftrag, Abschnitt 5; Baustein teile): Namen und Reihenfolge der Lehrkraft. Jeder Teil hat seine Erklärung und, außer Teil 1 und 4, seinen Erkunder.
-   Teil 1 ohne Erkunder seit 02.12.2026 (Lehrkraft): „Gerade verschieben“ ist in die Erklärung „Punkt und Steigung“ gewandert, als ihre ersten beiden Seiten. */
+   Teil 1 ohne Erkunder seit 02.12.2026 (Lehrkraft): „Gerade verschieben“ ist in die Erklärung „Punkt und Steigung“ gewandert, als ihre ersten beiden Seiten;
+   seit v24 (03.12.2026) zeigen diese Seiten den Weg rückwärts zur y-Achse als Ablauf, ohne Regler. */
 const TEILE_ALLE=[
   {id:'t1',nr:1,titel:'Punkt und Steigung',typ:'ps',erkl:'ps',adresse:'teil-1'},
   {id:'t2',nr:2,titel:'Steigung aus zwei Punkten',typ:'st',erkl:'st',adresse:'teil-2'},
@@ -3965,7 +3980,7 @@ function erklEbene(){const adr=(location.hash||'').replace('#','');
 /* =====================================================================
    Erklärungen LF3: zu jedem Aufgabentyp eine, dazu „Minus minus“ zur häufigsten Stolperstelle (Auftrag, Abschnitt 6).
    Watch: Punkt und Steigung · Steigung aus zwei Punkten · Minus minus · Gleichung aus zwei Punkten · Aus einer Situation zwei Punkte machen (Teil 4).
-   Try: Gerade drehen · Punkte ziehen · Gleichung einstellen. Neu mit LF3 (29.11.2026):
+   Try: Punkte ziehen · Gleichung einstellen (je die letzte Seite ihrer Erklärung); „Gerade drehen“ und „Gerade verschieben“ ohne Kachel. Neu mit LF3 (29.11.2026):
    - Watch mit Stopp: Die Erklärung ist kurz und hält an Stopp-Schritten an, bis eine Antwort angetippt ist („Der Schüler muss in der Erklärung selbst
      etwas tippen.“). Ein Stopp zählt nichts; er zeigt das Urteil wie eine Wahl, dann geht „Weiter“.
    - Try mit Auftrag: Jeder Erkunder stellt einen kleinen Auftrag, damit er nicht nur weitergeklickt wird; ist er erfüllt, kommt der nächste.
@@ -3991,9 +4006,11 @@ function bildSVG(K,o){o=o||{};let ku='',mk='';
   return K.svg(ku,mk);}
 const P1=(p,re)=>({x:p.x,y:p.y,kl:'p1',name:'P',sub:'1',re}),P2=(p,re)=>({x:p.x,y:p.y,kl:'p2',name:'P',sub:'2',re});
 const mitFeld=(S,feld)=>{S.feld=feld;return S;};      // Schritte mit ihrer Ausgangslage (Spieler, SCH.feld)
-/* Bruch mit Pfeilen: über dem Zähler nach oben, unter dem Nenner nach rechts (die Richtung einer positiven Steigung) */
-const PF_HOCH='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 11.5V1.5M1.5 5L5 1.5L8.5 5"/></svg>',PF_RECHTS='<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M0.5 5H10.5M7 1.5L10.5 5L7 8.5"/></svg>';
-const bruchPf=(z,n)=>'<span class="brpf"><span class="brpfeil">'+PF_HOCH+'</span><span class="brz">'+z+'</span><span class="brn">'+n+'</span><span class="brpfeil">'+PF_RECHTS+'</span></span>';
+/* Bruch mit Pfeilen: über dem Zähler nach oben, unter dem Nenner nach rechts (die Richtung einer positiven Steigung); runter: am Zähler nach unten
+   (fallende Gerade, seit v24: −1/3 auf der Seite „Fallende Gerade“) */
+const PF_HOCH='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 11.5V1.5M1.5 5L5 1.5L8.5 5"/></svg>',PF_RECHTS='<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M0.5 5H10.5M7 1.5L10.5 5L7 8.5"/></svg>',
+  PF_RUNTER='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0.5V10.5M1.5 7L5 10.5L8.5 7"/></svg>';
+const bruchPf=(z,n,runter)=>'<span class="brpf"><span class="brpfeil">'+(runter?PF_RUNTER:PF_HOCH)+'</span><span class="brz">'+z+'</span><span class="brn">'+n+'</span><span class="brpfeil">'+PF_RECHTS+'</span></span>';
 const KX=t=>'<span class="kx">'+t+'</span>',KY=t=>'<span class="ky">'+t+'</span>';      // beim Einsetzen: x-Wert lila, y-Wert braun (Teil 1; Lehrkraft 02.12.2026)
 /* Koordinate mit Klammer darunter (Lehrkraft 02.12.2026): unter der Zahl eine schwarze Klammer mit kurz hochgebogenen Enden, aus ihrer Mitte ein Strich nach unten
    zum kleinen x oder y; so ist klar, was x und was y ist, bevor eingesetzt wird */
@@ -4018,12 +4035,14 @@ const RZP=t=>'<span class="rz"><span class="rzp"></span><span class="rzg">'+t+'<
 /* ---------- Watch mit Stopp: der Spieler ----------
    SCH: Schritte {neu (beginnt einen Abschnitt), titel, text, zeilen [{h,op,text}], bild(): SVG oder HTML, stopp {frage, opts [{html, ok, hinweis}], lang: Antworten untereinander}, gl(): Schild};
    SCH.feld: die Ausgangslage im festen Feld oben, eine Liste von Angaben (Gegebenes, dann die gesuchte Gleichung oder Zahl).
-   Der Spieler zeichnet in den Wirt (.wbx, .ex-titel, .ex-text, .wz, .wstopp) und meldet jede Änderung an o.melde(). */
+   Seit v24 (03.12.2026): s.gross (HTML unter dem Text, etwa m groß mit dem Bruch mit Pfeilen) und s.anim(ctx), ein Ablauf, der beim Zeigen des Schritts von selbst
+   startet (stopp.anim: erst nach der Antwort); jedes erneute Zeigen spielt ihn neu ab, auch zeig() über den Knopf „Noch einmal“.
+   Der Spieler zeichnet in den Wirt (.wbx, .ex-titel, .ex-text, .wgross, .wz, .wstopp) und meldet jede Änderung an o.melde(). */
 function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],antw={};
   const bild=$('.wbx',wirt),wz=$('.wz',wirt),sp=$('.wstopp',wirt),fe=$('.wfeld',wirt);
-  /* die Ausgangslage, in jedem Schritt dieselbe; ein Schritt mit eigenem Feld (s.feld, etwa die Verschieber am Anfang von „Punkt und Steigung“) zeigt seine */
+  /* die Ausgangslage, in jedem Schritt dieselbe; ein Schritt mit eigenem Feld (s.feld, etwa die ersten drei Seiten von „Punkt und Steigung“) zeigt seine */
   let feldJetzt=null;const zeigFeld=s=>{const f=s.feld||SCH.feld;if(f===feldJetzt)return;feldJetzt=f;fe.hidden=!f;fe.innerHTML=f?f.map(t=>'<span class="wfa">'+t+'</span>').join(''):'';};
-  const rg=$('.wregler',wirt);
+  const gr=$('.wgross',wirt);
   const zeile=(r,neu)=>'<div class="zl'+(r.text?' text':'')+(neu?' neu':'')+'"><span>'+(r.text?mtext(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</div>';
   /* stopp.zeilenDanach: die Zeilen nach der Antwort (Lehrkraft 02.12.2026: der graue Text erst, wenn der Punkt angetippt ist) */
   const zeilenVon=j=>{const s=SCH[j];return s.stopp&&s.stopp.zeilenDanach&&antw[j]!==undefined?s.stopp.zeilenDanach:(s.zeilen||[]);};
@@ -4036,22 +4055,26 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
   const bildVon=s=>s.stopp&&s.stopp.bildDanach&&antw[i]!==undefined?s.stopp.bildDanach():s.bild?s.bild():'';
   const zeigStopp=()=>{const s=SCH[i];if(!s.stopp){sp.innerHTML='';sp.hidden=true;return;}sp.hidden=false;sp.innerHTML=stoppHTML(s,i);
     $$('.opt',sp).forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();if(antw[i]!==undefined)return;antw[i]=+b.dataset.n;if(SCH[i].stopp.opts[antw[i]].ok)Sound.richtig();
+      if(SCH[i].stopp.anim)return zeig();      // nach der Antwort läuft der Ablauf des Schritts (v24, „Wo endet der Weg?“): zeig() baut alles neu und startet ihn
       if(SCH[i].stopp.bildDanach)bild.innerHTML=bildVon(SCH[i]);if(SCH[i].stopp.zeilenDanach)neueZeilen(SCH[i],0,zeilenVon(i).length,lauf);zeigStopp();if(o.melde)o.melde();}));};
   const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;
     $('.ex-titel',wirt).innerHTML=s.titel;$('.ex-text',wirt).innerHTML=s.text||'';zeigFeld(s);
     bild.innerHTML=bildVon(s);bild.classList.toggle('text',!!s.htmlBild);
-    /* s.regler: ein Schritt zum Selbst-Verschieben (Lehrkraft 02.12.2026: die Verschieber gehören in die Erklärung, nicht als eigene Erklärung daneben) */
-    wirt.classList.toggle('mitregler',!!s.regler);
     /* s.erkunder: eine Try-Seite am Ende einer Erklärung (Lehrkraft 02.12.2026: Watch und Try zusammenlegen); sie baut sich in .wtry statt Bild und Text */
     const wt=$('.wtry',wirt),wx=$(':scope > .ext',wirt);wt.hidden=!s.erkunder;bild.hidden=!!s.erkunder;if(wx)wx.hidden=!!s.erkunder;
     if(s.erkunder){wt.innerHTML='';s.erkunder(wt);}else if(wt.innerHTML)wt.innerHTML='';
-    if(s.regler){rg.hidden=false;s.regler.baue(rg,bild,()=>{if(o.melde)o.melde();});}else{rg.hidden=true;rg.innerHTML='';}
+    gr.hidden=!s.gross;gr.innerHTML=s.gross||'';
     /* Zeilen, die schon im zuletzt gezeigten Schritt standen, stehen sofort da; nur die neuen erscheinen nacheinander (Skill interaktiv, Seitengestaltung, Bewegung:
        was schon steht, wird nicht noch einmal animiert) */
     const zs=zeilenVon(i),n=zs.length,vor=zuletzt>=0?zeilenVon(zuletzt):[];let k=0;
     while(k<n&&k<vor.length&&vor[k].h===zs[k].h&&vor[k].op===zs[k].op&&!!vor[k].text===!!zs[k].text)k++;
     zuletzt=i;neueZeilen(s,k,n,nr);
-    zeigStopp();zeigeGl(s.gl?s.gl()||[]:[],bild);if(o.melde)o.melde();};
+    zeigStopp();zeigeGl(s.gl?s.gl()||[]:[],bild);
+    /* der Ablauf des Schritts (v24): startet von selbst, beim Zurückblättern und mit „Noch einmal“ neu; die Zeitgeber gehören zu diesem Zeigen (lauf) */
+    const an=s.stopp&&s.stopp.anim?(antw[i]!==undefined?s.stopp.anim:null):s.anim;
+    if(an)an({bild,wirt,feld:fe,gross:gr,ruhig:RUHIG,zeit:(ms,f)=>timers.push(setTimeout(()=>{if(nr===lauf&&wirt.isConnected)f();},ms)),
+      zeile:r=>{wz.insertAdjacentHTML('beforeend',zeile(r,true));},nochmal:()=>zeig()});
+    if(o.melde)o.melde();};
   const C={get i(){return i;},n:SCH.length,SCH,zeig,
     gesperrt:()=>!!(SCH[i].stopp&&antw[i]===undefined),
     weiter(){if(C.gesperrt())return 'stopp';if(i<SCH.length-1){i++;zeig();return true;}return false;},
@@ -4060,7 +4083,7 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
     halt(){lauf++;timers.forEach(clearTimeout);},
     antworte(n){if(SCH[i].stopp&&antw[i]===undefined){const b=$$('.wstopp .opt',wirt)[n];if(b)b.click();}}};      // für die Prüfläufe
   return C;}
-const WATCH_INNEN='<div class="bild wbx"></div><div class="ext"><div class="wfeld" hidden></div><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div><div class="wregler" hidden></div><div class="wstopp" hidden></div></div><div class="wtry lf3try" hidden></div>';
+const WATCH_INNEN='<div class="bild wbx"></div><div class="ext"><div class="wfeld" hidden></div><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="wgross" hidden></div><div class="zeilen wz"></div><div class="wstopp" hidden></div></div><div class="wtry lf3try" hidden></div>';
 /* als Ebene (Watch); o.teil: im Ablauf eines Teils (am Ende „Weiter“ zum Erkunder, Baustein teile) */
 function watch(titel,SCH,kl,o){o=o||{};
   const e=ebene(titel,'Watch','<main class="exm wt">'+WATCH_INNEN+'</main><footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+
@@ -4086,34 +4109,67 @@ function watchIn(host,SCH,o){host.innerHTML='<div class="exm wt fdw">'+WATCH_INN
 /* ---------- Erklärung 1: Punkt und Steigung (Teil 1) ----------
    Ein Beispiel, P(3 | 4) mit m = 2 (Auftrag): vom Zurücklaufen im Gitter zum Rechnen, bis zur fertigen Gleichung.
    P ist grün wie die Gerade, auf der er liegt (Lehrkraft 02.12.2026: „Punkte, wenn sie auf den Graphen liegen, in der Farbe des Graphen“).
-   Beim Stopp „Wo endet der Weg?“ zeigt das Bild vor der Antwort nur den ersten Schritt der Treppe, erst danach den ganzen Weg (Lehrkraft 02.12.2026: „die orangene
-   Linie zeigt quasi schon die Lösung an“). Der Teil „rechnen“ hat drei Seiten, jede mit etwas Neuem: die Frage, das Einsetzen, das Auflösen bis zur Gleichung
-   (Lehrkraft 02.12.2026: die Seiten 5, 6 und 7 waren „nahezu identisch“; f(3) = 4 erst auf der zweiten, das Zurücklaufen nicht mehr im Bild).
-   Seit v19 (02.12.2026) beginnt die Erklärung mit zwei Verschiebern (verschieber(), unten), die bisher als Erkunder „Gerade verschieben“ daneben standen. */
-/* ---------- Verschieber am Anfang von „Punkt und Steigung“ (Lehrkraft 02.12.2026) ----------
-   Bisher stand „Gerade verschieben“ als eigener Erkunder neben der Erklärung; dort wurde nichts erklärt („Grundsatz für alles, was als Erklärung im Training
-   steht, ist, dass dort auch wirklich etwas erklärt wird“). Jetzt sind es die ersten beiden Seiten der Erklärung: m und P stehen fest, der Regler verschiebt die
-   Gerade über b. Solange sie nicht durch P geht, sind b und (0 | b) grau; geht sie durch P, werden sie blau, die Treppe läuft orange von P zurück zur y-Achse,
-   und eine graue Zeile sagt den Weg. o: {K, P, s (Steigung als Bruch), b0 (Start), bmin, bmax, lauf (die graue Zeile)} */
-function verschieber(o){let b=o.b0;const m=o.s.w,ziel=o.P.y-m*o.P.x,ok=()=>gleich(b,ziel);
-  const svg=()=>{const K=o.K(),P=o.P,kl=ok()?'bpkt':'bgrau',re=m<0;let ku='<path class="gk lg" d="'+K.pfad(x=>m*x+b)+'"/>',mk='';
-    if(ok()){const dx=P.x>0?-o.s.n:o.s.n,n=Math.abs(P.x)/o.s.n;let x=P.x,y=P.y,d='M'+K.x(x)+' '+K.y(y);
-      for(let i=0;i<n;i++){x+=dx;d+='L'+K.x(x)+' '+K.y(y);y+=m*dx;d+='L'+K.x(x)+' '+K.y(y);}mk+='<path class="dr rltr" d="'+d+'"/>';}
-    mk+='<circle class="gpkt '+kl+'" cx="'+K.x(0)+'" cy="'+K.y(b)+'" r="6.5"/><text class="gbs '+kl+'" x="'+(K.x(0)-9)+'" y="'+(K.y(b)+5)+'" text-anchor="end">'+svgI('b')+' = '+zahl(b)+'</text>';
-    mk+='<circle class="gpkt pp" cx="'+K.x(P.x)+'" cy="'+K.y(P.y)+'" r="6.5"/><text class="gbs pp" x="'+(K.x(P.x)+(re?9:-9))+'" y="'+(K.y(P.y)-9)+'"'+(re?'':' text-anchor="end"')+'>'+svgI('P')+'</text>';
-    return K.svg(ku,mk);};
-  return {bild:svg,ziel,setze(v){b=v;},
-    baue(rg,bild,melde){
-      rg.innerHTML='<p class="vterm"></p><div class="regler3"><div class="sr"><label class="sl">'+BL+'<input type="range" min="'+o.bmin+'" max="'+o.bmax+'" step="1" aria-label="b"><output class="bwert"></output></label></div></div><div class="vlauf"></div>';
-      const inp=$('input',rg),out=$('output',rg);inp.value=b;
-      ['click','pointerdown'].forEach(t=>rg.addEventListener(t,ev=>ev.stopPropagation()));      // der Regler schaltet die Erklärung nicht weiter
-      const upd=neu=>{const g=ok(),bT=(b<0?' − ':' + ')+zahl(Math.abs(b));bild.innerHTML=svg();
-        $('.vterm',rg).innerHTML=fn('f',mx(o.s)+'<span class="'+(g?'cb':'bgr')+'">'+bT+'</span>');out.textContent=zahl(b);out.className=g?'bwert ok':'bwert';
-        $('.vlauf',rg).innerHTML=g?'<div class="zl text'+(neu?' neu':'')+'"><span>'+mtext(o.lauf)+'</span></div>':'';if(neu&&g)Sound.richtig();melde();};
-      inp.addEventListener('input',()=>{b=+inp.value;upd(true);});upd(false);}};}
-function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',re:false},tr={x:3,y:4,n:3,dx:-1,m:2},tr1={...tr,bis:1};
+   Seit v24 (03.12.2026, Lehrkraft, diktiert): Vorweg zeigen zwei Seiten an zwei Beispielen, wie man von P aus mit dem Steigungsdreieck rückwärts, mehrfach
+   angelegt, zum y-Achsenabschnitt kommt (steigend: P(3 | 4), m = 1; fallend: P(6 | 2), m = −1/3); ein kleiner Ablauf läuft dazu von selbst. Auf der dritten
+   Seite geht der Schüler den Weg mit m = 2 selbst („Wo endet der Weg?“, Stopp ohne vorgezeichnetes Dreieck); erst nach der Antwort läuft derselbe Ablauf.
+   Bis v23 standen dort zwei Seiten mit einem Regler für b („Gerade verschieben“, „Fallende Gerade“) und die Seiten „Gegeben: Punkt und Steigung“ und „Zurücklaufen“
+   (Lehrkraft: „Was soll der Schüler beim Verschieben von b lernen? Es geht nicht ums Verschieben, sondern darum, b zu finden, und zwar von P aus gesehen.“).
+   Die Seiten ab „b ist gefunden“ bleiben; der Teil „rechnen“ hat drei Seiten, jede mit etwas Neuem: die Frage, das Einsetzen, das Auflösen bis zur Gleichung
+   (Lehrkraft 02.12.2026: die Seiten 5, 6 und 7 waren „nahezu identisch“; f(3) = 4 erst auf der zweiten, das Zurücklaufen nicht mehr im Bild). */
+/* ---------- Rückwärts zur y-Achse: der Ablauf (v24) ----------
+   Von P aus wird das Steigungsdreieck rückwärts angelegt, erst die waagerechte, dann die senkrechte Seite (orange wie bisher die Treppe), ein Dreieck nach dem
+   anderen, bis die y-Achse erreicht ist; Anfang und Ende jedes Dreiecks tragen einen kleinen Punkt, am ersten stehen klein die Längen der Seiten. Angekommen
+   erscheint (0 | b) blau mit „b = …“ (dazu der Klang und, wo verlangt, b in der Gleichung des Feldes als blaue Zahl), dann zeichnet sich die Gerade, zuletzt
+   kommt die graue Zeile mit dem Weg. Mit „Bewegung reduzieren“ steht sofort das Endbild. Zeiten in ms (je Seite 0,7 s, kurze Pause je Dreieck).
+   o: {K(), P, s (Steigung, stg), re (Name von P rechts), unten (Name unter dem Punkt), zahlen (Längen am ersten Dreieck)} */
+const RL={start:700,schenkel:700,pause:450,ankunft:150,linie:700,zeile:1150};
+function rlDreiecke(P,s){const dx=P.x>0?-s.n:s.n,n=Math.round(Math.abs(P.x)/s.n),L=[];let x=P.x,y=P.y;
+  for(let k=0;k<n;k++){const x1=x+dx,y1=y+s.w*dx;L.push({x0:x,y0:y,x1,y1});x=x1;y=y1;}return L;}
+/* das Bild; fertig: alles steht (Endbild), sonst ist alles außer P versteckt, bis der Ablauf es zeigt. linie: 0 keine Gerade, 1 versteckt (der Ablauf zeichnet sie),
+   2 sie zeichnet sich beim Zeigen (Seite „b ist gefunden“) */
+function rlSVG(o,fertig,linie){const K=o.K(),D=rlDreiecke(o.P,o.s),b=o.P.y-o.s.w*o.P.x,v=fertig?'':' opacity="0"';let ku='',mk='';
+  D.forEach((d,k)=>{const X0=K.x(d.x0),Y0=K.y(d.y0),X1=K.x(d.x1),Y1=K.y(d.y1);
+    ku+='<path class="drf rlf" data-k="'+k+'"'+v+' d="M'+X0+' '+Y0+'L'+X1+' '+Y0+'L'+X1+' '+Y1+'Z"/>';
+    mk+='<path class="dr rls" data-k="'+k+'" data-s="0" pathLength="1"'+v+' d="M'+X0+' '+Y0+'L'+X1+' '+Y0+'"/><path class="dr rls" data-k="'+k+'" data-s="1" pathLength="1"'+v+' d="M'+X1+' '+Y0+'L'+X1+' '+Y1+'"/>';
+    if(k<D.length-1)mk+='<circle class="rld" data-k="'+k+'"'+v+' cx="'+X1+'" cy="'+Y1+'" r="3.6"/>';      // Ende des Dreiecks, Anfang des nächsten; das letzte endet in (0 | b)
+    if(k===0&&o.zahlen){const runter=d.y1<d.y0;      // die Längen außen an den Seiten: die waagerechte auf der Seite ohne Fläche, die senkrechte links von ihr
+      mk+='<text class="drz rlz" data-k="0" data-s="0"'+v+' x="'+(X0+X1)/2+'" y="'+(runter?Y0-9:Y0+19)+'" text-anchor="middle">'+zahl(Math.abs(d.x1-d.x0))+'</text>'+
+        '<text class="drz rlz" data-k="0" data-s="1"'+v+' x="'+(d.x1<d.x0?X1-8:X1+8)+'" y="'+((Y0+Y1)/2+5)+'"'+(d.x1<d.x0?' text-anchor="end"':'')+'>'+zahl(Math.abs(d.y1-d.y0))+'</text>';}});
+  if(linie)ku+='<path class="gk lg rll'+(linie===2&&!RUHIG?' neu':'')+'" pathLength="1"'+(linie===1?' opacity="0"':'')+' d="'+K.pfad(x=>o.s.w*x+b)+'"/>';
+  mk+='<g class="rlb"'+v+'><circle class="gpkt bpkt" cx="'+K.x(0)+'" cy="'+K.y(b)+'" r="6.5"/><text class="gbs bpkt" x="'+(K.x(0)-9)+'" y="'+(K.y(b)+5)+'" text-anchor="end">'+svgI('b')+' = '+zahl(b)+'</text></g>';
+  mk+='<circle class="gpkt pp" cx="'+K.x(o.P.x)+'" cy="'+K.y(o.P.y)+'" r="6.5"/><text class="gbs pp" x="'+(K.x(o.P.x)+(o.re?9:-9))+'" y="'+(K.y(o.P.y)+(o.unten?21:-9))+'"'+(o.re?'':' text-anchor="end"')+'>'+svgI('P')+'</text>';
+  return K.svg(ku,mk);}
+/* der Ablauf in einem Bild aus rlSVG(o,false,…); e: {feldB (b wird in der Gleichung des Feldes zur Zahl), ton (Klang bei der Ankunft), linie, zeile (grau, zuletzt)} */
+function rlLauf(o,ctx,e){const svg=$('svg',ctx.bild);if(!svg)return;const D=rlDreiecke(o.P,o.s),b=o.P.y-o.s.w*o.P.x,T=ms=>ctx.ruhig?0:ms,q=sel=>$(sel,svg);
+  const KK=o.K(),zeig=(el,kl)=>{if(!el)return;el.removeAttribute('opacity');if(kl&&!ctx.ruhig)el.classList.add(kl);};
+  /* „Noch einmal“ (↻): spielt den Ablauf neu ab und schaltet die Erklärung nicht weiter (wie bisher der Regler) */
+  const kn=$('.rlnoch',ctx.gross);if(kn){kn.hidden=false;kn.onclick=ev=>{ev.stopPropagation();ctx.nochmal();};kn.onpointerdown=ev=>ev.stopPropagation();}
+  const fb=e.feldB?$('.fbw',ctx.feld):null;if(fb)fb.innerHTML=BL;      // beim Neuabspielen steht im Feld wieder b
+  let t=RL.start;
+  D.forEach((d,k)=>{const S=n=>q('.rls[data-k="'+k+'"][data-s="'+n+'"]'),Z=n=>q('.rlz[data-k="'+k+'"][data-s="'+n+'"]');
+    ctx.zeit(T(t),()=>zeig(S(0),'zieh'));
+    ctx.zeit(T(t+RL.schenkel),()=>{zeig(S(1),'zieh');zeig(Z(0),'auf');});
+    ctx.zeit(T(t+2*RL.schenkel),()=>{zeig(q('.rlf[data-k="'+k+'"]'),'auf');zeig(Z(1),'auf');zeig(q('.rld[data-k="'+k+'"]'),'auf');});
+    t+=2*RL.schenkel+RL.pause;});
+  t+=RL.ankunft-RL.pause;
+  ctx.zeit(T(t),()=>{const g=q('.rlb');zeig(g);
+    /* (0 | b) erscheint groß und zieht sich zusammen, an Ort und Stelle (Skill interaktiv, Technik: im SVG als translate, scale, translate zurück) */
+    if(g&&!ctx.ruhig){const cx=KK.x(0),cy=KK.y(b);tween(900,p=>{const f=2.3-1.3*p;g.setAttribute('transform','translate('+cx+' '+cy+') scale('+f+') translate('+(-cx)+' '+(-cy)+')');},null).onDone=()=>g.removeAttribute('transform');}
+    if(fb)fb.innerHTML='<span class="cb'+(ctx.ruhig?'':' rlland')+'">'+zahl(b)+'</span>';
+    if(e.ton&&!ctx.ruhig)Sound.richtig();});
+  if(e.linie){t+=RL.linie;ctx.zeit(T(t),()=>zeig(q('.rll'),'neu'));t+=RL.zeile;}else t+=600;
+  ctx.zeit(T(t),()=>ctx.zeile(e.zeile));}
+/* m groß in Orange, daneben klein der Bruch mit Pfeilen, der die Zahl mit den Seiten des Dreiecks verbindet (m = 1 = 1/1, m = −1/3 = −1/3 mit dem Pfeil nach unten
+   am Zähler; auf allen drei Seiten daneben, damit sie gleich aussehen); rechts „Noch einmal“ */
+const RL_NOCH='<button type="button" class="rlnoch" hidden aria-label="Noch einmal abspielen" title="Noch einmal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/><path d="M23 4v6h-6"/></svg></button>';
+const mGross=(wert,klein)=>'<div class="rlm"><span class="rlmi"><span class="rlmw">'+CM(V('m')+' = '+wert)+'</span><span class="rlmk">'+CM(klein)+'</span></span>'+RL_NOCH+'</div>';
+const pG=p=>'<i class="pg">P</i>('+zahl(p.x)+' | '+zahl(p.y)+')';      // P im Feld grün wie im Bild (Lehrkraft 03.12.2026)
+const FB='<span class="fbw">'+BL+'</span>';      // b im Feld; angekommen wird es zur blauen Zahl
+function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',unten:true};
+  const r1={K,P:{x:3,y:4},s:stg(1),re:true,unten:true,zahlen:true},
+    r2={K:()=>koord([-2,7],[-2,6],{ex:30,lx:1,ly:1,label:'Koordinatensystem mit Gerade'}),P:{x:6,y:2},s:stg(-1,3),re:true,zahlen:true},
+    r3={K,P,s:stg(2),re:true,unten:true,zahlen:true};
   const gl=()=>glGerade(fn('f','2'+X+' − 2'),{m:2,b:-2},'lg',{frei:[[3,4],[0,-2],[1,4],[2,2],[1,0]]});
-  const lauf=[zl('3-mal einen Schritt nach links und 2 nach unten',null,true)];      // der Weg zurück, erst nach der Antwort (Lehrkraft 02.12.2026: kein „6 nach unten“)
   /* Einsetzen (Lehrkraft 30.11.2026): x-Wert und y-Wert je in eigener Farbe, damit zu sehen ist, wo was eingesetzt wird; die Rechnung beginnt wie von Hand
      mit der Gleichung, dann der Punkt und mit Folgepfeil f(3) = 4. Gegebenes schwarz, gesucht ist b (blau). */
   /* Lehrkraft 02.12.2026: 3 lila, 4 braun; unter beiden die Klammer zu x und y; f(3) = 4 in eigener Zeile unter dem Punkt; die Gleichheitszeichen untereinander.
@@ -4125,24 +4181,22 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',
   const rech8=[...rech.slice(0,3),zl(RZ(true,KKOT('2 · '+x3+' + '+BL,V('f')+'('+x3+')',318),KKL('4','ky','y'),'rzoben2'))];      // unter der 4 die Hinweisklammer zum y wie unter dem Punkt (Lehrkraft 03.12.2026)
   /* Seite „b ausrechnen“ ohne Hinweisklammern (Lehrkraft 03.12.2026): Die Hinweise stehen schon auf „Punkt in Funktion einsetzen“; hier nur die Zeilen, die Farben bleiben */
   const rech9=[rech[0],zl(RZP(V('P')+'('+x3+' | '+y4+')')),zl(RZ(true,V('f')+'('+x3+')',y4)),rech[3]];
-  /* Die beiden Verschieber vorweg (Lehrkraft 02.12.2026): steigend wie bisher (P(2 | 3), m = 1), dann fallend mit m = −1/3 und b = 4, P(6 | 2), damit
-     keine Zahl doppelt vorkommt (b = 3 hätte die 3 aus dem Bruch wiederholt; mit b = 2 läge P bei x = 6 auf der x-Achse) */
-  const v1=verschieber({K:()=>geradeK(),P:{x:2,y:3},s:stg(1),b0:-2,bmin:-5,bmax:5,lauf:'1 Schritt nach links und 1 nach unten – so oft, bis die y-Achse erreicht ist'});
-  const v2=verschieber({K:()=>koord([-2,7],[-2,6],{ex:30,lx:1,ly:1,label:'Koordinatensystem mit Gerade'}),P:{x:6,y:2},s:stg(-1,3),b0:-1,bmin:-2,bmax:6,lauf:'3 Schritte nach links und 1 nach oben – so oft, bis die y-Achse erreicht ist'});
-  const schieb='<span class="exfrage">Schiebe die Gerade durch '+V('P')+'.</span>';
+  /* die graue Zeile zum Weg, auf allen drei Seiten im selben Satzmuster (Lehrkraft 02.12.2026: rückwärts, „so oft, bis die y-Achse erreicht ist“) */
+  const weg=t=>zl(t+' – so oft, bis die y-Achse erreicht ist',null,true);
   return mitFeld([
-    {neu:1,titel:'Gerade verschieben',text:schieb,bild:v1.bild,regler:v1,feld:[V('m')+' = 1',pkt(0,{x:2,y:3}),fn('f',X+' + '+BL)]},
-    {titel:'Fallende Gerade',text:schieb,bild:v2.bild,regler:v2,feld:[V('m')+' = '+mText(stg(-1,3)),pkt(0,{x:6,y:2}),fn('f',mx(stg(-1,3))+' + '+BL)]},
-    {neu:1,titel:'Gegeben: Punkt und Steigung',text:'Die Gerade hat die Steigung '+CM(V('m')+' = 2')+' und geht durch '+pkt(0,P)+'. Wo schneidet die Gerade die y-Achse?',bild:()=>bildSVG(K(),{punkte:[pk]}),
-      zeilen:[zl(BL+' fehlt noch.',null,true)]},
-    /* m als Bruch mit Pfeilen (Lehrkraft 02.12.2026): unter dem Nenner nach rechts, über dem Zähler nach oben, so wie die Steigung läuft; zur y-Achse geht es rückwärts */
-    {neu:1,titel:'Zurücklaufen',text:'Von '+V('P')+' aus zur y-Achse.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),
-      zeilen:[zl(CM(V('m')+' = 2 = '+bruchPf('2','1'))),zl('Laufe rückwärts, bis du an der y-Achse bist.',null,true)]},
-    /* ohne „6 nach unten“; der graue Weg erscheint erst mit der Antwort (Lehrkraft 02.12.2026) */
-    {titel:'Wo endet der Weg?',text:'',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr1}),
-      stopp:{frage:'Welcher Punkt der y-Achse ist es?',bildDanach:()=>bildSVG(K(),{punkte:[pk],treppe:tr}),zeilenDanach:lauf,
+    /* zwei Beispiele vorweg: steigend, dann fallend mit m = −1/3 und b = 4, P(6 | 2), damit keine Zahl doppelt vorkommt (b = 3 hätte die 3 aus dem Bruch wiederholt;
+       mit b = 2 läge P bei x = 6 auf der x-Achse). Kein Auftrag, kein „Geschafft“, so wenig Text wie möglich; „Weiter“ ist nie gesperrt. */
+    {neu:1,titel:'Rückwärts zur y-Achse',bild:()=>rlSVG(r1,false,1),gross:mGross('1','= '+bruchPf('1','1')),feld:[pG(r1.P),fn('f',X+' + '+FB)],
+      anim:c=>rlLauf(r1,c,{feldB:true,ton:true,linie:true,zeile:weg('1 Schritt nach links und 1 nach unten')})},
+    {titel:'Fallende Gerade',bild:()=>rlSVG(r2,false,1),gross:mGross(mText(r2.s),'= '+bruchPf('−1','3',true)),feld:[pG(r2.P),fn('f',mx(r2.s)+' + '+FB)],
+      anim:c=>rlLauf(r2,c,{feldB:true,ton:true,linie:true,zeile:weg('3 Schritte nach links und 1 nach oben')})},
+    /* Jetzt selbst (Lehrkraft 03.12.2026): nur P im Bild, kein Dreieck vorgezeichnet; nach der Antwort läuft derselbe Ablauf, ohne Gerade (sie kommt auf
+       der nächsten Seite) und ohne zweiten Klang (die Antwort hatte ihren), b im Feld bleibt b (die Gleichung kommt mit „b ist gefunden“) */
+    {neu:1,titel:'Wo endet der Weg?',bild:()=>bildSVG(K(),{punkte:[pk]}),gross:mGross('2','= '+bruchPf('2','1')),feld:[pG(P),fn('f','2'+X+' + '+FB)],
+      stopp:{frage:'Welcher Punkt der y-Achse ist es?',bildDanach:()=>rlSVG(r3,false,0),anim:c=>rlLauf(r3,c,{zeile:weg('1 Schritt nach links und 2 nach unten')}),
         opts:[{html:P_(0,4),hinweis:P_(0,4)+' hat nur die Höhe von '+V('P')+'. Du musst bis zur y-Achse laufen.'},{html:P_(0,-2),ok:true},{html:P_(0,10),hinweis:'Nach links geht es bei '+CM(V('m')+' = 2')+' nach unten, nicht nach oben.'}]}},
-    {titel:BL+' ist gefunden',text:'Die Gerade schneidet die y-Achse bei −2.',bild:()=>bildSVG(K(),{punkte:[pk],treppe:tr,linien:[{m:2,b:-2,neu:1}],bpkt:-2}),gl,
+    /* das Bild setzt das Endbild der Seite davor fort: dieselben Dreiecke, dazu die Gerade (bis v23 die Treppe) */
+    {titel:BL+' ist gefunden',text:'Die Gerade schneidet die y-Achse bei −2.',bild:()=>rlSVG(r3,true,2),gl,
       zeilen:[zl(CB(V('b')+' = −2')),zl(mbFn(stg(2),-2,'f',true))]},
     /* Nur die Frage (Lehrkraft 02.12.2026): wie Punkt und Gleichung zusammenkommen; noch kein f(3) = 4, kein Zurücklaufen im Bild */
     /* Überschrift nur „b rechnerisch finden“, die Frage darunter in Indie Flower im Standardgrau (Lehrkraft 02.12.2026: oben standen zwei Fragen hintereinander) */
@@ -4269,7 +4323,8 @@ function zeigeDrehen(o){return tryEbene('Gerade drehen',baueDrehen,'lf3dreh',o);
 /* Erkunder 1: Gerade verschieben (Teil 1; Lehrkraft 30.11.2026 zu „Gerade drehen“: „die Steigung ist von Anfang an fest … nur das b wird gesucht“; der Auftrag gehört
    oben hin; was noch nicht stimmt, grau). m und P stehen fest, der Regler verschiebt die Gerade über b. Nur bei einem b geht sie durch P: Solange es nicht passt,
    sind b und der Punkt auf der y-Achse grau, passt es, werden sie blau, und die Treppe läuft von P zur y-Achse. „Gerade drehen“ bleibt im Code, ohne Kachel.
-   Seit 02.12.2026 ohne Kachel und nicht mehr in Teil 1 und der Tafel-Runde: Die Verschieber sind die ersten Seiten von „Punkt und Steigung“ (verschieber()). */
+   Seit 02.12.2026 ohne Kachel und nicht mehr in Teil 1 und der Tafel-Runde (v19 bis v23 als Verschieber die ersten Seiten von „Punkt und Steigung“, seit v24
+   dort ein Ablauf ohne Regler, rlLauf()). Bleibt im Code, weil erkFuer() auf ihn zurückfällt; die alten Adressen öffnen „Punkt und Steigung“. */
 const SCHIEBEN=[{P:{x:2,y:3},m:1},{P:{x:1,y:4},m:2},{P:{x:-2,y:1},m:-1},{P:{x:4,y:1},m:-0.5},{P:{x:-1,y:-4},m:1}];
 function baueSchieben(wirt){const K=geradeK(),B0=-2;let k=0,b=B0;      // Start bei −2: kein Ziel, und das Schild steht nicht auf der x-Achse
 const L=()=>SCHIEBEN[k],sL=()=>{const m=L().m;return m===-0.5?stg(-1,2):stg(m);},ziel=()=>L().P.y-L().m*L().P.x;
@@ -4435,7 +4490,7 @@ const TAFEL=[
         .concat(tfRechnung(s,P).map((z,i)=>i===0?zl('Als Rechnung: '+z.h,z.op):z))};}},
   /* 3 Erklärung: Punkt und Steigung, dieselbe wie im Training */
   {teil:'t1',art:'erkl',typ:'Punkt und Steigung',kl:'watch lf3w lf3ps',baue:(h,o)=>watchIn(h,schPs(),o)},
-  /* (bis 02.12.2026 hier „Gerade verschieben“ als Ausprobieren; seitdem die ersten Seiten der Erklärung davor) */
+  /* (bis 02.12.2026 hier „Gerade verschieben“ als Ausprobieren; seitdem die ersten Seiten der Erklärung davor, seit v24 als Ablauf ohne Regler) */
   /* 5 Zeile für Zeile: Rechnung mit negativer Steigung */
   {teil:'t1',art:'aufgabe',typ:'Punkt und Steigung',form:'Zeile für Zeile',arten:['a','b','c','d','e'],gen(art){
     const F={a:[-3,1,-2,1],b:[-2,1,3,-1],c:[-4,1,-1,7],d:[-1,2,4,1],e:[-1,1,-5,2]}[art],s=stg(F[0],F[1]),P={x:F[2],y:F[3]};
@@ -4708,7 +4763,8 @@ const erkFuer=k=>(ERK[k]||zeigeSchieben);    // der Erkunder eines Teils (Bauste
 
 /* ---------- Start: feste Adressen führen direkt hinein ----------
    #teil-1 … #teil-4 öffnen den Teil (Baustein teile); die Erklärungen heißen nach ihrem Thema, solange es kein Blatt mit Infoboxen gibt.
-   #gerade-verschieben (und das ältere #gerade-drehen) öffnen seit 02.12.2026 „Punkt und Steigung“: Die Verschieber sind dort die ersten Seiten. */
+   #gerade-verschieben (und das ältere #gerade-drehen) öffnen seit 02.12.2026 „Punkt und Steigung“: Dort zeigen die ersten Seiten den Weg zurück zur y-Achse
+   (v19 bis v23 mit Regler, seit v24 als Ablauf). */
 const ADRESSEN={'punkt-und-steigung':'ps','steigung-aus-zwei-punkten':'st','minus-minus':'mm','gleichung-aus-zwei-punkten':'gl','zwei-punkte-aus-einer-situation':'situation',
   'gerade-verschieben':'ps','gerade-drehen':'ps','punkte-ziehen':'erkunder2','gleichung-einstellen':'erkunder3','tafel-runde':'tafel'};
 function nachAdresse(){const h=(location.hash||'').replace('#','');
