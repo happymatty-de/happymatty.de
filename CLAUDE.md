@@ -195,6 +195,8 @@ Es bricht ab, ohne etwas zu schreiben, wenn
 - weder das Aufgabenblatt noch die interaktive Seite einer Themeneinheit freigegeben ist (eine Einheit
   erscheint mit ihrem Aufgabenblatt oder, wenn das Training zuerst kommt, mit ihrer interaktiven Seite;
   erste: LF3 „Zwei Punkte genügen“, 29.11.2026),
+- die interaktive Seite freigegeben ist, das Aufgabenblatt nicht, und `"zuerst": "interaktiv"` fehlt
+  (Aufbau pro Arbeitsblatt, Reihenfolge der Karten),
 - zwei Einheiten eines Themas denselben `platz` haben oder zwei Themen eines Bildungsgangs dieselbe
   `reihenfolge`,
 - ein Ordner ohne Beschreibungsdatei auftaucht (außer den reservierten und Weiterleitungen, also
@@ -279,7 +281,7 @@ Alles Neue heißt nach Skill `mathe` (Dateinamen), wie LF1: `LF1_Kurztest_1_v19.
 | `bildungsgaenge` | Liste der Bildungsgänge, die die Einheit bearbeiten (Kennzeichen, Einstiegsseiten, Zählung). Ein weiterer Eintrag zeigt die Einheit auch unter diesem Bildungsgang |
 | `bereiche` | Liste weiterer Bereiche, vorgesehen: `"Grundlagen"`. Noch ohne Seite; das Skript prüft nur den Namen. Sonst `[]` |
 | `platz` | Platz in der Reihe (1, 2, 3 …): Reihenfolge auf der Themenseite |
-| `karten` | freiwillig: Reihenfolge der drei Karten auf der Übersicht, eine Liste mit `"aufgabenblatt"`, `"musterloesung"` und `"interaktiv"`, jedes genau einmal. Ohne Eintrag Aufgabenblatt, Musterlösung, Interaktiv (erste andere: LF3, `["interaktiv", "aufgabenblatt", "musterloesung"]`, 03.12.2026: Der Unterricht beginnt mit dem Training) |
+| `zuerst` | womit die Einheit online ging: `"interaktiv"`, wenn das Training vor dem Aufgabenblatt kommt, sonst weglassen (gleichbedeutend `"aufgabenblatt"`). Bestimmt die Reihenfolge der Karten auf der Übersicht (Aufbau pro Arbeitsblatt). Pflicht, wenn das Training vor dem Aufgabenblatt freigegeben wird; einmal gesetzt, ändert ihn niemand mehr, auch nicht mit dem Aufgabenblatt oder einer neuen Version des Trainings (Patrick 03.12.2026; erste: LF3 und PO1) |
 | `aufgabenblatt`, `musterloesung`, `interaktiv` | je ein Dokument (Pflicht) |
 | `probetest` | `test`, `loesung`, `notentabelle`, je ein Dokument. Weglassen, wenn es keinen Probetest gibt |
 | `kurztest` | `fassungen` (Liste, je `fassung` als Zahl, `test`, `loesung`) und `notentabelle`. Weglassen, wenn es keinen Kurztest gibt |
@@ -353,13 +355,15 @@ sie vorhanden ist, bis zur Freigabe mit grauen Karten (siehe „Tests“).
    (z. B. „Mal, geteilt – und das Minus?“ → `mal-geteilt-und-das-minus`).
 3. Die freigegebenen PDFs hineinlegen, jeweils unter dem Namen aus `quelle` ohne `_v…`:
    das Aufgabenblatt, sobald es da ist (kommt das Training zuerst, beginnt die Einheit mit `interaktiv/`,
-   Schritt 4); den Probetest mit Lösung und Notentabelle, sobald es ihn gibt; die
+   Schritt 4, und `_einheit.json` bekommt `"zuerst": "interaktiv"`, Schritt 5); den Probetest mit Lösung und Notentabelle, sobald es ihn gibt; die
    Musterlösung und Kurztest-Fassungen nur, wenn Patrick sie ausdrücklich freigibt (Abschnitte
    „Lösungen“ und „Tests“). Nie eine `.tex`.
 4. Ist eine interaktive Seite freigegeben: als `interaktiv/index.html` ablegen und dabei die
    Regeln unter „Gestaltung“ einsetzen (Seitentitel, Kopf- und Fußzeile der interaktiven Seiten).
 5. `_einheit.json` schreiben wie im Beispiel oben: alles, was es gibt, auch Nicht-Freigegebenes
-   (dann `"freigegeben": false`). `platz` ist die Nummer in der Reihe.
+   (dann `"freigegeben": false`). `platz` ist die Nummer in der Reihe. Kommt das Training vor dem
+   Aufgabenblatt, steht `"zuerst": "interaktiv"` darin, ohne Rückfrage bei Patrick; das Skript bricht
+   sonst ab. Der Eintrag bleibt für immer (Aufbau pro Arbeitsblatt, Reihenfolge der Karten).
 6. `python3 _werkzeuge/bauen.py`; bei Fehlern die Meldung lesen, beheben, erneut laufen lassen.
 7. Den Ordner der Einheit und alle Dateien, die das Skript nennt, in einem Commit hochladen
    (Commit-Nachricht wie „LF3 Titel v2 veröffentlicht“), dann `warten_bis_online.py`.
@@ -430,9 +434,13 @@ Jedes Arbeitsblatt (jede Themeneinheit) hat einen Ordner. Darin liegt alles, was
 - Die früheren PDF-Adressen (`aufgabenblatt.pdf`, `loesung.pdf`, `probetest.pdf` usw.) entfielen
   am 12.11.2026 ersatzlos, ohne Weiterleitung: Patrick hatte sie nirgends weitergegeben. Das gilt
   nur für PDFs; Seitenadressen bekommen weiter eine Weiterleitung (Grundsatz oben).
-- Die Übersicht zeigt immer drei Karten in dieser Reihenfolge: Aufgabenblatt, Musterlösung,
-  Interaktiv; eine Einheit kann sie mit `karten` in `_einheit.json` anders ordnen (LF3: Interaktiv,
-  Aufgabenblatt, Musterlösung; Patrick 03.12.2026). Was nicht freigegeben ist, steht als graue Karte ohne Link (Klasse `gesperrt`):
+- **Reihenfolge der Karten** (Patrick 03.12.2026): Die Übersicht zeigt immer drei Karten. Was
+  zeitlich zuerst gebaut wird, steht oben, Späteres darunter. Kommt das Aufgabenblatt zuerst (der
+  übliche Weg): Aufgabenblatt, Musterlösung, Interaktiv. Kommt das Training vor dem Aufgabenblatt:
+  Interaktiv, Aufgabenblatt, Musterlösung; dafür steht `"zuerst": "interaktiv"` in `_einheit.json`
+  (erste: LF3 und PO1). Die Reihenfolge bleibt, wenn später das Aufgabenblatt, die Musterlösung oder
+  eine neue Version des Trainings online geht; deshalb steht sie als fester Eintrag in der Datei und
+  wird nicht aus `stand` oder `freigegeben` abgeleitet, die sich mit jeder Version ändern. Was nicht freigegeben ist, steht als graue Karte ohne Link (Klasse `gesperrt`):
   Musterlösung „Noch nicht freigeschaltet“, Interaktiv „Noch nicht vorhanden“; kommt das Training vor dem
   Blatt, steht auch das Aufgabenblatt so da, „Noch nicht vorhanden“ (erste: LF3, 29.11.2026).
   So sehen die Schüler, dass eine Lösung kommt (Entscheidung 10.11.2026).

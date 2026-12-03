@@ -94,7 +94,11 @@ ZWECK = {  # Text unter dem Kartentitel, vor „(PDF, n Seiten)“
     'ueben': 'Üben',
     'notentabelle': 'Welche Note zu deinen Punkten gehört',
 }
-KARTEN = ('aufgabenblatt', 'musterloesung', 'interaktiv')   # übliche Reihenfolge auf der Übersicht
+# Reihenfolge der drei Karten auf der Übersicht, je nachdem, was zuerst gebaut wurde („zuerst“ in _einheit.json)
+ZUERST = {
+    'aufgabenblatt': ('aufgabenblatt', 'musterloesung', 'interaktiv'),
+    'interaktiv': ('interaktiv', 'aufgabenblatt', 'musterloesung'),
+}
 GESPERRT_LOESUNG = 'Noch nicht freigeschaltet'
 GESPERRT_INTERAKTIV = 'Noch nicht vorhanden'
 GESPERRT_KLASSENARBEIT = 'Wird am Freitag nach der Klassenarbeit veröffentlicht'
@@ -266,7 +270,7 @@ class Einheit:
         self.eintraege = []
         self.ok = d is not None and schluessel(ort, d, (
             'titel', 'kennung', 'teilthema', 'beschreibung', 'bildungsgaenge', 'bereiche', 'platz',
-            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'kurztest', 'karten'))
+            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'kurztest', 'zuerst'))
         if not self.ok:
             unlesbar.add(ordner)
             return
@@ -285,15 +289,18 @@ class Einheit:
                 melde(ort, f'unbekannter Bereich „{b}“ (vorgesehen: {", ".join(BEREICHE)}; '
                            f'neue Bereiche legt nur Claude Code an)')
         self.platz = wert(ort, d, 'platz', 'zahl') or 0
-        # Reihenfolge der drei Karten auf der Übersicht; ohne Eintrag Aufgabenblatt, Musterlösung,
-        # Interaktiv (erste andere: LF3 „Zwei Punkte genügen“, Training zuerst, 03.12.2026).
-        self.karten = list(KARTEN)
-        if 'karten' in d:
-            k = wert(ort, d, 'karten', 'liste')
-            if k is not None and sorted(k) != sorted(KARTEN):
-                melde(ort, f'„karten“ muss jede der Karten {", ".join(KARTEN)} genau einmal nennen')
-            elif k is not None:
-                self.karten = k
+        # Was zuerst gebaut wurde, steht auf der Übersicht oben (Patrick 03.12.2026). „zuerst“ hält fest,
+        # womit die Einheit online ging, und ändert sich danach nie mehr: ohne Eintrag (oder „aufgabenblatt“)
+        # Aufgabenblatt, Musterlösung, Interaktiv; mit „interaktiv“ Interaktiv, Aufgabenblatt, Musterlösung
+        # (erste: LF3 „Zwei Punkte genügen“). Nicht aus „stand“ ableiten: der ändert sich mit jeder Version.
+        self.zuerst = 'aufgabenblatt'
+        if 'zuerst' in d:
+            z = wert(ort, d, 'zuerst', 'text')
+            if z not in ZUERST:
+                melde(ort, f'„zuerst“ ist „aufgabenblatt“ oder „interaktiv“, nicht „{z}“')
+            else:
+                self.zuerst = z
+        self.karten = list(ZUERST[self.zuerst])
 
         t, bg = self.titel, self.bildungsgaenge
         self.aufgabenblatt = Dok(f'{ort} › aufgabenblatt', d.get('aufgabenblatt'), ordner)
@@ -304,6 +311,11 @@ class Einheit:
         if not self.aufgabenblatt.freigegeben and not self.interaktiv.freigegeben:
             melde(ort, 'eine Themeneinheit erscheint erst mit ihrem Aufgabenblatt oder ihrer interaktiven Seite '
                        '(aufgabenblatt oder interaktiv › „freigegeben“: true)')
+        # Kommt das Training zuerst, muss das in der Datei stehen, bevor die Einheit online geht; sonst
+        # rutschte die Karte „Interaktiv“ nach unten, sobald das Aufgabenblatt freigegeben wird.
+        if self.interaktiv.freigegeben and not self.aufgabenblatt.freigegeben and self.zuerst != 'interaktiv':
+            melde(ort, 'das Training kommt vor dem Aufgabenblatt: „zuerst“: „interaktiv“ eintragen; der Eintrag '
+                       'bleibt, auch wenn später das Aufgabenblatt kommt (CLAUDE.md, Aufbau pro Arbeitsblatt)')
         self.eintraege += [
             Eintrag(self.aufgabenblatt, 'Aufgabenblatt', 'Aufgabenblatt', ZWECK['aufgabenblatt'], None,
                     f'happymatty/{t}/Aufgabenblatt', bg),
