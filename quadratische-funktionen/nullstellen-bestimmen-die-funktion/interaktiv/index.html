@@ -1142,6 +1142,16 @@ svg.zieh{touch-action:none}
 .nzweg:hover{background:#EEF4FA}
 .nzfl.nzalt{opacity:.25;pointer-events:none}
 .nzfl.nzalt .nztx{cursor:default}
+/* Modusanzeige (fest im Rahmen, src/modus.js; Lehrkraft 09.12.2026, Variante D): Erklärung hellgrün, Aufgabe hellblau, Übersichten neutral, dazu oben ein Band mit dem Wort in Grün bzw. Blau.
+   Das Band reicht über die ganze Breite, auch neben dem 1240 px breiten Inhalt (box-shadow und clip-path); es ist ein Glied der Spalte, nichts liegt darüber. */
+html[data-modus=erkl] body,.ebene:not(.eueb-ebene):not(.tafelr),html[data-modus=erkl] .ebene.tafelr{background:#E4F0DF}
+html[data-modus=aufg] body,html[data-modus=aufg] .ebene.tafelr{background:#E2EDF8}
+html[data-modus=aufg] #app.tr::before,.ebene:not(.eueb-ebene):not(.tafelr) .innen::before,html[data-modus=erkl] .ebene.tafelr .innen::before,html[data-modus=aufg] .ebene.tafelr .innen::before{display:block;flex:none;text-align:center;color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.14em;
+  text-transform:uppercase;line-height:1.45rem;height:1.45rem;background:var(--mb);box-shadow:0 0 0 100vmax var(--mb);clip-path:inset(0 -100vmax)}
+html[data-modus=aufg] #app.tr::before{content:"Aufgabe";--mb:var(--blau)}
+.ebene:not(.eueb-ebene):not(.tafelr) .innen::before,html[data-modus=erkl] .ebene.tafelr .innen::before{content:"Erklärung";--mb:var(--gruen)}
+html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--blau)}
+@media print{html[data-modus] body,.ebene{background:#fff}#app.tr::before,.ebene .innen::before{display:none}}
 /* Eigenes CSS des QF4-Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“).
    Das Übrige hat QF4 mit QF3 gemeinsam (Abschnitte mit dem Kürzel QF4 in rahmen.css); die neuen Formen „Skizze bauen“ und „Aussagen im Block“ stehen dort
    in eigenen Abschnitten. */
@@ -1830,7 +1840,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF4-Training „Nullstellen bestimmen die Funktion“: Einstellung
    Titel, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v9';
+const VERSION='v10';
 const EINHEIT='nullstellen-bestimmen-die-funktion';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Nullstellen bestimmen die Funktion',KURZ='QF4';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -2169,6 +2179,21 @@ function herausKlang(alle){const t=Sound.now();
 const herausDaten=()=>HERAUSF.filter(herausOk).map(h=>h.id);
 const herausGueltig=d=>Array.isArray(d)&&d.length<=40&&d.every(x=>typeof x==='string'&&x.length<=40);
 function herausUebernimm(d){HERAUSF.forEach(h=>{if(d.includes(h.id))S.heraus.ok[h.id]=true;});}
+
+/* Modusanzeige (Lehrkraft 09.12.2026, Variante D): html[data-modus] = 'erkl' (oberste Ebene ist eine Erklärung oder ein Erkunder), 'aufg' (Aufgabe oder
+   Anwendung); in der Tafel-Runde je Karte 'aufg', 'erkl' oder '' (modusTafel); '' (Startseite, Einzeltraining, Stand und die Übersicht „Erklärungen“, als Ansicht wie als Ebene „Alle Erklärungen“;
+   Lehrkraft 09.12.2026: „hier muss der Hintergrund nicht grün sein“, grüne Kacheln auf Grün sähen blöd aus, und die Überschrift sagt schon „Erklärungen“) */
+function modusJetzt(){const e=$$('.ebene').pop();
+  if(e)return e.classList.contains('eueb-ebene')?'':e.classList.contains('tafelr')?modusTafel(e):'erkl';
+  return S.ansicht==='aufgabe'||S.ansicht==='werk'?'aufg':'';}
+/* Tafel-Runde (Lehrkraft 09.12.2026, an LF1: „in der Tafelrunde haben wir nicht durchgehend Erklärung“; „ich will die klassischen Erklärungen halt in grün haben und
+   wenn's eher 'ne Aufgabe ist, dann ist es in der Tafelrunde halt auch 'ne Aufgabe“): jede Karte nach ihrem Inhalt. Eine Aufgabe ist blau, auch wenn sie danach
+   schrittweise aufgelöst wird; eine Erklärung (Watch, Try) grün, auch mit Stopps darin; die Karte „Üben in Teil n“ (hinweis) neutral; ein Spiel für die Klasse blau.
+   Eine Karte kann es mit modus ('aufg', 'erkl' oder '') in TAFEL anders festlegen. Die klassische Tafel-Runde (teile/tafel) hat nur Aufgaben. */
+function modusTafel(e){const t=e._i&&TAFEL[e._i()];if(!t)return 'aufg';if(t.modus!==undefined)return t.modus;
+  const a=t.art||'aufgabe';return a==='erkl'||a==='try'?'erkl':a==='hinweis'?'':'aufg';}
+function modusSetzen(){const h=document.documentElement,m=modusJetzt();if(h.dataset.modus!==m)h.dataset.modus=m;}
+new MutationObserver(modusSetzen).observe(document.body,{childList:true,subtree:true});
 
 /* =====================================================================
    Aufgaben QF4: je Aufgabentyp und Level ein Erzeuger mit neuen Zahlen
@@ -2846,13 +2871,13 @@ function fhBildLinks(m,html,neben){const k1=$('.karte',m),e=k1&&$('.ein',k1);if(
   return b;}
 /* Das Bild passt sich dem Platz an (iPad, Laptop; nicht am Handy, dort darf die Bühne rollen): Rollt die Bühne, wenn Urteil, Bild und Lösung dastehen, wird das Bild
    so viel kleiner, bis sie nicht mehr rollt, höchstens auf 55 %. Gemessen im nächsten Bild der Seite, nicht gleich beim Einsetzen: Erst dann stehen die Spalten der
-   Bühne endgültig (Chromium, 27.11.2026: beim Einsetzen noch nicht halb und halb). Hilft das Verkleinern nicht (die andere Karte ist höher), bleibt das Bild, wie es war.
+   Bühne endgültig (Chromium, 27.11.2026: beim Einsetzen noch nicht halb und halb). Hilft ein Schritt des Verkleinerns nicht (die andere Karte ist höher), bleibt das Bild so groß wie vor diesem Schritt (seit 09.12.2026; vorher sprang es auf die volle Größe zurück, auch wenn die Schritte davor geholfen hatten).
    Die Gleichungen im Bild setzt zeigeGl danach ohnehin noch einmal (im Bild darauf), also schon am kleineren Bild. */
 function fhPasse(m){if(fhSchmal())return;requestAnimationFrame(()=>{const h=$('.fhnach',m),bu=h&&h.closest('.buehne'),sv=h&&$('svg',h);if(!bu||!sv)return;
   const w0=h.getBoundingClientRect().width;h.style.transition='none';      // mit „Bewegung reduzieren“ gleitet sonst jede Eigenschaft kurz (.01 s), und gemessen würde noch die alte Breite
   for(let n=0;n<3;n++){const ueber=bu.scrollHeight-bu.clientHeight,hh=sv.getBoundingClientRect().height,w=h.getBoundingClientRect().width;if(ueber<=1||!hh)return;
-    const neu=Math.max(w0*.55,w*(hh-ueber-2)/hh);if(neu>=w-.5)return;h.style.maxWidth=neu.toFixed(1)+'px';
-    if(bu.scrollHeight-bu.clientHeight>=ueber){h.style.maxWidth='';return;}}});}
+    const neu=Math.max(w0*.55,w*(hh-ueber-2)/hh);if(neu>=w-.5)return;const vor=h.style.maxWidth;h.style.maxWidth=neu.toFixed(1)+'px';
+    if(bu.scrollHeight-bu.clientHeight>=ueber){h.style.maxWidth=vor;return;}}});}
 /* dasselbe oben in der Karte der Lösung (Eine Nullstelle fehlt: links steht der Term über zwei Zeilen, rechts ist über den Zeilen der Lösung Platz) */
 function fhBildRechts(m,html){const r=$('.karte.rechnung',m);if(!r||$('.fhnach',r))return null;const h=el('<div class="fhnach fhoben"><div class="bild">'+html+'</div></div>');r.insertBefore(h,r.firstChild);return h.firstChild;}
 

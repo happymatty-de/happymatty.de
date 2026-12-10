@@ -1160,17 +1160,16 @@ svg.zieh{touch-action:none}
 .punkte button[data-try] i::after{content:'';position:absolute;inset:0;background:#C9D0D8;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L67 25H33ZM50 100L33 75H67ZM0 50L25 33V67ZM100 50L75 67V33Z'/%3E%3Ccircle cx='50' cy='50' r='13'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L67 25H33ZM50 100L33 75H67ZM0 50L25 33V67ZM100 50L75 67V33Z'/%3E%3Ccircle cx='50' cy='50' r='13'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .punkte .an[data-try] i::after{background:var(--gruen)}
 @media (max-width:760px){.punkte button[data-try]{padding:.375rem .075rem}}
-/* Modusanzeige (Baustein modus; Lehrkraft 09.12.2026, Variante D): Erklärung hellgrün, Aufgabe hellblau, dazu oben ein Band mit dem Wort in Grün bzw. Blau.
+/* Modusanzeige (fest im Rahmen, src/modus.js; Lehrkraft 09.12.2026, Variante D): Erklärung hellgrün, Aufgabe hellblau, Übersichten neutral, dazu oben ein Band mit dem Wort in Grün bzw. Blau.
    Das Band reicht über die ganze Breite, auch neben dem 1240 px breiten Inhalt (box-shadow und clip-path); es ist ein Glied der Spalte, nichts liegt darüber. */
-html[data-modus=erkl] body,html[data-modus=talk] body,html[data-modus=eueb] body,.ebene{background:#E4F0DF}
-html[data-modus=aufg] body{background:#E2EDF8}
-html[data-modus=aufg] #app.tr::before,html[data-modus=eueb] #app::before,.ebene .innen::before{display:block;flex:none;text-align:center;color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.14em;
+html[data-modus=erkl] body,.ebene:not(.eueb-ebene):not(.tafelr),html[data-modus=erkl] .ebene.tafelr{background:#E4F0DF}
+html[data-modus=aufg] body,html[data-modus=aufg] .ebene.tafelr{background:#E2EDF8}
+html[data-modus=aufg] #app.tr::before,.ebene:not(.eueb-ebene):not(.tafelr) .innen::before,html[data-modus=erkl] .ebene.tafelr .innen::before,html[data-modus=aufg] .ebene.tafelr .innen::before{display:block;flex:none;text-align:center;color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.14em;
   text-transform:uppercase;line-height:1.45rem;height:1.45rem;background:var(--mb);box-shadow:0 0 0 100vmax var(--mb);clip-path:inset(0 -100vmax)}
 html[data-modus=aufg] #app.tr::before{content:"Aufgabe";--mb:var(--blau)}
-.ebene .innen::before{content:"Erklärung";--mb:var(--gruen)}
-.ebene.tafelr .innen::before{content:"Tafel-Runde"}
-.ebene.eueb-ebene .innen::before,html[data-modus=eueb] #app::before{content:"Erklärungen";--mb:var(--gruen)}
-@media print{html[data-modus] body,.ebene{background:#fff}#app::before,.ebene .innen::before{display:none}}
+.ebene:not(.eueb-ebene):not(.tafelr) .innen::before,html[data-modus=erkl] .ebene.tafelr .innen::before{content:"Erklärung";--mb:var(--gruen)}
+html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--blau)}
+@media print{html[data-modus] body,.ebene{background:#fff}#app.tr::before,.ebene .innen::before{display:none}}
 /* Eigenes CSS des Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“). */
 
 /* =====================================================================
@@ -1245,7 +1244,7 @@ html[data-modus=aufg] #app.tr::before{content:"Aufgabe";--mb:var(--blau)}
 .lf1try svg.zieh{touch-action:none;cursor:grab}
 .zpkt{stroke:#fff;stroke-width:2.5;cursor:grab}
 .lf1try .regler3 .sl input{flex:1}
-.wsopts .opt{white-space:nowrap}
+.wsopts .opt{white-space:nowrap;padding-left:.5rem;padding-right:.5rem}      /* das Urteil sitzt an der Ecke (.eck), Platz an den Seiten braucht es nicht; sonst ragt „gleich steil“ über den Rand */
 .wsopts.lang .opt{white-space:normal;line-height:1.15;padding:.2rem .4rem}      /* lange Antworten brechen im Knopf um, statt über den Rand zu laufen */
 .tfu{font-family:var(--hand);color:var(--gruen);font-size:1.35rem;margin-left:auto}
 .tfz.lf1gut{color:var(--gruen)}
@@ -1313,6 +1312,12 @@ html[data-modus=aufg] #app.tr::before{content:"Aufgabe";--mb:var(--blau)}
 .schka:has(.lf1st) .schtx{flex:1;min-height:2.4rem;gap:.5rem}
 .schka:has(.lf1st) .schz{flex:none;padding-top:0}
 .schka:has(.lf1st) .schu .umsch button{padding:.3rem .55rem;min-width:0}}
+/* Tafel-Runde: vier Teile in der Leiste; mit „Neue Aufgabe“ und „Auflösen“ brach „Teil 4“ bei 1024 × 768 in eine zweite Zeile um, und die Leiste sprang
+   zwischen Aufgabe und Erklärung in der Höhe (09.12.2026). Etwas engere Teile und Punkte und ein schmalerer „Weiter“ halten sie in einer Zeile. */
+.tafelr .fdpunkte{gap:.1rem .3rem}
+.tafelr .fdpunkte .fdt{padding:.1rem .3rem}
+.tafelr .fdpunkte .fdp{padding:.55rem .1rem}
+.tafelr .leiste.ex .haupt{min-width:6rem}
 
 
 /* Gerade zeichnen: die eigene Gerade ist grau, bis „Prüfen“ sie grün oder rot färbt; kommt die Lösung, verblasst das Eigene, und die Lösung erscheint danach */
@@ -1708,7 +1713,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Planung: planung/LF1_Training_Auftrag.md (09.12.2026).
    ===================================================================== */
-const VERSION='v1';
+const VERSION='v2';
 const STUFE=6;      // alles gebaut (Bau in Stufen wie LF3: 1 bis 3 die Teile, 4 die Zapfsäule, 5 Fordere mich heraus, 6 Gesamttraining)
 const EINHEIT='wie-steil-ist-das';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:wie-steil-ist-das:lernstand)
 const TITEL='Wie steil ist das?',KURZ='LF1';
@@ -2308,12 +2313,18 @@ function notizBlattPruefe(){const k=$('#app>header.kopf.trk');
 /* Markierung eines Schritts mit Erkunder in der Punktreihe (Baustein tryzeichen): data-try am Knopf, das Zeichen selbst macht das CSS */
 const tryMarke=s=>s&&s.erkunder?' data-try="1"':'';
 
-/* Modusanzeige (Lehrkraft 09.12.2026, Variante D): html[data-modus] = 'erkl' (oberste Ebene ist eine Erklärung oder die Übersicht der Erklärungen, oder die Ansicht
-   „Erklärungen“ als Ebene), 'eueb' (die Ansicht „Erklärungen“ von der Startseite), 'talk' (oberste Ebene ist die Tafel-Runde), 'aufg' (Aufgabe oder Anwendung),
-   '' (Startseite, Einzeltraining, Stand) */
+/* Modusanzeige (Lehrkraft 09.12.2026, Variante D): html[data-modus] = 'erkl' (oberste Ebene ist eine Erklärung oder ein Erkunder), 'aufg' (Aufgabe oder
+   Anwendung); in der Tafel-Runde je Karte 'aufg', 'erkl' oder '' (modusTafel); '' (Startseite, Einzeltraining, Stand und die Übersicht „Erklärungen“, als Ansicht wie als Ebene „Alle Erklärungen“;
+   Lehrkraft 09.12.2026: „hier muss der Hintergrund nicht grün sein“, grüne Kacheln auf Grün sähen blöd aus, und die Überschrift sagt schon „Erklärungen“) */
 function modusJetzt(){const e=$$('.ebene').pop();
-  if(e)return e.classList.contains('tafelr')?'talk':'erkl';
-  return S.ansicht==='aufgabe'||S.ansicht==='werk'?'aufg':S.ansicht==='erkl'?'eueb':'';}
+  if(e)return e.classList.contains('eueb-ebene')?'':e.classList.contains('tafelr')?modusTafel(e):'erkl';
+  return S.ansicht==='aufgabe'||S.ansicht==='werk'?'aufg':'';}
+/* Tafel-Runde (Lehrkraft 09.12.2026, an LF1: „in der Tafelrunde haben wir nicht durchgehend Erklärung“; „ich will die klassischen Erklärungen halt in grün haben und
+   wenn's eher 'ne Aufgabe ist, dann ist es in der Tafelrunde halt auch 'ne Aufgabe“): jede Karte nach ihrem Inhalt. Eine Aufgabe ist blau, auch wenn sie danach
+   schrittweise aufgelöst wird; eine Erklärung (Watch, Try) grün, auch mit Stopps darin; die Karte „Üben in Teil n“ (hinweis) neutral; ein Spiel für die Klasse blau.
+   Eine Karte kann es mit modus ('aufg', 'erkl' oder '') in TAFEL anders festlegen. Die klassische Tafel-Runde (teile/tafel) hat nur Aufgaben. */
+function modusTafel(e){const t=e._i&&TAFEL[e._i()];if(!t)return 'aufg';if(t.modus!==undefined)return t.modus;
+  const a=t.art||'aufgabe';return a==='erkl'||a==='try'?'erkl':a==='hinweis'?'':'aufg';}
 function modusSetzen(){const h=document.documentElement,m=modusJetzt();if(h.dataset.modus!==m)h.dataset.modus=m;}
 new MutationObserver(modusSetzen).observe(document.body,{childList:true,subtree:true});
 
