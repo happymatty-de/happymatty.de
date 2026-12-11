@@ -315,7 +315,7 @@ class Einheit:
         # rutschte die Karte „Interaktiv“ nach unten, sobald das Aufgabenblatt freigegeben wird.
         if self.interaktiv.freigegeben and not self.aufgabenblatt.freigegeben and self.zuerst != 'interaktiv':
             melde(ort, 'das Training kommt vor dem Aufgabenblatt: „zuerst“: „interaktiv“ eintragen; der Eintrag '
-                       'bleibt, auch wenn später das Aufgabenblatt kommt (CLAUDE.md, Aufbau pro Arbeitsblatt)')
+                       'bleibt, auch wenn später das Aufgabenblatt kommt (CLAUDE.md, Ordner einer Themeneinheit)')
         self.eintraege += [
             Eintrag(self.aufgabenblatt, 'Aufgabenblatt', 'Aufgabenblatt', ZWECK['aufgabenblatt'], None,
                     f'happymatty/{t}/Aufgabenblatt', bg),
