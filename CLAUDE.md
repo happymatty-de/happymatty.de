@@ -203,6 +203,8 @@ Im Ordner der Themeneinheit, z. B. `rechnen-mit-zahlen/zahlenjagd/_einheit.json`
 | `zuerst` | `"interaktiv"`, wenn das Training vor dem Aufgabenblatt online geht, sonst weglassen. Pflicht in diesem Fall, ohne Rückfrage; einmal gesetzt, ändert ihn niemand mehr |
 | `aufgabenblatt`, `musterloesung`, `interaktiv` | je ein Dokument (Pflicht) |
 | `probetest` | `test`, `loesung`, `notentabelle`; weglassen, wenn es keinen gibt |
+| `probetests` | statt `probetest`, wenn es mehrere gibt: Liste, je `nummer`, `test`, `loesung`, `notentabelle` (erste: LF3, 15.12.2026); nie beides |
+| `ohne_aufgabenblatt` | `true`, wenn die Einheit kein Aufgabenblatt hat und die Übersicht die Karten Aufgabenblatt und Musterlösung gar nicht zeigt (nur auf Wort der Lehrkraft; erste: LF3, 15.12.2026); Aufgabenblatt und Musterlösung dann nicht vorhanden, interaktive Seite freigegeben; „zuerst“ ist dann nicht nötig; sonst weglassen |
 | `kurztest` | `fassungen` (je `fassung`, `test`, `loesung`) und `notentabelle`; weglassen, wenn es keinen gibt |
 
 Jedes **Dokument**:
@@ -273,7 +275,7 @@ Im Ordner des Themas; legt in der Regel die HappyMatty Werkstatt an.
 - PDF-Name = `quelle` ohne `_v…` (`QF5_Der_Korbwurf_Aufgabenblatt.pdf`): Beim Herunterladen heißt
   die Datei wie im Material, das Kürzel ordnet die Dateien bei den Schülern. Die Kennung im
   PDF-Namen ist die einzige Kennung in einer Adresse.
-- **Karten der Übersicht:** immer drei. Kommt das Aufgabenblatt zuerst: Aufgabenblatt,
+- **Karten der Übersicht:** immer drei, außer mit `"ohne_aufgabenblatt": true` (dann nur Interaktiv). Kommt das Aufgabenblatt zuerst: Aufgabenblatt,
   Musterlösung, Interaktiv. Mit `"zuerst": "interaktiv"`: Interaktiv, Aufgabenblatt,
   Musterlösung; die Reihenfolge bleibt auch später. Nicht Freigegebenes steht als graue Karte ohne
   Link (Klasse `gesperrt`): Musterlösung „Noch nicht freigeschaltet“, Interaktiv und (bei
@@ -294,6 +296,9 @@ Im Ordner des Themas; legt in der Regel die HappyMatty Werkstatt an.
 
 In BF1 und BF2 gehört jeder Test zu einer Themeneinheit und steht auf ihrer Übersicht unter den
 drei Karten, je Testart ein Abschnitt (`themenkopf` mit `id`), ohne eigene Seite und ohne Nummer.
+Mehrere Probetests (`probetests`) stehen untereinander als „Probetest 1“, „Probetest 2“ (`id="probetest-1"` …),
+je mit Test, Lösung und Notentabelle; PDF-Titel dann `happymatty/<Titel>/Probetest 2`, `…/Lösung Probetest 2`,
+`…/Notentabelle Probetest 2`, Dateien `<Kürzel>_Probetest_2.pdf` usw.; Probetest 1 behält `<Kürzel>_Probetest.pdf`, sein PDF-Titel heißt „Probetest 1“.
 
 - **Probetest:** wird immer veröffentlicht, mit Lösung und Notentabelle, sobald er da ist.
 - **Kurztest:** normalerweise nicht veröffentlicht (kein Abschnitt, keine graue Karte, Fassungen

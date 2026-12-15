@@ -270,7 +270,7 @@ class Einheit:
         self.eintraege = []
         self.ok = d is not None and schluessel(ort, d, (
             'titel', 'kennung', 'teilthema', 'beschreibung', 'bildungsgaenge', 'bereiche', 'platz',
-            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'kurztest', 'zuerst'))
+            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'probetests', 'kurztest', 'zuerst', 'ohne_aufgabenblatt'))
         if not self.ok:
             unlesbar.add(ordner)
             return
@@ -301,19 +301,29 @@ class Einheit:
             else:
                 self.zuerst = z
         self.karten = list(ZUERST[self.zuerst])
+        # Einheit ganz ohne Aufgabenblatt (erste: LF3 „Zwei Punkte genügen“, Patrick 15.12.2026): die
+        # Übersicht zeigt die Karten Aufgabenblatt und Musterlösung gar nicht, auch nicht grau.
+        self.ohne_aufgabenblatt = bool(wert(ort, d, 'ohne_aufgabenblatt', 'janein')) if 'ohne_aufgabenblatt' in d else False
+        if self.ohne_aufgabenblatt:
+            self.karten = [k for k in self.karten if k not in ('aufgabenblatt', 'musterloesung')]
 
         t, bg = self.titel, self.bildungsgaenge
         self.aufgabenblatt = Dok(f'{ort} › aufgabenblatt', d.get('aufgabenblatt'), ordner)
         self.musterloesung = Dok(f'{ort} › musterloesung', d.get('musterloesung'), ordner)
         self.interaktiv = Dok(f'{ort} › interaktiv', d.get('interaktiv'), ordner, interaktiv=True)
         # Eine Einheit erscheint mit ihrem Aufgabenblatt oder, wenn das Training zuerst kommt, mit ihrer interaktiven Seite;
-        # das Aufgabenblatt steht dann als graue Karte da (erste: LF3 „Zwei Punkte genügen“, 29.11.2026).
+        # das Aufgabenblatt steht dann als graue Karte da (erste: LF3 „Zwei Punkte genügen“, 29.11.2026), außer mit „ohne_aufgabenblatt“.
         if not self.aufgabenblatt.freigegeben and not self.interaktiv.freigegeben:
             melde(ort, 'eine Themeneinheit erscheint erst mit ihrem Aufgabenblatt oder ihrer interaktiven Seite '
                        '(aufgabenblatt oder interaktiv › „freigegeben“: true)')
         # Kommt das Training zuerst, muss das in der Datei stehen, bevor die Einheit online geht; sonst
         # rutschte die Karte „Interaktiv“ nach unten, sobald das Aufgabenblatt freigegeben wird.
-        if self.interaktiv.freigegeben and not self.aufgabenblatt.freigegeben and self.zuerst != 'interaktiv':
+        if self.ohne_aufgabenblatt and (self.aufgabenblatt.vorhanden or self.musterloesung.vorhanden):
+            melde(ort, '„ohne_aufgabenblatt“: true, aber Aufgabenblatt oder Musterlösung ist vorhanden')
+        if self.ohne_aufgabenblatt and not self.interaktiv.freigegeben:
+            melde(ort, '„ohne_aufgabenblatt“: true braucht eine freigegebene interaktive Seite')
+        if self.interaktiv.freigegeben and not self.aufgabenblatt.freigegeben and self.zuerst != 'interaktiv' \
+                and not self.ohne_aufgabenblatt:
             melde(ort, 'das Training kommt vor dem Aufgabenblatt: „zuerst“: „interaktiv“ eintragen; der Eintrag '
                        'bleibt, auch wenn später das Aufgabenblatt kommt (CLAUDE.md, Ordner einer Themeneinheit)')
         self.eintraege += [
@@ -335,18 +345,41 @@ class Einheit:
             self.eintraege.append(Eintrag(dok, f'interaktiv, Beilage „{bt}“', None, None, None,
                                           f'happymatty/{t}/{bt}', bg))
 
-        self.probetest = None
-        if 'probetest' in d:
-            self.probetest = testgruppe(f'{ort} › probetest', d['probetest'], ordner)
-        if self.probetest:
-            p = self.probetest
+        # Probetests: „probetest“ (einer, ohne Nummer) oder „probetests“ (Liste, je mit „nummer“; erste:
+        # LF3 „Zwei Punkte genügen“, Probetest 1 und 2, Patrick 15.12.2026). Auf der Übersicht je ein Abschnitt.
+        self.probetests = []  # (nummer oder None, gruppe)
+        if 'probetest' in d and 'probetests' in d:
+            melde(ort, 'entweder „probetest“ oder „probetests“, nicht beides')
+        elif 'probetest' in d:
+            g = testgruppe(f'{ort} › probetest', d['probetest'], ordner)
+            if g:
+                self.probetests.append((None, g))
+        elif 'probetests' in d:
+            if not isinstance(d['probetests'], list):
+                melde(ort, '„probetests“ muss eine Liste [ … ] sein')
+            else:
+                for i, pd in enumerate(d['probetests']):
+                    o = f'{ort} › probetests[{i}]'
+                    if not isinstance(pd, dict) or 'nummer' not in pd:
+                        melde(o, '„nummer“ fehlt')
+                        continue
+                    n = wert(o, pd, 'nummer', 'zahl')
+                    g = testgruppe(f'{ort} › Probetest {n}', pd, ordner, frei=('nummer',))
+                    if g and n is not None:
+                        self.probetests.append((n, g))
+                nummern = [n for n, _ in self.probetests]
+                if len(set(nummern)) != len(nummern):
+                    melde(ort, 'ein Probetest ist doppelt eingetragen')
+                self.probetests.sort(key=lambda x: x[0])
+        for n, p in self.probetests:
+            name = f'Probetest {n}' if n is not None else 'Probetest'
             self.eintraege += [
-                Eintrag(p['test'], 'Probetest', 'Probetest', ZWECK['probetest'], 'test',
-                        f'happymatty/{t}/Probetest', bg),
-                Eintrag(p['loesung'], 'Lösung zum Probetest', 'Lösung zum Probetest', ZWECK['loesung'],
-                        'loesung', f'happymatty/{t}/Lösung Probetest', bg),
-                Eintrag(p['notentabelle'], 'Notentabelle zum Probetest', 'Notentabelle zum Probetest',
-                        ZWECK['notentabelle'], 'notentabelle', f'happymatty/{t}/Notentabelle Probetest', bg),
+                Eintrag(p['test'], name, 'Probetest', ZWECK['probetest'], 'test',
+                        f'happymatty/{t}/{name}', bg),
+                Eintrag(p['loesung'], f'Lösung zum {name}', 'Lösung zum Probetest', ZWECK['loesung'],
+                        'loesung', f'happymatty/{t}/Lösung {name}', bg),
+                Eintrag(p['notentabelle'], f'Notentabelle zum {name}', 'Notentabelle zum Probetest',
+                        ZWECK['notentabelle'], 'notentabelle', f'happymatty/{t}/Notentabelle {name}', bg),
             ]
 
         self.fassungen, self.kurztest_notentabelle = [], None
@@ -394,8 +427,12 @@ class Einheit:
                                       f'happymatty/{t}/Notentabelle Kurztest', bg))
 
     @property
+    def probetests_online(self):
+        return [(n, p) for n, p in self.probetests if p['test'].freigegeben]
+
+    @property
     def probetest_online(self):
-        return bool(self.probetest and self.probetest['test'].freigegeben)
+        return bool(self.probetests_online)
 
     @property
     def fassungen_online(self):
@@ -737,9 +774,9 @@ def baue_einheit(e):
                       if e.interaktiv.freigegeben else graue_karte('Interaktiv', GESPERRT_INTERAKTIV),
     }
     bloecke = [kopf, liste([je[k] for k in e.karten])]
-    if e.probetest_online:
-        p = e.probetest
-        bloecke.append('  <h2 class="themenkopf" id="probetest">Probetest</h2>\n'
+    for n, p in e.probetests_online:
+        kopf_id, name = ('probetest', 'Probetest') if n is None else (f'probetest-{n}', f'Probetest {n}')
+        bloecke.append(f'  <h2 class="themenkopf" id="{kopf_id}">{name}</h2>\n'
                        + liste([pdf_karte(by[p[k]]) for k in ('test', 'loesung', 'notentabelle')]))
     if e.fassungen_online:
         k = []
