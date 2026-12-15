@@ -297,7 +297,8 @@ Im Ordner des Themas; legt in der Regel die HappyMatty Werkstatt an.
 In BF1 und BF2 gehört jeder Test zu einer Themeneinheit und steht auf ihrer Übersicht unter den
 drei Karten, je Testart ein Abschnitt (`themenkopf` mit `id`), ohne eigene Seite und ohne Nummer.
 Mehrere Probetests (`probetests`) stehen untereinander als „Probetest 1“, „Probetest 2“ (`id="probetest-1"` …),
-je mit Test, Lösung und Notentabelle; PDF-Titel dann `happymatty/<Titel>/Probetest 2`, `…/Lösung Probetest 2`,
+je mit Test, Lösung und Notentabelle, Kartentitel mit Nummer („Probetest 2“, „Lösung zum Probetest 2“,
+„Notentabelle zum Probetest 2“; Lehrkraft 15.12.2026); PDF-Titel dann `happymatty/<Titel>/Probetest 2`, `…/Lösung Probetest 2`,
 `…/Notentabelle Probetest 2`, Dateien `<Kürzel>_Probetest_2.pdf` usw.; Probetest 1 behält `<Kürzel>_Probetest.pdf`, sein PDF-Titel heißt „Probetest 1“.
 
 - **Probetest:** wird immer veröffentlicht, mit Lösung und Notentabelle, sobald er da ist.

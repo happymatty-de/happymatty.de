@@ -374,11 +374,11 @@ class Einheit:
         for n, p in self.probetests:
             name = f'Probetest {n}' if n is not None else 'Probetest'
             self.eintraege += [
-                Eintrag(p['test'], name, 'Probetest', ZWECK['probetest'], 'test',
+                Eintrag(p['test'], name, name, ZWECK['probetest'], 'test',
                         f'happymatty/{t}/{name}', bg),
-                Eintrag(p['loesung'], f'Lösung zum {name}', 'Lösung zum Probetest', ZWECK['loesung'],
+                Eintrag(p['loesung'], f'Lösung zum {name}', f'Lösung zum {name}', ZWECK['loesung'],
                         'loesung', f'happymatty/{t}/Lösung {name}', bg),
-                Eintrag(p['notentabelle'], f'Notentabelle zum {name}', 'Notentabelle zum Probetest',
+                Eintrag(p['notentabelle'], f'Notentabelle zum {name}', f'Notentabelle zum {name}',
                         ZWECK['notentabelle'], 'notentabelle', f'happymatty/{t}/Notentabelle {name}', bg),
             ]
 
