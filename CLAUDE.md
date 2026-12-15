@@ -299,7 +299,7 @@ drei Karten, je Testart ein Abschnitt (`themenkopf` mit `id`), ohne eigene Seite
 Mehrere Probetests (`probetests`) stehen untereinander als „Probetest 1“, „Probetest 2“ (`id="probetest-1"` …),
 je mit Test, Lösung und Notentabelle, Kartentitel mit Nummer („Probetest 2“, „Lösung zum Probetest 2“,
 „Notentabelle zum Probetest 2“; Lehrkraft 15.12.2026); PDF-Titel dann `happymatty/<Titel>/Probetest 2`, `…/Lösung Probetest 2`,
-`…/Notentabelle Probetest 2`, Dateien `<Kürzel>_Probetest_2.pdf` usw.; Probetest 1 behält `<Kürzel>_Probetest.pdf`, sein PDF-Titel heißt „Probetest 1“.
+`…/Notentabelle Probetest 2`, Dateien `<Kürzel>_Probetest_1.pdf`, `<Kürzel>_Probetest_2.pdf` usw. (Nummer immer im Dateinamen, auch bei Probetest 1).
 
 - **Probetest:** wird immer veröffentlicht, mit Lösung und Notentabelle, sobald er da ist.
 - **Kurztest:** normalerweise nicht veröffentlicht (kein Abschnitt, keine graue Karte, Fassungen
@@ -517,4 +517,5 @@ Frühere Adressen ohne Weiterleitung: `/rationale-zahlen` (heute `/rechnen-mit-z
 `/lineare-funktionen/kurztest-1`, die PDF-Adressen `aufgabenblatt.pdf`, `loesung.pdf`,
 `probetest.pdf` usw. (bis 12.11.2026) und die LF1-Kurztests `LF1_Kurztest_1.pdf`,
 `LF1_Kurztest_2.pdf`, `LF1_Kurztest_Loesung_1.pdf`, `LF1_Kurztest_Loesung_2.pdf`,
-`LF1_Kurztest_Notentabelle.pdf` (12. bis 14.11.2026).
+`LF1_Kurztest_Notentabelle.pdf` (12. bis 14.11.2026). LF3: `LF3_Probetest.pdf`, `LF3_Probetest_Loesung.pdf`, `LF3_Probetest_Notentabelle.pdf`
+(bis 15.12.2026, heute `LF3_Probetest_1…`).
