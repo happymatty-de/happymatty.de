@@ -518,4 +518,4 @@ Frühere Adressen ohne Weiterleitung: `/rationale-zahlen` (heute `/rechnen-mit-z
 `probetest.pdf` usw. (bis 12.11.2026) und die LF1-Kurztests `LF1_Kurztest_1.pdf`,
 `LF1_Kurztest_2.pdf`, `LF1_Kurztest_Loesung_1.pdf`, `LF1_Kurztest_Loesung_2.pdf`,
 `LF1_Kurztest_Notentabelle.pdf` (12. bis 14.11.2026). LF3: `LF3_Probetest.pdf`, `LF3_Probetest_Loesung.pdf`, `LF3_Probetest_Notentabelle.pdf`
-(bis 15.12.2026, heute `LF3_Probetest_1…`).
+(bis 15.12.2026, heute `LF3_Probetest_1…`). LF2: `LF2_Probetest.pdf`, `LF2_Probetest_Loesung.pdf`, `LF2_Probetest_Notentabelle.pdf` (bis 18.12.2026, heute `LF2_Probetest_1…`).
