@@ -9,13 +9,13 @@ Aufruf im Hauptordner des Repositorys:
 Braucht pikepdf (einmal je Sitzung: pip install pikepdf).
 
 Beschreibungsdateien (Format: CLAUDE.md, Abschnitt „Beschreibungsdateien“):
-    <thema>/_thema.json              Titel, Unterzeile, Reihenfolge, Probeklassenarbeit, Klassenarbeit
+    <thema>/_thema.json              Titel, Unterzeile, Reihenfolge, Probeklassenarbeit, Klassenarbeit, Wiederholungsklassenarbeit
     <thema>/<einheit>/_einheit.json  alles über eine Themeneinheit und ihre Dokumente
 Dateien und Ordner mit _ am Anfang liefert GitHub Pages nicht aus.
 
 Gebaut werden: Startseite, die Seiten /themen (Themenbereiche) und /trainings (Interaktive
 Trainings), Einstiegsseiten der Bildungsgänge, Themenseiten, die Übersicht jeder Themeneinheit,
-die Seiten /<thema>/probeklassenarbeit und /<thema>/klassenarbeit.
+die Seiten /<thema>/probeklassenarbeit, /<thema>/klassenarbeit und /<thema>/wiederholungsklassenarbeit.
 Nicht gebaut und nicht angefasst werden interaktive Seiten, Datenschutzerklärung, Impressum und
 Weiterleitungen; bei ihnen erneuert das Skript nur die Kennungen ?v=… im Kopf (siehe unten).
 PDFs werden nie neu erzeugt; fehlt einem freigegebenen PDF der Titel, trägt das Skript ihn ein.
@@ -101,6 +101,9 @@ ZUERST = {
 }
 GESPERRT_LOESUNG = 'Noch nicht freigeschaltet'
 GESPERRT_INTERAKTIV = 'Noch nicht vorhanden'
+# Arbeiten über die ganze Reihe in _thema.json, je mit Seite /<thema>/<art>
+ARBEITEN = {'probeklassenarbeit': 'Probeklassenarbeit', 'klassenarbeit': 'Klassenarbeit',
+            'wiederholungsklassenarbeit': 'Wiederholungsklassenarbeit'}
 GESPERRT_KLASSENARBEIT = 'Wird am Freitag nach der Klassenarbeit veröffentlicht'
 
 # ------------------------------------------------------------------ Fehler sammeln
@@ -446,10 +449,10 @@ class Thema:
         ort = rel(datei)
         d = lies_json(datei)
         self.eintraege, self.einheiten = [], []
-        self.probeklassenarbeit = self.klassenarbeit = self.powercheck = None
+        self.probeklassenarbeit = self.klassenarbeit = self.wiederholungsklassenarbeit = self.powercheck = None
         self.ok = d is not None and schluessel(ort, d, (
             'titel', 'kennung', 'fach', 'unterzeile', 'bildungsgang', 'reihenfolge'),
-            ('probeklassenarbeit', 'klassenarbeit', 'powercheck'))
+            ('probeklassenarbeit', 'klassenarbeit', 'wiederholungsklassenarbeit', 'powercheck'))
         if not self.ok:
             unlesbar.add(ordner)
             return
@@ -472,7 +475,7 @@ class Thema:
             self.powercheck = Dok(o, d['powercheck'], ordner, interaktiv=True, unter='powercheck', frei_dazu=('bildungsgaenge',))
             self.powercheck_bg = bildungsgaenge(o, d['powercheck']) if 'bildungsgaenge' in d['powercheck'] else []
             self.eintraege.append(Eintrag(self.powercheck, 'powercheck', 'PowerCheck', None, 'interaktiv', None, self.powercheck_bg))
-        for art, name in (('probeklassenarbeit', 'Probeklassenarbeit'), ('klassenarbeit', 'Klassenarbeit')):
+        for art, name in ARBEITEN.items():
             if art not in d:
                 continue
             o = f'{ort} › {art}'
@@ -514,6 +517,16 @@ class Thema:
         """Die Klassenarbeit hat Seite und Karte, sobald sie vorhanden ist; grau bis zur Freigabe."""
         return bool(self.klassenarbeit and self.klassenarbeit['test'].vorhanden)
 
+    @property
+    def wiederholung_angekuendigt(self):
+        """Wiederholungsklassenarbeit (18.12.2026, erste: QF): wie die Klassenarbeit."""
+        return bool(self.wiederholungsklassenarbeit and self.wiederholungsklassenarbeit['test'].vorhanden)
+
+    def arbeit_da(self, art):
+        """Hat die Arbeit art eine Seite /<thema>/<art>?"""
+        return {'probeklassenarbeit': self.probeklassenarbeit_online, 'klassenarbeit': self.klassenarbeit_angekuendigt,
+                'wiederholungsklassenarbeit': self.wiederholung_angekuendigt}[art]
+
 
 # ------------------------------------------------------------------ Repository durchgehen
 
@@ -542,14 +555,12 @@ def einlesen():
                 e = Einheit(thema, unter)
                 if e.ok:
                     thema.einheiten.append(e)
-            elif u == 'probeklassenarbeit' and thema.probeklassenarbeit_online:
+            elif u in ARBEITEN and thema.arbeit_da(u):
                 pass
             elif u == 'powercheck' and thema.powercheck:
                 pass
-            elif u == 'klassenarbeit' and thema.klassenarbeit_angekuendigt:
-                pass
-            elif u in ('probeklassenarbeit', 'klassenarbeit'):
-                melde(rel(unter) + '/', f'Ordner liegt, aber laut _thema.json gibt es keine {u.capitalize()}')
+            elif u in ARBEITEN:
+                melde(rel(unter) + '/', f'Ordner liegt, aber laut _thema.json gibt es keine {ARBEITEN[u]}')
             elif weiterleitung(unter):
                 pass
             else:
@@ -616,13 +627,12 @@ def pruefe_dateien(themen):
 
 
 def pruefe_ordnerinhalt(themen):
-    """In den Ordnern der Einheiten, Probeklassenarbeit und Klassenarbeit liegt nur, was dahin gehört."""
+    """In den Ordnern der Einheiten und der Arbeiten liegt nur, was dahin gehört."""
     ordner = [(e.ordner, {'index.html', '_einheit.json', 'interaktiv'}) for t in themen for e in t.einheiten]
     for t in themen:
-        if t.probeklassenarbeit_online:
-            ordner.append((t.ordner / 'probeklassenarbeit', {'index.html'}))
-        if t.klassenarbeit_angekuendigt:
-            ordner.append((t.ordner / 'klassenarbeit', {'index.html'}))
+        for art in ARBEITEN:
+            if t.arbeit_da(art):
+                ordner.append((t.ordner / art, {'index.html'}))
         if t.powercheck:
             ordner.append((t.ordner / 'powercheck', {'index.html'}))
     for o, erlaubt in ordner:
@@ -788,12 +798,12 @@ def baue_einheit(e):
 
 
 def baue_arbeit(t, art):
-    """Seite /<thema>/probeklassenarbeit oder /<thema>/klassenarbeit."""
+    """Seite /<thema>/probeklassenarbeit, /<thema>/klassenarbeit oder /<thema>/wiederholungsklassenarbeit."""
     g = getattr(t, art)
-    name = 'Probeklassenarbeit' if art == 'probeklassenarbeit' else 'Klassenarbeit'
+    name = ARBEITEN[art]
     by = {x.dok: x for x in t.eintraege}
     kopf = (kopfleiste(f'/{t.slug}/', t.titel) + kopf_thema(t)
-            + f'  <h1>{name}</h1>\n'
+            + f'  <h1>{name.replace("Wiederholungs", "Wiederholungs&shy;")}</h1>\n'  # sonst zu breit fürs Handy
             + f'  <p class="badges">{badges_links(g["bildungsgaenge"])}</p>\n')
     karten = []
     for k in ('test', 'loesung', 'notentabelle'):
@@ -829,6 +839,12 @@ def baue_thema(t):
             + liste([karte('test', f'/{t.slug}/klassenarbeit/',
                            f'Klassenarbeit{badges(t.klassenarbeit["bildungsgaenge"])}',
                            'Die Klassenarbeit zur ganzen Reihe · mit Lösung und Notentabelle')]))
+    if t.wiederholung_angekuendigt:
+        bloecke.append(
+            '  <h2 class="themenkopf" id="wiederholungsklassenarbeit">Wiederholungsklassenarbeit</h2>\n'
+            + liste([karte('test', f'/{t.slug}/wiederholungsklassenarbeit/',
+                           f'Wiederholungsklassenarbeit{badges(t.wiederholungsklassenarbeit["bildungsgaenge"])}',
+                           'Die Wiederholung der Klassenarbeit zur ganzen Reihe · mit Lösung und Notentabelle')]))
     return seite(f'happymatty/{t.titel}', bloecke)
 
 
@@ -933,10 +949,9 @@ def alle_seiten(themen):
         seiten[t.ordner / 'index.html'] = baue_thema(t)
         for e in t.einheiten:
             seiten[e.ordner / 'index.html'] = baue_einheit(e)
-        if t.probeklassenarbeit_online:
-            seiten[t.ordner / 'probeklassenarbeit' / 'index.html'] = baue_arbeit(t, 'probeklassenarbeit')
-        if t.klassenarbeit_angekuendigt:
-            seiten[t.ordner / 'klassenarbeit' / 'index.html'] = baue_arbeit(t, 'klassenarbeit')
+        for art in ARBEITEN:
+            if t.arbeit_da(art):
+                seiten[t.ordner / art / 'index.html'] = baue_arbeit(t, art)
     return seiten
 
 

@@ -143,7 +143,8 @@ Es bricht ab, wenn
 ### Was das Skript baut und was nicht
 
 - **Baut:** Startseite, `/themen`, `/trainings`, Einstiegsseiten der Bildungsgänge, Themenseiten,
-  Übersicht jeder Themeneinheit, `/<thema>/probeklassenarbeit`, `/<thema>/klassenarbeit`.
+  Übersicht jeder Themeneinheit, `/<thema>/probeklassenarbeit`, `/<thema>/klassenarbeit`,
+  `/<thema>/wiederholungsklassenarbeit`.
   Kennzeichen, Zählungen, Reihenfolge, Seitenzahlen der PDFs und „· mit Test“ ergeben sich aus den
   Beschreibungsdateien. Das HTML dieser Seiten steht im Skript; der Abschnitt „Seiten“ unten
   beschreibt, was es erzeugt.
@@ -235,7 +236,7 @@ Im Ordner des Themas; legt in der Regel die HappyMatty Werkstatt an.
 | `unterzeile` | Teile des Themas, so wie die Lehrkraft sie vorgibt, oder `null` |
 | `bildungsgang` | Bildungsgang des Themas: Zurück-Link der Themenseite, Gruppe auf `/themen` |
 | `reihenfolge` | Platz unter den Themen dieses Bildungsgangs, in der Reihenfolge des Unterrichts |
-| `probeklassenarbeit`, `klassenarbeit` | freiwillig: `bildungsgaenge` und `test`, `loesung`, `notentabelle`; PDFs in `<thema>/probeklassenarbeit/` bzw. `<thema>/klassenarbeit/` |
+| `probeklassenarbeit`, `klassenarbeit`, `wiederholungsklassenarbeit` | freiwillig: `bildungsgaenge` und `test`, `loesung`, `notentabelle`; PDFs in `<thema>/probeklassenarbeit/`, `<thema>/klassenarbeit/` bzw. `<thema>/wiederholungsklassenarbeit/` (Wiederholung einer Klassenarbeit, verhält sich wie die Klassenarbeit; erste: QF, 18.12.2026) |
 | `powercheck` | freiwillig: Dokument wie `interaktiv` mit `bildungsgaenge`; Seite `<thema>/powercheck/index.html` |
 
 ### Neue Themeneinheit, neue Version, Freigabe
@@ -318,6 +319,12 @@ je mit Test, Lösung und Notentabelle, Kartentitel mit Nummer („Probetest 2“
     „Klassenarbeit freigeben“: die drei PDFs der neuesten Version aus dem Backup ohne `_v…` nach
     `<thema>/klassenarbeit/`, `"freigegeben": true` und `stand`, Skript. Vorher liegt keines davon
     hier.
+  - Eine **Wiederholungsklassenarbeit** (Klassenarbeit wiederholt) läuft genauso: Seite
+    `/<thema>/wiederholungsklassenarbeit`, auf der Themenseite der Abschnitt
+    „Wiederholungsklassenarbeit“ nach „Klassenarbeit“ mit einer violetten Karte („Die Wiederholung
+    der Klassenarbeit zur ganzen Reihe · mit Lösung und Notentabelle“). Die PDFs heißen wie im
+    Backup (`QF_Klassenarbeit_Wiederholung.pdf` usw.); PDF-Titel `happymatty/<Thema>/Wiederholungsklassenarbeit`,
+    `…/Lösung Wiederholungsklassenarbeit`, `…/Notentabelle Wiederholungsklassenarbeit`.
   - Themenseiten verlinken nie direkt auf PDFs; jede Karte führt eine Ebene tiefer auf eine
     Übersicht. Startseite, Einstiegsseiten und Beschreibungen der Einheiten nennen Arbeiten nicht.
 - **Notentabellen** gehen immer mit dem Test online. Codelisten nie.
@@ -366,7 +373,7 @@ Zwei Wege zum Material: nach Thema für alle, nach Bildungsgang für die Schüle
   (`<h1 class="thema">`). Abschnitt „Themeneinheiten“ (`themenkopf`): alle Einheiten nach
   `platz`, je Titel, Kennzeichen und „Teilthema – Beschreibung“. Danach gegebenenfalls
   „Interaktives Gesamttraining“ (`id="powercheck"`, grüne Karte „PowerCheck“ mit `text`, „Training
-  für die gesamte Lernreihe.“), „Probeklassenarbeit“, „Klassenarbeit“.
+  für die gesamte Lernreihe.“), „Probeklassenarbeit“, „Klassenarbeit“, „Wiederholungsklassenarbeit“.
 - **Einstiegsseite je Bildungsgang** `/<kürzel>`: nur die Themen dieses Bildungsgangs, je Fach eine
   Überschrift, Themen als blaue Karten mit Unterzeile und Zahl der Einheiten dieses
   Bildungsgangs, ohne Kennzeichen. Ohne Material eine graue Karte „Noch kein Material“ mit „Hier
@@ -427,7 +434,7 @@ Farben oder Kopfzeile, zieht die Website nach.
   `happymatty`; `happymatty/Themenbereiche`; `happymatty/Interaktive Trainings`;
   `happymatty/Datenschutzerklärung`; Bildungsgang `happymatty/bf2`; Thema
   `happymatty/Lineare Funktionen`; `happymatty/Quadratische Funktionen/Probeklassenarbeit`
-  (ebenso Klassenarbeit, PowerCheck); Übersicht `happymatty/Mehr als nur steil`; interaktive Seite
+  (ebenso Klassenarbeit, Wiederholungsklassenarbeit, PowerCheck); Übersicht `happymatty/Mehr als nur steil`; interaktive Seite
   `happymatty/Mehr als nur steil/interaktiv`; PDFs `happymatty/Mehr als nur steil/Aufgabenblatt`,
   `…/Lösung`, Tests wie oben.
 - **Interaktive Seiten** (Übernahme jeder neuen Fassung):
