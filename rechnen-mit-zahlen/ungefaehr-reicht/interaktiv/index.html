@@ -1246,6 +1246,19 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .urvier .tfpk.dran{border-color:var(--blau)}
 @media (max-width:760px){.urvier{grid-auto-flow:row;grid-template-rows:none}}
 
+/* Taschenrechner: Eingabe als Tasten-Kacheln, darunter „Er zeigt:“ und die Anzeige (v6) */
+.urtr{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.urtasten{display:flex;gap:.5rem;justify-content:center}
+.urtaste{display:inline-flex;align-items:center;justify-content:center;min-width:3.2rem;padding:.35rem .8rem;border-radius:.7rem;background:#fff;border:2px solid #B8C2CC;box-shadow:0 3px 0 #B8C2CC;font-family:var(--satz);font-size:2rem;color:var(--text)}
+.urzeigt{margin:.3rem 0 0;font-size:1.1rem}
+@media (max-width:600px){.urtaste{font-size:1.5rem;min-width:2.6rem}}
+.urtr.urgl{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.urgleich{font-family:var(--satz);font-size:2.4rem;color:var(--text)}
+@media (max-width:600px){.urgleich{font-size:1.7rem}}
+/* Tafel-Runde: was kleiner als der Fließtext steht (Liste, Kassenzettel, „Die Kasse zeigt“, „Er zeigt:“), insgesamt 30 % größer statt 20 %: 1,2 · 1,0833 = 1,3 (Lehrkraft 21.12.2026) */
+.tafelr main.exm .urbon,.tafelr main.exm .urzeigt{zoom:1.0833}
+.tafelr main.exm .urkasse span{font-size:1.0833rem}
+
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
@@ -1605,7 +1618,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Aufbau wie Zahlenjagd (Teile, Angebot der Erklärung, Tafel-Runde als Faden, Gesamttraining als Mix), aber nur drei Teile mit je einem Aufgabentyp und
    nur die Formen wahl, wisch, eingabe. Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v5';
+const VERSION='v6';
 const EINHEIT='ungefaehr-reicht';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:ungefaehr-reicht:lernstand)
 const TITEL='Ungefähr reicht!',KURZ='UR';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Überschlagen und Schätzen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -2250,7 +2263,7 @@ function wievielWahl(){const teil=Math.random()<0.4,f=teil?teilFall():ueberFall(
   const O=[o3('etwa '+zg(E),true)],dazu=(v,h)=>{if(!gleich(v,E)&&!O.some(o=>o.html==='etwa '+zg(v)))O.push(o3('etwa '+zg(v),false,h));};
   const H={100:'hundertmal zu groß',10:'zehnmal zu groß',0.1:'zehnmal zu klein',0.01:'hundertmal zu klein'};
   pick([[10,0.1],[10,100],[0.1,0.01]]).forEach(k=>dazu(r3(E*k),'Überschlag: '+zeile+'. '+zg(r3(E*k))+' ist '+H[k]+'.'));      // die richtige Zahl ist mal die kleinste, mal die mittlere, mal die größte
-  return {form:'wahl',frage:'Ungefähr wie viel ist das?',term:term(f.a,f.b,f.op),opts:shuffle(O),erkl:'ueber',denk:teil?DENK.teil:DENK.wieviel,fall:f,
+  return {form:'wahl',frage:'Wie viel ist das ungefähr?',term:term(f.a,f.b,f.op),opts:shuffle(O),erkl:'ueber',denk:teil?DENK.teil:DENK.wieviel,fall:f,
     schritte:[zl(zeile)].concat(teil?[zl(zg(f.N)+' lässt sich gut durch '+f.b+' teilen.',null,true)]:[]).concat([zl(genauZeile(f),null,true)])};}
 /* Level 3, Eingabe: Runde jede Zahl auf ihre erste Ziffer und rechne. Felder a, b (gerundet), e (Überschlag); Folgefehler im Ergebnis zählen als (✓) */
 let ueberBeutel=[];
@@ -2381,7 +2394,7 @@ function mengeFall(){for(let i=0;i<300;i++){const B=bestellung(zz(3,4)),E=rundSu
 function mengeWahl(){const f=mengeFall(),{B,E,V1,V2,V3,X}=f,m=B.P.find(p=>p.m>1),z='Mit Mengen: '+rundKette(B.P,rundEuro)+' = '+E+' €.';
   const O=[o3('etwa\u00A0'+eur(E),true),o3('etwa\u00A0'+eur(V3),false,m.m+' × '+m.n+' ist doppelt gezählt. Jede Zeile nur einmal: '+z),o3('etwa\u00A0'+eur(V1),false,m.m+' × '+m.n+' kostet etwa '+m.m+' · '+rundEuro(m.c)+' €, nicht '+rundEuro(m.c)+' €. '+z),
     o3('etwa\u00A0'+eur(V2),false,m.m+' × '+m.n+' heißt '+m.m+' · '+rundEuro(m.c)+', nicht '+m.m+' + '+rundEuro(m.c)+'. '+z)];
-  return {form:'wahl',frage:'Ungefähr wie viel kostet alles zusammen? Runde jeden Preis auf ganze Euro.',bild:bonHTML(B),opts:shuffle([O[0]].concat(shuffle(O.slice(1)).slice(0,2))),erkl:'kasse',denk:DENK.menge,fall:f,
+  return {form:'wahl',frage:'Wie viel kostet alles zusammen ungefähr? Runde jeden Preis auf ganze Euro.',bild:bonHTML(B),opts:shuffle([O[0]].concat(shuffle(O.slice(1)).slice(0,2))),erkl:'kasse',denk:DENK.menge,fall:f,
     schritte:[zl(rundKette(B.P,rundEuro)+' = '+E),zl('Jeder Preis auf ganze Euro gerundet, mal die Menge.',null,true),zl('Genau: '+euro(X/100)+'.',null,true)]};}
 /* Level 2b, Wahl: Doppelt gescannt. Die Kasse zeigt die Summe mit einem Produkt doppelt; welches? Eindeutig: Der Unterschied zum Überschlag passt deutlich
    besser zum doppelten Produkt als zu jedem anderen zur Auswahl. o.n Produkte, o.opts Antworten (Fordere mich heraus: mehr und enger) */
@@ -3162,44 +3175,43 @@ const gross=t=>'<div class="urgross">'+t+'</div>';
 /* Rundungstafel: Zahl → gerundet, darunter die nächste Ziffer; an: welche Zeilen schon gerundet sind */
 function rundTafel(L,n){return '<table class="urrt">'+L.map((x,i)=>{const I=rundInfo(x);return '<tr><td>'+zg(x)+'</td><td class="urp">'+(i<n?'≈':'')+'</td><td class="urr">'+(i<n?zg(I.r):'')+'</td></tr>';}).join('')+'</table>';}
 const display=(t,kl)=>'<div class="urdisp'+(kl?' '+kl:'')+'"><span>'+t+'</span></div>';
+/* Eingabe als Tasten-Kacheln, darunter „Er zeigt:“ und die Anzeige */
+/* gleich: das richtige Ergebnis, dann steht „=“ zwischen Tasten und Anzeige statt „Er zeigt:“ */
+const rechner=(T,anz,kl,gleich,zeigt)=>'<div class="urtr'+(gleich?' urgl':'')+'"><div class="urtasten">'+T.map(k=>'<span class="urtaste">'+k+'</span>').join('')+'</div>'+(gleich?'<span class="urgleich">=</span>':'<p class="urzeigt">'+(zeigt||'Er zeigt:')+'</p>')+display(anz,kl)+'</div>';
 
 /* ---------- Erklärung 1: Überschlagen (Teil 1) ----------
    Blatt, Infokasten: 19,8 + 41,3 ≈ 20 + 40 = 60 · 4,85 · 21 ≈ 5 · 20 = 100 · 355 : 7 ≈ 350 : 7 = 50. Zwei Stopps: Wie rundet man 41,3? Welcher Überschlag passt? */
-function schUeber(){const f1=['19,8 + 41,3'],f2=['4,85 · 21'],f3=['355 : 7'];
+function schUeber(){
   return [
-    {neu:1,feld:f1,titel:'Ungefähr reicht oft',text:'Für einen Überschlag rundet man jede Zahl auf ihre erste Ziffer. Dann geht die Rechnung im Kopf.',htmlBild:true,bild:()=>gross('19,8 + 41,3')},
-    {feld:f1,titel:'Runden auf die erste Ziffer',text:'Die nächste Ziffer entscheidet: 0 bis 4 abrunden, 5 bis 9 aufrunden. Bei 19,8 ist sie eine 9: aufrunden auf 20.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],1),
+    {neu:1,titel:'Ungefähr reicht oft',text:'Für einen Überschlag rundet man jede Zahl auf ihre erste Ziffer. Dann geht die Rechnung im Kopf.',htmlBild:true,bild:()=>gross('19,8 + 41,3')},
+    {titel:'Ungefähr reicht oft',text:'Die nächste Ziffer entscheidet: 0 bis 4 abrunden, 5 bis 9 aufrunden. Bei 19,8 ist sie eine 9: aufrunden auf 20.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],1),
       stopp:{frage:'Wie rundet man 41,3?',opts:[{html:'50',hinweis:'Die nächste Ziffer ist eine 1: abrunden.'},{html:'40',ok:true},{html:'41',hinweis:'Nur die erste Ziffer bleibt stehen: 40.'}]}},
-    {feld:f1,titel:'Dann im Kopf rechnen',text:'Das Zeichen ≈ heißt „ungefähr gleich“. Genau sind es 61,1: Der Überschlag liegt nah dran.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],2),
+    {titel:'Ungefähr reicht oft',text:'Das Zeichen ≈ heißt „ungefähr gleich“. Genau sind es 61,1: Der Überschlag liegt nah dran.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],2),
       zeilen:[zl('19,8 + 41,3 ≈ 20 + 40 = 60')]},
-    {neu:1,feld:f2,titel:'Auch beim Malnehmen',text:'Jede Zahl auf ihre erste Ziffer runden.',htmlBild:true,bild:()=>gross('4,85 · 21'),
+    {neu:1,titel:'Auch beim Malnehmen',text:'Jede Zahl auf ihre erste Ziffer runden.',htmlBild:true,bild:()=>gross('4,85 · 21'),
       stopp:{frage:'Welcher Überschlag passt?',lang:true,opts:[{html:'4 · 20 = 80',hinweis:'Bei 4,85 ist die nächste Ziffer eine 8: aufrunden auf 5.'},{html:'5 · 21 = 105',hinweis:'Auch 21 wird gerundet: 21 ≈ 20.'},{html:'5 · 20 = 100',ok:true}]}},
-    {feld:f2,titel:'Wie groß ungefähr?',text:'Genau sind es 101,85. Ein Ergebnis wie 10,185 oder 1 018,5 wäre etwa zehnmal zu klein oder zu groß.',htmlBild:true,bild:()=>rundTafel([4.85,21],2),
+    {titel:'Auch beim Malnehmen',text:'Genau sind es 101,85. Ein Ergebnis wie 10,185 oder 1 018,5 wäre etwa zehnmal zu klein oder zu groß.',htmlBild:true,bild:()=>rundTafel([4.85,21],2),
       zeilen:[zl('4,85 · 21 ≈ 5 · 20 = 100')]},
-    {neu:1,feld:f3,titel:'Beim Teilen geschickt runden',text:'Beim Teilen rundet man geschickt: auf eine Zahl in der Nähe, die sich gut durch 7 teilen lässt.',htmlBild:true,bild:()=>gross('355 : 7'),
+    {neu:1,titel:'Beim Teilen geschickt runden',text:'Beim Teilen rundet man geschickt: auf eine Zahl in der Nähe, die sich gut durch 7 teilen lässt.',htmlBild:true,bild:()=>gross('355 : 7'),
       stopp:{frage:'Welche Zahl nahe 355 lässt sich gut durch 7 teilen?',opts:[{html:'400',hinweis:'400 : 7 geht nicht glatt auf. 350 = 7 · 50.'},{html:'360',hinweis:'360 : 7 geht nicht glatt auf. 350 = 7 · 50.'},{html:'350',ok:true}]}},
-    {feld:f3,titel:'350 : 7 = 50',text:'Genau gerechnet sind es etwa 50,7.',htmlBild:true,bild:()=>gross('355 : 7 ≈ 350 : 7'),zeilen:[zl('355 : 7 ≈ 350 : 7 = 50')]},
-    {neu:1,feld:f1.concat(f2,f3),titel:'Die Regel',text:'Jede Zahl auf ihre erste Ziffer runden, dann im Kopf rechnen. Beim Teilen geschickt runden.',
-      zeilen:[zl('19,8 + 41,3 ≈ 20 + 40 = 60'),zl('4,85 · 21 ≈ 5 · 20 = 100'),zl('355 : 7 ≈ 350 : 7 = 50')]}];}
+    {titel:'Beim Teilen geschickt runden',text:'Genau gerechnet sind es etwa 50,7.',htmlBild:true,bild:()=>gross('355 : 7 ≈ 350 : 7'),zeilen:[zl('355 : 7 ≈ 350 : 7 = 50')]}];}
 function zeigeUeber(o){return watch('Überschlagen',schUeber(),'urs',o);}
 
 /* ---------- Erklärung 2: Vertippt? (Teil 2) ----------
    Blatt, Aufgabe 3: 6,9 · 52 = 35,88 ist sicher falsch, 4,1 · 19,8 = 81,18 kann stimmen; dazu das Komma setzen (Aufgabe des Trainings, Level 3) */
-function schTipp(){const f1=['6,9 · 52'],f2=['4,1 · 19,8'],f3=['38 · 4,9 = 1862\u2009?'];
+function schTipp(){const M=['6,9','·','52'],B=['4,1','·','19,8'];
   return [
-    {neu:1,feld:f1,titel:'Ein Ergebnis prüfen',text:'Mia tippt 6,9 · 52 in den Taschenrechner. Er zeigt 35,88.',htmlBild:true,bild:()=>display('35,88')},
-    {feld:f1,titel:'Erst der Überschlag',text:'Jede Zahl auf ihre erste Ziffer runden und im Kopf rechnen.',htmlBild:true,bild:()=>display('35,88'),
+    {neu:1,titel:'Vertippt?',text:'Mia will in den Taschenrechner tippen:',htmlBild:true,bild:()=>rechner(M,'35,88')},
+    {titel:'Vertippt?',text:'Mia will in den Taschenrechner tippen:',htmlBild:true,bild:()=>rechner(M,'35,88'),
       stopp:{frage:'Wie groß ist der Überschlag?',opts:[{html:'35',hinweis:'6,9 ≈ 7 und 52 ≈ 50: 7 · 50 = 350.'},{html:'3 500',hinweis:'6,9 ≈ 7 und 52 ≈ 50: 7 · 50 = 350.'},{html:'350',ok:true}]}},
-    {feld:f1,titel:'Etwa zehnmal zu klein: vertippt',text:'35,88 ist etwa zehnmal kleiner als der Überschlag 350. Mia hat 0,69 statt 6,9 getippt. Richtig ist 6,9 · 52 = 358,8.',htmlBild:true,bild:()=>display('358,8','gut'),
-      zeilen:[zl('6,9 · 52 ≈ 7 · 50 = 350'),zl('6,9 · 52 = 358,8')]},
-    {neu:1,feld:f2,titel:'Noch ein Ergebnis',text:'Ben tippt 4,1 · 19,8. Der Taschenrechner zeigt 81,18. Erst der Überschlag, dann entscheiden.',htmlBild:true,bild:()=>display('81,18'),
-      stopp:{frage:'Passt 81,18?',lang:true,opts:[{html:'vertippt',hinweis:'Überschlag: 4 · 20 = 80. 81,18 liegt nah dran.'},{html:'passt',ok:true}]}},
-    {feld:f2,titel:'Nah dran: Das kann stimmen',zeilen:[zl('4,1 · 19,8 ≈ 4 · 20 = 80')],text:'Liegt ein Ergebnis nah am Überschlag, kann es stimmen. Liegt es etwa zehnmal daneben, ist das Komma verrutscht.',htmlBild:true,bild:()=>display('81,18','gut')},
-    {neu:1,feld:f3,titel:'Das Komma setzen',text:'Die Ziffern 1862 stehen fest, nur das Komma fehlt. Der Überschlag zeigt, wohin es gehört.',htmlBild:true,bild:()=>display('1862'),
+    {titel:'Vertippt!',text:'35,88 ist etwa zehnmal kleiner als der Überschlag 350. Mia hat 0,69 statt 6,9 getippt.',htmlBild:true,bild:()=>rechner(M,'358,8','gut',1),
+      zeilen:[zl('6,9 · 52 ≈ 7 · 50 = 350')]},
+    {neu:1,titel:'Vertippt?',text:'Ben tippt in den Taschenrechner:',htmlBild:true,bild:()=>rechner(B,'81,18',0,0,'Der Taschenrechner zeigt:'),
+      stopp:{frage:'Vertippt oder passt?',lang:true,opts:[{html:'passt',ok:true},{html:'vertippt',hinweis:'Überschlag: 4 · 20 = 80. 81,18 liegt nah dran.'}]}},
+    {titel:'Vertippt?',zeilen:[zl('4,1 · 19,8 ≈ 4 · 20 = 80')],text:'81,18 liegt nah am Überschlag: Das kann stimmen. Liegt ein Ergebnis nah am Überschlag, kann es stimmen. Liegt es etwa zehnmal daneben, ist das Komma verrutscht.',htmlBild:true,bild:()=>rechner(B,'81,18','gut',1)},
+    {neu:1,titel:'Das Komma setzen',text:'Die Ziffern stehen fest, nur das Komma fehlt. Der Überschlag zeigt, wohin es gehört.',htmlBild:true,bild:()=>gross('38 · 4,9 = 1862\u2009?'),
       stopp:{frage:'Wo kommt das Komma hin?',opts:[{html:'18,62',hinweis:'Der Überschlag ist 200. 18,62 ist etwa zehnmal zu klein.'},{html:'186,2',ok:true},{html:'1 862',hinweis:'Der Überschlag ist 200. 1 862 ist etwa zehnmal zu groß.'}]}},
-    {feld:f3,titel:'186,2 liegt nah an 200',text:'Erst überschlagen, dann das Komma setzen.',htmlBild:true,bild:()=>display('186,2','gut'),zeilen:[zl('38 · 4,9 ≈ 40 · 5 = 200'),zl('38 · 4,9 = 186,2')]},
-    {neu:1,feld:f1.concat(f2,['38 · 4,9']),titel:'Die Regel',text:'Jedes Ergebnis aus dem Taschenrechner mit einem Überschlag prüfen. Weit weg vom Überschlag, etwa zehnmal zu groß oder zu klein: vertippt. Oft ist das Komma verrutscht oder die falsche Rechenart getippt.',
-      zeilen:[zl('6,9 · 52: 35,88 ist vertippt'),zl('4,1 · 19,8: 81,18 passt'),zl('38 · 4,9 = 186,2')]}];}
+    {titel:'Das Komma setzen',text:'186,2 liegt nah am Überschlag.',htmlBild:true,bild:()=>gross('38 · 4,9 = 186,2'),zeilen:[zl('38 · 4,9 ≈ 40 · 5 = 200')]}];}
 function zeigeTipp(o){return watch('Vertippt?',schTipp(),'urs',o);}
 
 /* ---------- Erklärung 3: An der Kasse (Teil 3) ----------
@@ -3207,21 +3219,19 @@ function zeigeTipp(o){return watch('Vertippt?',schTipp(),'urs',o);}
 const BON_BLATT={kopf:'Im Einkaufswagen',P:[{n:'Grillfleisch',c:649,m:1},{n:'Würstchen',c:329,m:1},{n:'Brötchen',c:119,m:1},{n:'Ketchup',c:179,m:1},{n:'Grillkäse',c:249,m:1},{n:'Apfelsaft',c:169,m:1}]};
 const BON_LOKAL={kopf:'Bestellung Tisch 4',P:[{n:'Apfelschorle',c:310,m:3},{n:'Burger',c:930,m:2},{n:'Salat',c:670,m:1},{n:'Currywurst',c:460,m:1}]};
 const BON_SCAN={kopf:'Gekaufte Produkte',P:[{n:'Klebeband',c:349,m:1},{n:'Wasserwaage',c:889,m:1},{n:'Kabelbinder',c:189,m:1},{n:'Schrauben',c:479,m:1}]};      // Schrauben doppelt: 19,06 + 4,79 = 23,85
-function schKasse(){const f1=['20-€-Schein'],f2=['3 Personen'];
+function schKasse(){
   return [
-    {neu:1,feld:f1,titel:'Reicht das Geld?',text:'Leon hat einen 20-€-Schein. Ein Überschlag genügt.',htmlBild:true,bild:()=>bonHTML(BON_BLATT)},
-    {feld:f1,titel:'Alle Preise aufrunden',text:'Aufgerundet ist jeder Preis etwas zu groß. Reicht das Geld trotzdem, reicht es sicher.',htmlBild:true,bild:()=>bonHTML(BON_BLATT),
+    {neu:1,titel:'Reicht das Geld?',text:'Leon hat einen 20-€-Schein. Ein Überschlag genügt.',htmlBild:true,bild:()=>bonHTML(BON_BLATT)},
+    {titel:'Reicht das Geld?',text:'Leon hat 20 €. Aufgerundet ist jeder Preis etwas zu groß. Reicht das Geld trotzdem, reicht es sicher.',htmlBild:true,bild:()=>bonHTML(BON_BLATT),
       stopp:{frage:'Reicht der 20-€-Schein?',opts:[{html:'reicht nicht',hinweis:'Aufgerundet sind es 20 €. Genau ist es also weniger.'},{html:'reicht',ok:true}]}},
-    {feld:f1,titel:'Reicht sicher',zeilen:[zl('7 + 4 + 2 + 2 + 3 + 2 = 20')],text:'Genau sind es 16,94 €. Umgekehrt: Ist es schon mit abgerundeten Preisen zu viel, reicht das Geld sicher nicht.',htmlBild:true,bild:()=>bonHTML(BON_BLATT,{summe:1694})},
+    {titel:'Reicht das Geld?',zeilen:[zl('7 + 4 + 2 + 2 + 3 + 2 = 20')],text:'Aufgerundet sind es 20 €: Das Geld reicht sicher. Genau sind es 16,94 €. Umgekehrt: Ist es schon mit abgerundeten Preisen zu viel, reicht das Geld sicher nicht.',htmlBild:true,bild:()=>bonHTML(BON_BLATT,{summe:1694})},
     {neu:1,titel:'Was wurde doppelt gescannt?',text:'Ein Produkt wurde doppelt gescannt. Jeden Preis auf ganze Euro runden und mit der Kasse vergleichen.',htmlBild:true,bild:()=>scanBild(BON_SCAN,2385),
       stopp:{frage:'Welches Produkt?',lang:true,opts:[{html:'Klebeband',hinweis:'Jedes Produkt einmal: 3 + 9 + 2 + 5 = 19 €. Die Kasse zeigt gerundet 24 €, also etwa 5 € mehr. Klebeband kostet etwa 3 €.'},{html:'Wasserwaage',hinweis:'Jedes Produkt einmal: 3 + 9 + 2 + 5 = 19 €. Die Kasse zeigt gerundet 24 €, also etwa 5 € mehr. Die Wasserwaage kostet etwa 9 €.'},{html:'Schrauben',ok:true}]}},
-    {titel:'Etwa 5 € mehr',zeilen:[zl('3 + 9 + 2 + 5 = 19'),zl('24 − 19 = 5')],text:'Die Kasse zeigt 23,85 €, gerundet 24 €. Die Schrauben kosten etwa 5 €: Sie wurden doppelt gescannt. Genau: 19,06 € + 4,79 € = 23,85 €.',htmlBild:true,bild:()=>scanBild(BON_SCAN,2385)},
-    {neu:1,titel:'Die Rechnung im Lokal',text:'Jeden Preis auf ganze Euro runden und die Menge beachten: 3 × Apfelschorle heißt 3 · 3 €.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL),
-      stopp:{frage:'Ungefähr wie viel kostet alles?',opts:[{html:'etwa 39 €',ok:true},{html:'etwa 24 €',hinweis:'Die Mengen fehlen: 3 · 3 + 2 · 9 + 7 + 5 = 39.'},{html:'etwa 29 €',hinweis:'3 × Apfelschorle heißt 3 · 3, nicht 3 + 3.'}]}},
-    {feld:f2,titel:'Etwa 39 €',text:'Genau sind es 39,20 €.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL,{summe:3920}),zeilen:[zl('3 · 3 + 2 · 9 + 7 + 5 = 39')]},
-    {feld:f2,titel:'Jeder zahlt gleich viel',text:'Drei Personen teilen die Rechnung.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL,{summe:3920}),zeilen:[zl('3 · 3 + 2 · 9 + 7 + 5 = 39'),zl('39 : 3 = 13')]},
-    {neu:1,feld:f1.concat(f2),titel:'Die Regel',text:'Reicht das Geld? Alle Preise aufrunden: Reicht es dann, reicht es sicher. Alle abrunden: Ist es dann schon zu viel, reicht es nicht. Wie viel ungefähr? Jeden Preis normal runden, Mengen beachten.',
-      zeilen:[zl('7 + 4 + 2 + 2 + 3 + 2 = 20'),zl('3 · 3 + 2 · 9 + 7 + 5 = 39')]}];}
+    {titel:'Was wurde doppelt gescannt?',zeilen:[zl('3 + 9 + 2 + 5 = 19'),zl('24 − 19 = 5')],text:'Auf ganze Euro gerundet sind es an der Kasse 24 €. Die Schrauben kosten etwa 5 €: Sie wurden doppelt gescannt. Genau: 19,06 € + 4,79 € = 23,85 €.',htmlBild:true,bild:()=>scanBild(BON_SCAN,2385)},
+    {neu:1,titel:'Die Rechnung im Lokal',text:'Jeden Preis auf ganze Euro runden und die Menge beachten.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL),
+      stopp:{frage:'Wie viel kostet alles ungefähr?',opts:[{html:'etwa 39 €',ok:true},{html:'etwa 24 €',hinweis:'Die Mengen fehlen: 3 · 3 + 2 · 9 + 7 + 5 = 39.'},{html:'etwa 29 €',hinweis:'3 × Apfelschorle heißt 3 · 3, nicht 3 + 3.'}]}},
+    {titel:'Die Rechnung im Lokal',text:'Ungefähr 39 €, genau sind es 39,20 €.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL,{summe:3920}),zeilen:[zl('3 · 3 + 2 · 9 + 7 + 5 = 39')]},
+    {titel:'Die Rechnung im Lokal',text:'Drei Personen teilen die Rechnung: Jeder zahlt etwa 13 €.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL,{summe:3920}),zeilen:[zl('3 · 3 + 2 · 9 + 7 + 5 = 39'),zl('39 : 3 = 13')]}];}
 function zeigeKasse(o){return watch('An der Kasse',schKasse(),'urs urbonw',o);}
 
 /* Welche Erklärung zu welcher Kennung (erklFuer in g_bedienung.js) */
@@ -3256,7 +3266,7 @@ const TAFEL=[
   {teil:'t1',art:'aufgabe',typ:'Überschlagen',form:'Vier Rechnungen',arten:['a','b','c','d'],gen(art){
     const S={a:[[4.9,'*',38],[612,'-',289],[0.52,'*',79],[19.6,'+',62.3]],b:[[7.2,'*',48],[921,'-',386],[0.31,'*',88],[28.7,'+',43.9]],
       c:[[3.8,'*',61],[774,'-',512],[0.67,'*',42],[51.4,'+',37.8]],d:[[8.6,'*',29],[489,'-',213],[0.28,'*',71],[66.2,'+',18.9]]}[art].map(([a,op,b])=>tfFall(a,op,b));
-    return Object.assign({frage:'Ungefähr wie viel ist das?',notiz:'Erst runden, dann im Kopf rechnen.',rech:true,
+    return Object.assign({frage:'Wie viel ist das ungefähr?',notiz:'Erst runden, dann im Kopf rechnen.',rech:true,
       schritte:S.map(f=>zl(ueberZeile(f)))},tfVier(S.map(f=>term(f.a,f.b,f.op)),i=>'≈ '+term(S[i].ra,S[i].rb,S[i].op)+' = '+zg(S[i].E)));}},
   /* 4 Üben in Teil 1 */
   {teil:'t1',art:'hinweis'},
@@ -3292,7 +3302,7 @@ const TAFEL=[
   /* 3 Die Rechnung im Lokal: ungefähr zusammen, dann jeder gleich viel */
   {teil:'t3',art:'aufgabe',typ:'An der Kasse',form:'Rechnung im Lokal',arten:['a','b','c','d'],gen(art){
     const f=teilenFall(),{B,n,T,J,X}=f;
-    return {frage:'Jeden Preis auf ganze Euro runden: Ungefähr wie viel kostet alles? '+n+'\u00A0Personen zahlen gleich viel: Wie viel zahlt jeder?',notiz:'Mengen beachten.',bild:()=>bonHTML(B),
+    return {frage:'Jeden Preis auf ganze Euro runden: Wie viel kostet alles ungefähr? '+n+'\u00A0Personen zahlen gleich viel: Wie viel zahlt jeder?',notiz:'Mengen beachten.',bild:()=>bonHTML(B),
       schritte:[zl(rundKette(B.P,rundEuro)+' = '+T),zl(T+' : '+n+' = '+J),zl('Genau: '+euro(X/100)+', jeder etwa '+euro(X/n/100)+'.',null,true)]};}},
   /* 4 Üben in Teil 3; danach schließt der letzte Knopf die Tafel-Runde (FADEN.ende) */
   {teil:'t3',art:'hinweis'}
