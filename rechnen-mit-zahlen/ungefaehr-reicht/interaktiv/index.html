@@ -1258,6 +1258,23 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 /* Tafel-Runde: was kleiner als der Fließtext steht (Liste, Kassenzettel, „Die Kasse zeigt“, „Er zeigt:“), insgesamt 30 % größer statt 20 %: 1,2 · 1,0833 = 1,3 (Lehrkraft 21.12.2026) */
 .tafelr main.exm .urbon,.tafelr main.exm .urzeigt{zoom:1.0833}
 .tafelr main.exm .urkasse span{font-size:1.0833rem}
+/* Tafel-Runde: Lösung in Schritten „Runden:“ und „Rechnung:“, darunter was getan wird; Hinweis unter der Aufgabe größer (Lehrkraft 21.12.2026) */
+.urlab{font-family:var(--hand)}
+.tafelr main.exm .tf-notiz{font-size:1.3rem}
+/* Rundungstafel mit der Rechnung darunter, gleich groß, Abstand wie ein Absatz; gerundete Zahlen orange wie in der Tafel (Lehrkraft 21.12.2026) */
+.urrtw{display:flex;flex-direction:column;align-items:center}
+.urrz{margin-top:1.6rem;font-family:var(--satz);font-size:2rem;color:var(--text);white-space:nowrap}
+.uror{color:var(--orange)}
+@media (max-width:600px){.urrz{font-size:1.5rem;margin-top:1.1rem}}
+/* Kassenzettel mit Spalte „gerundet:“ (Lehrkraft 21.12.2026) */
+.urbon.urg{max-width:29rem}
+.urbon .urgr{border-left:2px solid var(--rand);padding-left:.9rem;color:var(--orange);text-align:right;white-space:nowrap}
+.urbon td.urgr{padding-left:.9rem}
+.urbon.urg td:nth-child(2){padding-right:.9rem}
+.urbon.urg .urgk td{font-family:var(--hand);font-size:1.05em;padding-bottom:.1rem}
+.urbon.urg .urbsr td{border-top:1.5px dashed var(--grau);padding-top:.3rem;font-weight:700}
+.urbon.urg td:nth-child(2){text-align:right;white-space:nowrap}
+.urbon.urg .urgr{width:1%}
 
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
@@ -1618,7 +1635,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Aufbau wie Zahlenjagd (Teile, Angebot der Erklärung, Tafel-Runde als Faden, Gesamttraining als Mix), aber nur drei Teile mit je einem Aufgabentyp und
    nur die Formen wahl, wisch, eingabe. Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v6';
+const VERSION='v7';
 const EINHEIT='ungefaehr-reicht';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:ungefaehr-reicht:lernstand)
 const TITEL='Ungefähr reicht!',KURZ='UR';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Überschlagen und Schätzen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -2086,7 +2103,8 @@ function zeigeFaden(startTeil){
   const wasHTML=j=>{const t=TAFEL[j],g=grVon(j),m=t.art==='aufgabe'?t.form:MARKE[t.art];
     return '<b>Teil '+tv(t.teil).nr+'</b> · '+(g.karten.indexOf(j)+1)+' von '+g.karten.length+(t.typ?' · '+t.typ:'')+(m?'<span class="mk tf-form">'+m+'</span>':'');};
   const knoepfe=()=>{const t=TAFEL[i],a=t.art==='aufgabe',d=K[i];
-    auf.hidden=!a;neu.hidden=!a||(t.arten||[]).length<2;
+    const kn=!a&&sp&&sp.knopf?sp.knopf():null;      // Erklärung: „Neue Aufgabe“ bei einem Beispiel mit Varianten, sonst „Zurücksetzen“ nach einem Stopp (Lehrkraft 21.12.2026)
+    auf.hidden=!a;neu.hidden=a?(t.arten||[]).length<2:!kn;neu.textContent=kn==='reset'?'Zurücksetzen':'Neue Aufgabe';
     if(a){const M=d.schritte.length;auf.disabled=d.n>=M;auf.innerHTML=d.n>=M?'Aufgelöst':'Auflösen<span class="nl"> ('+(d.n+1)+' von '+M+')</span><span class="nk"> '+(d.n+1)+'/'+M+'</span>';}
     $('[data-k="-1"]',e).disabled=i===0&&!(sp&&sp.i>0);
     const amEnde=!(sp&&sp.i<sp.n-1);
@@ -2122,7 +2140,7 @@ function zeigeFaden(startTeil){
   $('[data-k="1"]',e).addEventListener('click',vor);$('[data-k="-1"]',e).addEventListener('click',zurueck);
   $$('.fdp',e).forEach(b=>b.addEventListener('click',()=>karte(+b.dataset.j)));
   $$('.fdt',e).forEach(b=>b.addEventListener('click',()=>karte(gr.find(g=>g.id===b.dataset.teil).von)));
-  neu.addEventListener('click',()=>{K[i]=naechste(i);zeig();});
+  neu.addEventListener('click',()=>{if(TAFEL[i].art!=='aufgabe'){if(sp&&sp.erneuere){sp.erneuere();knoepfe();}return;}K[i]=naechste(i);zeig();});
   /* Pfeiltaste, Leertaste, Enter: bei einer Aufgabe erst auflösen, dann weiter; sonst wie „Weiter“ (auch mit einem Präsenter) */
   e._schritt=d=>{if(d>0){if(TAFEL[i].art==='aufgabe'&&K[i].n<K[i].schritte.length)aufloesen();else if(!(sp&&sp.gesperrt()))vor();}else zurueck();};
   const zu=e._zu;e._zu=()=>{if(sp&&sp.halt)sp.halt();zu();};
@@ -2365,7 +2383,12 @@ const summeC=P=>P.reduce((s,p)=>s+p.m*p.c,0);
 /* der Überschlag soll nah am genauen Betrag liegen (sonst wirkt er falsch) */
 const zuWeit=(P,E)=>Math.abs(summeC(P)/100-E)>Math.max(2.5,0.06*summeC(P)/100);
 /* der Kassenzettel als Bild; o.summe zeigt die Summe, o.extra eine Zeile darunter */
+/* o.rund (c → ganze Euro): Spalte „gerundet:“ rechts neben den Preisen, mit Strich abgesetzt, orange; mit o.summe darunter auch die gerundete Summe (Lehrkraft 21.12.2026) */
 function bonHTML(B,o){o=o||{};
+  if(o.rund){const r=o.rund,ge=n=>'<td class="urgr">'+n+'\u00A0€</td>';
+    return '<div class="urbon urg"><p class="urbk">'+B.kopf+'</p><table><tr class="urgk"><td></td><td></td><td class="urgr">gerundet:</td></tr>'+
+      B.P.map(p=>'<tr><td>'+(p.m>1?p.m+' × ':'')+p.n+'</td><td>'+(p.m>1?'je ':'')+euro(p.c/100)+'</td>'+ge((p.m>1?'je ':'')+r(p.c))+'</tr>').join('')+
+      (o.summe!==undefined?'<tr class="urbsr"><td>'+(o.summeText||'Summe')+'</td><td>'+euro(o.summe/100)+'</td>'+ge(rundSumme(B.P,r))+'</tr>':'')+'</table></div>';}
   return '<div class="urbon"><p class="urbk">'+B.kopf+'</p><table>'+B.P.map(p=>'<tr><td>'+(p.m>1?p.m+' × ':'')+p.n+'</td><td>'+(p.m>1?'je ':'')+euro(p.c/100)+'</td></tr>').join('')+'</table>'+
     (o.summe!==undefined?'<p class="urbs"><span>'+(o.summeText||'Summe')+'</span><span>'+euro(o.summe/100)+'</span></p>':'')+(o.extra?'<p class="urbx">'+o.extra+'</p>':'')+'</div>';}
 /* gerundete Preise als Rechnung: „7 + 4 + 2“ bzw. „4 · 3 + 2 · 9 + 11“; f: Rundung je Preis */
@@ -3124,7 +3147,9 @@ const ZEIT=650;
 
 /* ---------- Watch mit Stopp: der Spieler (aus dem LF3-Training, mit Feld je Schritt) ----------
    SCH: Schritte {neu (beginnt einen Abschnitt), titel, text, zeilen [{h,op,text}], bild(): SVG oder HTML, htmlBild, feld (Ausgangslage dieses Schritts),
-   stopp {frage, opts [{html, ok, hinweis}], lang, gut}}; SCH.feld: die Ausgangslage im festen Feld oben, eine Liste von Angaben. */
+   stopp {frage, opts [{html, ok, hinweis}], lang, gut}, fall (Name eines Beispiels mit Varianten)}; SCH.feld: die Ausgangslage im festen Feld oben, eine Liste von Angaben;
+   SCH.wechsel[fall](): wechselt zur nächsten Variante des Beispiels. knopf() sagt, welcher Knopf neben „Zurück“ steht: „Neue Aufgabe“ in einem Beispiel mit Varianten,
+   sonst „Zurücksetzen“, sobald ein Stopp beantwortet ist (Lehrkraft 21.12.2026); erneuere() führt ihn aus. */
 function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0;const timers=[],antw={};
   const bild=$('.wbx',wirt),wz=$('.wz',wirt),sp=$('.wstopp',wirt),fe=$('.wfeld',wirt);
   const feld=s=>{const f=s.feld||SCH.feld;fe.hidden=!f;if(f)fe.innerHTML=f.map(t=>'<span class="wfa">'+t+'</span>').join('');};
@@ -3148,23 +3173,26 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0;const timers=[],antw={};
     zurueck(){if(i>0){i--;zeig();return true;}return false;},
     geh(j){i=Math.max(0,Math.min(SCH.length-1,j));zeig();},
     halt(){lauf++;timers.forEach(clearTimeout);},
-    antworte(n){if(SCH[i].stopp&&antw[i]===undefined){const b=$$('.wstopp .opt',wirt)[n];if(b)b.click();}}};      // für die Prüfläufe
+    antworte(n){if(SCH[i].stopp&&antw[i]===undefined){const b=$$('.wstopp .opt',wirt)[n];if(b)b.click();}},      // für die Prüfläufe
+    knopf(){const s=SCH[i];if(s.fall&&SCH.wechsel&&SCH.wechsel[s.fall])return 'neu';return s.stopp&&antw[i]!==undefined?'reset':null;},
+    erneuere(){const k=C.knopf(),f=SCH[i].fall;if(k==='neu'){SCH.wechsel[f]();SCH.forEach((x,j)=>{if(x.fall===f)delete antw[j];});i=SCH.findIndex(x=>x.fall===f);}else if(k==='reset')delete antw[i];else return;zeig();}};
   return C;}
 const WATCH_INNEN='<div class="bild wbx"></div><div class="ext"><div class="wfeld" hidden></div><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div><div class="wstopp" hidden></div></div>';
 /* als Ebene (Watch); o.teil: im Ablauf eines Teils (am Ende „Weiter“ zur nächsten Erklärung, zum Erkunder oder zu den Aufgaben, Baustein teile) */
 function watch(titel,SCH,kl,o){o=o||{};
-  const e=ebene(titel,'Watch','<main class="exm wt">'+WATCH_INNEN+'</main><footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+
+  const e=ebene(titel,'Watch','<main class="exm wt">'+WATCH_INNEN+'</main><footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><button class="hk wneu" hidden></button><div class="punkte">'+
     SCH.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+(x.stopp?' data-stopp="1"':'')+' aria-label="Schritt '+(j+1)+': '+String(x.titel).replace(/<[^>]+>/g,'')+'"><i></i></button>').join('')+
     '</div><button class="haupt" data-s="1">Weiter</button></footer>');
   e.classList.add('watch','urw',...(kl||'').split(' ').filter(Boolean));
   const P=spieler($('.exm',e),SCH,{melde:()=>{const i=P.i,last=i===SCH.length-1;
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=last?(o.teil?'Weiter':ebeneEndeText(e)):'Weiter';h.disabled=P.gesperrt();}});
+    $('[data-s="-1"]',e).disabled=i===0;const k=P.knopf(),wn=$('.wneu',e);wn.hidden=!k;wn.textContent=k==='neu'?'Neue Aufgabe':'Zurücksetzen';const h=$('.haupt',e);h.textContent=last?(o.teil?'Weiter':ebeneEndeText(e)):'Weiter';h.disabled=P.gesperrt();}});
   /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
   e._schritt=d=>{if(d>0){const r=P.weiter();if(r===false){if(o.teil)return teilNachErkl(o.teil,o.erklNr,o.typ);e._zu();}}else P.zurueck();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>P.geh(+b.dataset.j)));
   $('.wbx',e).addEventListener('click',()=>{if(!P.gesperrt())e._schritt(1);});
+  $('.wneu',e).addEventListener('click',()=>P.erneuere());
   const zu=e._zu;e._zu=()=>{P.halt();zu();};e._spieler=P;
   P.zeig();return e;}
 /* in einen fremden Wirt (Karte der Tafel-Runde): dieselben Schritte, die Knöpfe hat der Faden */
@@ -3173,7 +3201,7 @@ function watchIn(host,SCH,o){host.innerHTML='<div class="exm wt fdw">'+WATCH_INN
 /* ---------- Bilder ---------- */
 const gross=t=>'<div class="urgross">'+t+'</div>';
 /* Rundungstafel: Zahl → gerundet, darunter die nächste Ziffer; an: welche Zeilen schon gerundet sind */
-function rundTafel(L,n){return '<table class="urrt">'+L.map((x,i)=>{const I=rundInfo(x);return '<tr><td>'+zg(x)+'</td><td class="urp">'+(i<n?'≈':'')+'</td><td class="urr">'+(i<n?zg(I.r):'')+'</td></tr>';}).join('')+'</table>';}
+function rundTafel(L,n,rech){return (rech?'<div class="urrtw">':'')+'<table class="urrt">'+L.map((x,i)=>{const I=rundInfo(x);return '<tr><td>'+zg(x)+'</td><td class="urp">'+(i<n?'≈':'')+'</td><td class="urr">'+(i<n?zg(I.r):'')+'</td></tr>';}).join('')+'</table>'+(rech?'<div class="urrz">'+rech+'</div></div>':'');}
 const display=(t,kl)=>'<div class="urdisp'+(kl?' '+kl:'')+'"><span>'+t+'</span></div>';
 /* Eingabe als Tasten-Kacheln, darunter „Er zeigt:“ und die Anzeige */
 /* gleich: das richtige Ergebnis, dann steht „=“ zwischen Tasten und Anzeige statt „Er zeigt:“ */
@@ -3181,20 +3209,32 @@ const rechner=(T,anz,kl,gleich,zeigt)=>'<div class="urtr'+(gleich?' urgl':'')+'"
 
 /* ---------- Erklärung 1: Überschlagen (Teil 1) ----------
    Blatt, Infokasten: 19,8 + 41,3 ≈ 20 + 40 = 60 · 4,85 · 21 ≈ 5 · 20 = 100 · 355 : 7 ≈ 350 : 7 = 50. Zwei Stopps: Wie rundet man 41,3? Welcher Überschlag passt? */
+/* „Auch beim Malnehmen“ in vier Varianten, „Neue Aufgabe“ wechselt (Lehrkraft 21.12.2026: „Lass uns 4 Aufgaben da reinmachen mit neue Aufgabe“).
+   Je Variante: richtig, erste Zahl falsch gerundet, zweite nicht gerundet; die richtige steht an wechselnder Stelle (ok). */
+const MAL=[{a:4.85,b:21,ra:5,rb:20,x:'101,85',z:['10,185','1\u202F018,5'],ok:2},
+  {a:3.9,b:52,ra:4,rb:50,x:'202,8',z:['20,28','2\u202F028'],ok:0},
+  {a:7.7,b:31,ra:8,rb:30,x:'238,7',z:['23,87','2\u202F387'],ok:1},
+  {a:2.8,b:49,ra:3,rb:50,x:'137,2',z:['13,72','1\u202F372'],ok:2}];
+let malV=0;
+const malTerm=()=>zg(MAL[malV].a)+' · '+zg(MAL[malV].b);
+const malRund=or=>{const m=MAL[malV],o=x=>or?orz(x):x;return o(m.ra)+' · '+o(m.rb)+' = '+zg(m.ra*m.rb);};
+const orz=x=>'<span class="uror">'+(typeof x==='number'?zg(x):x)+'</span>';
+function malStopp(){const m=MAL[malV],ra2=m.ra-1,ziff=Math.floor(m.a*10+1e-9)%10;
+  const F=[{html:ra2+' · '+m.rb+' = '+zg(ra2*m.rb),hinweis:'Bei '+zg(m.a)+' ist die nächste Ziffer eine '+ziff+': aufrunden auf '+m.ra+'.'},
+    {html:m.ra+' · '+m.b+' = '+zg(m.ra*m.b),hinweis:'Auch '+m.b+' wird gerundet: '+m.b+' ≈ '+m.rb+'.'}];
+  const O=F.slice();O.splice(m.ok,0,{html:malRund(),ok:true});
+  return {frage:'Welcher Überschlag passt?',lang:true,opts:O};}
 function schUeber(){
-  return [
+  const S=[
     {neu:1,titel:'Ungefähr reicht oft',text:'Für einen Überschlag rundet man jede Zahl auf ihre erste Ziffer. Dann geht die Rechnung im Kopf.',htmlBild:true,bild:()=>gross('19,8 + 41,3')},
     {titel:'Ungefähr reicht oft',text:'Die nächste Ziffer entscheidet: 0 bis 4 abrunden, 5 bis 9 aufrunden. Bei 19,8 ist sie eine 9: aufrunden auf 20.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],1),
       stopp:{frage:'Wie rundet man 41,3?',opts:[{html:'50',hinweis:'Die nächste Ziffer ist eine 1: abrunden.'},{html:'40',ok:true},{html:'41',hinweis:'Nur die erste Ziffer bleibt stehen: 40.'}]}},
-    {titel:'Ungefähr reicht oft',text:'Das Zeichen ≈ heißt „ungefähr gleich“. Genau sind es 61,1: Der Überschlag liegt nah dran.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],2),
-      zeilen:[zl('19,8 + 41,3 ≈ 20 + 40 = 60')]},
-    {neu:1,titel:'Auch beim Malnehmen',text:'Jede Zahl auf ihre erste Ziffer runden.',htmlBild:true,bild:()=>gross('4,85 · 21'),
-      stopp:{frage:'Welcher Überschlag passt?',lang:true,opts:[{html:'4 · 20 = 80',hinweis:'Bei 4,85 ist die nächste Ziffer eine 8: aufrunden auf 5.'},{html:'5 · 21 = 105',hinweis:'Auch 21 wird gerundet: 21 ≈ 20.'},{html:'5 · 20 = 100',ok:true}]}},
-    {titel:'Auch beim Malnehmen',text:'Genau sind es 101,85. Ein Ergebnis wie 10,185 oder 1 018,5 wäre etwa zehnmal zu klein oder zu groß.',htmlBild:true,bild:()=>rundTafel([4.85,21],2),
-      zeilen:[zl('4,85 · 21 ≈ 5 · 20 = 100')]},
+    {titel:'Ungefähr reicht oft',text:'Das Zeichen ≈ heißt „ungefähr gleich“. Genau sind es 61,1: Der Überschlag liegt nah dran.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],2,'19,8 + 41,3 ≈ '+orz('20')+' + '+orz('40')+' = 60')},
+    {neu:1,fall:'mal',titel:'Auch beim Malnehmen',text:'Jede Zahl auf ihre erste Ziffer runden.',htmlBild:true,bild:()=>gross(malTerm()),get stopp(){return malStopp();}},
+    {fall:'mal',titel:'Auch beim Malnehmen',get text(){const m=MAL[malV];return 'Genau sind es '+m.x+'. Ein Ergebnis wie '+m.z[0]+' oder '+m.z[1]+' wäre etwa zehnmal zu klein oder zu groß.';},htmlBild:true,bild:()=>rundTafel([MAL[malV].a,MAL[malV].b],2,malTerm()+' ≈ '+malRund(1))},
     {neu:1,titel:'Beim Teilen geschickt runden',text:'Beim Teilen rundet man geschickt: auf eine Zahl in der Nähe, die sich gut durch 7 teilen lässt.',htmlBild:true,bild:()=>gross('355 : 7'),
       stopp:{frage:'Welche Zahl nahe 355 lässt sich gut durch 7 teilen?',opts:[{html:'400',hinweis:'400 : 7 geht nicht glatt auf. 350 = 7 · 50.'},{html:'360',hinweis:'360 : 7 geht nicht glatt auf. 350 = 7 · 50.'},{html:'350',ok:true}]}},
-    {titel:'Beim Teilen geschickt runden',text:'Genau gerechnet sind es etwa 50,7.',htmlBild:true,bild:()=>gross('355 : 7 ≈ 350 : 7'),zeilen:[zl('355 : 7 ≈ 350 : 7 = 50')]}];}
+    {titel:'Beim Teilen geschickt runden',text:'Genau gerechnet sind es etwa 50,7.',htmlBild:true,bild:()=>gross('355 : 7 ≈ '+orz('350')+' : 7 = 50')}];S.wechsel={mal:()=>{malV=(malV+1)%MAL.length;}};return S;}
 function zeigeUeber(o){return watch('Überschlagen',schUeber(),'urs',o);}
 
 /* ---------- Erklärung 2: Vertippt? (Teil 2) ----------
@@ -3224,7 +3264,7 @@ function schKasse(){
     {neu:1,titel:'Reicht das Geld?',text:'Leon hat einen 20-€-Schein. Ein Überschlag genügt.',htmlBild:true,bild:()=>bonHTML(BON_BLATT)},
     {titel:'Reicht das Geld?',text:'Leon hat 20 €. Aufgerundet ist jeder Preis etwas zu groß. Reicht das Geld trotzdem, reicht es sicher.',htmlBild:true,bild:()=>bonHTML(BON_BLATT),
       stopp:{frage:'Reicht der 20-€-Schein?',opts:[{html:'reicht nicht',hinweis:'Aufgerundet sind es 20 €. Genau ist es also weniger.'},{html:'reicht',ok:true}]}},
-    {titel:'Reicht das Geld?',zeilen:[zl('7 + 4 + 2 + 2 + 3 + 2 = 20')],text:'Aufgerundet sind es 20 €: Das Geld reicht sicher. Genau sind es 16,94 €. Umgekehrt: Ist es schon mit abgerundeten Preisen zu viel, reicht das Geld sicher nicht.',htmlBild:true,bild:()=>bonHTML(BON_BLATT,{summe:1694})},
+    {titel:'Reicht das Geld?',text:'Aufgerundet sind es 20 €: Das Geld reicht sicher. Genau sind es 16,94 €. Umgekehrt: Ist es schon mit abgerundeten Preisen zu viel, reicht das Geld sicher nicht.',htmlBild:true,bild:()=>bonHTML(BON_BLATT,{summe:1694,rund:auf})},
     {neu:1,titel:'Was wurde doppelt gescannt?',text:'Ein Produkt wurde doppelt gescannt. Jeden Preis auf ganze Euro runden und mit der Kasse vergleichen.',htmlBild:true,bild:()=>scanBild(BON_SCAN,2385),
       stopp:{frage:'Welches Produkt?',lang:true,opts:[{html:'Klebeband',hinweis:'Jedes Produkt einmal: 3 + 9 + 2 + 5 = 19 €. Die Kasse zeigt gerundet 24 €, also etwa 5 € mehr. Klebeband kostet etwa 3 €.'},{html:'Wasserwaage',hinweis:'Jedes Produkt einmal: 3 + 9 + 2 + 5 = 19 €. Die Kasse zeigt gerundet 24 €, also etwa 5 € mehr. Die Wasserwaage kostet etwa 9 €.'},{html:'Schrauben',ok:true}]}},
     {titel:'Was wurde doppelt gescannt?',zeilen:[zl('3 + 9 + 2 + 5 = 19'),zl('24 − 19 = 5')],text:'Auf ganze Euro gerundet sind es an der Kasse 24 €. Die Schrauben kosten etwa 5 €: Sie wurden doppelt gescannt. Genau: 19,06 € + 4,79 € = 23,85 €.',htmlBild:true,bild:()=>scanBild(BON_SCAN,2385)},
@@ -3256,10 +3296,10 @@ const TAFEL=[
   {teil:'t1',art:'aufgabe',typ:'Überschlagen',form:'Überschlag nennen',arten:['a','b','c','d','e','f'],gen(art){
     if(art==='e'){const f={a:2376,b:12,op:':',N:2400,E:200,X:198};
       return {frage:'Wie lautet der Überschlag?',term:'2\u202F376 : 12',notiz:'Beim Teilen geschickt runden.',
-        schritte:[zl('2\u202F400 lässt sich gut durch 12 teilen.',null,true),zl(teilZeile(f)),zl('Genau: 2\u202F376 : 12 = 198.',null,true)]};}
+        schritte:[zl('<span class="urlab">Runden:</span><br>2\u202F376 ≈ 2\u202F400'),zl('<span class="urlab">Rechnung:</span><br>'+teilZeile(f)),zl('Genau: 2\u202F376 : 12 = 198.',null,true)]};}
     const [a,op,b]={a:[38.6,'+',51.2],b:[812,'-',387],c:[6.8,'*',42],d:[0.42,'*',79],f:[-47,'*',19]}[art],f=tfFall(a,op,b);
     return {frage:'Wie lautet der Überschlag?',term:term(a,b,op),notiz:'Jede Zahl auf ihre erste Ziffer runden.',
-      schritte:[zl('Gerundet: '+zg(a)+' ≈ '+zg(f.ra)+' und '+zg(b)+' ≈ '+zg(f.rb)+'.',null,true),zl(ueberZeile(f)),zl(genauZeile(f),null,true)]};}},
+      schritte:[zl('<span class="urlab">Runden:</span><br>'+zg(a)+' ≈ '+zg(f.ra)+'<br>'+zg(b)+' ≈ '+zg(f.rb)),zl('<span class="urlab">Rechnung:</span><br>'+ueberZeile(f)),zl(genauZeile(f),null,true)]};}},
   /* 2 Erklärung „Überschlagen“, dieselbe wie im Training */
   {teil:'t1',art:'erkl',typ:'Überschlagen',kl:'watch urw urs',baue:(h,o)=>watchIn(h,schUeber(),o)},
   /* 3 Ungefähr wie viel? Vier Rechnungen, die Klasse nennt je den Überschlag */
