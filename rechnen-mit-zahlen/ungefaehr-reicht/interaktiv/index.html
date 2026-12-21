@@ -1135,8 +1135,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .urrech .feld{min-width:3.6rem}
 .urtr{white-space:nowrap}
 .urtr b{color:var(--blau)}
-.urziff{font-size:1.3rem;margin-bottom:.5rem;color:var(--text);flex-basis:100%;width:100%}
-.urziff b{display:inline-block;margin-left:.3rem;padding:.1rem .6rem;border-radius:.35rem;background:#26323D;color:#E8F2D8;font-family:var(--satz);letter-spacing:.08em}
+.urziff{margin-bottom:.5rem;color:var(--text);flex-basis:100%;width:100%}
 
 /* ---------- Watch mit Stopp (wie Zahlenjagd und LF3) ---------- */
 .wstopp{margin-top:.7rem;padding:.6rem .75rem .7rem;border:1.5px solid var(--lila);border-radius:.75rem;background:#F6F2F9}
@@ -1211,6 +1210,27 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .urbonw .urbk{font-size:1.2rem;margin-bottom:.2rem}
 /* Antworten mit Wörtern (Produkte) nicht trennen */
 .buehne .opt{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal}
+
+/* ---------- Doppelt gescannt: die Liste der gekauften Produkte, daneben groß, was die Kasse zeigt (Lehrkraft 21.12.2026) ---------- */
+.urscan{display:flex;align-items:center;justify-content:center;gap:1.2rem;width:100%}
+.urscan .urbon{margin:0;flex:0 1 19rem;min-width:0}
+.urkasse{flex:none}
+.urkasse{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.5rem 1rem;border-radius:.6rem;background:#26323D;border:3px solid #4A5866;color:#E8F2D8}
+.urkasse span{font-family:var(--satz);font-size:1rem;color:#C9D6BD}
+.urkasse b{font-family:var(--satz);font-size:2.1rem;letter-spacing:.04em;white-space:nowrap}
+@media (max-width:760px){.urkasse b{font-size:1.6rem}.urscan{gap:.6rem;flex-wrap:wrap}}
+/* Stopp-Schritte: kein leerer Platz für Zeilen, damit Antworten und Rückmeldung am iPad sichtbar bleiben */
+.urs .wz:empty{min-height:0}
+
+/* ---------- Tafel-Runde: alle Inhalte 20 % größer (Digitaltafel 86 Zoll, Lehrkraft 21.12.2026); die Zeile „Teil n · k von m“ bleibt klein ---------- */
+.tafelr main.exm{zoom:1.2}
+.tafelr main.exm .tf-was{zoom:.8333}
+/* in der Aufgabe steht das Bild in einer schmalen Spalte: Liste und Kasse untereinander */
+.buehne .urscan{flex-direction:column;gap:.6rem;flex-wrap:nowrap}
+.buehne .urscan .urbon{flex:none;width:17rem;max-width:100%}
+/* Produktnamen als Antwort: etwas kleiner und mit wenig Rand, damit „Wasserwaage“ in den Knopf passt */
+.buehne .opt:has(.urwort){padding-left:.25rem;padding-right:.25rem}
+.opt .urwort{font-size:.88em}
 
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
@@ -1571,7 +1591,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Aufbau wie Zahlenjagd (Teile, Angebot der Erklärung, Tafel-Runde als Faden, Gesamttraining als Mix), aber nur drei Teile mit je einem Aufgabentyp und
    nur die Formen wahl, wisch, eingabe. Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v2';
+const VERSION='v3';
 const EINHEIT='ungefaehr-reicht';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:ungefaehr-reicht:lernstand)
 const TITEL='Ungefähr reicht!',KURZ='UR';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Überschlagen und Schätzen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -1594,7 +1614,7 @@ const TEILE=[
   {id:'t3',nr:3,titel:'An der Kasse',typ:'kasse',erkl:'kasse',adresse:'teil-3'}
 ];
 const ANGEBOT=true;      // nach zwei Fehlern nacheinander die Erklärung anbieten (Baustein angebot)
-const FADEN={kachel:true,ende:true};      // Tafel-Runde als Faden; am Ende jedes Teils „Üben in Teil n“ mit der Kachel, nach Teil 3 schließt der letzte Knopf
+const FADEN={kachel:true,ende:true,unter:true};      // Tafel-Runde als Faden; am Ende jedes Teils „Üben in Teil n“ mit der Kachel, ohne eigenen Punkt, davor „Fertig“ (unter); nach Teil 3 schließt der letzte Knopf
 const MIX=true;          // das Gesamttraining als Mix (Baustein mix)
 const OHNE_GESAMT=false;
 const OHNE_FINALE=false;
@@ -2020,7 +2040,8 @@ function angebotZeige(){if(!A.angebot||A.angeboten||$('.ov'))return false;A.ange
 function zeigeFaden(startTeil){
   const FO=typeof FADEN==='object'&&FADEN?FADEN:{};      // Einstellungen des Fadens (oben)
   const N=TAFEL.length,tv=id=>(TEILEF||[]).find(t=>t.id===id)||{id,nr:'',titel:''},gr=[];
-  TAFEL.forEach((k,j)=>{if(!gr.length||gr[gr.length-1].id!==k.teil)gr.push({id:k.teil,von:j,karten:[]});gr[gr.length-1].karten.push(j);});
+  const ohneP=j=>!!(FO.unter&&FO.kachel&&TAFEL[j].art==='hinweis');      // nur zusammen mit kachel      // Üben-Karte ohne eigenen Punkt (unter)
+  TAFEL.forEach((k,j)=>{if(!gr.length||gr[gr.length-1].id!==k.teil)gr.push({id:k.teil,von:j,karten:[]});if(!ohneP(j))gr[gr.length-1].karten.push(j);});
   const MARKE={erkl:'Watch',try:'Try',spiel:'Spiel'};
   const e=ebene('Tafel-Runde','Talk','<main class="exm tafel faden"></main>'+
     '<footer class="leiste ex fdleiste"><button class="hk" data-k="-1">Zurück</button><button class="hk" data-neu>Neue Aufgabe</button><div class="punkte fdpunkte">'+
@@ -2034,15 +2055,16 @@ function zeigeFaden(startTeil){
   const main=$('.exm',e),fin=main,auf=$('[data-auf]',e),neu=$('[data-neu]',e),haupt=$('.haupt',e);
   const nw=h=>String(h).replace(/(<i>[A-Z]<\/i>(?:<sub>\d<\/sub>)?)?\((−?[\d,]+) \| (−?[\d,]+)\)/g,'<span class="nw">$1($2 | $3)</span>');      // Punkte brechen nicht um
   const zeile=s=>'<div class="zl'+(s.text?' text':'')+'"><span>'+(s.text?mtext(nw(s.h)):nw(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</div>';
-  const grVon=j=>gr.find(g=>g.karten.includes(j));
+  const grVon=j=>gr.find(g=>g.id===TAFEL[j].teil);
   const wasHTML=j=>{const t=TAFEL[j],g=grVon(j),m=t.art==='aufgabe'?t.form:MARKE[t.art];
     return '<b>Teil '+tv(t.teil).nr+'</b> · '+(g.karten.indexOf(j)+1)+' von '+g.karten.length+(t.typ?' · '+t.typ:'')+(m?'<span class="mk tf-form">'+m+'</span>':'');};
   const knoepfe=()=>{const t=TAFEL[i],a=t.art==='aufgabe',d=K[i];
     auf.hidden=!a;neu.hidden=!a||(t.arten||[]).length<2;
     if(a){const M=d.schritte.length;auf.disabled=d.n>=M;auf.innerHTML=d.n>=M?'Aufgelöst':'Auflösen<span class="nl"> ('+(d.n+1)+' von '+M+')</span><span class="nk"> '+(d.n+1)+'/'+M+'</span>';}
     $('[data-k="-1"]',e).disabled=i===0&&!(sp&&sp.i>0);
-    haupt.textContent=i===N-1&&!(sp&&sp.i<sp.n-1)?(FO.ende?ebeneEndeText(e):'Von vorn'):'Weiter';haupt.disabled=!!(sp&&sp.gesperrt());
-    $$('.fdp',e).forEach(p=>{const j=+p.dataset.j;p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
+    const amEnde=!(sp&&sp.i<sp.n-1);
+    haupt.textContent=i===N-1&&amEnde?(FO.ende?ebeneEndeText(e):'Von vorn'):(amEnde&&i<N-1&&ohneP(i+1)&&!ohneP(i)?'Fertig':'Weiter');haupt.disabled=!!(sp&&sp.gesperrt());
+    $$('.fdp',e).forEach(p=>{const j=+p.dataset.j;p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i||(ohneP(i)&&j===i-1));});
     $$('.fdt',e).forEach(b=>{b.classList.toggle('jetzt',b.dataset.teil===t.teil);b.parentNode.classList.toggle('offen',b.dataset.teil===t.teil);});};      // Punkte nur im laufenden Teil, die übrigen Teile als Knopf
   let kl=[];      // Klassen, die eine Karte der Ebene gibt (t.kl, etwa „watch“ für eine Erklärung), und beim Wechsel wieder nimmt
   const zeig=(rueck)=>{const t=TAFEL[i],d=K[i];if(sp&&sp.halt)sp.halt();sp=null;kl.forEach(c=>e.classList.remove(c));kl=(t.kl||'').split(' ').filter(Boolean);kl.forEach(c=>e.classList.add(c));
@@ -2159,7 +2181,7 @@ function ueberFall(art){art=art||pick(UEBER_ARTEN);const [op,A,B,neg]=art;
     return {a,b,op,ra,rb,E,X};}
   return {a:19.8,b:41.3,op:'+',ra:20,rb:40,E:60,X:61.1};}
 const ueberZeile=f=>term(f.a,f.b,f.op)+' ≈ '+term(f.ra,f.rb,f.op)+' = '+zg(f.E);
-const genauZeile=f=>{const g=Math.round(f.X*10)/10;return 'Genau: '+term(f.a,f.b,f.op)+(gleich(g,f.X)?' = '+zg(f.X):' ≈ '+zg(g))+'.';};
+const genauZeile=f=>f.op===':'?'Genau gerechnet sind es etwa '+zg(Math.round(f.X*10)/10)+'.':'Genau: '+term(f.a,f.b,f.op)+' = '+zg(f.X)+'.';
 /* Teilen: geschickt runden auf eine Zahl, die sich gut teilen lässt (355 : 7 ≈ 350 : 7 = 50) */
 function teilFall(){for(let i=0;i<400;i++){const d=pick([3,4,6,7,8,9,12,25]),k=pick([2,3,4,5,6,7,8,9])*pick([10,10,100]),N=k*d;
     if(N>9999||N<100)continue;const off=zz(1,Math.max(2,Math.round(N*0.03)))*pick([1,-1]),a=N+off;if(a%d===0||a%10===0)continue;
@@ -2201,13 +2223,14 @@ function ueberWahl(){const f=ueberFall(pick(UEBER_ARTEN.slice(0,7))),{a,b,op,ra,
   const O=[o3(term(ra,rb,op),true)],dazu=(x,y,h)=>{const s=term(x,y,op);if(x!==0&&y!==0&&!O.some(o=>o.html===s))O.push(o3(s,false,h));};
   dazu(gleich(ra,ia.ab)?ia.auf:ia.ab,rb,rundSatz(a));
   dazu(ra,gleich(rb,ib.ab)?ib.auf:ib.ab,rundSatz(b));
+  dazu(gleich(ra,ia.ab)?ia.auf:ia.ab,gleich(rb,ib.ab)?ib.auf:ib.ab,rundSatz(a)+' '+rundSatz(b));      // beide falsch: sonst wäre die richtige immer die, die mit beiden anderen eine Zahl teilt
   return {form:'wahl',frage:'Welcher Überschlag passt?',term:term(a,b,op),opts:shuffle(O),optFest:true,erkl:'ueber',denk:DENK.ueber,fall:f,
     schritte:[zl(ueberZeile(f)),zl('Jede Zahl auf ihre erste Ziffer gerundet.',null,true)]};}
 /* Level 2, Wahl: Ungefähr wie viel ist das? Mal oder geteilt; zur Auswahl der Überschlag, zehnmal so groß, ein Zehntel davon */
 function wievielWahl(){const teil=Math.random()<0.4,f=teil?teilFall():ueberFall(pick(UEBER_ARTEN.slice(4))),E=f.E,zeile=teil?teilZeile(f):ueberZeile(f);
   const O=[o3('etwa '+zg(E),true)],dazu=(v,h)=>{if(!gleich(v,E)&&!O.some(o=>o.html==='etwa '+zg(v)))O.push(o3('etwa '+zg(v),false,h));};
-  dazu(r3(E*10),'Überschlag: '+zeile+'. '+zg(E*10)+' ist zehnmal zu groß.');
-  dazu(r3(E/10),'Überschlag: '+zeile+'. '+zg(E/10)+' ist zehnmal zu klein.');
+  const H={100:'hundertmal zu groß',10:'zehnmal zu groß',0.1:'zehnmal zu klein',0.01:'hundertmal zu klein'};
+  pick([[10,0.1],[10,100],[0.1,0.01]]).forEach(k=>dazu(r3(E*k),'Überschlag: '+zeile+'. '+zg(r3(E*k))+' ist '+H[k]+'.'));      // die richtige Zahl ist mal die kleinste, mal die mittlere, mal die größte
   return {form:'wahl',frage:'Ungefähr wie viel ist das?',term:term(f.a,f.b,f.op),opts:shuffle(O),erkl:'ueber',denk:teil?DENK.teil:DENK.wieviel,fall:f,
     schritte:[zl(zeile)].concat(teil?[zl(zg(f.N)+' lässt sich gut durch '+f.b+' teilen.',null,true)]:[]).concat([zl(genauZeile(f),null,true)])};}
 /* Level 3, Eingabe: Runde jede Zahl auf ihre erste Ziffer und rechne. Felder a, b (gerundet), e (Überschlag); Folgefehler im Ergebnis zählen als (✓) */
@@ -2247,8 +2270,10 @@ function tippUeber(f){if(f.op===':'){const k=f.E,N=r3(k*f.b);return zg(f.a)+' : 
 function tippFehler(f){const L=[],dazu=(v,art,h)=>{v=r3(v);const q=v/f.E;if(!(q<0.4||q>2.5))return;if(gleich(v,f.X)||L.some(x=>gleich(x.v,v)))return;
     if(String(Math.round(Math.abs(v)*1000)).replace(/0+$/,'').length>6)return;L.push({v,art,h});};
   const U='Überschlag: '+tippUeber(f)+'. ';
-  dazu(f.X*10,'x10',U+zg(f.X*10)+' ist etwa zehnmal zu groß: Das Komma ist verrutscht.');
-  dazu(f.X/10,'d10',U+zg(f.X/10)+' ist etwa zehnmal zu klein: Das Komma ist verrutscht.');
+  if(f.op==='*'||f.op===':'){dazu(f.X*10,'x10',U+zg(f.X*10)+' ist etwa zehnmal zu groß: Das Komma ist verrutscht.');
+    dazu(f.X/10,'d10',U+zg(f.X/10)+' ist etwa zehnmal zu klein: Das Komma ist verrutscht.');}
+  else{dazu(rechne(f.a*10,f.b,f.op),'x10',U+zg(rechne(f.a*10,f.b,f.op))+' ist weit weg: Da wurde '+zg(f.a*10)+' statt '+zg(f.a)+' getippt.');      // bei + und − vertippt man eine Zahl, nicht das Ergebnis
+    dazu(rechne(f.a,f.b/10,f.op),'d10',U+zg(rechne(f.a,f.b/10,f.op))+' ist weit weg: Da wurde '+zg(f.b/10)+' statt '+zg(f.b)+' getippt.');}
   if(f.op==='*')dazu(f.a+f.b,'op',U+zg(f.a+f.b)+' passt zu '+term(f.a,f.b,'+')+': Da wurde plus statt mal gerechnet.');
   if(f.op==='-')dazu(f.a+f.b,'op',U+zg(f.a+f.b)+' passt zu '+term(f.a,f.b,'+')+': Da wurde plus statt minus gerechnet.');
   if(f.op==='+')dazu(f.a-f.b,'op',U+zg(f.a-f.b)+' passt zu '+term(f.a,f.b,'-')+': Da wurde minus statt plus gerechnet.');
@@ -2262,7 +2287,9 @@ function tippWisch(){const f=tippRechnung(pick(TIPP_ARTEN)),F=tippFehler(f),pass
     hinweis:passt?U+zg(v)+' liegt nah dran: Das passt.':e.h,erkl:'tipp',denk:DENK.tipp,fall:f,v,
     schritte:[zl(tippUeber(f)),zl(passt?zg(v)+' liegt nah am Überschlag: Das kann stimmen.':zg(v)+' liegt weit weg vom Überschlag: vertippt.',null,true),zl('Genau: '+term(f.a,f.b,f.op)+' = '+zg(f.X)+'.',null,true)]};}
 /* Level 2, Wahl: Welches Ergebnis ist richtig? Mal oder geteilt; zur Auswahl das genaue, zehnmal so groß, ein Zehntel */
-function tippWahl(){const f=tippRechnung(pick(['mal','mal0','geteilt'])),F=tippFehler(f).filter(x=>x.art!=='op');
+function tippWahl(){let f,F;const U=f=>'Überschlag: '+tippUeber(f)+'. ',H={100:'hundertmal zu groß',10:'zehnmal zu groß',0.1:'zehnmal zu klein',0.01:'hundertmal zu klein'};
+  for(let i=0;i<50;i++){f=tippRechnung(pick(['mal','mal0','geteilt']));F=pick([[10,0.1],[10,100],[0.1,0.01]]).map(k=>({v:r3(f.X*k),h:U(f)+zg(r3(f.X*k))+' ist etwa '+H[k]+': Das Komma ist verrutscht.'}));
+    if(F.every(x=>x.v>=0.01&&Math.abs(Math.round(x.v*1000)-x.v*1000)<1e-6))break;}      // die richtige Zahl mal die kleinste, mal die mittlere, mal die größte
   const O=[o3(zg(f.X),true)].concat(F.map(x=>o3(zg(x.v),false,x.h)));
   return {form:'wahl',frage:'Welches Ergebnis ist richtig? Entscheide mit einem Überschlag.',term:term(f.a,f.b,f.op),opts:shuffle(O.slice(0,3)),erkl:'tipp',denk:DENK.tipp,fall:f,
     schritte:[zl(tippUeber(f)),zl(zg(f.X)+' liegt nah am Überschlag.',null,true)]};}
@@ -2277,8 +2304,8 @@ function kommaFall(zwei){for(let i=0;i<400;i++){let a,b;
   return {a:4.9,b:38,op:'*',X:186.2,Z:'1862',E:200};}
 function kommaAufgabe(zwei){const f=kommaFall(zwei),{a,b,X,Z,E}=f;
   const U='Überschlag: '+term(a,b,'*')+' ≈ '+term(ers(a),ers(b),'*')+' = '+zg(E)+'. ';
-  return {form:'eingabe',frage:'Das Komma ist verloren gegangen. Setze es mit einem Überschlag.',
-    ein:'<div class="urziff">Ziffern: <b>'+Z+'</b></div><span class="urrech">'+term(a,b,'*')+' = '+FELD('e')+'</span>',stellen:zwei?5:4,
+  return {form:'eingabe',frage:'Das Komma ist verloren gegangen. Wohin gehört es?',
+    ein:'<div class="urrech urziff">'+term(a,b,'*')+' = '+Z+'\u2009?</div><span class="urrech">'+term(a,b,'*')+' = '+FELD('e')+'</span>',stellen:zwei?5:4,
     erkl:'tipp',denk:DENK.komma,fall:f,schritte:[zl(term(a,b,'*')+' ≈ '+term(ers(a),ers(b),'*')+' = '+zg(E)),zl(term(a,b,'*')+' = '+zg(X)),zl('Das Komma steht so, dass das Ergebnis nah am Überschlag liegt.',null,true)],
     pruefe:w=>{const v=num(w.e);if(gleich(v,X))return {ok:true};
       if(ziffern(v)===Z){const q=v/X;return {ok:false,falsch:['e'],hinweis:U+zg(v)+' ist '+(q>1?(q>50?'hundertmal':'zehnmal')+' zu groß.':(q<0.02?'hundertmal':'zehnmal')+' zu klein.')};}
@@ -2316,8 +2343,8 @@ const auf=c=>Math.ceil(c/100),ab=c=>Math.floor(c/100);
 
 /* Level 1, Wahl mit Kassenzettel: Reicht das Geld? Klar entscheidbar: aufgerundet reicht es (reicht) oder schon abgerundet ist es zu viel (reicht nicht) */
 const GELD=[10,15,20,25,30,40,50];
-function reichtFall(soll){const ja=soll!==undefined?soll:Math.random()<0.5,S=pick([15,20,20,25,30]);
-  for(let i=0;i<3000;i++){const B=einkauf(zz(4,7)),up=rundSumme(B.P,auf),dn=rundSumme(B.P,ab);
+function reichtFall(soll,laden){const ja=soll!==undefined?soll:Math.random()<0.5,S=pick([15,20,20,25,30]);
+  for(let i=0;i<3000;i++){const B=einkauf(zz(4,7),laden),up=rundSumme(B.P,auf),dn=rundSumme(B.P,ab);
     if(ja?!(up<=S&&S-up<=3):!(dn>S&&dn-S<=3))continue;return {B,S,ja,up,dn,X:summeC(B.P)};}
   return null;}
 function reichtSaetze(f){const {B,S,ja,up,dn}=f;
@@ -2329,34 +2356,37 @@ function reichtWahl(){const f=reichtFall(),{B,S,ja,X}=f,s=reichtSaetze(f);
 /* Level 2a, Wahl mit Rechnung: Ungefähr wie viel kostet alles? Zur Auswahl: Mengen vergessen, Mengen addiert statt malgenommen */
 function mengeFall(){for(let i=0;i<300;i++){const B=bestellung(zz(3,4)),E=rundSumme(B.P,rundEuro),V1=B.P.reduce((s,p)=>s+rundEuro(p.c),0),
     V2=B.P.reduce((s,p)=>s+(p.m>1?p.m+rundEuro(p.c):rundEuro(p.c)),0);
-    if(Math.abs(E-V1)<5||Math.abs(E-V2)<5||Math.abs(V1-V2)<3)continue;if(zuWeit(B.P,E))continue;return {B,E,V1,V2,X:summeC(B.P)};}
+    const m=B.P.find(p=>p.m>1),V3=E+m.m*rundEuro(m.c);      // eine Zeile doppelt gezählt: größer als der Überschlag, damit die richtige nicht immer die größte ist
+    if(Math.abs(E-V1)<5||Math.abs(E-V2)<5||Math.abs(V1-V2)<3||Math.abs(V3-V1)<3||Math.abs(V3-V2)<3)continue;if(zuWeit(B.P,E))continue;return {B,E,V1,V2,V3,X:summeC(B.P)};}
   return null;}
-function mengeWahl(){const f=mengeFall(),{B,E,V1,V2,X}=f,m=B.P.find(p=>p.m>1),z='Mit Mengen: '+rundKette(B.P,rundEuro)+' = '+E+' €.';
-  const O=[o3('etwa '+eur(E),true),o3('etwa '+eur(V1),false,m.m+' × '+m.n+' kostet etwa '+m.m+' · '+rundEuro(m.c)+' €, nicht '+rundEuro(m.c)+' €. '+z),
-    o3('etwa '+eur(V2),false,m.m+' × '+m.n+' heißt '+m.m+' · '+rundEuro(m.c)+', nicht '+m.m+' + '+rundEuro(m.c)+'. '+z)];
-  return {form:'wahl',frage:'Ungefähr wie viel kostet alles zusammen?',bild:bonHTML(B),opts:shuffle(O),erkl:'kasse',denk:DENK.menge,fall:f,
+function mengeWahl(){const f=mengeFall(),{B,E,V1,V2,V3,X}=f,m=B.P.find(p=>p.m>1),z='Mit Mengen: '+rundKette(B.P,rundEuro)+' = '+E+' €.';
+  const O=[o3('etwa\u00A0'+eur(E),true),o3('etwa\u00A0'+eur(V3),false,m.m+' × '+m.n+' ist doppelt gezählt. Jede Zeile nur einmal: '+z),o3('etwa\u00A0'+eur(V1),false,m.m+' × '+m.n+' kostet etwa '+m.m+' · '+rundEuro(m.c)+' €, nicht '+rundEuro(m.c)+' €. '+z),
+    o3('etwa\u00A0'+eur(V2),false,m.m+' × '+m.n+' heißt '+m.m+' · '+rundEuro(m.c)+', nicht '+m.m+' + '+rundEuro(m.c)+'. '+z)];
+  return {form:'wahl',frage:'Ungefähr wie viel kostet alles zusammen? Runde jeden Preis auf ganze Euro.',bild:bonHTML(B),opts:shuffle([O[0]].concat(shuffle(O.slice(1)).slice(0,2))),erkl:'kasse',denk:DENK.menge,fall:f,
     schritte:[zl(rundKette(B.P,rundEuro)+' = '+E),zl('Jeder Preis auf ganze Euro gerundet, mal die Menge.',null,true),zl('Genau: '+euro(X/100)+'.',null,true)]};}
 /* Level 2b, Wahl: Doppelt gescannt. Die Kasse zeigt die Summe mit einem Produkt doppelt; welches? Eindeutig: Der Unterschied zum Überschlag passt deutlich
    besser zum doppelten Produkt als zu jedem anderen zur Auswahl. o.n Produkte, o.opts Antworten (Fordere mich heraus: mehr und enger) */
 function scanFall(o){o=o||{};const n=o.n||5,k=o.opts||3,abst=o.abst||3;
   for(let i=0;i<800;i++){const B=einkauf(n),P=B.P,j=zz(0,n-1),dup=P[j],X=summeC(P),Z=X+dup.c,R=P.reduce((s,p)=>s+rundEuro(p.c),0),D=rundEuro(Z)-R;
     const andere=shuffle(P.filter((p,q)=>q!==j&&Math.abs(rundEuro(p.c)-rundEuro(dup.c))>=abst)).slice(0,k-1);
-    if(andere.length<k-1)continue;if(D!==rundEuro(dup.c)||andere.some(p=>Math.abs(D-rundEuro(p.c))<2))continue;
+    if(andere.length<k-1)continue;if(D!==rundEuro(dup.c)||P.some((p,q)=>q!==j&&Math.abs(D-rundEuro(p.c))<2))continue;      // eindeutig auf dem ganzen Zettel, nicht nur unter den Antworten
     if(new Set(andere.map(p=>rundEuro(p.c))).size<andere.length)continue;
-    return {B,dup,andere,X,Z,R,D};}
+    B.kopf='Gekaufte Produkte';return {B,dup,andere,X,Z,R,D};}
   return null;}
-function scanSaetze(f){return 'Jedes Produkt einmal: '+rundKette(f.B.P,rundEuro)+' = '+f.R+' €. Die Kasse zeigt etwa '+rundEuro(f.Z)+' €, '+f.D+' € mehr.';}
+function scanSaetze(f){return 'Jedes Produkt einmal: '+rundKette(f.B.P,rundEuro)+' = '+f.R+'\u00A0€. Die Kasse zeigt '+euro(f.Z/100)+', gerundet '+rundEuro(f.Z)+'\u00A0€: '+f.D+'\u00A0€ mehr.';}
+/* die Liste der gekauften Produkte, daneben groß, was die Kasse zeigt (Lehrkraft 21.12.2026: „Die Kasse zeigt 18,05 € … in groß neben der Produktliste“) */
+const scanBild=(B,Z)=>'<div class="urscan">'+bonHTML(B)+'<div class="urkasse"><span>Die Kasse zeigt</span><b>'+euro(Z/100)+'</b></div></div>';
 function scanWahl(o){const f=scanFall(o),{B,dup,andere,Z,D}=f,s=scanSaetze(f);
-  const O=[o3(dup.n,true)].concat(andere.map(p=>o3(p.n,false,s+' Das passt nicht zu '+p.n+' (etwa '+rundEuro(p.c)+' €).')));
-  return {form:'wahl',frage:'Ein Produkt wurde doppelt gescannt. Die Kasse zeigt '+euro(Z/100)+'. Welches? Runde jeden Preis normal auf ganze Euro.',bild:bonHTML(B),opts:shuffle(O),erkl:'kasse',denk:DENK.scan,fall:f,
+  const W=n=>'<span class="urwort">'+n+'</span>',O=[o3(W(dup.n),true)].concat(andere.map(p=>o3(W(p.n),false,s+' Das passt nicht zu '+p.n+' (etwa '+rundEuro(p.c)+' €).')));
+  return {form:'wahl',frage:'Ein Produkt wurde doppelt gescannt. Welches? Runde jeden Preis auf ganze Euro.',bild:scanBild(B,Z),opts:shuffle(O),erkl:'kasse',denk:DENK.scan,fall:f,
     schritte:[zl(s),zl(D+' € passt am besten zu '+dup.n+' ('+euro(dup.c/100)+').',null,true)]};}
 /* Level 3, Eingabe mit Rechnung: n Personen zahlen gleich viel. Jeden Preis auf ganze Euro runden, zusammenzählen, teilen (glatt). o.trink: Trinkgeld dazu */
 function teilenFall(o){o=o||{};for(let i=0;i<1500;i++){const n=pick([2,3,4,5]),B=bestellung(zz(3,4),n),T=rundSumme(B.P,rundEuro),tr=o.trink?pick([3,4,5,6,8,10]):0,G=T+tr;
     if(G%n!==0||G/n<6||G/n>40||zuWeit(B.P,T))continue;const V1=B.P.reduce((s,p)=>s+rundEuro(p.c),0);return {B,n,T,tr,G,J:G/n,V1,X:summeC(B.P)};}
   return null;}
 function teilenAufgabe(o){o=o||{};const f=teilenFall(o),{B,n,T,tr,G,J,V1,X}=f;
-  const wer=n+' Personen',zeile1=rundKette(B.P,rundEuro)+' = '+T+(tr?' · mit '+tr+' € Trinkgeld: '+T+' + '+tr+' = '+G:''),zeile2=G+' : '+n+' = '+J;
-  return {form:'eingabe',frage:'Runde jeden Preis auf ganze Euro. '+wer+' zahlen gleich viel'+(tr?', dazu kommen '+tr+' € Trinkgeld':'')+'. Wie viel zahlt jeder ungefähr?',
+  const wer=n+'\u00A0Personen',zeile1=rundKette(B.P,rundEuro)+' = '+T+(tr?' · mit '+tr+' € Trinkgeld: '+T+' + '+tr+' = '+G:''),zeile2=G+' : '+n+' = '+J;
+  return {form:'eingabe',frage:'Runde jeden Preis auf ganze Euro. '+(tr?'Zur Rechnung kommen '+tr+'\u00A0€ Trinkgeld. '+wer+' teilen alles gleich.':wer+' zahlen gleich viel.')+' Wie viel zahlt jeder ungefähr?',
     bild:bonHTML(B),ein:'<span class="urrech">Jeder zahlt etwa '+FELD('e')+' €</span>',erkl:'kasse',denk:DENK.teilen,fall:f,
     schritte:[zl(rundKette(B.P,rundEuro)+' = '+T)].concat(tr?[zl(T+' + '+tr+' = '+G)]:[]).concat([zl(zeile2),zl('Genau: '+euro(X/100)+(tr?' plus '+tr+' €':'')+', durch '+n+' sind das etwa '+euro((X+tr*100)/n/100)+'.',null,true)]),
     pruefe:w=>{const v=num(w.e);if(gleich(v,J))return {ok:true};let h;
@@ -3120,58 +3150,58 @@ function schUeber(){const f1=['19,8 + 41,3'],f2=['4,85 · 21'],f3=['355 : 7'];
   return [
     {neu:1,feld:f1,titel:'Ungefähr reicht oft',text:'Für einen Überschlag rundet man jede Zahl auf ihre erste Ziffer. Dann geht die Rechnung im Kopf.',htmlBild:true,bild:()=>gross('19,8 + 41,3')},
     {feld:f1,titel:'Runden auf die erste Ziffer',text:'Die nächste Ziffer entscheidet: 0 bis 4 abrunden, 5 bis 9 aufrunden. Bei 19,8 ist sie eine 9: aufrunden auf 20.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],1),
-      stopp:{frage:'Wie rundet man 41,3?',opts:[{html:'40',ok:true},{html:'50',hinweis:'Die nächste Ziffer ist eine 1: abrunden.'},{html:'41',hinweis:'Nur die erste Ziffer bleibt stehen: 40.'}]}},
+      stopp:{frage:'Wie rundet man 41,3?',opts:[{html:'50',hinweis:'Die nächste Ziffer ist eine 1: abrunden.'},{html:'40',ok:true},{html:'41',hinweis:'Nur die erste Ziffer bleibt stehen: 40.'}]}},
     {feld:f1,titel:'Dann im Kopf rechnen',text:'Das Zeichen ≈ heißt „ungefähr gleich“. Genau sind es 61,1: Der Überschlag liegt nah dran.',htmlBild:true,bild:()=>rundTafel([19.8,41.3],2),
       zeilen:[zl('19,8 + 41,3 ≈ 20 + 40 = 60')]},
     {neu:1,feld:f2,titel:'Auch beim Malnehmen',text:'Jede Zahl auf ihre erste Ziffer runden.',htmlBild:true,bild:()=>gross('4,85 · 21'),
-      stopp:{frage:'Welcher Überschlag passt?',lang:true,opts:[{html:'5 · 20 = 100',ok:true},{html:'4 · 20 = 80',hinweis:'Bei 4,85 ist die nächste Ziffer eine 8: aufrunden auf 5.'},{html:'5 · 21 = 105',hinweis:'Auch 21 wird gerundet: 21 ≈ 20.'}]}},
+      stopp:{frage:'Welcher Überschlag passt?',lang:true,opts:[{html:'4 · 20 = 80',hinweis:'Bei 4,85 ist die nächste Ziffer eine 8: aufrunden auf 5.'},{html:'5 · 21 = 105',hinweis:'Auch 21 wird gerundet: 21 ≈ 20.'},{html:'5 · 20 = 100',ok:true}]}},
     {feld:f2,titel:'Wie groß ungefähr?',text:'Genau sind es 101,85. Ein Ergebnis wie 10,185 oder 1 018,5 wäre etwa zehnmal zu klein oder zu groß.',htmlBild:true,bild:()=>rundTafel([4.85,21],2),
       zeilen:[zl('4,85 · 21 ≈ 5 · 20 = 100')]},
-    {neu:1,feld:f3,titel:'Beim Teilen geschickt runden',text:'400 : 7 geht nicht glatt auf. Besser eine Zahl in der Nähe, die sich gut durch 7 teilen lässt.',htmlBild:true,bild:()=>gross('355 : 7'),
-      stopp:{frage:'Welche Zahl nahe 355 lässt sich gut durch 7 teilen?',opts:[{html:'350',ok:true},{html:'400',hinweis:'400 : 7 geht nicht glatt auf.'},{html:'360',hinweis:'360 : 7 geht nicht glatt auf. 350 = 7 · 50.'}]}},
-    {feld:f3,titel:'350 : 7 = 50',text:'Genau sind es etwa 50,7.',htmlBild:true,bild:()=>gross('355 : 7 ≈ 350 : 7'),zeilen:[zl('355 : 7 ≈ 350 : 7 = 50')]},
+    {neu:1,feld:f3,titel:'Beim Teilen geschickt runden',text:'Beim Teilen rundet man geschickt: auf eine Zahl in der Nähe, die sich gut durch 7 teilen lässt.',htmlBild:true,bild:()=>gross('355 : 7'),
+      stopp:{frage:'Welche Zahl nahe 355 lässt sich gut durch 7 teilen?',opts:[{html:'400',hinweis:'400 : 7 geht nicht glatt auf. 350 = 7 · 50.'},{html:'360',hinweis:'360 : 7 geht nicht glatt auf. 350 = 7 · 50.'},{html:'350',ok:true}]}},
+    {feld:f3,titel:'350 : 7 = 50',text:'Genau gerechnet sind es etwa 50,7.',htmlBild:true,bild:()=>gross('355 : 7 ≈ 350 : 7'),zeilen:[zl('355 : 7 ≈ 350 : 7 = 50')]},
     {neu:1,feld:f1.concat(f2,f3),titel:'Die Regel',text:'Jede Zahl auf ihre erste Ziffer runden, dann im Kopf rechnen. Beim Teilen geschickt runden.',
       zeilen:[zl('19,8 + 41,3 ≈ 20 + 40 = 60'),zl('4,85 · 21 ≈ 5 · 20 = 100'),zl('355 : 7 ≈ 350 : 7 = 50')]}];}
 function zeigeUeber(o){return watch('Überschlagen',schUeber(),'urs',o);}
 
 /* ---------- Erklärung 2: Vertippt? (Teil 2) ----------
    Blatt, Aufgabe 3: 6,9 · 52 = 35,88 ist sicher falsch, 4,1 · 19,8 = 81,18 kann stimmen; dazu das Komma setzen (Aufgabe des Trainings, Level 3) */
-function schTipp(){const f1=['6,9 · 52'],f2=['4,1 · 19,8'],f3=['38 · 4,9'];
+function schTipp(){const f1=['6,9 · 52'],f2=['4,1 · 19,8'],f3=['38 · 4,9 = 1862\u2009?'];
   return [
     {neu:1,feld:f1,titel:'Ein Ergebnis prüfen',text:'Mia tippt 6,9 · 52 in den Taschenrechner. Er zeigt 35,88.',htmlBild:true,bild:()=>display('35,88')},
     {feld:f1,titel:'Erst der Überschlag',text:'Jede Zahl auf ihre erste Ziffer runden und im Kopf rechnen.',htmlBild:true,bild:()=>display('35,88'),
-      stopp:{frage:'Wie groß ist der Überschlag?',opts:[{html:'350',ok:true},{html:'35',hinweis:'6,9 ≈ 7 und 52 ≈ 50: 7 · 50 = 350.'},{html:'3 500',hinweis:'6,9 ≈ 7 und 52 ≈ 50: 7 · 50 = 350.'}]}},
+      stopp:{frage:'Wie groß ist der Überschlag?',opts:[{html:'35',hinweis:'6,9 ≈ 7 und 52 ≈ 50: 7 · 50 = 350.'},{html:'3 500',hinweis:'6,9 ≈ 7 und 52 ≈ 50: 7 · 50 = 350.'},{html:'350',ok:true}]}},
     {feld:f1,titel:'Etwa zehnmal zu klein: vertippt',text:'35,88 ist etwa zehnmal kleiner als der Überschlag 350. Mia hat 0,69 statt 6,9 getippt. Richtig ist 6,9 · 52 = 358,8.',htmlBild:true,bild:()=>display('358,8','gut'),
       zeilen:[zl('6,9 · 52 ≈ 7 · 50 = 350'),zl('6,9 · 52 = 358,8')]},
-    {neu:1,feld:f2,titel:'Noch ein Ergebnis',text:'Der Taschenrechner zeigt 81,18. Erst der Überschlag, dann entscheiden.',htmlBild:true,bild:()=>display('81,18'),
-      stopp:{frage:'Passt 81,18?',lang:true,opts:[{html:'passt',ok:true},{html:'vertippt',hinweis:'Überschlag: 4 · 20 = 80. 81,18 liegt nah dran.'}]}},
+    {neu:1,feld:f2,titel:'Noch ein Ergebnis',text:'Ben tippt 4,1 · 19,8. Der Taschenrechner zeigt 81,18. Erst der Überschlag, dann entscheiden.',htmlBild:true,bild:()=>display('81,18'),
+      stopp:{frage:'Passt 81,18?',lang:true,opts:[{html:'vertippt',hinweis:'Überschlag: 4 · 20 = 80. 81,18 liegt nah dran.'},{html:'passt',ok:true}]}},
     {feld:f2,titel:'Nah dran: Das kann stimmen',zeilen:[zl('4,1 · 19,8 ≈ 4 · 20 = 80')],text:'Liegt ein Ergebnis nah am Überschlag, kann es stimmen. Liegt es etwa zehnmal daneben, ist das Komma verrutscht.',htmlBild:true,bild:()=>display('81,18','gut')},
     {neu:1,feld:f3,titel:'Das Komma setzen',text:'Die Ziffern 1862 stehen fest, nur das Komma fehlt. Der Überschlag zeigt, wohin es gehört.',htmlBild:true,bild:()=>display('1862'),
-      stopp:{frage:'Wo kommt das Komma hin?',opts:[{html:'186,2',ok:true},{html:'18,62',hinweis:'Der Überschlag ist 200. 18,62 ist etwa zehnmal zu klein.'},{html:'1 862',hinweis:'Der Überschlag ist 200. 1 862 ist etwa zehnmal zu groß.'}]}},
+      stopp:{frage:'Wo kommt das Komma hin?',opts:[{html:'18,62',hinweis:'Der Überschlag ist 200. 18,62 ist etwa zehnmal zu klein.'},{html:'186,2',ok:true},{html:'1 862',hinweis:'Der Überschlag ist 200. 1 862 ist etwa zehnmal zu groß.'}]}},
     {feld:f3,titel:'186,2 liegt nah an 200',text:'Erst überschlagen, dann das Komma setzen.',htmlBild:true,bild:()=>display('186,2','gut'),zeilen:[zl('38 · 4,9 ≈ 40 · 5 = 200'),zl('38 · 4,9 = 186,2')]},
-    {neu:1,feld:f1.concat(f2,f3),titel:'Die Regel',text:'Jedes Ergebnis aus dem Taschenrechner mit einem Überschlag prüfen. Weit weg vom Überschlag, etwa zehnmal zu groß oder zu klein: vertippt. Oft ist das Komma verrutscht oder die falsche Rechenart getippt.',
-      zeilen:[zl('6,9 · 52 = 35,88: vertippt'),zl('4,1 · 19,8 = 81,18: passt'),zl('38 · 4,9 = 186,2')]}];}
+    {neu:1,feld:f1.concat(f2,['38 · 4,9']),titel:'Die Regel',text:'Jedes Ergebnis aus dem Taschenrechner mit einem Überschlag prüfen. Weit weg vom Überschlag, etwa zehnmal zu groß oder zu klein: vertippt. Oft ist das Komma verrutscht oder die falsche Rechenart getippt.',
+      zeilen:[zl('6,9 · 52: 35,88 ist vertippt'),zl('4,1 · 19,8: 81,18 passt'),zl('38 · 4,9 = 186,2')]}];}
 function zeigeTipp(o){return watch('Vertippt?',schTipp(),'urs',o);}
 
 /* ---------- Erklärung 3: An der Kasse (Teil 3) ----------
    Blatt, Aufgaben 1 und 4: der Einkaufswagen mit 20-€-Schein (aufrunden: reicht sicher), dazu abrunden (reicht sicher nicht) und die Rechnung im Lokal mit Mengen */
 const BON_BLATT={kopf:'Im Einkaufswagen',P:[{n:'Grillfleisch',c:649,m:1},{n:'Würstchen',c:329,m:1},{n:'Brötchen',c:119,m:1},{n:'Ketchup',c:179,m:1},{n:'Grillkäse',c:249,m:1},{n:'Apfelsaft',c:169,m:1}]};
 const BON_LOKAL={kopf:'Bestellung Tisch 4',P:[{n:'Apfelschorle',c:310,m:3},{n:'Burger',c:930,m:2},{n:'Salat',c:670,m:1},{n:'Currywurst',c:460,m:1}]};
-const BON_SCAN={kopf:'Kassenzettel',P:[{n:'Grillfleisch',c:589,m:1},{n:'Würstchen',c:329,m:1},{n:'Brötchen',c:119,m:1},{n:'Ketchup',c:179,m:1}]};
-function schKasse(){const f1=['20-€-Schein'],f2=['3 Personen'],f3=['Kasse: 18,05 €'];
+const BON_SCAN={kopf:'Gekaufte Produkte',P:[{n:'Klebeband',c:349,m:1},{n:'Wasserwaage',c:889,m:1},{n:'Kabelbinder',c:189,m:1},{n:'Schrauben',c:479,m:1}]};      // Schrauben doppelt: 19,06 + 4,79 = 23,85
+function schKasse(){const f1=['20-€-Schein'],f2=['3 Personen'];
   return [
     {neu:1,feld:f1,titel:'Reicht das Geld?',text:'Leon hat einen 20-€-Schein. Ein Überschlag genügt.',htmlBild:true,bild:()=>bonHTML(BON_BLATT)},
     {feld:f1,titel:'Alle Preise aufrunden',text:'Aufgerundet ist jeder Preis etwas zu groß. Reicht das Geld trotzdem, reicht es sicher.',htmlBild:true,bild:()=>bonHTML(BON_BLATT),
-      stopp:{frage:'Reicht der 20-€-Schein?',opts:[{html:'reicht',ok:true},{html:'reicht nicht',hinweis:'Aufgerundet sind es 20 €. Genau ist es also weniger.'}]}},
+      stopp:{frage:'Reicht der 20-€-Schein?',opts:[{html:'reicht nicht',hinweis:'Aufgerundet sind es 20 €. Genau ist es also weniger.'},{html:'reicht',ok:true}]}},
     {feld:f1,titel:'Reicht sicher',zeilen:[zl('7 + 4 + 2 + 2 + 3 + 2 = 20')],text:'Genau sind es 16,94 €. Umgekehrt: Ist es schon mit abgerundeten Preisen zu viel, reicht das Geld sicher nicht.',htmlBild:true,bild:()=>bonHTML(BON_BLATT,{summe:1694})},
-    {neu:1,feld:f3,titel:'Doppelt gescannt?',text:'Ein Produkt wurde doppelt gescannt. Jeden Preis normal auf ganze Euro runden. Die Kasse zeigt etwa 18 €.',htmlBild:true,bild:()=>bonHTML(BON_SCAN),
-      stopp:{frage:'Was wurde doppelt gescannt?',lang:true,opts:[{html:'Ketchup',hinweis:'Jedes Produkt einmal: 6 + 3 + 1 + 2 = 12 €. Die Kasse zeigt etwa 6 € mehr. Ketchup kostet etwa 2 €.'},{html:'Grillfleisch',ok:true},{html:'Würstchen',hinweis:'Jedes Produkt einmal: 6 + 3 + 1 + 2 = 12 €. Die Kasse zeigt etwa 6 € mehr. Würstchen kosten etwa 3 €.'}]}},
-    {feld:f3,titel:'Etwa 6 € mehr',zeilen:[zl('6 + 3 + 1 + 2 = 12'),zl('18 − 12 = 6')],text:'Grillfleisch kostet etwa 6 €: Es wurde doppelt gescannt. Genau: 12,16 € + 5,89 € = 18,05 €.',htmlBild:true,bild:()=>bonHTML(BON_SCAN,{summe:1805,summeText:'Kasse'})},
-    {neu:1,feld:f2,titel:'Die Rechnung im Lokal',text:'Jeden Preis auf ganze Euro runden und die Menge beachten: 3 × Apfelschorle heißt 3 · 3 €.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL),
+    {neu:1,titel:'Was wurde doppelt gescannt?',text:'Ein Produkt wurde doppelt gescannt. Jeden Preis auf ganze Euro runden und mit der Kasse vergleichen.',htmlBild:true,bild:()=>scanBild(BON_SCAN,2385),
+      stopp:{frage:'Welches Produkt?',lang:true,opts:[{html:'Klebeband',hinweis:'Jedes Produkt einmal: 3 + 9 + 2 + 5 = 19 €. Die Kasse zeigt gerundet 24 €, also etwa 5 € mehr. Klebeband kostet etwa 3 €.'},{html:'Wasserwaage',hinweis:'Jedes Produkt einmal: 3 + 9 + 2 + 5 = 19 €. Die Kasse zeigt gerundet 24 €, also etwa 5 € mehr. Die Wasserwaage kostet etwa 9 €.'},{html:'Schrauben',ok:true}]}},
+    {titel:'Etwa 5 € mehr',zeilen:[zl('3 + 9 + 2 + 5 = 19'),zl('24 − 19 = 5')],text:'Die Kasse zeigt 23,85 €, gerundet 24 €. Die Schrauben kosten etwa 5 €: Sie wurden doppelt gescannt. Genau: 19,06 € + 4,79 € = 23,85 €.',htmlBild:true,bild:()=>scanBild(BON_SCAN,2385)},
+    {neu:1,titel:'Die Rechnung im Lokal',text:'Jeden Preis auf ganze Euro runden und die Menge beachten: 3 × Apfelschorle heißt 3 · 3 €.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL),
       stopp:{frage:'Ungefähr wie viel kostet alles?',opts:[{html:'etwa 39 €',ok:true},{html:'etwa 24 €',hinweis:'Die Mengen fehlen: 3 · 3 + 2 · 9 + 7 + 5 = 39.'},{html:'etwa 29 €',hinweis:'3 × Apfelschorle heißt 3 · 3, nicht 3 + 3.'}]}},
     {feld:f2,titel:'Etwa 39 €',text:'Genau sind es 39,20 €.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL,{summe:3920}),zeilen:[zl('3 · 3 + 2 · 9 + 7 + 5 = 39')]},
     {feld:f2,titel:'Jeder zahlt gleich viel',text:'Drei Personen teilen die Rechnung.',htmlBild:true,bild:()=>bonHTML(BON_LOKAL,{summe:3920}),zeilen:[zl('3 · 3 + 2 · 9 + 7 + 5 = 39'),zl('39 : 3 = 13')]},
-    {neu:1,feld:f1.concat(f2),titel:'Die Regel',text:'Reicht das Geld? Alle Preise aufrunden. Wie viel ungefähr? Jeden Preis normal runden, Mengen beachten.',
+    {neu:1,feld:f1.concat(f2),titel:'Die Regel',text:'Reicht das Geld? Alle Preise aufrunden: Reicht es dann, reicht es sicher. Alle abrunden: Ist es dann schon zu viel, reicht es nicht. Wie viel ungefähr? Jeden Preis normal runden, Mengen beachten.',
       zeilen:[zl('7 + 4 + 2 + 2 + 3 + 2 = 20'),zl('3 · 3 + 2 · 9 + 7 + 5 = 39')]}];}
 function zeigeKasse(o){return watch('An der Kasse',schKasse(),'urs urbonw',o);}
 
@@ -3214,7 +3244,7 @@ const TAFEL=[
   /* ===== Teil 2 · Vertippt? ===== */
   /* 1 Vier Ergebnisse aus dem Taschenrechner: passt oder vertippt? */
   {teil:'t2',art:'aufgabe',typ:'Vertippt?',form:'Vier Ergebnisse',arten:['a','b','c','d'],gen(art){
-    const S={a:[[6.9,'*',52,35.88],[4.1,'*',19.8,81.18],[912,':',3,30.4],[503,'-',198,701]],b:[[5.8,'*',31,179.8],[0.62,'*',48,297.6],[738,':',6,123],[612,'+',279,333]],
+    const S={a:[[5.9,'*',43,25.37],[3.2,'*',29.6,94.72],[912,':',3,30.4],[503,'-',198,701]],b:[[5.8,'*',31,179.8],[0.62,'*',48,297.6],[738,':',6,123],[612,'+',279,333]],
       c:[[3.9,'*',72,28.08],[0.81,'*',29,23.49],[456,':',8,5.7],[884,'-',321,563]],d:[[7.3,'*',41,299.3],[2.6,'*',88,22.88],[651,':',7,930],[438,'+',361,799]]}[art];
     const F=S.map(([a,op,b,v])=>{const X=rechne(a,b,op),passt=gleich(v,X),E=op===':'?teilK(a,b):rechne(ers(a),ers(b),op),U=op===':'?zg(a)+' : '+b+' ≈ '+zg(r3(teilK(a,b)*b))+' : '+b+' = '+zg(E):term(a,b,op)+' ≈ '+term(ers(a),ers(b),op)+' = '+zg(E);
       return {a,op,b,v,X,passt,E,U};});
@@ -3226,7 +3256,7 @@ const TAFEL=[
   /* 3 Das Komma setzen: Die Ziffern stehen fest, die Klasse setzt das Komma mit einem Überschlag */
   {teil:'t2',art:'aufgabe',typ:'Vertippt?',form:'Komma setzen',arten:['a','b','c','d','e'],gen(art){
     const [a,b]={a:[0.43,67],b:[7.4,38],c:[2.9,63],d:[0.36,52],e:[5.6,47]}[art],X=r3(a*b),E=r3(ers(a)*ers(b));
-    return {frage:'Das Komma ist verloren gegangen. Wohin gehört es?',term:term(a,b,'*')+' = ?',notiz:'Ziffern ohne Komma: '+ziffern(X)+'. Erst der Überschlag.',
+    return {frage:'Das Komma ist verloren gegangen. Wohin gehört es?',term:term(a,b,'*')+' = '+ziffern(X)+'\u2009?',
       schritte:[zl(term(a,b,'*')+' ≈ '+term(ers(a),ers(b),'*')+' = '+zg(E)),zl(term(a,b,'*')+' = '+zg(X)),zl(zg(X)+' liegt nah am Überschlag '+zg(E)+'.',null,true)]};}},
   /* 4 Üben in Teil 2 */
   {teil:'t2',art:'hinweis'},
@@ -3234,7 +3264,7 @@ const TAFEL=[
   /* ===== Teil 3 · An der Kasse ===== */
   /* 1 Reicht das Geld? Ein Kassenzettel, die Klasse entscheidet mit gerundeten Preisen */
   {teil:'t3',art:'aufgabe',typ:'An der Kasse',form:'Kassenzettel',arten:['a','b','c','d'],gen(art){
-    const f=reichtFall(art==='a'||art==='c'),s=reichtSaetze(f);
+    const f=reichtFall(art==='a'||art==='c','bau'),s=reichtSaetze(f);      // Baumarkt: anders als der Einkaufswagen der Erklärung
     return {frage:'Im Geldbeutel sind '+f.S+' €. Reicht das Geld?',notiz:'Mit gerundeten Preisen entscheiden.',bild:()=>bonHTML(f.B),
       schritte:[zl(s.weg),zl(s.schluss,null,true),zl('Genau: '+euro(f.X/100)+'.',null,true)]};}},
   /* 2 Erklärung „An der Kasse“ */
@@ -3242,7 +3272,7 @@ const TAFEL=[
   /* 3 Die Rechnung im Lokal: ungefähr zusammen, dann jeder gleich viel */
   {teil:'t3',art:'aufgabe',typ:'An der Kasse',form:'Rechnung im Lokal',arten:['a','b','c','d'],gen(art){
     const f=teilenFall(),{B,n,T,J,X}=f;
-    return {frage:'Ungefähr wie viel kostet alles? '+n+' Personen zahlen gleich viel: Wie viel zahlt jeder?',notiz:'Jeden Preis auf ganze Euro runden, Mengen beachten.',bild:()=>bonHTML(B),
+    return {frage:'Jeden Preis auf ganze Euro runden: Ungefähr wie viel kostet alles? '+n+'\u00A0Personen zahlen gleich viel: Wie viel zahlt jeder?',notiz:'Mengen beachten.',bild:()=>bonHTML(B),
       schritte:[zl(rundKette(B.P,rundEuro)+' = '+T),zl(T+' : '+n+' = '+J),zl('Genau: '+euro(X/100)+', jeder etwa '+euro(X/n/100)+'.',null,true)]};}},
   /* 4 Üben in Teil 3; danach schließt der letzte Knopf die Tafel-Runde (FADEN.ende) */
   {teil:'t3',art:'hinweis'}
