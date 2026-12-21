@@ -1232,6 +1232,14 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .buehne .opt:has(.urwort){padding-left:.25rem;padding-right:.25rem}
 .opt .urwort{font-size:.88em}
 
+/* ---------- Tafel-Runde: Ring mit den Teilschritten der laufenden Karte (FADEN.ring, Lehrkraft 21.12.2026, Variante D) ---------- */
+.fdpunkte .fdp.fdring{padding:0 .1rem}
+.fdring svg{display:block;width:2.75rem;height:2.75rem}
+.fdring .fdr0{fill:#fff;stroke:#C5DDBC;stroke-width:5}
+.fdring .fdr1{fill:none;stroke:var(--gruen);stroke-width:5;stroke-linecap:round}
+.fdring text{font-family:var(--satz);font-weight:700;font-size:12.5px;fill:var(--gruen);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:no-preference){.fdring .fdr1{transition:stroke-dasharray .25s}}
+
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
@@ -1591,7 +1599,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Aufbau wie Zahlenjagd (Teile, Angebot der Erklärung, Tafel-Runde als Faden, Gesamttraining als Mix), aber nur drei Teile mit je einem Aufgabentyp und
    nur die Formen wahl, wisch, eingabe. Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v3';
+const VERSION='v4';
 const EINHEIT='ungefaehr-reicht';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:ungefaehr-reicht:lernstand)
 const TITEL='Ungefähr reicht!',KURZ='UR';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Überschlagen und Schätzen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -1614,7 +1622,7 @@ const TEILE=[
   {id:'t3',nr:3,titel:'An der Kasse',typ:'kasse',erkl:'kasse',adresse:'teil-3'}
 ];
 const ANGEBOT=true;      // nach zwei Fehlern nacheinander die Erklärung anbieten (Baustein angebot)
-const FADEN={kachel:true,ende:true,unter:true};      // Tafel-Runde als Faden; am Ende jedes Teils „Üben in Teil n“ mit der Kachel, ohne eigenen Punkt, davor „Fertig“ (unter); nach Teil 3 schließt der letzte Knopf
+const FADEN={kachel:true,ende:true,unter:true,ring:true};      // Tafel-Runde als Faden; am Ende jedes Teils „Üben in Teil n“ mit der Kachel, ohne eigenen Punkt, davor „Fertig“ (unter); nach Teil 3 schließt der letzte Knopf
 const MIX=true;          // das Gesamttraining als Mix (Baustein mix)
 const OHNE_GESAMT=false;
 const OHNE_FINALE=false;
@@ -2051,7 +2059,7 @@ function zeigeFaden(startTeil){
   const beutel=TAFEL.map(()=>[]),arten=TAFEL.map(()=>null);
   const naechste=j=>{const t=TAFEL[j];if(t.art!=='aufgabe')return {};if(!beutel[j].length){let b=shuffle(t.arten);if(b.length>1&&b[0]===arten[j])b.push(b.shift());beutel[j]=b;}
     arten[j]=beutel[j].shift();const d=t.gen(arten[j]);d.n=0;d.art=arten[j];return d;};
-  const K=TAFEL.map((t,j)=>naechste(j));let i=0,sp=null;
+  const K=TAFEL.map((t,j)=>naechste(j)),rs=[];let i=0,sp=null;      // rs: Stand der Teilschritte je Karte (ring)
   const main=$('.exm',e),fin=main,auf=$('[data-auf]',e),neu=$('[data-neu]',e),haupt=$('.haupt',e);
   const nw=h=>String(h).replace(/(<i>[A-Z]<\/i>(?:<sub>\d<\/sub>)?)?\((−?[\d,]+) \| (−?[\d,]+)\)/g,'<span class="nw">$1($2 | $3)</span>');      // Punkte brechen nicht um
   const zeile=s=>'<div class="zl'+(s.text?' text':'')+'"><span>'+(s.text?mtext(nw(s.h)):nw(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</div>';
@@ -2065,6 +2073,11 @@ function zeigeFaden(startTeil){
     const amEnde=!(sp&&sp.i<sp.n-1);
     haupt.textContent=i===N-1&&amEnde?(FO.ende?ebeneEndeText(e):'Von vorn'):(amEnde&&i<N-1&&ohneP(i+1)&&!ohneP(i)?'Fertig':'Weiter');haupt.disabled=!!(sp&&sp.gesperrt());
     $$('.fdp',e).forEach(p=>{const j=+p.dataset.j;p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i||(ohneP(i)&&j===i-1));});
+    if(FO.ring){const j0=ohneP(i)?i-1:i;      // Ring: Teilschritte der laufenden Karte (auf der Üben-Karte die davor)
+      if(j0===i){if(sp&&sp.n)rs[i]=[Math.min(sp.i+1,sp.n),sp.n];else if(t.art==='aufgabe')rs[i]=[d.n,d.schritte.length];}
+      const R=rs[j0]||[0,0],C=2*Math.PI*17;
+      $$('.fdp',e).forEach(p=>{const j=+p.dataset.j,r=j===j0&&R[1]>1;p.classList.toggle('fdring',r);
+        p.innerHTML=r?'<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" class="fdr0"/>'+(R[0]?'<circle cx="22" cy="22" r="17" class="fdr1" stroke-dasharray="'+(C*R[0]/R[1]).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 22 22)"/>':'')+'<text x="22" y="22">'+R[0]+'/'+R[1]+'</text></svg>':'<i></i>';});}
     $$('.fdt',e).forEach(b=>{b.classList.toggle('jetzt',b.dataset.teil===t.teil);b.parentNode.classList.toggle('offen',b.dataset.teil===t.teil);});};      // Punkte nur im laufenden Teil, die übrigen Teile als Knopf
   let kl=[];      // Klassen, die eine Karte der Ebene gibt (t.kl, etwa „watch“ für eine Erklärung), und beim Wechsel wieder nimmt
   const zeig=(rueck)=>{const t=TAFEL[i],d=K[i];if(sp&&sp.halt)sp.halt();sp=null;kl.forEach(c=>e.classList.remove(c));kl=(t.kl||'').split(' ').filter(Boolean);kl.forEach(c=>e.classList.add(c));
