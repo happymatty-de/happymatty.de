@@ -1346,9 +1346,10 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .gy,.spaet,.vzb{opacity:0;transition:opacity .5s}
 .gy.an,.spaet.an,.vzb.an{opacity:1}
 .still *{animation:none!important;transition:none!important}      /* die Seite nach dem Einsetzen: Was schon stand, bewegt sich nicht noch einmal */
-.yinfo{font-family:var(--hand);font-size:1.2rem;color:var(--grau);white-space:nowrap}
+.yinfo{position:relative;font-family:var(--hand);font-size:1.2rem;color:var(--grau);white-space:nowrap}
 .fdw .yinfo{display:block;width:5rem;font-size:1.05rem;line-height:1;white-space:normal;text-align:right;margin:-.3rem 0}      /* Karte der Tafel-Runde und Handy: zwei Zeilen */
 @media (max-width:760px){.yinfo{display:block;width:5rem;font-size:1.05rem;line-height:1;white-space:normal;text-align:right;margin:-.3rem 0}.rk.breit{--zm:2.85em;--zb:2.35em}}
+.yin2{position:absolute;right:0;top:100%;margin-top:.35em}      /* darunter, neben der nächsten Zeile: verschiebt nichts */
 /* Seiten, auf denen der Bruch das Thema ist (Lehrkraft 22.12.2026): alle Zeichen so groß wie die Punkte, Zeilen mit Luft */
 .grb .br{font-size:1em}
 .wz .zl:has(.grb){margin-top:.5em}
@@ -1935,7 +1936,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.4';
+const VERSION='v27.5';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -4662,18 +4663,20 @@ function rlAnfang(o){const K=o.K(),{x,y}=o.P,h=o.s.w,b=y-h*x,x0=K.x(0),P0=K.x(x)
     '<path class="dr" d="M'+P0+'L'+P1+'L'+P2+'"/><text class="drz" x="'+K.x(x+.72)+'" y="'+(K.y(y)+19)+'" text-anchor="middle">1</text><text class="drz" x="'+(K.x(x+1)+7)+'" y="'+(K.y(y+h/2)+5)+'">'+zahl(h)+'</text>'+
     '<circle class="gpkt pp" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/><text class="gbs pp" x="'+(K.x(x)-4)+'" y="'+(K.y(y)+23)+'">'+svgI('P')+'</text>');}
 /* ---------- Einsetzen: die Zahlen fliegen aus dem Punkt an ihren Platz (Lehrkraft 22.12.2026) ----------
-   In jeder Erklärung gleich, immer nur eine Sache auf einmal, mit einer ruhigen Pause danach (Lehrkraft: „zu viel auf einmal“, „ein bisschen mehr hintereinander“). Am Anfang ist alles
-   schwarz, nur das Gesuchte (b blau, m orange) und die Namen P₁, P₂ tragen Farbe. Über dem Punkt erscheinen x, dann y; hinter der Gleichung „= y“ mit „f(x) ist der y-Wert“ (gy), sonst
-   stünde „= 4“ aus dem Nichts da; dann der Satz. Je Wert: Er wird im Punkt fett und farbig, mit dem Buchstaben darüber; danach derselbe Buchstabe in der Gleichung; dann fliegt die Zahl an
-   seine Stelle in der Zeile darunter. Diese Zeile kommt erst vor dem ersten Flug dazu und bleibt schwarz, bis die Zahlen ankommen. Farbe und Fett bleiben stehen. Reihenfolge der Lücken:
-   erst der x-Wert in beide x, dann der y-Wert; in der Steigungsformel y₂, y₁, x₂, x₁. Der Buchstabe in der Lücke ist weg, bevor die Zahl ihn berührt. Beim Punkt endet die Seite mit dem
-   Einsetzen, die nächste rechnet weiter (setzWeiter); bei der Formel stehen nur zwei kurze Schritte aus, sie bleiben auf der Seite. Mit „Bewegung reduzieren“ steht sofort das Ende.
-   e: {start, gy (erst „= y“ zeigen), satz (Text der Seite vor dem ersten Wert; .spaet darin erst vor dem y-Wert), zeile (die Zeile mit den Lücken, darin .kopie; mit .rut rutscht sie als Kopie
+   In jeder Erklärung gleich, immer nur eine Sache auf einmal, mit einer ruhigen Pause danach; erst alle Farben, dann erst das Einsetzen (Lehrkraft: „wir trennen jetzt erstmal Farben und
+   Einsetzen“). Am Anfang ist alles schwarz, nur das Gesuchte (b blau, m orange) und die Namen P₁, P₂ tragen Farbe.
+   1. Hinter der Gleichung erscheint „= y“, versetzt daneben grau „f(x) ist der y-Wert“ und darunter „f(x) = y“ (gy); sonst stünde „= 4“ aus dem Nichts da.
+   2. Farben, je Wert: sein Buchstabe klein und schwarz über dem Punkt; Zahl und Buchstabe werden fett und farbig; dann derselbe Buchstabe in der Gleichung. Erst x, dann y; in der
+      Steigungsformel y₂, y₁, x₂, x₁.
+   3. Der Satz der Seite, dann die Zeile darunter, noch ganz schwarz; die Zahlen fliegen nacheinander hinein, der Buchstabe ist weg, bevor die Zahl ihn berührt.
+   Farbe und Fett bleiben stehen. Beim Punkt endet die Seite mit dem Einsetzen, die nächste rechnet weiter (setzWeiter); bei der Formel bleiben die zwei kurzen Schritte auf der Seite. Mit
+   „Bewegung reduzieren“ steht sofort das Ende.
+   e: {start, gy (erst „= y“ zeigen), satz (Text der Seite vor dem Einsetzen; .spaet darin erst vor dem y-Wert), zeile (die Zeile mit den Lücken, darin .kopie; mit .rut rutscht sie als Kopie
    herunter), tempo (EP oder EF), zeilen [[neue Zeile oder 0 (dann erscheint das nächste .nach in der Zeile), was im Bild geschieht]]}
-   Zeiten in ms: buch (Zahl im Punkt bis Buchstabe in der Gleichung), zeile (bis die neue Zeile kommt oder die Zahl fliegt), vor (neue Zeile bis zum ersten Flug), gross, flug, ruhe (bis zum
-   nächsten Wert). EP: ein Punkt, EF: die Formel mit vier Werten, dort schneller */
-const EL={start:1000,klein:700,gy:2200,satz:1900,pause:1300,schritt:1300,linie:900},
-  EP={buch:1000,zeile:1000,vor:1300,gross:400,flug:1500,ruhe:1500},EF={buch:550,zeile:650,vor:900,gross:350,flug:1050,ruhe:350};
+   Zeiten in ms: klein (Buchstabe über dem Punkt), buch (Zahl im Punkt bis Buchstabe in der Gleichung), farbe (bis zum nächsten Wert), vor (neue Zeile bis zum ersten Flug), gross, flug,
+   ruhe (zwischen den Flügen). EP: ein Punkt, EF: die Formel mit vier Werten, dort schneller */
+const EL={start:1000,gy:[900,1100,1700],satz:1700,pause:1300,schritt:1300,linie:900},
+  EP={klein:800,buch:900,farbe:1200,vor:1300,gross:400,flug:1500,ruhe:1300},EF={klein:0,buch:550,farbe:750,vor:1000,gross:350,flug:1050,ruhe:300};
 /* k: Kennung der Koordinate (x, y, x1, y1, x2, y2), dieselbe im Punkt, am Buchstaben und an der Lücke; kl: ihre Farbe, sobald sie dran ist */
 const BU=(k,t)=>'<span class="bu" data-b="'+k+'">'+t+'</span>',      // ein Buchstabe, der mit seinem Wert Farbe bekommt
   LUECKE=(k,t,kl,b)=>'<span class="slot" data-v="'+k+'"><span class="sx">'+BU(k,b)+'</span><span class="sz '+kl+'">'+t+'</span></span>',
@@ -4700,14 +4703,13 @@ function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),tx=$('.ex-text',ctx.wirt),E=
   if(ctx.ruhig){ctx.zeit(0,()=>{stoppInsBild(wz,ctx.bild);setzNoch(ctx);ctx.zeile(e.zeile);satz();setzEnde(wz,tx);});return setzRest(ctx,e.zeilen||[],0);}
   let t=e.start||EL.start;const dann=(ms,f)=>{ctx.zeit(t,f);t+=ms;};
   ctx.zeit(t,()=>{stoppInsBild(wz,ctx.bild);setzNoch(ctx);});
-  for(let n=0,N=(ctx.wirt.querySelectorAll('.wz .vzb')||[]).length;n<N;n++)dann(EL.klein,()=>an($$('.vzb',wz)[n]));
-  if(e.gy)dann(EL.gy,()=>$$('.gy',wz).forEach(an));
-  if(e.satz)dann(EL.satz,satz);
-  keys.forEach((k,n)=>{if(n)t+=E.ruhe;
-    if(k==='y'&&e.satz)ctx.zeit(t-E.ruhe/2,()=>$$('.spaet',tx).forEach(an));
-    dann(E.buch,()=>hell(k,[von(k),...$$('.vzb .bu[data-b="'+k+'"]',wz)]));
-    if($$('.bu[data-b="'+k+'"]',wz).some(b=>!b.closest('.vzb')))dann(E.zeile,()=>hell(k,$$('.bu[data-b="'+k+'"]',wz).filter(b=>!b.closest('.vzb,.kopie'))));
-    if(!n)dann(E.vor,()=>ctx.zeile(e.zeile));
+  if(e.gy){const G=$$('.gy',wz);G.forEach((n,j)=>dann(EL.gy[j]+(G.length===1?700:0),()=>an(n)));}
+  keys.forEach(k=>{const B=$$('.bu[data-b="'+k+'"]',wz),klein=B.find(b=>b.closest('.vzb')),gl=B.filter(b=>b!==klein);
+    if(klein)dann(E.klein,()=>an(klein.closest('.vzb')));
+    dann(E.buch,()=>hell(k,klein?[von(k),klein]:[von(k)]));if(gl.length)dann(E.farbe,()=>hell(k,gl));});
+  t+=300;if(e.satz)dann(EL.satz,satz);
+  dann(E.vor,()=>ctx.zeile(e.zeile));
+  keys.forEach((k,n)=>{if(n)t+=E.ruhe;if(k==='y'&&e.satz)ctx.zeit(t-E.ruhe*.6,()=>$$('.spaet',tx).forEach(an));
     dann(E.gross+E.flug,()=>$$('.kopie .slot[data-v="'+k+'"]',wz).forEach(s=>flug(k,s)));});
   dann(500,()=>{});dann(0,()=>$$('.kopie .rkp',wz).forEach(an));
   setzRest(ctx,e.zeilen||[],e.zeilen?t+EL.pause:t);}
@@ -4718,7 +4720,7 @@ function setzWeiter(ctx,zeilen){const wz=$('.wz',ctx.wirt);$$('.zl',wz).forEach(
 const FX=i=>i?'c'+i:'kx',FY=i=>i?'c'+i:'ky';
 const punktZl=(i,p,kl)=>zl(RKP(PN(i)+'('+VZ('x',zahl(p.x),FX(i),X)+' | '+VZ('y',zahl(p.y),FY(i),V('y'))+')',kl),RL_NOCH);
 const setzPunkt=(i,p,nm,m,rest,satz,kl)=>{const k=kl?' '+kl:'',l=()=>LUECKE('x',zahl(p.x),FX(i),X),
-    oben=[punktZl(i,p,kl),zl(RK({f:V(nm)+'('+XB+')',m:m+XB,b:'+ '+BL,r:'<span class="gy">'+GLR(YB)+'</span>',kl}),kl?'':'<span class="gy yinfo">'+V(nm)+'('+X+') ist der '+V('y')+'-Wert</span>')],
+    oben=[punktZl(i,p,kl),zl(RK({f:V(nm)+'('+XB+')',m:m+XB,b:'+ '+BL,r:'<span class="gy">'+GLR(YB)+'</span>',kl}),kl?'':'<span class="yinfo"><span class="gy">'+V(nm)+'('+X+') ist der '+V('y')+'-Wert</span><span class="gy yin2">'+V(nm)+'('+X+') = '+V('y')+'</span></span>')],
     zeile=zl(RK({pf:true,f:V(nm)+'('+l()+')',m:m+' · '+l(),b:'+ '+BL,r:GLR(LUECKE('y',zahl(p.y),FY(i),V('y'))),kl:'kopie rut'+k}));
   return {ein:{zeilenZiel:true,zeilen:oben,anim:c=>setzLauf(c,{gy:true,satz,zeile})},aus:{zeilenZiel:true,zeilen:[...oben,zeile],anim:c=>setzWeiter(c,rest)}};};      // die Seite mit dem Einsetzen und die mit dem Ausrechnen
 /* beide Punkte in die Steigungsformel; wie: aus dem Bruch und dem, was folgt, wird die Zeile */
@@ -4825,7 +4827,7 @@ function schGl(){const K=()=>gitterK([-2,5],[-1,9],28),p1={x:1,y:3},p2={x:3,y:7}
       [zl(RK({pf:true,b:BL,r:GLR(CB('1'))})),c=>{c.bild.innerHTML=bild(1);$$('.bpkt',c.bild).forEach(n=>n.classList.add('auf'));if(!c.ruhig)Sound.richtig();}],
       [zl(RK({f:V('f')+'('+X+')',m:CM('2')+BU('',X),b:CB('+ 1')})),c=>zeigeGl(gl(),c.bild)]]),
     probe={zeile:zl(RK({f:V('f')+'('+l2()+')',m:'2 · '+l2(),b:'+ 1',r:NACH(GLR('<b class="c2">7</b>'))+NACH(' ✓'),kl:'kopie rut'})),
-      zeilen:[[0],[0,c=>{$('.vz.vy',c.wirt).classList.add('c2','hell','blick');if(!c.ruhig)Sound.richtig();}],[zl(PN(2)+' liegt auf der Geraden.',null,true)]]};
+      zeilen:[[0],[0,c=>{$$('.vzb',c.wirt).forEach(n=>n.classList.add('an'));$$('.vz.vy,.vzb .bu[data-b="y"]',c.wirt).forEach(n=>n.classList.add('c2','hell'));$('.vz.vy',c.wirt).classList.add('blick');if(!c.ruhig)Sound.richtig();}],[zl(PN(2)+' liegt auf der Geraden.',null,true)]]};
   return mitFeld([
     {neu:1,titel:'Gesucht: die ganze Gleichung',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Es fehlen '+ML+' und '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
     {neu:1,titel:'1. Erst '+ML,text:'Wie in Teil 2: die Steigung aus den beiden Punkten.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{x0:1,y0:3,x1:3,y1:7,zahlen:true}}),
