@@ -174,7 +174,7 @@ Jedes **Dokument**:
 | `stand` | `TT.MM.JJJJ`; Pflicht, wenn freigegeben: Tag, an dem diese Version online ging |
 | `hinweis` | freiwillig, erscheint nirgends. Stimmt er nicht mehr, passt ihn der Thread an; was er verbietet („nicht veröffentlichen“), bleibt |
 | `text` | nur `interaktiv`, Pflicht ab Freigabe: Zeile unter dem Kartentitel, „Verstehen“ bei einer Erklär-App, sonst „Trainieren“ |
-| `beilagen` | nur `interaktiv`, freiwillig: PDFs, die nur die Seite selbst verlinkt, je `titel`, `quelle`, `stand`; sie liegen ohne `_v…` in `interaktiv/`, sind mit der Seite freigegeben, bekommen keine Karte und enthalten nie eine Lösung |
+| `beilagen` | nur `interaktiv`, freiwillig: PDFs, die nur die Seite selbst verlinkt, je `titel`, `quelle`, `stand`; sie liegen ohne `_v…` in `interaktiv/`, sind mit der Seite freigegeben, bekommen keine Karte und enthalten eine Lösung nur auf Wort der Lehrkraft (so Level 4 im Korbwurf) |
 
 Was es nicht gibt: `{ "vorhanden": false, "freigegeben": false }`. Die Beschreibungsdateien sind
 auf GitHub öffentlich lesbar (Pages liefert sie nicht aus): nur Titel, Dateinamen, Versionen,

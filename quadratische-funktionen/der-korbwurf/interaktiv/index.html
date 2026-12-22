@@ -1302,7 +1302,19 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .q5solor .tasten{margin-top:.2rem}
 .wnot p.q5k{font-family:var(--hand);color:#39424C;font-size:1.05rem;margin-top:.3rem}
 .hk.q5pdf{display:inline-flex;align-items:center;text-decoration:none;border-color:var(--blau);color:var(--blau);font-weight:700}
-.hk.q5pdf:hover{background:#EAF3F9}
+.hk.q5pdf:hover,.hk.q5spiel:hover:not(:disabled){background:#EAF3F9}
+.hk.q5spiel{align-self:center;border-color:var(--blau);color:var(--blau);font-weight:700}
+/* nach der Aufgabe: links die PDFs, rechts zwei oder drei Wege, der empfohlene blau; am Handy die PDFs oben, der blaue Knopf über die ganze Breite, die anderen darunter */
+.leiste.q5ende{gap:.5rem}
+.leiste.q5ende .haupt{min-width:0}
+.leiste.q5ende .wnoch,.leiste.q5ende .haupt{font-size:1.02rem;padding:.3rem .8rem}
+@media (max-width:760px){
+.leiste.q5ende{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.leiste.q5ende .hilfen{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.leiste.q5ende .hilfen .hk{justify-content:center}
+.leiste.q5ende .haupt{grid-column:1/-1;grid-row:2}
+.leiste.q5ende .wnoch,.leiste.q5ende .haupt{width:100%;min-height:2.7rem}
+.leiste.q5ende.q5gut .haupt,.leiste.q5ende.q5gut .wnoch{grid-column:auto;grid-row:2}}
 /* Szenen */
 .q5sz{display:block;width:100%;height:auto;max-height:min(44dvh,21rem)}
 .sz-himmel{fill:#EEF5FA}
@@ -1929,7 +1941,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF5-Training „Der Korbwurf“ (Anwendungstraining „Modellierung“): Einstellung
    Titel, Kopfzeile, Aufgabentypen, Fälle und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v10.3';
+const VERSION='v11';
 const EINHEIT='der-korbwurf';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Der Korbwurf',KURZ='QF5';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -2019,8 +2031,13 @@ const UEBERBLICK=(()=>{
   ];
   /* Die vier Fälle stehen in einer Gruppe „Anwendungen“. Der Baustein nimmt dafür WERKSTOR, das hier aber mit jedem Fall wechselt: beim Gliedern deshalb feste Kennung und fester Name */
   const gliedern=uebGruppen;uebGruppen=()=>{const w=WERKSTOR;WERKSTOR={id:'anwendung',titel:'Anwendungen'};try{return gliedern();}finally{WERKSTOR=w;}};
+  /* Aus einer geöffneten Aufgabe heraus: Level 4 nennt sein Ziel selbst (W.soloWeg); „andere Frage“ in einem Fall bringt wie im Training die nächste Frage dieses Falls */
+  const ort=uebWerkOrt;uebWerkOrt=d=>{const x=U.liste[U.i];if(!x||!x.ab.w||d.ueb!=='neu')return ort(d);
+    const l=x.ab.w.laeufe,n=d.ziel?null:l[(l.indexOf(x.v.lauf)+1)%l.length],j=U.liste.findIndex(y=>y.v&&(d.ziel?y.v.lauf.name&&y.v.lauf.id===d.ziel:y.v.lauf===n));
+    if(j<0)return ort(d);uebZeige(j);};
   return {neu:[],geaendert:[],namen:{},sicht,werk};
 })();
+window.addEventListener('message',e=>{if(e.data&&e.data.ueb==='zu')q5Ruhe();});      // „Fertig“ in einer geöffneten Aufgabe: zweites Tippen trifft keine Karte
 
 /* =====================================================================
    Trainingsrahmen: Zustand, Ablauf, Wertung, Knöpfe, Koordinaten
@@ -4427,7 +4444,7 @@ function zeigeFinale(danach){
    Der Strahl fliegt, das Auto bremst, der Tank läuft aus, die Gäste kommen.
    Level 4 (L.solo): der Fall allein, ohne Schritte, wie in der Klassenarbeit: Situation, Term und zwei Fragen, nur Ergebnisfelder; je Fall zwei feste
    Fassungen (FASSUNGEN), zu jeder ein PDF mit Bild, Koordinatengitter und Karofeld. Jedes Feld trägt nach „Prüfen“ sein Zeichen; wer mit dem eigenen Term
-   richtig weiterrechnet, bekommt den Haken in Klammern (Folgefehler). Danach wird abgespielt.
+   richtig weiterrechnet, bekommt den Haken in Klammern (Folgefehler). Danach stehen sofort die Knöpfe zum Weitermachen da (W.soloWeg); Abspielen ist freiwillig.
    Die Kurve des Modells erscheint erst beim Abspielen: Sonst ersetzt Ablesen das Rechnen. Alle Zahlen stehen fest und sind nachgerechnet (pruefen/faelle_test.js).
    ===================================================================== */
 const WSCHRITT=['Größen festlegen','Rechnung aufstellen','Ergebnis deuten'],WPHASE=['Tipp','Stelle oder Höhe','Größen','Weg','Rechnen','Deuten'];
@@ -4778,7 +4795,8 @@ W.rech=function(){const L=W.L,e=[],box=$('.wrech'),host=$('.wnot');if(!box||L.so
   host.innerHTML=e.map((x,i)=>'<p class="'+x[0]+(alt[i]===x[1]?'':' neu')+'">'+x[1]+'</p>').join('');};
 const pdfAdresse=n=>(/^https?:$/.test(location.protocol)?THEMA_URL+EINHEIT+'/interaktiv/':'')+n;
 W.hilfen=function(){const L=W.L,h=$('.hilfen');if(!h)return;
-  if(L.solo){h.innerHTML=L.ph>=6?'':'<button class="hk" data-akt="wloesung"'+(L.sub.fertig?' disabled':'')+'>Lösung</button><a class="hk q5pdf" href="'+pdfAdresse(L.g.pdf)+'" target="_blank" rel="noopener">Aufgabe als PDF</a>';return;}
+  if(L.solo){const pdf=(n,t)=>'<a class="hk q5pdf" href="'+pdfAdresse(n)+'" target="_blank" rel="noopener">'+t+'</a>',auf=pdf(L.g.pdf,'Aufgabe als PDF');      // die Lösung als PDF erst nach „Prüfen“ oder „Lösung“ (Lehrkraft 22.12.2026)
+    h.innerHTML=L.sub.fertig?auf+pdf(L.g.pdf.replace('.pdf','_Loesung.pdf'),'Lösung als PDF'):'<button class="hk" data-akt="wloesung">Lösung</button>'+auf;return;}
   const d=L.ph>=1&&L.ph<=5?W.dat(WDAT[L.ph-1]):null;let s='';
   s+=W.hilfeHTML(d,d&&d.ein);      /* ein Hilfeknopf wie in den Aufgaben (Lehrkraft 01.12.2026); beim Tipp und in der Auflösung gibt es keine Station (d null) */
   s+='<button class="hk erkl" data-akt="werkl">Erklärung</button>';
@@ -4849,7 +4867,9 @@ W.marke=function(m,still){const k=W.K,mk=$('.rkgraph .marken');if(!still)Sound.r
 W.laufe=function(p){const g=W.L.g,s=g.s,k=W.K,host=$('.rkgraph'),sz=SZENE[s.id],sv=$('.q5sz');if(sv)sz.setze(sv,g,p,true);if(!k||!host)return;
   const x=Math.max(s.D[0],Math.min(sz.gx(g,p),s.D[1],k.X[1])),kv=$('.q5fk',host);if(kv)kv.setAttribute('d',x>s.D[0]+1e-6?k.pfad(s.f,s.D[0],x):'');
   const pk=$('.q5lauf',host);if(pk){pk.setAttribute('cx',k.x(x));pk.setAttribute('cy',k.y(s.f(x)));pk.style.opacity='1';}};
-W.spiel=function(){W.losSpiel();const L=W.L,g=L.g,sid=g.s.id,P=SZENE[sid].plan(g);L.ph=6;if(!L.solo)L.sub={};W.setH(L.solo?'Abspielen':'Weiter',false);W.taste=null;W.balken();const h=$('.hilfen');if(h)h.innerHTML='';
+W.spiel=function(){W.losSpiel();const L=W.L,g=L.g,sid=g.s.id,P=SZENE[sid].plan(g);L.ph=6;W.taste=null;W.balken();
+  if(L.solo){W.soloSpielKnopf();const gr=$('.rkgraph'),sz=$('.q5sz');if(gr)delete gr.dataset.s;if(sz)sz.classList.remove('fertig');}      // Level 4: die Knöpfe unten bleiben, und es lässt sich noch einmal abspielen
+  else{L.sub={};W.setH('Weiter',false);const h=$('.hilfen');if(h)h.innerHTML='';}
   const r=$('.wrechts');if(r){r.classList.add('gesperrt');$$('.feld',r).forEach(f=>f.classList.remove('aktiv'));}
   W.bild();const nr=++W.lauf,lebt=()=>nr===W.lauf&&W.L===L&&S.ansicht==='werk'&&$('.q5sz');
   if(schmal()){const b=$('.wbild');if(b)b.scrollIntoView({block:'start',behavior:RUHIG?'auto':'smooth'});}
@@ -4970,21 +4990,45 @@ W.solo=function(){const L=W.L,g=L.g,r=$('.wrechts'),sub=L.sub;if(!r)return;W.bil
   W.felder(r,sub,ids,eins=>{if(!sub.fertig)W.setH('Prüfen',eins,()=>W.soloFertig(false));});
   if(sub.fertig)W.soloZeig();
   W.hilfen();if(L.ph>=6)W.aufl(true);};
-W.soloFertig=function(loesung){const L=W.L,g=L.g,sub=L.sub;if(sub.fertig)return;sub.fertig=true;sub.hilfe=!!loesung;const ids=g.teile.reduce((a,t)=>a.concat(t.ids),[]);
+/* Wer zweimal schnell tippt, trifft sonst mit dem zweiten Tippen den Knopf, der gerade erst an dieser Stelle erschienen ist: nach jedem Wechsel in Level 4 zählt eine halbe
+   Sekunde lang kein Tippen. Die Knöpfe stehen trotzdem sofort da. */
+let q5RuheBis=0;function q5Ruhe(){q5RuheBis=performance.now()+500;}
+window.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<q5RuheBis){e.preventDefault();e.stopImmediatePropagation();}},true);
+W.soloFertig=function(loesung){const L=W.L,g=L.g,sub=L.sub;if(sub.fertig)return;q5Ruhe();sub.fertig=true;sub.hilfe=!!loesung;const ids=g.teile.reduce((a,t)=>a.concat(t.ids),[]);
   sub.urt=loesung?null:soloUrteil(g,sub.w);L.geschafft=!!sub.urt&&ids.every(i=>sub.urt[i]==='ok');
   S.zeiten.push({typ:WERKSTOR.titel,name:WERKSTOR.titel+' · Level 4',key:'w',s:Math.round((performance.now()-W.t0)/100)/10,ok:L.geschafft,hilfe:!!loesung});
-  if(L.geschafft)Sound.richtig();W.soloZeig();W.hilfen();};
-/* nach „Prüfen“: an jedem Feld sein Zeichen, links die ganze Rechnung, dann wird abgespielt */
+  if(L.geschafft){if(!L.gebucht&&!S.werk.solo){S.werk.solo=true;Sound.sitzt();}else Sound.richtig();}
+  L.gebucht=true;W.soloZeig();W.hilfen();};
+/* nach „Prüfen“ oder „Lösung“: an jedem Feld sein Zeichen, links die ganze Rechnung und unter dem Bild „Abspielen“, unten die Knöpfe zum Weitermachen */
 W.soloZeig=function(){const L=W.L,g=L.g,sub=L.sub,r=$('.wrechts'),U=sub.urt;if(!r)return;r.classList.add('gesperrt');W.taste=null;
   $$('.feld',r).forEach(f=>{f.classList.remove('aktiv');if(U)f.classList.add(U[f.dataset.f]);});
   const box=$('.wrech'),host=$('.wnot');if(box&&host){box.hidden=false;host.innerHTML=g.schritte().map(s=>'<p class="'+(s.kopf?'q5k':'d')+'"><span>'+(s.text?mtext(s.h):s.h)+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</p>').join('');}
   const W_=U?Object.keys(U).map(k=>U[k]):[],n=W_.filter(x=>x==='ok').length,fo=W_.includes('folge');
-  zeigeRueck(!U?'neutral':L.geschafft?'gut':'schlecht',!U?'Lösung angesehen.':L.geschafft?'Alles stimmt.':n+' von '+W_.length+' Feldern stimmen.',(fo?'(✓) heißt: mit deinem Term richtig weitergerechnet. ':'')+'Links steht die Rechnung.');
-  if(L.ph<6)W.setH('Abspielen',true,W.spiel);};
-W.soloEnde=function(){const L=W.L,r=$('.wrechts');W.balken();const hh=$('.hilfen');if(hh)hh.innerHTML='';
-  if(!L.gebucht){L.gebucht=true;if(L.geschafft&&!S.werk.solo){S.werk.solo=true;Sound.sitzt();}}
-  if(r&&!$('.wfuss',r))r.insertAdjacentHTML('beforeend','<p class="klein wfuss">'+(L.geschafft?'':'Level 4 ist geschafft, wenn alle Felder beim ersten Versuch stimmen, ohne Lösung.')+'</p>');
-  W.ende();};
+  zeigeRueck(!U?'neutral':L.geschafft?'gut':'schlecht',!U?'Lösung angesehen.':L.geschafft?'Alles stimmt.':n+' von '+W_.length+' Feldern stimmen.',(fo?'(✓) heißt: mit deinem Term richtig weitergerechnet. ':'')+(innerWidth<=760?'Oben':'Links')+' steht die Rechnung.');
+  if(!L.geschafft&&!$('.wfuss',r))r.insertAdjacentHTML('beforeend','<p class="klein wfuss">Level 4 ist geschafft, wenn alle Felder beim ersten Versuch stimmen, ohne Lösung.</p>');
+  const b=$('.wbild');if(b&&!$('.q5spiel'))b.insertAdjacentHTML('afterend','<button type="button" class="hk q5spiel" data-akt="q5spiel">Abspielen</button>');
+  const eb=$('.eb i');if(eb)eb.style.width='100%';W.soloSpielKnopf();W.soloKnoepfe();
+  const rk=$('.rueck',r)||$('.rueck');if(rk&&innerWidth<=760)rk.scrollIntoView({block:'center'});};      // am Handy wächst die Leiste: das Urteil soll nicht dahinter stehen
+W.soloSpielKnopf=function(){const L=W.L,b=$('.q5spiel');if(!b)return;b.disabled=!!L.spielt;b.textContent=L.ph>=6&&!L.spielt?'Noch einmal abspielen':'Abspielen';};
+W.soloEnde=function(){W.balken();W.soloSpielKnopf();};
+/* Der Weg nach einer Aufgabe in Level 4 (Lehrkraft 22.12.2026): „Fertig“ führt immer zurück zur Auswahl, nie beginnt von selbst eine neue Aufgabe. Nicht alles richtig oder
+   Lösung angesehen: blau „Gleiche Situation, neue Aufgabe“ (die andere Fassung), daneben „Andere Situation“ und „Fertig“. Alles richtig: blau „Fertig“, daneben „Andere Situation“. */
+W.soloKnoepfe=function(){const L=W.L,f=$('.leiste');if(!f)return;const k=(ziel,t)=>'<button type="button" class="wnoch" data-akt="q5weg" data-weg="'+ziel+'">'+t+'</button>',h=$('.haupt',f);
+  $$('.wnoch',f).forEach(x=>x.remove());f.classList.add('q5ende');f.classList.toggle('q5gut',!!L.geschafft);
+  h.insertAdjacentHTML('beforebegin',(L.geschafft?'':k('fertig','Fertig'))+k('andere','Andere Situation'));
+  if(L.geschafft)W.setH('Fertig',true,()=>W.soloWeg('fertig'));else W.setH('Gleiche Situation, neue Aufgabe',true,()=>W.soloWeg('gleiche'));};
+/* Welche Situation kommt bei „Andere Situation“? Reihum die nächste, deren Level 4 offen und noch nicht geschafft ist; sonst der nächste Fall, der in Schritten noch nicht sitzt
+   (erst damit öffnet sich sein Level 4); sonst reihum der nächste. */
+function soloAndere(){const n=FALLE.length,i=FALLE.indexOf(WERKSTOR),R=[];for(let k=1;k<n;k++)R.push(FALLE[(i+k)%n]);
+  return R.find(f=>fallVoll(f)&&!S.werke[f.id].solo)||R.find(f=>!fallVoll(f))||R[0];}
+W.soloWeg=function(weg){const L=W.L;if(!L||!L.solo)return;q5Ruhe();
+  if(window.UEBK){const i=FALLE.indexOf(WERKSTOR);      // in einer Aufgabe des Überblicks: dieselben Wege über seine Karten (u_ueberblick.js)
+    parent.postMessage(weg==='fertig'?{ueb:'zu'}:{ueb:'neu',ziel:weg==='gleiche'?WERKSTOR.id+'-'+(2-L.g.nr):FALLE[(i+1)%FALLE.length].id+'-1'},'*');return;}
+  if(weg!=='andere')return fallWeiter(weg==='gleiche');
+  const f=WERKSTOR,z=soloAndere(),los=()=>startWerk('einzel',z.id,fallVoll(z)?'solo':undefined);
+  delete S.werk.lauf.solo;clearTimeout(W.timer);cancelAnimationFrame(W.raf);W.lauf++;
+  if(!L.geschafft)return los();
+  S.kronen++;zeigeKrone(f.titel+', Level 4 geschafft!',los);};
 
 /* =====================================================================
    Trainingsrahmen: Anwendung zum Anfassen, gemeinsame Teile
@@ -5449,6 +5493,7 @@ const AKT={
   ubloes:b=>{U.loes=!U.loes;b.classList.toggle('an',U.loes);b.setAttribute('aria-pressed',U.loes);uebMale();},ubneu:()=>{U.nr++;uebMale();},
   ubauf:b=>uebZeige(+b.dataset.i),ubzu:()=>uebZu(),ubvor:b=>uebVor(+b.dataset.d),ubzahl:()=>{U.zahl++;uebSende();},ubger:b=>{U.hand=!!b.dataset.h;uebGroesse();},
   werkl:()=>{clearTimeout(W.timer);const p=W.L?W.L.ph:0;(p===3?zeigeWeg:p>=5?zeigeDeuten:zeigeStelle)();},
+  q5weg:b=>W.soloWeg(b.dataset.weg),q5spiel:()=>{if(W.L&&W.L.solo&&!W.L.spielt)W.spiel();},      // Level 4 nach „Prüfen“ oder „Lösung“
   zahlen:()=>{adresse('zahlen');zeigeZahlen()._ende=()=>adresse('erklaerungen');},
   stelle:()=>{adresse('stelle-oder-hoehe');zeigeStelle()._ende=()=>adresse('erklaerungen');},
   linien:()=>{adresse('linien');zeigeLinien()._ende=()=>adresse('erklaerungen');},
