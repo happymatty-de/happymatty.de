@@ -14,7 +14,8 @@ Beschreibungsdateien (Format: CLAUDE.md, Abschnitt „Beschreibungsdateien“):
 Dateien und Ordner mit _ am Anfang liefert GitHub Pages nicht aus.
 
 Gebaut werden: Startseite, die Seiten /themen (Themenbereiche) und /trainings (Interaktive
-Trainings), Einstiegsseiten der Bildungsgänge, Themenseiten, die Übersicht jeder Themeneinheit,
+Trainings), die Seite /ueberblick (Links auf den Aufgabenüberblick jedes Trainings, nirgends verlinkt),
+Einstiegsseiten der Bildungsgänge, Themenseiten, die Übersicht jeder Themeneinheit,
 die Seiten /<thema>/probeklassenarbeit, /<thema>/klassenarbeit und /<thema>/wiederholungsklassenarbeit.
 Nicht gebaut und nicht angefasst werden interaktive Seiten, Datenschutzerklärung, Impressum und
 Weiterleitungen; bei ihnen erneuert das Skript nur die Kennungen ?v=… im Kopf (siehe unten).
@@ -62,7 +63,8 @@ BILDUNGSGAENGE = {
 }
 BEREICHE = ['Grundlagen']        # vorgesehen, noch ohne eigene Seite
 FAECHER = ['Mathematik', 'BWL']  # Reihenfolge der Überschriften auf den Einstiegsseiten
-RESERVIERT = {'stil', 'bf1', 'bf2', 'bgy', 'fstm', 'dbos', 'datenschutz', 'impressum', 'themen', 'trainings'}
+RESERVIERT = {'stil', 'bf1', 'bf2', 'bgy', 'fstm', 'dbos', 'datenschutz', 'impressum', 'themen', 'trainings',
+              'ueberblick', 'uebersicht'}
 
 KOPF = '''<!DOCTYPE html>
 <html lang="de">
@@ -752,8 +754,11 @@ def kopfleiste(zurueck_href, zurueck_text):
             '  </div>\n')
 
 
-def seite(titel, bloecke):
-    return KOPF.format(titel=esc(titel)) + '\n'.join(bloecke + [FUSS])
+def seite(titel, bloecke, suchbar=True):
+    kopf = KOPF.format(titel=esc(titel))
+    if not suchbar:      # für Suchmaschinen gesperrt
+        kopf = kopf.replace('</title>\n', '</title>\n<meta name="robots" content="noindex">\n', 1)
+    return kopf + '\n'.join(bloecke + [FUSS])
 
 
 def kopf_fach(t):
@@ -938,10 +943,36 @@ def baue_trainings(themen):
     return seite('happymatty/Interaktive Trainings', bloecke)
 
 
+def hat_ueberblick(pfad):
+    """Ein Training mit Aufgabenüberblick (#ueberblick) enthält dessen Baustein."""
+    return 'const UEBO=' in pfad.read_text(encoding='utf-8')
+
+
+def baue_ueberblick(themen):
+    """/ueberblick: für die Lehrkraft, je Training mit Aufgabenüberblick eine Karte auf …/interaktiv#ueberblick,
+    geordnet wie /trainings. Offen, aber von keiner Seite verlinkt und für Suchmaschinen gesperrt."""
+    bloecke = [f'  <a class="logo" href="/">{LOGO}</a>\n'
+               '  <p class="kopf"></p>\n'
+               '  <h1>Aufgabenüberblick</h1>\n']
+    for hier in nach_bildungsgang(themen):
+        for t in hier:
+            karten = [karte('interaktiv', url(e.interaktiv.pfad) + '#ueberblick',
+                            f'{esc(e.titel)}{badges(e.bildungsgaenge)}', esc(e.teilthema))
+                      for e in trainings_von(t) if hat_ueberblick(e.ordner / 'interaktiv' / 'index.html')]
+            if t.powercheck_online and hat_ueberblick(t.ordner / 'powercheck' / 'index.html'):
+                karten.append(karte('interaktiv', f'/{t.slug}/powercheck/#ueberblick',
+                                    f'PowerCheck{badges(t.powercheck_bg)}', esc(t.powercheck.text)))
+            if karten:
+                bloecke.append(f'  <h2 class="themenkopf"><span class="thema">{esc(t.titel)}</span></h2>\n'
+                               + liste(karten))
+    return seite('happymatty/Aufgabenüberblick', bloecke, suchbar=False)
+
+
 def alle_seiten(themen):
     seiten = {WURZEL / 'index.html': baue_startseite(themen),
               WURZEL / 'themen' / 'index.html': baue_themenbereiche(themen),
-              WURZEL / 'trainings' / 'index.html': baue_trainings(themen)}
+              WURZEL / 'trainings' / 'index.html': baue_trainings(themen),
+              WURZEL / 'ueberblick' / 'index.html': baue_ueberblick(themen)}
     for bg, d in BILDUNGSGAENGE.items():
         if d['seite']:
             seiten[WURZEL / bg.lower() / 'index.html'] = baue_bildungsgang(bg, themen)

@@ -104,7 +104,7 @@ python3 _werkzeuge/bauen.py --bestand  # was veröffentlicht ist (Quelle, Stand)
   `.tex`; kein PDF und kein Ordner, die nicht als freigegeben eingetragen sind; nichts
   Freigegebenes, das fehlt; gültige und vollständige Beschreibungsdateien; Tests und
   Klassenarbeiten nur zusammen mit Lösung und Notentabelle; eindeutige Plätze.
-- **Baut** Startseite, `/themen`, `/trainings`, Einstiegsseiten der Bildungsgänge, Themenseiten,
+- **Baut** Startseite, `/themen`, `/trainings`, `/ueberblick`, Einstiegsseiten der Bildungsgänge, Themenseiten,
   Übersicht jeder Themeneinheit, `/<thema>/probeklassenarbeit`, `/<thema>/klassenarbeit`,
   `/<thema>/wiederholungsklassenarbeit`. Kennzeichen, Zählungen, Reihenfolge, Seitenzahlen und
   „· mit Test“ ergeben sich aus den Beschreibungsdateien; das HTML steht im Skript.
@@ -295,6 +295,10 @@ Skript.
   gestrichelte Linie, innerhalb nach `reihenfolge`. Ältere Themen bleiben stehen.
 - **Interaktive Trainings** `/trainings`: alle freigegebenen interaktiven Seiten, je Thema eine
   Überschrift, je Einheit eine grüne Karte direkt auf `…/interaktiv`, danach der PowerCheck.
+- **Aufgabenüberblick** `/ueberblick`: für die Lehrkraft, je Training mit Überblick eine grüne Karte auf
+  `…/interaktiv#ueberblick`, geordnet wie `/trainings`; ein neues Training erscheint dort von selbst.
+  Offen, aber von keiner Seite verlinkt und mit `noindex`, weil die Lösungen dort leicht zu finden
+  sind. Andere Schreibweisen (`/überblick`, `/uebersicht`) leitet `404.html` weiter.
 - **Themenseite** `/<thema>`: „Themeneinheiten“ nach `platz` (Titel, Kennzeichen, „Teilthema –
   Beschreibung“), danach gegebenenfalls „Interaktives Gesamttraining“ (`id="powercheck"`),
   „Probeklassenarbeit“, „Klassenarbeit“, „Wiederholungsklassenarbeit“.
@@ -311,7 +315,7 @@ ab dem 2. Halbjahr 2026/27, DBOS ab 2027/28 schaltet die Werkstatt frei). Bereic
 vorgesehen „Grundlagen“; vor seiner ersten Seite fragt die Werkstatt nach Adresse und Aufbau.
 
 Reservierte Ordner, nie ein Thema: `stil`, `bf1`, `bf2`, `bgy`, `fstm`, `dbos`, `datenschutz`,
-`impressum`, `themen`, `trainings`. Ordner und Dateien mit `_` veröffentlicht GitHub Pages nicht.
+`impressum`, `themen`, `trainings`, `ueberblick`, `uebersicht`. Ordner und Dateien mit `_` veröffentlicht GitHub Pages nicht.
 
 ## Gestaltung
 
@@ -337,7 +341,7 @@ oder Kopfzeile, zieht die Website nach. Maße und Klassen stehen in `stil/basis.
 - **Fußzeile** mittig: „CC BY-NC-SA 4.0 · Patrick Saul · Datenschutzerklärung · Impressum“, Name
   grün, Rest grau, darüber eine dünne blaue Linie.
 - **Seitentitel** (`<title>`), „happymatty“ vorn, Schrägstriche ohne Leerzeichen: `happymatty`,
-  `happymatty/Themenbereiche`, `happymatty/bf2`, `happymatty/Lineare Funktionen`,
+  `happymatty/Themenbereiche`, `happymatty/Aufgabenüberblick`, `happymatty/bf2`, `happymatty/Lineare Funktionen`,
   `happymatty/Quadratische Funktionen/Probeklassenarbeit`, `happymatty/Mehr als nur steil`,
   `happymatty/Mehr als nur steil/interaktiv`; PDFs `happymatty/Mehr als nur steil/Aufgabenblatt`,
   `…/Lösung`.
