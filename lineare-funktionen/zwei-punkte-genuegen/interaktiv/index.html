@@ -1343,7 +1343,9 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .slot{display:inline-grid;justify-items:center}
 .zus{white-space:nowrap}
 .zus .slot{justify-items:start}
-.slot>*{grid-area:1/1;transition:opacity .2s}
+.slot>*{grid-area:1/1}
+.slot .sz{font-weight:700}      /* bleibt fett, bis weitergerechnet wird */
+.slot.duenn .sz:not(.alt){font-weight:inherit}
 .slot .sz,.slot.an .sx,.rk.kopie .rkp{opacity:0}
 .slot.an .sz,.rk.kopie .rkp.an{opacity:1}
 .rk.kopie .rkp{transition:opacity .35s}
@@ -1710,6 +1712,8 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .ubkarte.zuletzt{border-color:var(--blau);box-shadow:0 0 0 2px var(--blau)}
 .ubname{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:#fff;color:var(--grau);margin:0;padding:.25rem .7rem;font-size:1rem}
 .ubmk{background:var(--orange);color:#fff;font-weight:700;font-size:.85rem;border-radius:.4rem;padding:.05rem .5rem;margin-left:auto}
+.ubherk{position:relative;z-index:1;margin-left:auto;background:#EAF4E6;color:var(--gruen);font-weight:700;font-size:.9rem;line-height:1.5;border-radius:.4rem;padding:.05rem .55rem;text-decoration:none;white-space:nowrap}      /* PowerCheck: woher die Aufgabe ist; „nur hier“ in Rot */
+.ubherk.neu{background:var(--rot);color:#fff}
 .ubmini{overflow:hidden}
 .ubmini>.buehne{overflow:visible;transform-origin:0 0;padding:.6rem .6rem .7rem;box-sizing:border-box}
 /* in den Karten bewegt sich nichts, auch kein blinkender Strich im Feld */
@@ -1913,7 +1917,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.1';
+const VERSION='v27.2';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2577,7 +2581,7 @@ function uebVorn(G,fn){const z=Object.keys(G||{}).filter(k=>typeof G[k]==='numbe
 /* Was es gibt: Gruppen (Aufgabentypen, Fordere mich heraus) mit Abschnitten (Level, Herausforderungen) */
 const uebText=(h,kursiv)=>String(h||'').replace(kursiv?/<(?!\/?i>)[^>]+>/g:/<[^>]+>/g,' ')      /* kursiv: Variablen bleiben kursiv */
   .replace(/&nbsp;/g,' ').replace(/\s+/g,' ').replace(/ ([.,?!:])/g,'$1').trim();
-function uebGruppen(){const L=TYPEN.filter(t=>t.aktiv).map(t=>({id:t.id,titel:t.titel,ab:t.level.map((lv,li)=>({k:String(LEVELNR[lv]),titel:'Level '+LEVELNR[lv],G:GEN[t.id],zieh:()=>GEN[t.id][lv](),t,li}))}));
+function uebGruppen(){if(UEBO.mix)return uebMixGruppen();const L=TYPEN.filter(t=>t.aktiv).map(t=>({id:t.id,titel:t.titel,ab:t.level.map((lv,li)=>({k:String(LEVELNR[lv]),titel:'Level '+LEVELNR[lv],G:GEN[t.id],zieh:()=>GEN[t.id][lv](),t,li}))}));
   if(UEBO.werk)L.push({id:WERKSTOR.id,titel:WERKSTOR.titel,ab:UEBO.werk.map((w,i)=>({k:String(i+1),titel:w.titel,w}))});
   if(HERAUSF)L.push({id:'heraus',titel:'Fordere mich heraus',ab:HERAUSF.map((h,i)=>({k:String(i+1),titel:h.titel,G:HGEN,zieh:()=>HGEN[h.id](),h}))});
   return L;}
@@ -2593,7 +2597,7 @@ function uebTitel(a,lagen){if(a.uebr)return a.uebr;const t=uebText(a.frage,true)
   return lagen?s[s.length-1]:t.length<=70&&!/\d/.test(t)?t:ohne.find(x=>/\?$/.test(x))||ohne[ohne.length-1]||s[s.length-1];}
 const uebName=k=>k.split('+').filter(Boolean).map(x=>(UEBO.namen||{})[x]||x).join(' · ');
 /* Alle Varianten eines Abschnitts: ziehen, bis 600 Aufgaben lang nichts Neues mehr kommt; die Saat ist fest, also ist auch die Nummer einer Karte fest */
-function uebVarianten(g,ab){const id=g.id+'-'+ab.k;if(U.da[id])return U.da[id];if(ab.w)return U.da[id]=uebWerkKarten(g,ab,id);
+function uebVarianten(g,ab){const id=g.id+'-'+ab.k;if(U.da[id])return U.da[id];if(ab.b)return U.da[id]=uebMixKarten(g,ab,id);if(ab.w)return U.da[id]=(ab.pc?uebPcKarten:uebWerkKarten)(g,ab,id);
   const M=new Map(),N=Object.keys(UEBO.namen||{}),rang=k=>k.split('+').map(x=>{const i=N.indexOf(x);return i<0?999:i;});
   uebSaat(id,()=>uebVorn(ab.G,()=>{for(let i=0,neu=0;i-neu<600&&i<9000;i++){const a=ab.zieh(),v=uebVon(a,id),k=uebKey(v),z=v.z||a.uebz;let e=M.get(k);if(!e){M.set(k,e={key:k,...v,a,Z:new Set()});neu=i;}if(z&&!e.Z.has(z)){e.Z.add(z);neu=i;}}}));
   const R=new Map();[...M.values()].forEach(v=>{if(!R.has(v.reihe))R.set(v.reihe,[]);R.get(v.reihe).push(v);});
@@ -2607,34 +2611,59 @@ const uebPasst=(L,id)=>(L||[]).some(e=>id===e||id.startsWith(e+'-'));
 const uebMarke=id=>uebPasst(UEBO.neu,id)?'neu':uebPasst(UEBO.geaendert,id)?'geändert':'';
 const uebHatNeu=()=>!!((UEBO.neu||[]).length+(UEBO.geaendert||[]).length);
 /* Die Aufgabe zu einer Karte; nr zählt „Andere Zahlen“ */
-function uebAufgabe(ab,v,nr){return uebSaat(v.id+'#'+v.nr+'#'+nr,()=>uebVorn(ab.G,()=>{let a;for(let i=0;i<9000;i++){a=ab.zieh();const w=uebVon(a,v.ab);if(uebKey(w)===v.key&&(!v.z||(w.z||a.uebz)===v.z))break;}return a;}));}
+function uebAufgabe(ab,v,nr){if(v.frei)return uebFrei(ab,v,nr);return uebSaat(v.id+'#'+v.nr+'#'+nr,()=>uebVorn(ab.G,()=>{let a;for(let i=0;i<9000;i++){a=ab.zieh();const w=uebVon(a,v.ab);if(uebKey(w)===v.key&&(!v.z||(w.z||a.uebz)===v.z))break;}return a;}));}
+/* Karte des PowerChecks: die nächste Aufgabe des Typs, gleich welche Variante. Manche Generatoren merken sich, was zuletzt dran war; deshalb bleibt eine gezogene Aufgabe stehen, und der
+   Rahmen sucht die mit derselben Kennung (soll) */
+function uebFrei(ab,v,nr,soll){const M=v.da||(v.da={});if(!M[nr])uebSaat(v.id+'#'+nr,()=>uebVorn(ab.G,()=>{for(let i=0;i<=nr;i++)M[nr]=ab.zieh();for(let i=0;soll&&i<3000&&aufSig(M[nr])!==soll;i++)M[nr]=ab.zieh();}));return M[nr];}
 /* Haben alle Aufgaben dieser Variante dieselben Zahlen (feste Situationen), gibt es kein „Andere Zahlen“; eine andere Reihenfolge der Antworten zählt nicht */
-function uebFest(x){if(x.ab.w)return false;if(x.v.fest===undefined){const z=nr=>[...JSON.stringify(uebAufgabe(x.ab,x.v,nr)).replace(/clip\d+/g,'')].sort().join(''),a=z(0);x.v.fest=[1,2,3,4].every(nr=>z(nr)===a);}return x.v.fest;}
+function uebFest(x){if(x.ab.w)return !!x.v.lauf.name;if(x.v.fest===undefined){const z=nr=>[...JSON.stringify(uebAufgabe(x.ab,x.v,nr)).replace(/clip\d+/g,'')].sort().join(''),a=z(0);x.v.fest=[1,2,3,4].every(nr=>z(nr)===a);}return x.v.fest;}
 
 /* ---------- Die Anwendung zum Anfassen (Lehrkraft 22.12.2026) ----------
    Je Frage ein Abschnitt, je Lauf eine Reihe, je Schritt (Phase) eine Karte. Der Stand eines Schritts wird gesetzt, nicht gespielt; gebucht und gezählt wird nichts */
 function uebWerkKarten(g,ab,id){let n=0;const P=[...WPHASE,'Auflösung'];
-  const reihen=ab.w.laeufe.map((l,j)=>{const titel=l.titel||'Der ganze Durchgang';
-    return {titel,wort:'Schritte',karten:(l.ph||P.map((_,i)=>i)).map(ph=>{const s=W.station(ph),v={nr:++n,lauf:l,ph,saat:id+'#'+j,reihentitel:titel,name:(s>=1&&s<=3?'Schritt '+s+' · ':'')+(/^[a-z]$/.test(P[ph])?V(P[ph]):P[ph])};
-      v.id=[id,l.id,P[ph].toLowerCase().replace(/ö/g,'oe')].filter(Boolean).join('-');v.marke=uebMarke(v.id);return v;})};});
+  const reihen=[];ab.w.laeufe.forEach((l,j)=>{const titel=l.titel||'Der ganze Durchgang',vor=reihen[reihen.length-1];
+    if(l.name){const v={nr:++n,lauf:l,ph:0,saat:id+'#'+j,reihentitel:titel,name:l.name,id:id+'-'+l.id};v.marke=uebMarke(v.id);if(vor&&vor.titel===titel)vor.karten.push(v);else reihen.push({titel,karten:[v]});return;}
+    reihen.push({titel,wort:'Schritte',karten:(l.ph||P.map((_,i)=>i)).map(ph=>{const s=W.station(ph),v={nr:++n,lauf:l,ph,saat:id+'#'+j,reihentitel:titel,name:(s>=1&&s<=3?'Schritt '+s+' · ':'')+(/^[a-z]$/.test(P[ph])?V(P[ph]):P[ph])};
+      v.id=[id,l.id,P[ph].toLowerCase().replace(/ö/g,'oe')].filter(Boolean).join('-');v.marke=uebMarke(v.id);return v;})});});
   return {g,ab,reihen,n};}
-function uebWerkStand(v,nr){const alt=W.L;try{return uebSaat(v.saat+'#'+nr,()=>{const L=W.L=v.lauf.lauf();WDAT.forEach(k=>W.dat(k));return L;});}finally{W.L=alt;}}
+function uebWerkStand(v,nr){const alt=W.L;try{return uebSaat(v.saat+'#'+nr,()=>{const L=W.L=v.lauf.lauf();if(!v.lauf.name)WDAT.forEach(k=>W.dat(k));return L;});}finally{W.L=alt;}}
 /* So sieht ein richtig gelöster Schritt aus */
 const uebWerkFertig=d=>!d?{}:d.opts?{fertig:true,wahl:d.opts.findIndex(o=>o.ok),...(d.opts2?{fertig1:true,fertig2:true,wahl2:d.opts2.findIndex(o=>o.ok)}:{fertig1:true})}:{fertig:true,gewertet:true,gezeigt:(d.schritte||[]).length,...(d.loes&&d.loes.passt!==undefined?{wahl:d.loes.passt}:{}),w:Object.fromEntries((d.ids||Object.keys(d.loes||{})).map(i=>{const z=(d.loes||{})[i];return [i,typeof z==='number'?zahl(z):z===undefined?'':z];}))};
-function uebWerkBild(v,nr,loes,ganz){const L=uebWerkStand(v,nr),d=p=>p>=1&&p<=5?W.dat(WDAT[p-1]):null;
+function uebWerkBild(v,nr,loes,ganz){if(v.pc)return uebPcBild(v,nr,loes,ganz);const L=uebWerkStand(v,nr),d=p=>p>=1&&p<=5?W.dat(WDAT[p-1]):null;
   clearTimeout(W.timer);cancelAnimationFrame(W.raf);W.lauf++;W.rb=null;S.modus='einzel';W.L=L;
   if(v.ph>0)L.tipp=L.x;L.gebucht=true;L.erg={rech:true,deut:true};werkRahmen();
   if(ganz)for(let p=0;p<v.ph;p++){L.ph=p;L.sub=uebWerkFertig(d(p));W.zeig();W.merke();}      // die erledigten Schritte, damit der Rückblick in der Leiste geht
-  L.ph=v.ph;L.sub=loes&&d(v.ph)?{...uebWerkFertig(d(v.ph)),denk:true}:{};W.zeig();}
+  L.ph=v.ph;L.sub=loes&&v.lauf.loes?v.lauf.loes(L):loes&&d(v.ph)?{...uebWerkFertig(d(v.ph)),denk:true}:{};W.zeig();}
 /* für eine Karte: auf der unsichtbaren Bühne statt in der Seite */
-function uebWerkKarte(x,host){const app=setApp,adr=adresse,alt=W.L,an=S.ansicht;setApp=h=>{host.innerHTML=h;};adresse=()=>{};
-  try{uebWerkBild(x.v,U.nr,U.loes);if(x.v.ph>0&&x.v.ph<6)$('.buehne',host).classList.add('ubkurz');}finally{setApp=app;adresse=adr;W.L=alt;S.ansicht=an;}}
+function uebWerkKarte(x,host){const pc=PCF&&S.pc.ea.lauf,app=setApp,adr=adresse,alt=W.L,an=S.ansicht;setApp=h=>{host.innerHTML=h;};adresse=()=>{};
+  try{uebWerkBild(x.v,U.nr,U.loes);if(x.v.ph>0&&x.v.ph<6)$('.buehne',host).classList.add('ubkurz');}finally{setApp=app;adresse=adr;W.L=alt;S.ansicht=an;if(PCF)S.pc.ea.lauf=pc;}}
 /* im Rahmen: „Weiter“ geht im selben Durchgang weiter, solange es den nächsten Schritt als Karte gibt; die Leiste geht mit */
 function uebWerkKind(sag){const vor=W.vor,spiel=W.spiel,wert=W.wert;
   W.vor=()=>{const L=W.L,p=L.ph,nur=uebKind.lauf&&uebKind.lauf.ph;if(nur&&!nur.includes(p+1)&&!W.rb)return sag('weiter');vor();if(L.ph!==p)sag('ort',{ph:L.ph});};
   W.spiel=()=>{spiel();sag('ort',{ph:W.L.ph});};
   W.wert=(...a)=>{wert(...a);Promise.resolve().then(()=>clearTimeout(W.timer));};      // von selbst geht es hier nicht weiter
   werkWeiter=nochmal=>sag(nochmal?'neu':'weiter');werkNeu=()=>sag('neu');}
+
+/* ---------- PowerCheck: die ganze Reihe auf einen Blick (Lehrkraft 22.12.2026) ----------
+   Geprüft werden die Aufgaben im Überblick ihres Trainings; hier steht, was im PowerCheck drankommt und woher es ist. Eigens zu prüfen ist nur das verbindende Stück */
+function uebMixGruppen(){const st={k:'einmal',titel:pcSt().titel,w:{laeufe:UEBO.stueck},pc:true};
+  return [{id:'alle',titel:'Alle Aufgaben',ab:[...PCF.blaetter.map(b=>({k:b.id,titel:QUELLEN[b.id].kurz+' '+b.titel,b})),st]},{id:'nur',titel:'Nur im PowerCheck',ab:[st]}];}
+function uebMixKarten(g,ab,id){let n=0;const q=QUELLEN[ab.b.id];
+  const reihen=pcTypen(ab.b).map(t=>({titel:t.titel,wort:'Level',karten:t.level.map((lv,li)=>{const l=LEVELNR[lv];return {nr:++n,ab:id,frei:true,name:'Level '+l,lang:t.titel+' · Level '+l,reihentitel:t.titel,marke:'',
+    id:id+'-'+t.quelle+'-'+l,herk:'<a class="ubherk" href="'+ab.b.url+'#ueberblick-'+t.quelle+'-'+l+'" target="_blank" rel="noopener" title="Alle Varianten im Überblick von '+q.kurz+'">'+q.kurz+' ›</a>',
+    zab:{k:ab.k,titel:ab.titel,t,li,G:q.GEN[t.quelle],zieh:()=>GEN[t.id][lv]()}};})}));
+  return {g,ab,reihen,n};}
+function uebPcKarten(g,ab,id){let n=0;const P=[...pcSt().schritte.map((s,i)=>'Schritt '+(i+1)+' · '+s.name),'Auflösung'];
+  const reihen=ab.w.laeufe.map(l=>({titel:l.titel,wort:'Schritte',karten:(l.ph||P.map((_,i)=>i)).map(ph=>({nr:++n,pc:true,lauf:l,ph,saat:id+'#'+l.id,reihentitel:l.titel,name:P[ph],lang:l.titel+' · '+P[ph],marke:'',
+    herk:'<span class="ubherk neu">nur hier</span>',id:id+'-'+l.id+'-'+(ph+1)}))}));
+  return {g,ab,reihen,n};}
+/* Ein Schritt des Stücks; im Rahmen (ganz) sind die Schritte davor gelöst, damit der Rückblick in der Leiste geht */
+function uebPcBild(v,nr,loes,ganz){const st=pcSt(),F=UEBO.faelle().filter(v.lauf.passt),L=S.pc.ea.lauf={modus:'einzel',fall:F[nr%F.length],i:ganz?0:v.ph,eigen:{},erg:Array(ganz?0:v.ph).fill('ok'),bilder:[],rb:null,auf:null};
+  uebSaat(v.saat+'#'+nr,()=>{pcStueckStart('einzel');if(ganz)while(L.i<v.ph){loesung();L.erg[L.i]='ok';uebKind.vor();}});
+  if(loes&&v.ph<st.schritte.length)uebLoese(A.auf);}
+function uebPcKind(sag){const vor=uebKind.vor=pcStueckWeiter;
+  pcStueckWeiter=()=>{const L=S.pc.ea.lauf,nur=uebKind.lauf&&uebKind.lauf.ph;if(nur&&!nur.includes(L.i+1))return sag('weiter');vor();sag('ort',{ph:L.i});};
+  pcStueckEnde=noch=>sag(noch?'neu':'weiter');}
 
 /* ---------- Übersicht ---------- */
 const uebAdr=()=>{let h=(location.hash||'').replace('#','');try{h=decodeURIComponent(h);}catch(e){}return h.normalize('NFC').toLowerCase().replace(/ü/g,'ue').replace(/ä/g,'ae');};
@@ -2644,18 +2673,18 @@ function uebStart(){if(!uebStart.an){uebStart.an=true;window.addEventListener('h
   if(!uebIst(uebAdr())&&!window.UEB_ZUERST)return false;uebOeffne();return true;}
 function uebOeffne(){U.direkt=true;try{uebOeffneDort();}finally{U.direkt=false;}}      // eine Aufgabe direkt über ihre Adresse: ohne eigenen Eintrag im Verlauf
 function uebOeffneDort(){const T=uebAdr().split('-').slice(1),L=uebGruppen();uebZu();$$('.ebene').forEach(e=>e.remove());schliesse();
-  const w=T[0]||'',g=w==='erklaerungen'||w==='neu'&&uebHatNeu()?w:(L.find(x=>x.id.toLowerCase()===w)||L[0]).id,G=L.find(x=>x.id===g),ab=G&&G.ab.find(a=>a.k===T[1]);
+  const w=T[0]||'',g=w==='erklaerungen'&&!UEBO.mix||w==='neu'&&uebHatNeu()?w:(L.find(x=>x.id.toLowerCase()===w)||L[0]).id,G=L.find(x=>x.id===g),ab=G&&G.ab.find(a=>a.k===T[1]);
   vUeberblick(g,ab?ab.k:null);
   if(ab&&T[2]){const i=U.liste.findIndex(x=>x.v&&x.v.nr===+T[2]);if(i>=0)uebZeige(i);}
   else if(w==='erklaerungen'&&T[1]&&U.liste[+T[1]-1])uebZeige(+T[1]-1);}
 function vUeberblick(g,k){Object.assign(U,{g,k:k||null});S.ansicht='ueberblick';clearTimeout(A.auto);Object.keys(A).forEach(x=>delete A[x]);
   const L=uebGruppen(),G=L.find(x=>x.id===g),erkl=g==='erklaerungen',chip=(akt,an,t,neu)=>'<button class="ubw'+(an?' an':'')+'" '+akt+(an?' aria-current="true"':'')+'>'+t+(neu?'<i class="ubpunkt" title="Neu oder geändert"></i>':'')+'</button>';
   U.adr='ueberblick-'+g+(k?'-'+k:'');uebAdresse();
-  setApp('<div class="ubwerk" aria-hidden="true"></div><header class="ubkopf">'+(window.UEB_ZUERST?'':'<button class="ubk" data-akt="start">‹ Training</button>')+'<b class="ubt">Überblick · '+(/\d/.test(KURZ)?KURZ+' ':'')+TITEL+'</b><span class="luft"></span>'+
+  setApp('<div class="ubwerk" aria-hidden="true"></div><header class="ubkopf">'+(window.UEB_ZUERST?'':'<button class="ubk" data-akt="start">‹ '+(UEBO.mix?TITEL:'Training')+'</button>')+'<b class="ubt">Überblick · '+(/\d/.test(KURZ)?KURZ+' ':'')+TITEL+'</b><span class="luft"></span>'+
     (erkl?'':'<button class="ubk'+(U.loes?' an':'')+'" data-akt="ubloes" aria-pressed="'+U.loes+'">Lösungen zeigen</button><button class="ubk" data-akt="ubneu">Andere Zahlen</button>')+'</header>'+
     '<main class="ubseite" tabindex="-1"><nav class="ubwahl" aria-label="Aufgabentyp">'+(uebHatNeu()?chip('data-akt="ubg" data-g="neu"',g==='neu','Neu und geändert',true):'')+
     L.map(x=>chip('data-akt="ubg" data-g="'+x.id+'"',x.id===g,x.titel,[].concat(UEBO.neu||[],UEBO.geaendert||[]).some(e=>e===x.id||e.startsWith(x.id+'-')))).join('')+
-    chip('data-akt="ubg" data-g="erklaerungen"',erkl,'Erklärungen')+'</nav>'+
+    (UEBO.mix?'':chip('data-akt="ubg" data-g="erklaerungen"',erkl,'Erklärungen'))+'</nav>'+
     (G&&G.ab.length>1?'<nav class="ubwahl" aria-label="Level">'+chip('data-akt="ubl" data-k=""',!k,'Alle')+G.ab.map(a=>chip('data-akt="ubl" data-k="'+a.k+'"',k===a.k,a.titel)).join('')+'</nav>':'')+
     '<div class="ubinhalt"></div></main>','ub');
   const host=$('.ubinhalt'),seite=$('.ubseite');U.liste=[];U.lauf++;      // ein laufendes Zeichnen der vorigen Ansicht bricht ab
@@ -2667,7 +2696,7 @@ function vUeberblick(g,k){Object.assign(U,{g,k:k||null});S.ansicht='ueberblick';
   wahl.forEach(([x,a])=>{const V=uebVarianten(x,a),reihen=V.reihen.map(r=>({...r,karten:r.karten.filter(v=>g!=='neu'||v.marke)})).filter(r=>r.karten.length);if(!reihen.length)return;
     if(g==='neu'||wahl.length>1)h+='<h2 class="ubab">'+(g==='neu'?x.titel+' · ':'')+a.titel+'</h2>';
     reihen.forEach(r=>{h+='<section class="ubreihe">'+(a.h&&V.n===1?'':'<h3>'+r.titel+(r.karten.length>1?' <span>· '+r.karten.length+' '+(r.wort||'Varianten')+'</span>':'')+'</h3>')+'<div class="ubkarten">'+
-      r.karten.map(v=>{const i=U.liste.push({g:x,ab:a,v,n:V.n})-1;return '<div class="ubkarte" data-i="'+i+'">'+(v.name||v.marke?'<p class="ubname"><span>'+(v.name||'')+'</span>'+(v.marke?'<span class="ubmk">'+v.marke+'</span>':'')+'</p>':'')+
+      r.karten.map(v=>{const i=U.liste.push({g:x,ab:v.zab||a,v,n:V.n})-1;return '<div class="ubkarte" data-i="'+i+'">'+(v.name||v.marke?'<p class="ubname"><span>'+(v.name||'')+'</span>'+(v.marke?'<span class="ubmk">'+v.marke+'</span>':'')+(v.herk||'')+'</p>':'')+
         '<div class="ubmini" aria-hidden="true"></div><button class="ubauf" data-akt="ubauf" data-i="'+i+'" aria-label="'+uebText((a.h?a.titel+': ':'')+r.titel+' '+(v.name||''))+': Aufgabe öffnen"></button></div>';}).join('')+'</div></section>';});});
   host.innerHTML=h;U.breite=0;
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{const b=host.clientWidth;if(host.isConnected&&b&&b!==U.breite){U.breite=b;uebMale();}}).observe(host);else uebMale();}
@@ -2738,13 +2767,13 @@ function uebRahmen(){const f=document.createElement('iframe'),st=$$('style').map
   return f;}
 /* Die Leiste zur Aufgabe, die im Rahmen steht */
 function uebOrt(){const x=U.liste[U.i];
-  $('.ubt',U.el).innerHTML=x.akt?'Erklärungen · '+(U.i+1)+' von '+U.liste.length+' · <span>'+x.titel+'</span>':x.g.titel+' · '+x.ab.titel+(x.n>1?' · '+x.v.nr+' von '+x.n:'')+(x.v.name?' · <span>'+x.v.name+'</span>':'');
+  $('.ubt',U.el).innerHTML=x.akt?'Erklärungen · '+(U.i+1)+' von '+U.liste.length+' · <span>'+x.titel+'</span>':x.g.titel+' · '+x.ab.titel+(x.n>1?' · '+x.v.nr+' von '+x.n:'')+(x.v.name?' · <span>'+(x.v.lang||x.v.name)+'</span>':'');
   $('[data-akt="ubzahl"]',U.el).hidden=!!x.akt||uebFest(x);
   U.adr=x.akt?'ueberblick-erklaerungen-'+(U.i+1):'ueberblick-'+x.g.id+'-'+x.ab.k+'-'+x.v.nr;uebAdresse();}
 function uebSende(){const x=U.liste[U.i];if(!x||!U.offen)return;uebOrt();
-  if(U.bereit)U.rahmen.contentWindow.postMessage(x.akt?{ueb:'zeig',akt:x.akt}:{ueb:'zeig',g:x.g.id,k:x.ab.k,v:x.v.nr,nr:U.zahl},'*');}
+  if(U.bereit)U.rahmen.contentWindow.postMessage(x.akt?{ueb:'zeig',akt:x.akt}:{ueb:'zeig',g:x.g.id,k:x.ab.k,v:x.v.nr,nr:U.zahl,...(x.v.frei?{soll:aufSig(uebFrei(x.ab,x.v,U.zahl))}:{})},'*');}
 /* Anwendung: Im Rahmen ging es einen Schritt weiter (ort), oder ein neuer Durchgang beginnt (neu) */
-function uebWerkOrt(d){const x=U.liste[U.i];if(!x||!x.ab.w)return;const j=U.liste.findIndex(y=>y.v&&y.v.lauf===x.v.lauf&&(d.ueb==='neu'||y.v.ph===d.ph));if(j<0)return;U.i=j;if(d.ueb==='neu'){U.zahl++;uebSende();}else uebOrt();}
+function uebWerkOrt(d){const x=U.liste[U.i];if(!x||!x.ab.w)return;if(d.ueb==='neu'&&x.v.lauf.name)return uebVor(1);const j=U.liste.findIndex(y=>y.v&&y.v.lauf===x.v.lauf&&(d.ueb==='neu'||y.v.ph===d.ph));if(j<0)return;U.i=j;if(d.ueb==='neu'){U.zahl++;uebSende();}else uebOrt();}
 /* Tablet: am Tablet (Finger) und in schmalen Fenstern der ganze Platz, am Laptop ein Bildschirm mit 1024 × 768; Handy: 390 × 780. Was nicht passt, wird verkleinert gezeigt */
 function uebGroesse(){if(!U.offen)return;const p=$('.ubflaeche',U.el),w=p.clientWidth,h=p.clientHeight,finger=window.matchMedia&&matchMedia('(pointer:coarse)').matches,voll=!U.hand&&w<=(finger?1370:1100)||w<=760;if(!w||!h)return;
   const [a,b]=voll?[w,h]:U.hand?[390,780]:[1024,768],f=voll?1:Math.min(1,(h-20)/b,(w-20)/a),r=U.rahmen;
@@ -2752,8 +2781,8 @@ function uebGroesse(){if(!U.offen)return;const p=$('.ubflaeche',U.el),w=p.client
   $$('[data-akt="ubger"]',U.el).forEach(k=>k.classList.toggle('an',!!k.dataset.h===U.hand));}
 function uebVor(d){const j=U.i+d;if(U.liste[j])return uebZeige(j);
   /* weiter mit dem nächsten Abschnitt; nach der letzten Aufgabe kommen die Erklärungen, danach wieder die erste */
-  const L=uebGruppen(),alle=U.k?L.flatMap(g=>g.ab.map(a=>[g.id,a.k])):L.map(g=>[g.id,null]);alle.push(['erklaerungen',null]);
-  if(U.g==='neu')return uebZeige(d>0?0:U.liste.length-1);
+  const L=uebGruppen(),alle=U.k?L.flatMap(g=>g.ab.map(a=>[g.id,a.k])):L.map(g=>[g.id,null]);if(!UEBO.mix)alle.push(['erklaerungen',null]);
+  if(U.g==='neu'||UEBO.mix&&!U.k)return uebZeige(d>0?0:U.liste.length-1);
   const n=alle.findIndex(([g,k])=>g===U.g&&k===U.k),[g,k]=alle[(n+d+alle.length)%alle.length];vUeberblick(g,k);uebZeige(d>0?0:U.liste.length-1);}
 /* Zurück im Überblick steht die Seite, wo sie war. Der Rahmen bleibt geladen, wird aber geleert: Was dort noch blinkt oder auf den Finger wartet, bremst sonst das Rollen */
 function uebZu(zurueck){if(!U.offen)return;U.offen=false;U.el.hidden=true;if(U.bereit)U.rahmen.contentWindow.postMessage({ueb:'leer'},'*');
@@ -2773,6 +2802,7 @@ function uebKind(){if(!window.UEBK)return false;
   const geh=(g,k)=>sag('geh',{g,k});AKT.einzelstart=AKT.einzeltyp=b=>{schliesse();geh(b.dataset.typ);};AKT.heraus=()=>{schliesse();geh('heraus');};
   AKT.herausnr=b=>geh('heraus',String(HERAUSF.findIndex(h=>h.id===b.dataset.h)+1));['gesamt','einzel','erkl','werk','ort'].forEach(k=>AKT[k]=()=>{schliesse();sag('zu');});
   if(UEBO.werk){AKT.werk=()=>{schliesse();geh(WERKSTOR.id);};uebWerkKind(sag);}
+  if(UEBO.mix)uebPcKind(sag);
   window.addEventListener('click',e=>{const r=e.target.closest('.ov .reihe[data-typ],.ov .reihe[data-heraus],.ov .reihe[data-fall],.ov .reihe[data-werk]');if(!r)return;e.stopPropagation();schliesse();      // die Zeilen im Stand
     if(r.dataset.typ)geh(r.dataset.typ);else if(r.dataset.heraus)geh('heraus');else if(UEBO.werk&&r.dataset.werk)geh(WERKSTOR.id);else sag('zu');},true);
   AKT.menue=b=>blase(b,'Das Level wählst du hier auf der Seite „Überblick“.');
@@ -2786,10 +2816,12 @@ function uebLeer(){$$('.ebene').forEach(e=>{e._ende=null;if(e._spieler)e._spiele
 function uebEcht(d){uebLeer();S.filter={q:true,b:true,w:true};S.letzte=null;neuerStand();S.offen={};S.letzte=null;
   if(d.akt){vErkl();AKT[d.akt]();const e=$$('.ebene').pop();if(e)e._ende=uebKind.zu;return;}
   const g=uebGruppen().find(x=>x.id===d.g),ab=g.ab.find(a=>a.k===d.k),v=uebVarianten(g,ab).reihen.flatMap(r=>r.karten).find(x=>x.nr===d.v),x={g,ab,v};
+  if(v.zab)x.ab=v.zab;
   if(ab.w){uebKind.lauf=v.lauf;uebWerkBild(v,d.nr,false,true);const r=$('.wrechts');if(schmal()&&v.ph>0&&v.ph<6&&r)r.scrollIntoView({block:'start'});return;}
-  const auf=uebAufgabe(ab,v,d.nr);
+  if(d.soll){v.da={};uebFrei(x.ab,v,d.nr,d.soll);}
+  const auf=uebAufgabe(x.ab,v,d.nr);
   if(ab.h){S.modus='heraus';S.heraus.offen[ab.h.id]=auf;herausRahmen();uebSaat(v.id+'#bild#'+d.nr,()=>herausAufgabe(ab.h.id));}
-  else{const t=ab.t;S.typ[t.id].top=ab.li;S.offen['einzel-'+t.id]={t,li:ab.li,auf};S.modus='einzel';S.einzel={id:t.id,pkt:0,vollNeu:false,vonGesamt:false,teil:uebTeil(t)};
+  else{const {t,li}=x.ab;S.typ[t.id].top=li;S.offen['einzel-'+t.id]={t,li,auf};S.modus='einzel';S.einzel={id:t.id,pkt:0,vollNeu:false,vonGesamt:false,teil:uebTeil(t)};
     trainingRahmen();uebSaat(v.id+'#bild#'+d.nr,()=>neueAufgabe(true));
     A.zaehle=()=>{};}
   /* „Weiter“ führt zur nächsten Karte des Überblicks; von selbst geht es hier nicht weiter: Die Rückmeldung bleibt stehen */
@@ -4613,8 +4645,8 @@ function rlAnfang(o){const K=o.K(),{x,y}=o.P,h=o.s.w,b=y-h*x,x0=K.x(0),P0=K.x(x)
 /* ---------- Einsetzen: die Zahlen fliegen aus dem Punkt an ihren Platz (Lehrkraft 22.12.2026) ----------
    In jeder Erklärung gleich. Die Zeile steht zuerst mit ihren Buchstaben da (Gleichung mit Malpunkt, x und „= y“ schwarz; Formel mit y₂, y₁, x₂, x₁). Die Koordinaten werden im Punkt groß und
    fett und fliegen auf ihren Buchstaben, immer nur ein Wert nach dem anderen, in der Reihenfolge der Lücken: erst der x-Wert in beide x, dann in Ruhe der y-Wert auf das y; in der Steigungsformel
-   y₂, y₁, x₂, x₁ (Lehrkraft 22.12.2026: „zu viel auf einmal“; der nächste erst, wenn der vorige angekommen ist und kurz steht). Nach einer Pause rechnet
-   dieselbe Seite weiter; was gefunden ist, kommt im Bild dazu. Mit „Bewegung reduzieren“ steht sofort das Ende. Zeiten in ms.
+   y₂, y₁, x₂, x₁ (Lehrkraft 22.12.2026: „zu viel auf einmal“; der nächste erst, wenn der vorige angekommen ist und kurz steht). Der Buchstabe ist weg, bevor die Zahl
+   ihn berührt, und die eingesetzten Zahlen bleiben fett, bis weitergerechnet wird (Lehrkraft 22.12.2026). Nach einer Pause rechnet dieselbe Seite weiter; was gefunden ist, kommt im Bild dazu. Mit „Bewegung reduzieren“ steht sofort das Ende. Zeiten in ms.
    e: {start, kopie (Pausen vor der Zeile und vor dem Flug, sonst EL), zeile (die Zeile mit den Lücken, darin .kopie; mit .rut rutscht sie als Kopie herunter), satz (Text der Seite ab dem Flug),
    bogen (Höhe in em, wenn Punkt und Gleichung in derselben Zeile stehen: Die Zahlen fliegen unter der Zeile durch, dort ist noch nichts), ruhe (so lange steht ein Wert, bevor der nächste kommt),
    zeilen [[neue Zeile oder 0 (dann erscheint das nächste .nach in der Zeile), was im Bild geschieht]]} */
@@ -4630,9 +4662,13 @@ const schrift=n=>parseFloat(getComputedStyle(n).fontSize);
 function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),bo=e.bogen||0,T=ms=>ctx.ruhig?0:ms;
   let z=null;const an=sel=>$$(sel,z).forEach(n=>n.classList.add('an')),satz=()=>{if(e.satz)$('.ex-text',ctx.wirt).innerHTML=ctx.ruhig?e.satz:'<span class="auf">'+e.satz+'</span>';};
   const flug=(von,zu,kl,da)=>{const A=mitteIn(von,wz),B=mitteIn($('.sz',zu),wz),em=von.offsetHeight,seit=/vx/.test(von.className)?-.12:.12,G=bo?1.5:1.8,E=schrift(zu)/schrift(von),
-      f=el('<span class="flz '+kl+'" aria-hidden="true">'+von.textContent+'</span>');wz.appendChild(f);
-    const setz=(p,g)=>{const h=(g-1)*em*(1-p);f.style.transform='translate('+(A.x+(B.x-A.x)*p+seit*h)+'px,'+(A.y+(B.y-A.y)*p+(bo?.25:-.25)*h+bo*em*4*p*(1-p))+'px) translate(-50%,-50%) scale('+g+')';};setz(0,1);
+      f=el('<span class="flz '+kl+'" aria-hidden="true">'+von.textContent+'</span>'),bs=$('.sx',zu),nah=schrift(von);wz.appendChild(f);
+    const setz=(p,g)=>{const h=(g-1)*em*(1-p),x=A.x+(B.x-A.x)*p+seit*h,y=A.y+(B.y-A.y)*p+(bo?.25:-.25)*h+bo*em*4*p*(1-p);f.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+g+')';
+      if(p>0)bs.style.opacity=Math.max(0,Math.min(1,Math.hypot(B.x-x,B.y-y)/nah-1.2));};setz(0,1);      // der Buchstabe verblasst auf den letzten 2,2 bis 1,2 Schriftgrößen Abstand
     von.classList.add('weg');tween(EL.gross,p=>setz(0,1+(G-1)*p));ctx.zeit(EL.gross+EL.halt,()=>{von.classList.remove('weg');tween(EL.flug,p=>setz(p,G+(E-G)*p),easeInOut).onDone=()=>{f.remove();da();};});};
+  /* weitergerechnet wird: die Zahlen werden weich normal dick; die Breite der Lücke bleibt, damit nichts rutscht */
+  const duenn=()=>$$('.slot',z).forEach(s=>{const a=$('.sz',s),c=a.cloneNode(true);s.style.width=s.offsetWidth+'px';s.classList.add('duenn');
+    if(ctx.ruhig)return;c.classList.add('alt');c.setAttribute('aria-hidden','true');s.appendChild(c);a.style.opacity=0;tween(400,p=>{a.style.opacity=p;c.style.opacity=1-p;}).onDone=()=>{c.remove();a.style.opacity='';};});
   let t=e.start||EL.start;
   ctx.zeit(T(t),()=>{stoppInsBild(wz,ctx.bild);const kn=$('.rlnoch',wz);if(kn){kn.hidden=false;kn.onclick=ev=>{ev.stopPropagation();ctx.nochmal();};kn.onpointerdown=ev=>ev.stopPropagation();}
     ctx.zeile(e.zeile);z=$('.kopie',wz);if(ctx.ruhig){an('.rkp,.slot');satz();}});
@@ -4642,7 +4678,7 @@ function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),bo=e.bogen||0,T=ms=>ctx.ruhi
       t+=EL.gross+EL.halt+EL.flug;});
     ctx.zeit(t+60,()=>an('.rkp'));}
   t+=EL.pause;
-  e.zeilen.forEach((r,j)=>{ctx.zeit(T(t),()=>{if(r[0])ctx.zeile(r[0]);else $('.nach:not(.an)',z).classList.add('an');if(r[1])r[1](ctx);});t+=j<e.zeilen.length-1?EL.schritt:EL.linie;});
+  e.zeilen.forEach((r,j)=>{ctx.zeit(T(t),()=>{if(!j)duenn();if(r[0])ctx.zeile(r[0]);else $('.nach:not(.an)',z).classList.add('an');if(r[1])r[1](ctx);});t+=j<e.zeilen.length-1?EL.schritt:EL.linie;});
   ctx.zeit(T(t),()=>{});}      // die Gerade ist gezeichnet: jetzt geht „Weiter“
 /* P₁ in f(x) = mx + b: P₁(1 | 3) ⇒ f(x) = 2 · x + b = y, die Koordinaten in der Farbe des Punkts */
 const setzP1=(p,nm,m,zeilen)=>{const l=()=>LUECKE('x1',zahl(p.x),'c1',X);return {start:900,kopie:1700,bogen:1.1,zeilen,
