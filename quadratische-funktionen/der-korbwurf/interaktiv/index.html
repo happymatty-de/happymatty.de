@@ -1927,7 +1927,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF5-Training „Der Korbwurf“ (Anwendungstraining „Modellierung“): Einstellung
    Titel, Kopfzeile, Aufgabentypen, Fälle und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v10.1';
+const VERSION='v10.2';
 const EINHEIT='der-korbwurf';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Der Korbwurf',KURZ='QF5';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -2003,12 +2003,17 @@ const UEBERBLICK=(()=>{
     Object.defineProperty(L,'sub',{configurable:true,enumerable:true,get:()=>sub,set:v=>{sub=v;if(!v.fertig)return;v.weg=true;
       const d=L.dat[WDAT[L.ph-1]];if(d&&d.loes&&v.w)d.ids.forEach(k=>{if(typeof d.loes[k]==='string')v.w[k]=d.loes[k];});}});
     return L;};
+  /* Level 4: feste Fassungen ohne Schritte. Gelöst heißt: alle Felder richtig, links die ganze Rechnung (soloZeig) */
+  const solo=L=>{const w={},urt={};L.g.teile.forEach(t=>t.ids.forEach((id,i)=>{w[id]=zahl(t.soll[i]);urt[id]='ok';}));L.geschafft=true;return {fertig:true,w,urt};};
   const fragen=(fall,titel,l)=>({titel,laeufe:l.map(([id,t],i)=>({lauf:lauf(fall,i),titel:t,id:i?id:'',...(i?{ph:[1,2,3,4,5]}:{})}))});
   const werk=[
     fragen('feuerwehr','Die Feuerwehr',[['fenster','Wo ist der Strahl 7 m hoch?'],['hoch','Wie hoch kommt der Strahl?'],['boden','Wo trifft der Strahl auf den Boden?'],['wand','Wie hoch trifft er die Wand?']]),
     fragen('anhalteweg','Der Anhalteweg',[['nebel','Wie schnell bei 40 m Sicht?'],['hundert','Anhalteweg bei 100 km/h'],['ball','Wie schnell bei einem Ball in 18 m?'],['diff','Wie viel kürzer mit Tempo 30?']]),
     fragen('regentank','Der Regentank',[['cm25','Wann steht das Wasser 25 cm hoch?'],['leer','Wann ist der Tank leer?'],['vier','Wie hoch nach 4 Minuten?'],['halb','Nach halber Zeit halb leer?']]),
-    fragen('ticketpreis','Der Ticketpreis',[['hoch','Größter Gewinn'],['null','Bei welchen Preisen kein Verlust?'],['vierh','Welcher Eintritt bringt 400 €?'],['drei','Gewinn bei 3 € Eintritt']])
+    fragen('ticketpreis','Der Ticketpreis',[['hoch','Größter Gewinn'],['null','Bei welchen Preisen kein Verlust?'],['vierh','Welcher Eintritt bringt 400 €?'],['drei','Gewinn bei 3 € Eintritt']]),
+    {titel:'Level 4: der Fall allein',laeufe:[['feuerwehr','Die Feuerwehr',['Fenster in 7 m Höhe','Balkon in 4,7 m Höhe']],['anhalteweg','Der Anhalteweg',['Nebel, Sicht 40 m','Ball in 18 m']],
+      ['regentank','Der Regentank',['nach 20 Minuten leer','nach 25 Minuten leer']],['ticketpreis','Der Ticketpreis',['Party der Stufe','Schulkonzert']]].flatMap(([fall,titel,N])=>N.map((name,i)=>({titel,name,id:fall+'-'+(i+1),
+      lauf(){fallWahl(fall);return {solo:true,g:FASSUNGEN[fall][i](),ph:0,tipp:null,ok:[true,true,true],sub:{},dat:{},erg:{}};},loes:solo})))}
   ];
   /* Die vier Fälle stehen in einer Gruppe „Anwendungen“. Der Baustein nimmt dafür WERKSTOR, das hier aber mit jedem Fall wechselt: beim Gliedern deshalb feste Kennung und fester Name */
   const gliedern=uebGruppen;uebGruppen=()=>{const w=WERKSTOR;WERKSTOR={id:'anwendung',titel:'Anwendungen'};try{return gliedern();}finally{WERKSTOR=w;}};
@@ -2436,23 +2441,24 @@ const uebHatNeu=()=>!!((UEBO.neu||[]).length+(UEBO.geaendert||[]).length);
 /* Die Aufgabe zu einer Karte; nr zählt „Andere Zahlen“ */
 function uebAufgabe(ab,v,nr){return uebSaat(v.id+'#'+v.nr+'#'+nr,()=>uebVorn(ab.G,()=>{let a;for(let i=0;i<9000;i++){a=ab.zieh();const w=uebVon(a,v.ab);if(uebKey(w)===v.key&&(!v.z||(w.z||a.uebz)===v.z))break;}return a;}));}
 /* Haben alle Aufgaben dieser Variante dieselben Zahlen (feste Situationen), gibt es kein „Andere Zahlen“; eine andere Reihenfolge der Antworten zählt nicht */
-function uebFest(x){if(x.ab.w)return false;if(x.v.fest===undefined){const z=nr=>[...JSON.stringify(uebAufgabe(x.ab,x.v,nr)).replace(/clip\d+/g,'')].sort().join(''),a=z(0);x.v.fest=[1,2,3,4].every(nr=>z(nr)===a);}return x.v.fest;}
+function uebFest(x){if(x.ab.w)return !!x.v.lauf.name;if(x.v.fest===undefined){const z=nr=>[...JSON.stringify(uebAufgabe(x.ab,x.v,nr)).replace(/clip\d+/g,'')].sort().join(''),a=z(0);x.v.fest=[1,2,3,4].every(nr=>z(nr)===a);}return x.v.fest;}
 
 /* ---------- Die Anwendung zum Anfassen (Lehrkraft 22.12.2026) ----------
    Je Frage ein Abschnitt, je Lauf eine Reihe, je Schritt (Phase) eine Karte. Der Stand eines Schritts wird gesetzt, nicht gespielt; gebucht und gezählt wird nichts */
 function uebWerkKarten(g,ab,id){let n=0;const P=[...WPHASE,'Auflösung'];
-  const reihen=ab.w.laeufe.map((l,j)=>{const titel=l.titel||'Der ganze Durchgang';
-    return {titel,wort:'Schritte',karten:(l.ph||P.map((_,i)=>i)).map(ph=>{const s=W.station(ph),v={nr:++n,lauf:l,ph,saat:id+'#'+j,reihentitel:titel,name:(s>=1&&s<=3?'Schritt '+s+' · ':'')+(/^[a-z]$/.test(P[ph])?V(P[ph]):P[ph])};
-      v.id=[id,l.id,P[ph].toLowerCase().replace(/ö/g,'oe')].filter(Boolean).join('-');v.marke=uebMarke(v.id);return v;})};});
+  const reihen=[];ab.w.laeufe.forEach((l,j)=>{const titel=l.titel||'Der ganze Durchgang',vor=reihen[reihen.length-1];
+    if(l.name){const v={nr:++n,lauf:l,ph:0,saat:id+'#'+j,reihentitel:titel,name:l.name,id:id+'-'+l.id};v.marke=uebMarke(v.id);if(vor&&vor.titel===titel)vor.karten.push(v);else reihen.push({titel,karten:[v]});return;}
+    reihen.push({titel,wort:'Schritte',karten:(l.ph||P.map((_,i)=>i)).map(ph=>{const s=W.station(ph),v={nr:++n,lauf:l,ph,saat:id+'#'+j,reihentitel:titel,name:(s>=1&&s<=3?'Schritt '+s+' · ':'')+(/^[a-z]$/.test(P[ph])?V(P[ph]):P[ph])};
+      v.id=[id,l.id,P[ph].toLowerCase().replace(/ö/g,'oe')].filter(Boolean).join('-');v.marke=uebMarke(v.id);return v;})});});
   return {g,ab,reihen,n};}
-function uebWerkStand(v,nr){const alt=W.L;try{return uebSaat(v.saat+'#'+nr,()=>{const L=W.L=v.lauf.lauf();WDAT.forEach(k=>W.dat(k));return L;});}finally{W.L=alt;}}
+function uebWerkStand(v,nr){const alt=W.L;try{return uebSaat(v.saat+'#'+nr,()=>{const L=W.L=v.lauf.lauf();if(!v.lauf.name)WDAT.forEach(k=>W.dat(k));return L;});}finally{W.L=alt;}}
 /* So sieht ein richtig gelöster Schritt aus */
 const uebWerkFertig=d=>!d?{}:d.opts?{fertig:true,wahl:d.opts.findIndex(o=>o.ok),...(d.opts2?{fertig1:true,fertig2:true,wahl2:d.opts2.findIndex(o=>o.ok)}:{fertig1:true})}:{fertig:true,gewertet:true,gezeigt:(d.schritte||[]).length,...(d.loes&&d.loes.passt!==undefined?{wahl:d.loes.passt}:{}),w:Object.fromEntries((d.ids||Object.keys(d.loes||{})).map(i=>{const z=(d.loes||{})[i];return [i,typeof z==='number'?zahl(z):z===undefined?'':z];}))};
 function uebWerkBild(v,nr,loes,ganz){const L=uebWerkStand(v,nr),d=p=>p>=1&&p<=5?W.dat(WDAT[p-1]):null;
   clearTimeout(W.timer);cancelAnimationFrame(W.raf);W.lauf++;W.rb=null;S.modus='einzel';W.L=L;
   if(v.ph>0)L.tipp=L.x;L.gebucht=true;L.erg={rech:true,deut:true};werkRahmen();
   if(ganz)for(let p=0;p<v.ph;p++){L.ph=p;L.sub=uebWerkFertig(d(p));W.zeig();W.merke();}      // die erledigten Schritte, damit der Rückblick in der Leiste geht
-  L.ph=v.ph;L.sub=loes&&d(v.ph)?{...uebWerkFertig(d(v.ph)),denk:true}:{};W.zeig();}
+  L.ph=v.ph;L.sub=loes&&v.lauf.loes?v.lauf.loes(L):loes&&d(v.ph)?{...uebWerkFertig(d(v.ph)),denk:true}:{};W.zeig();}
 /* für eine Karte: auf der unsichtbaren Bühne statt in der Seite */
 function uebWerkKarte(x,host){const app=setApp,adr=adresse,alt=W.L,an=S.ansicht;setApp=h=>{host.innerHTML=h;};adresse=()=>{};
   try{uebWerkBild(x.v,U.nr,U.loes);if(x.v.ph>0&&x.v.ph<6)$('.buehne',host).classList.add('ubkurz');}finally{setApp=app;adresse=adr;W.L=alt;S.ansicht=an;}}
@@ -2571,7 +2577,7 @@ function uebOrt(){const x=U.liste[U.i];
 function uebSende(){const x=U.liste[U.i];if(!x||!U.offen)return;uebOrt();
   if(U.bereit)U.rahmen.contentWindow.postMessage(x.akt?{ueb:'zeig',akt:x.akt}:{ueb:'zeig',g:x.g.id,k:x.ab.k,v:x.v.nr,nr:U.zahl},'*');}
 /* Anwendung: Im Rahmen ging es einen Schritt weiter (ort), oder ein neuer Durchgang beginnt (neu) */
-function uebWerkOrt(d){const x=U.liste[U.i];if(!x||!x.ab.w)return;const j=U.liste.findIndex(y=>y.v&&y.v.lauf===x.v.lauf&&(d.ueb==='neu'||y.v.ph===d.ph));if(j<0)return;U.i=j;if(d.ueb==='neu'){U.zahl++;uebSende();}else uebOrt();}
+function uebWerkOrt(d){const x=U.liste[U.i];if(!x||!x.ab.w)return;if(d.ueb==='neu'&&x.v.lauf.name)return uebVor(1);const j=U.liste.findIndex(y=>y.v&&y.v.lauf===x.v.lauf&&(d.ueb==='neu'||y.v.ph===d.ph));if(j<0)return;U.i=j;if(d.ueb==='neu'){U.zahl++;uebSende();}else uebOrt();}
 /* Tablet: am Tablet (Finger) und in schmalen Fenstern der ganze Platz, am Laptop ein Bildschirm mit 1024 × 768; Handy: 390 × 780. Was nicht passt, wird verkleinert gezeigt */
 function uebGroesse(){if(!U.offen)return;const p=$('.ubflaeche',U.el),w=p.clientWidth,h=p.clientHeight,finger=window.matchMedia&&matchMedia('(pointer:coarse)').matches,voll=!U.hand&&w<=(finger?1370:1100)||w<=760;if(!w||!h)return;
   const [a,b]=voll?[w,h]:U.hand?[390,780]:[1024,768],f=voll?1:Math.min(1,(h-20)/b,(w-20)/a),r=U.rahmen;
@@ -4666,7 +4672,7 @@ const SZENE={
       z.v.forEach((v,i)=>{const t=laeuft?p:0,s=this.ort(v,t),sR=Math.min(s,.3*v),tempo=t<=.3?v:Math.max(0,v-50*(t-.3));
         $('.ah-auto[data-i="'+i+'"]',sv).setAttribute('transform','translate('+fx1(X(s))+' 0)');
         const rw=$('.ah-rw[data-i="'+i+'"]',sv),bw=$('.ah-bw[data-i="'+i+'"]',sv);rw.setAttribute('width',fx1(X(sR)-X(0)));bw.setAttribute('x',fx1(X(sR)));bw.setAttribute('width',fx1(Math.max(0,X(s)-X(sR))));
-        $('.ah-tempo[data-i="'+i+'"]',sv).textContent=laeuft?(tempo<.5?'steht nach '+zahl(Math.round(s))+' m':zahl(Math.round(tempo))+' km/h'):zahl(v)+' km/h';});}},
+        $('.ah-tempo[data-i="'+i+'"]',sv).textContent=laeuft?(tempo<.5?'steht nach '+zahl(Math.round(s))+' m':zahl(Math.round(tempo))+' km/h'):(z.ziel?'?':zahl(v))+' km/h';});}},
   tank:{
     plan:g=>({von:0,bis:g.s.D[1]+3,sek:4.2}),gx:(g,p)=>p,ende:g=>g.marken()[g.solo?1:0][0],      // nach dem Abspielen steht der Tank beim Ergebnis der Frage
     svg(g){let sk='';[0,25,50,75,100].forEach(h=>{const y=206-h*1.6;sk+='<line class="tk-st" x1="64" y1="'+y+'" x2="72" y2="'+y+'"/><text class="tk-zahl" x="60" y="'+(y+4)+'" text-anchor="end">'+h+'</text>';});
