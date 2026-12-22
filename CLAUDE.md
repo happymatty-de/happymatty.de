@@ -8,9 +8,9 @@ Diese Datei regelt die Technik der Website. Wie Claude arbeitet, fragt und melde
 `schule`; Grundsätze der interaktiven Seiten im Skill `interaktiv`. Verlauf und Begründungen hält
 das private Backup `happymatty-de/unterrichtsmaterial` fest.
 
-**Wer was liest:** Eine neue Version oder Freigabe braucht „Ablauf bei Änderungen“,
-„Beschreibungsdateien“ und bei Tests „Tests“. „Seiten“, „Gestaltung“ und „Saison“ braucht nur, wer
-am Gerüst der Website arbeitet oder eine interaktive Seite übernimmt.
+**Wer was liest:** Alle „Wer schreibt“ und „Ablauf bei Änderungen“; für eine neue Version oder eine
+Freigabe dazu „Beschreibungsdateien und Bauskript“ und bei Tests „Tests“; für eine neue Einheit oder
+eine interaktive Seite alles außer „Saison“; wer am Gerüst der Website arbeitet, alles.
 
 ## Wer schreibt
 
@@ -193,7 +193,7 @@ Im Ordner des Themas; legt in der Regel die HappyMatty Werkstatt an.
 | `bildungsgang` | Bildungsgang des Themas: Zurück-Link der Themenseite, Gruppe auf `/themen` |
 | `reihenfolge` | Platz unter den Themen dieses Bildungsgangs, in der Reihenfolge des Unterrichts |
 | `probeklassenarbeit`, `klassenarbeit`, `wiederholungsklassenarbeit` | freiwillig: `bildungsgaenge` und `test`, `loesung`, `notentabelle`; PDFs in `<thema>/probeklassenarbeit/`, `<thema>/klassenarbeit/` bzw. `<thema>/wiederholungsklassenarbeit/` |
-| `powercheck` | freiwillig: Dokument wie `interaktiv` mit `bildungsgaenge`; Seite `<thema>/powercheck/index.html` |
+| `powercheck` | freiwillig: Dokument wie `interaktiv` mit `bildungsgaenge`; Seite `<thema>/powercheck/index.html`, Seitentitel `happymatty/<Thema>/PowerCheck`, `text` „Training für die gesamte Lernreihe.“ |
 
 ### Neue Themeneinheit, neue Version, Freigabe
 
@@ -419,5 +419,5 @@ Nur in den Beschreibungsdateien; Übersicht mit `python3 _werkzeuge/bauen.py --b
 
 Frühere Adressen ohne Weiterleitung: `/rationale-zahlen` (heute
 `/rechnen-mit-zahlen`), `/lineare-funktionen/kurztest-1` und PDF-Adressen, die bis 18.12.2026 anders
-hießen (`aufgabenblatt.pdf`, `loesung.pdf`, `probetest.pdf`, `LF1_Kurztest_…`,
-`LF2_Probetest….pdf` und `LF3_Probetest….pdf` ohne Nummer).
+hießen (`aufgabenblatt.pdf`, `loesung.pdf`, `probetest.pdf`, `LF2_Probetest….pdf` und
+`LF3_Probetest….pdf` ohne Nummer), sowie die zurückgezogenen `LF1_Kurztest_….pdf`.
