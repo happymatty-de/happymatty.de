@@ -181,6 +181,9 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .inhalt{display:flex;flex-direction:column;gap:.5rem;min-width:0}
 .mitbild .inhalt{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:1.3rem;align-items:center}
 .rechts{display:flex;flex-direction:column;gap:.55rem;min-width:0}
+.links{display:flex;flex-direction:column;gap:.5rem;min-width:0}      /* Bild und darunter der Denkanstoß (wahl2; wahl mit denkBild) */
+.links .denk{font-size:1rem}
+.mitbild .inhalt:has(>.links){align-items:start}      /* das Bild bleibt oben stehen, auch wenn rechts etwas dazukommt */
 .opts{display:grid;gap:.6rem;margin-top:.25rem}
 .opts.n2,.opts.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opt{background:#fff;border:.14rem solid var(--blau);border-radius:.8rem;min-height:3.7rem;font-size:1.4rem;padding:.4rem 2.2rem;box-shadow:0 .2rem 0 #C9D6E2;position:relative;color:var(--text);min-width:0;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
@@ -840,6 +843,7 @@ svg.achse .gt.k0{font-weight:700}
 
 /* Watch: Info 1 bis 3 */
 .watch .wz{font-size:1.45rem;min-height:5rem}
+.watch .wz .zl{animation:none}      /* was schon steht, wird nicht noch einmal eingeblendet */
 .watch .wz .zl.neu{animation:rein .45s}
 .watch .zl.text{font-size:1.15rem;color:var(--dgrau)}
 .watch .bild.text{align-self:center}
@@ -2393,7 +2397,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Die ganze Reihe im Mix: alle 29 Aufgabentypen der Trainings QF1 bis QF5, eingebunden aus ihren Quellenordnern (build.py, quellen), dazu „Einmal alles“.
    Ablauf, Stand und Startseite kommen aus dem Baustein powercheck, der Hinweis beim ersten Start aus dem Baustein hinweis.
    ===================================================================== */
-const VERSION='v11';
+const VERSION='v12';
 const EINHEIT='quadratische-funktionen/powercheck';      // Ordner auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='PowerCheck',KURZ='QFPC';
 /* Kopfzeile der Startseite: Fach · Thema, ohne Teilthema (der PowerCheck gehört zur ganzen Reihe) */
@@ -2431,7 +2435,7 @@ const TEILEF=typeof TEILE!=='undefined'?TEILE:null;
 const ANGEBOTF=typeof ANGEBOT!=='undefined'&&!!ANGEBOT;
 const FADENF=typeof FADEN!=='undefined'&&!!FADEN;
 const MIXF=typeof MIX!=='undefined'&&!!MIX;
-function neuerStand(){TYPEN.forEach(t=>S.typ[t.id]={top:0,streak:0,sl:-1,halb:false,falsch:0,zuletzt:-1,faellig:null});S.werk={ok:[false,false,false],faellig:3,lauf:{},n:0};if(FALLE)fallStand();if(HERAUSF)herausStand();if(PCF)pcNeu();}
+function neuerStand(){TYPEN.forEach(t=>S.typ[t.id]={top:0,streak:0,sl:-1,halb:false,falsch:0,zuletzt:-1,faellig:null});Object.assign(S,{runden:{},sitL:null,reihum:{da:[],typ:{}},geloest:{}});S.werk={ok:[false,false,false],faellig:3,lauf:{},n:0};if(FALLE)fallStand();if(HERAUSF)herausStand();if(PCF)pcNeu();}
 neuerStand();
 const A={};                                        // die aktuelle Aufgabe
 let aufgabeNr=0;
@@ -2460,7 +2464,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>1/(a.opts||[1,1]).length,stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -2845,7 +2849,7 @@ QUELLEN.qf1=(function(){
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v20';
+const VERSION='v21.1';
 const EINHEIT='vom-term-zur-parabel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:vom-term-zur-parabel:lernstand)
 const TITEL='Vom Term zur Parabel',KURZ='QF1';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Strecken &amp; Verschieben'; // Kopfzeile der Startseite, wie _einheit.json
@@ -2891,11 +2895,11 @@ const GEN={
       if(u!==v&&u!==0&&v!==0)kand.push({k:[a,v,u],hinweis:'Die beiden Zahlen sind vertauscht: In der Klammer steht die Verschiebung nach rechts oder links.'});
       const falsch=shuffle(kand).slice(0,2);
       /* der gegebene Graph und seine Gleichung in Akzentgrün wie bei der Zielparabel (Lehrkraft 23.11.2026); vorher blau */
-      return {form:'wahl',frage:'Welcher Term gehört zum Graphen?',bild:graph([{a,u,v,kl:'gg'}]),erkl:'info2',gl:()=>glParabel(fx(termSPF(a,u,v)),{a,u,v},'lg'),
+      return {form:'wahl',sig:'q|'+[a,u,v].join('|'),frage:'Welcher Term gehört zum Graphen?',bild:graph([{a,u,v,kl:'gg'}]),erkl:'info2',gl:()=>glParabel(fx(termSPF(a,u,v)),{a,u,v},'lg'),
         denk:'Lies zuerst den Hoch- oder Tiefpunkt ab.',
         opts:shuffle([{html:termSPF(a,u,v),ok:true}].concat(falsch.map(f=>({html:termSPF(f.k[0],f.k[1],f.k[2]),hinweis:f.hinweis}))))};},
     b(){const g=this.zahlen();
-      return {form:'ziel',frage:'Stelle '+P('a',V('a'))+', '+P('u',V('u'))+' und '+P('v',V('v'))+' so ein, dass dein Term zum Graphen passt.',g,erkl:'info2',
+      return {form:'ziel',sig:'b|'+[g.a,g.u,g.v].join('|'),frage:'Stelle '+P('a',V('a'))+', '+P('u',V('u'))+' und '+P('v',V('v'))+' so ein, dass dein Term zum Graphen passt.',g,erkl:'info2',
         denk:'Lies zuerst den '+g.wort+' ab: Er gibt dir '+P('u',V('u'))+' und '+P('v',V('v'))+'.',
         denk2:'Für '+P('a',V('a'))+': von dort eins nach rechts. Wie weit '+(g.a>0?'hoch':'runter')+'?',schritte:this.schritte(g)};}
   },
@@ -2986,7 +2990,7 @@ const GEN={
       const links=shuffle([{id:'af',html:fx(g.af)},{id:'spf',html:fx(g.spf)},{id:'nf',html:fx(g.nf)}]);
       const zul=(id,gl,rest)=>({h:'<span class="lgl">'+gl+'</span><span class="lre">'+rest+'</span>',kl:'zul',text:true});      // Lösungszeile: der Term wie auf der Karte, dahinter in Handschrift, was er zeigt (Lehrkraft 22.11.2026)
       const was={af:'Allgemeine Form: Die Zahl ohne '+x+' ist '+zahl(c)+', dort schneidet der Graph die '+V('y')+'-Achse',spf:'Scheitelpunktform: '+wort+' '+punkt(art,u,v),nf:'Nullstellenform: Nullstellen '+zahl(x1)+' und '+zahl(x2)};
-      return {form:'zuordnen',frage:'Ein Graph, drei Terme: Was zeigt welche Form auf einen Blick? Tippe einen Term an, dann seine Aussage.',erkl:'info1',g,
+      return {form:'zuordnen',sig:'b|'+[g.a,x1,x2].join('|'),frage:'Ein Graph, drei Terme: Was zeigt welche Form auf einen Blick? Tippe einen Term an, dann seine Aussage.',erkl:'info1',g,
         links,rechts:shuffle([{id:'af',html:Y(c)},{id:'spf',html:S(u,v)},{id:'nf',html:N(x1,x2)},falle]),
         fremd:'Das stimmt für diesen Graphen. Aber an dieser Form sieht man es nicht auf einen Blick.',
         denk:'Eine Aussage bleibt übrig. Schau bei jedem Term auf den Aufbau: keine Klammer, eine Klammer mit Quadrat oder zwei Klammern?',
@@ -3164,12 +3168,12 @@ function zeigeInfo2(){
   const e=ebene('Transformationen','Watch','<main class="exm"><div class="bild">'+graph([{a:1,u:0,v:0,kl:'norm'},{a:1,u:0,v:0}])+'</div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-term"></p><p class="ex-text"></p></div></main>'+
     '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+INFO2.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+' aria-label="Schritt '+(j+1)+': '+x.titel+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
   e.classList.add('info2');
-  const k=$$('.gk',e)[1],mk=$('.marken',e),N={a:1,u:0,v:0};let i=0,jetzt={a:1,u:0,v:0},tw=null,lauf=0;
+  const k=$$('.gk',e)[1],mk=$('.marken',e),N={a:1,u:0,v:0};let i=0,jetzt={a:1,u:0,v:0},tw=null,lauf=0;const warte=weiterWarte(()=>{if(e.isConnected)$('.haupt',e).disabled=false;});
   const gl=(p,q)=>p.a===q.a&&p.u===q.u&&p.v===q.v;
   const setz=(a,u,v)=>{jetzt={a,u,v};k.setAttribute('d',pfad(a,u,v));};
   /* Jede Transformation geht von der Normalparabel aus. Ausnahmen: Im Abschnitt „Spiegeln“ wird der gespiegelte Graph
      direkt enger oder weiter; bei „Alles zusammen“ folgen die Bewegungen einzeln: spiegeln, strecken oder stauchen, u, v. */
-  const bewege=s=>{const nr=++lauf;if(tw)tw.cancel();mk.innerHTML='';const ph=[],z={a:s.a,u:s.u,v:s.v};
+  const bewege=s=>{const nr=++lauf,steht=warte.halt(i);if(tw)tw.cancel();mk.innerHTML='';const ph=[],z={a:s.a,u:s.u,v:s.v};
     const markiere=k=>$$('.ph',e).forEach(x=>x.classList.toggle('an',!!k&&x.dataset.ph===k));
     if(s.sp&&jetzt.a<0&&jetzt.u===0&&jetzt.v===0){if(!gl(jetzt,z))ph.push([z,950,'a']);}
     else{
@@ -3180,7 +3184,7 @@ function zeigeInfo2(){
         if(z.u!==0)ph.push([{a:z.a,u:z.u,v:0},850,'u']);if(z.v!==0)ph.push([z,850,'v']);}
       else if(!gl(z,N))ph.push([z,850,'']);}
     const los=j=>{if(nr!==lauf||!e.isConnected)return;
-      if(j>=ph.length){markiere('');if(s.stufen)mk.innerHTML='<circle class="gpkt" cx="'+gx(z.u)+'" cy="'+gy(z.v)+'" r="5.5"/><text class="gbs" x="'+(gx(z.u)+9)+'" y="'+(gy(z.v)+(z.a>0?19:-9))+'">'+(z.a>0?'T':'H')+'</text>';return;}
+      if(j>=ph.length){markiere('');steht();if(s.stufen)mk.innerHTML='<circle class="gpkt" cx="'+gx(z.u)+'" cy="'+gy(z.v)+'" r="5.5"/><text class="gbs" x="'+(gx(z.u)+9)+'" y="'+(gy(z.v)+(z.a>0?19:-9))+'">'+(z.a>0?'T':'H')+'</text>';return;}
       const ziel=ph[j][0],pause=j===0?0:ph[j-1][2]?420:160;
       const start=()=>{if(nr!==lauf||!e.isConnected)return;const von=Object.assign({},jetzt);markiere(ph[j][2]);
         tw=tween(ph[j][1],p=>setz(von.a+(ziel.a-von.a)*p,von.u+(ziel.u-von.u)*p,von.v+(ziel.v-von.v)*p),easeInOut);tw.onDone=()=>los(j+1);};
@@ -3188,9 +3192,9 @@ function zeigeInfo2(){
     markiere('');los(0);};
   const zeig=()=>{const s=INFO2[i];$('.ex-titel',e).textContent=s.titel;$('.ex-titel',e).classList.toggle('norm',i===0);k.classList.toggle('weg',i===0);$('.ex-term',e).innerHTML=s.term;$('.ex-text',e).innerHTML=s.text;
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});$('[data-s="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===INFO2.length-1?ebeneEndeText(e):'Weiter';
-    bewege(s);};
+    warte.neu();bewege(s);$('.haupt',e).disabled=warte.zu();};
   /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
-  e._schritt=d=>{if(d>0&&i===INFO2.length-1)return e._zu();i=Math.max(0,Math.min(INFO2.length-1,i+d));zeig();};
+  e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===INFO2.length-1)return e._zu();i=Math.max(0,Math.min(INFO2.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
   $('.bild',e).addEventListener('click',()=>e._schritt(1));
@@ -3333,7 +3337,7 @@ QUELLEN.qf2=(function(){
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v19';
+const VERSION='v20.1';
 const EINHEIT='nullstellen-ohne-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:nullstellen-ohne-formel:lernstand)
 const TITEL='Nullstellen ohne Formel',KURZ='QF2';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Hoch- &amp; Tiefpunkt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -3730,25 +3734,26 @@ const ZEIT=700;
 function watch(titel,SCH,kl){
   const e=ebene(titel,'Watch','<main class="exm wt"><div class="bild wbx"></div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div></div></main>'+
     '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+SCH.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+' aria-label="Schritt '+(j+1)+': '+x.titel+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
-  e.classList.add('watch',kl);let i=0,lauf=0,K=null;const timers=[];
+  e.classList.add('watch',kl);let i=0,lauf=0,K=null;const timers=[],warte=weiterWarte(()=>{if(e.isConnected)$('.haupt',e).disabled=false;});
   const bild=$('.wbx',e),wz=$('.wz',e);
   const zeigZeilen=(s,j)=>{const z=s.nurBild?[]:(s.zeilen||[]);wz.innerHTML=z.slice(0,j).map((r,n)=>'<div class="zl'+(r.text?' text':'')+(n===j-1?' neu':'')+'"><span>'+(r.text?mtext(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</div>').join('');
     if(K&&s.marken)$('.marken',bild).innerHTML=s.marken(K,j);if(s.nachZeile)s.nachZeile(bild,K,j);};
-  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;
+  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;warte.neu();
     $('.ex-titel',e).innerHTML=s.titel;$('.ex-text',e).innerHTML=s.text||'';
     if(s.html){K=null;bild.innerHTML=s.html();bild.classList.add('text');}
     else if(s.kurven){bild.classList.remove('text');const F=s.X?{X:s.X,Y:s.Y,o:s.o}:fenster(s.win,{breite:330,hoehe:310});K=koord(F.X,F.Y,F.o);
       bild.innerHTML=K.svg(s.kurven.map(c=>'<path class="gk '+(c.kl||'')+(RUHIG?'':' neu')+'" pathLength="1" d="'+K.pfad(c.f)+'"/>').join('')+(s.extra?s.extra(K):''),'');}
-    const n=(s.zeilen||[]).length;zeigZeilen(s,RUHIG?n:0);if(s.start)s.start(bild,K);
+    const n=(s.zeilen||[]).length;zeigZeilen(s,RUHIG?n:0);if(s.start)s.start(bild,K,()=>warte.halt('s'+i));
     if(!RUHIG)for(let j=1;j<=n;j++)timers.push(setTimeout(()=>{if(nr===lauf&&e.isConnected)zeigZeilen(s,j);},350+j*ZEIT));
+    warte.bis(i,n?650+n*ZEIT:0);
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';};
+    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';warte.bild('b'+i,bild);h.disabled=warte.zu();};
   /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
-  e._schritt=d=>{if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
+  e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
   bild.addEventListener('click',()=>e._schritt(1));
-  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);zu();};
+  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);warte.neu();zu();};
   zeig();return e;}
 const nullPkte=(k,L,ab)=>L.map((z,i)=>k.pkt(z,0,i?'px2':'px1',ab?zahl(z):'',i?8:-8,-9,i?'start':'end')).join('');
 /* Info 1: Nullstellen, die drei Wege vom Blatt */
@@ -3783,9 +3788,9 @@ function zeigeInfo2(){const x=X,f=z=>z*z-4*z,g=z=>-2*(z-1)*(z-5),h=z=>z*z-4;
       zeilen:[zl(x+' · ('+x+' − 4) = 0'),zl(oder(0,4))],marken:(k,j)=>j>=2?nullPkte(k,[0,4],true):''},
     {titel:'Die Parabel ist symmetrisch',text:'Klappt man sie in der Mitte zusammen, liegen beide Hälften genau aufeinander.',kurven:[{f,kl:'halb'}],win:[[0,0],[4,0],[2,-4],[-1,5]],
       extra:k=>'<path class="gk falt" d="'+k.pfad(f,-1.2,2)+'"/>',marken:k=>nullPkte(k,[0,4]),
-      start:(b,k)=>{const p=$('.falt',b),cx=k.x(2);if(!p||RUHIG)return;let t2=null;
+      start:(b,k,halt)=>{const p=$('.falt',b),cx=k.x(2);if(!p||RUHIG)return;const steht=halt();
         const t=tween(1700,s=>{const sx=Math.cos(s*Math.PI);p.setAttribute('transform','translate('+cx+' 0) scale('+sx.toFixed(3)+' 1) translate('+(-cx)+' 0)');},easeInOut,600);
-        t.onDone=()=>{if(p.isConnected)p.classList.add('liegt');};}},
+        t.onDone=()=>{if(p.isConnected)p.classList.add('liegt');steht();};}},
     {titel:'Die Mitte',text:'Deshalb liegt der Hoch- oder Tiefpunkt genau in der Mitte zwischen den Nullstellen.',kurven:[{f}],win:[[0,0],[4,0],[2,-4],[-1,5]],
       extra:k=>mitte(k,2),zeilen:[zl('Mitte: '+x+' = (0 + 4) : 2 = 2',null,true)],marken:k=>nullPkte(k,[0,4])},
     {titel:'Einsetzen',text:'Den '+V('y')+'-Wert erhält man, indem man diese Stelle in die Funktion einsetzt.',kurven:[{f}],win:[[0,0],[4,0],[2,-4],[-1,5]],
@@ -3862,7 +3867,7 @@ QUELLEN.qf3=(function(){
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v17';
+const VERSION='v18.1';
 const EINHEIT='die-pq-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:die-pq-formel:lernstand)
 const TITEL='Die <i>p</i>,<i>q</i>-Formel',KURZ='QF3';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Gleichungen lösen'; // Kopfzeile der Startseite, wie _einheit.json
@@ -4165,7 +4170,7 @@ const GEN={
       const po=[{html:pqText(p,q),ok:true},{html:pqText(-p,q),hinweis:V('p')+' ist die Zahl vor '+x+', mit Vorzeichen: '+V('p')+' = '+zahl(p)+'.'},{html:pqText(p,-q),hinweis:V('q')+' ist die Zahl ohne '+x+', mit Vorzeichen: '+V('q')+' = '+zahl(q)+'.'}];
       K.push({frage:'Wie lauten '+PL+' und '+QL+'?',neu:{h:pqText(p,q)},op:PQS,pq:true,opts:po});
       K.forEach(s=>{s.opts=shuffle(s.opts);});
-      return {form:'kette',frage:'Bereite die Gleichung für die '+PQ+'-Formel vor. Wähle Schritt für Schritt.',start,kette:K,schritte:K,denk:DENK.norm,erkl:'info1',g};},
+      return {form:'kette',sig:'b|'+[form,p,q,a].join('|'),frage:'Bereite die Gleichung für die '+PQ+'-Formel vor. Wähle Schritt für Schritt.',start,kette:K,schritte:K,denk:DENK.norm,erkl:'info1',g};},
     w(){const form=pick(['rbc','rc','klammer','binom','fk','rbc']);const {p,q}=normiert(pick(['zwei','zwei','keine','eine']),{pmax:12,qmax:36});
       const a=form==='klammer'||form==='binom'?1:faktorWahl(p,q,{liste:form==='rc'?[-1,-2,2,3,0.5]:[2,3,4,5,-2,-3,-1]});const g=gleichung(p,q,a,form);
       const kand=[];const add=(pp,qq,h)=>{if(!(gleich(pp,p)&&gleich(qq,q))&&!kand.some(k=>gleich(k[0],pp)&&gleich(k[1],qq)))kand.push([pp,qq,h]);};
@@ -4262,7 +4267,7 @@ const GEN={
     b(){let F;for(let n=0;n<50;n++){const arten=shuffle(['w','a','p','f']).slice(0,3),fs=arten.map(ok=>{let f;do{f=wegFall(pick(WEGARTEN.filter(a=>wegFall0(a)===ok)));}while(f.ok!==ok);return f;});
         if(new Set(fs.map(f=>f.term)).size===3){F=fs;break;}}
       const links=shuffle(F.map((f,j)=>({id:'g'+j,html:f.term,ok:f.ok,h:f.h,grund:f.grund}))),rechts=['w','a','p','f'].map(id=>({id,html:WEGE[id]}));
-      return {form:'zuordnen',frage:'Welcher Weg ist jeweils am schnellsten? Tippe eine Gleichung an und dann ihren Weg. Ein Weg bleibt übrig.',erkl:'info3',denk:DENK.weg,
+      return {form:'zuordnen',sig:'b|'+F.map(f=>f.term).sort().join('|'),frage:'Welcher Weg ist jeweils am schnellsten? Tippe eine Gleichung an und dann ihren Weg. Ein Weg bleibt übrig.',erkl:'info3',denk:DENK.weg,
         links,rechts,folge:links.map(l=>l.id),schritte:links.map(l=>zul(l.id,l.html,'→ '+WEGE[l.ok]))};},
     w(){const f=this.fall(),kand=f.g?pqFehlerKand(f.g):[];
       if(f.ok==='w'&&f.L.length===2)kand.push([[Math.abs(f.L[1])],'Beim Wurzelziehen gibt es zwei Lösungen: + und −.']);
@@ -4318,25 +4323,26 @@ const ZEIT=700;
 function watch(titel,SCH,kl){
   const e=ebene(titel,'Watch','<main class="exm wt"><div class="bild wbx"></div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div></div></main>'+
     '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+SCH.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+' aria-label="Schritt '+(j+1)+': '+String(x.titel).replace(/<[^>]+>/g,'')+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
-  e.classList.add('watch',...kl.split(' '));let i=0,lauf=0,K=null;const timers=[];
+  e.classList.add('watch',...kl.split(' '));let i=0,lauf=0,K=null;const timers=[],warte=weiterWarte(()=>{if(e.isConnected)$('.haupt',e).disabled=false;});
   const bild=$('.wbx',e),wz=$('.wz',e);
   const zeigZeilen=(s,j)=>{const z=s.nurBild?[]:(s.zeilen||[]);wz.innerHTML=z.slice(0,j).map((r,n)=>'<div class="zl'+(r.text?' text':'')+(n===j-1?' neu':'')+'"><span>'+(r.text?mtext(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</div>').join('');
     if(K&&s.marken)$('.marken',bild).innerHTML=s.marken(K,j);if(s.nachZeile)s.nachZeile(bild,K,j);};
-  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;
+  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;warte.neu();
     $('.ex-titel',e).innerHTML=s.titel;$('.ex-text',e).innerHTML=s.text||'';
     if(s.html){K=null;bild.innerHTML=s.html();bild.classList.add('text');}
     else if(s.kurven){bild.classList.remove('text');const F=s.X?{X:s.X,Y:s.Y,o:s.o}:fenster(s.win,{breite:330,hoehe:310});K=koord(F.X,F.Y,F.o);
       bild.innerHTML=K.svg(s.kurven.map(c=>'<path class="gk '+(c.kl||'')+(RUHIG?'':' neu')+'" pathLength="1" d="'+K.pfad(c.f)+'"/>').join('')+(s.extra?s.extra(K):''),'');}
     const n=(s.zeilen||[]).length;zeigZeilen(s,RUHIG?n:0);if(s.start)s.start(bild,K);
     if(!RUHIG)for(let j=1;j<=n;j++)timers.push(setTimeout(()=>{if(nr===lauf&&e.isConnected)zeigZeilen(s,j);},350+j*ZEIT));
+    warte.bis(i,n?650+n*ZEIT:0);
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';};
+    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';warte.bild('b'+i,bild);h.disabled=warte.zu();};
   /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
-  e._schritt=d=>{if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
+  e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
   bild.addEventListener('click',()=>e._schritt(1));
-  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);zu();};
+  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);warte.neu();zu();};
   zeig();return e;}
 const nullPkte=(k,L,ab)=>L.map((z,i)=>k.pkt(z,0,i?'px2':'px1',ab?zahl(z):'',i?8:-8,-9,i?'start':'end')).join('');
 /* Rechnung groß in der Mitte, ohne Bild: Die Zeilen erscheinen nacheinander, mit Umformungsstrich */
@@ -4507,7 +4513,7 @@ QUELLEN.qf4=(function(){
    QF4-Training „Nullstellen bestimmen die Funktion“: Einstellung
    Titel, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v10';
+const VERSION='v11.1';
 const EINHEIT='nullstellen-bestimmen-die-funktion';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Nullstellen bestimmen die Funktion',KURZ='QF4';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -5006,7 +5012,7 @@ const GEN={
       const o5=[{html:nsf(a,p,q),ok:true},{html:nsf(1,p,q),hinweis:A_+' vergessen: Vor den Klammern steht '+zahl(a)+'.'},{html:nsf(a,-p,-q),hinweis:'Die Linearfaktoren bleiben wie im Ansatz: '+nsf(A_,p,q)+'.'}];
       K.push({frage:'Wie lautet der Funktionsterm?',neu:{h:fx(nsf(a,p,q))},opts:o5.map(o=>Object.assign(o,{html:fx(o.html)}))});
       K.forEach(s=>{s.opts=shuffle(s.opts);});
-      return {form:'kette',frage:'Bestimme den Funktionsterm zum Graphen. Wähle Schritt für Schritt.',bild:k.svg(kurveHTML(k,T.f,'gg'),''),start:{h:fx(A_+MAL+'('+X+' − '+idx(X,1)+')'+MAL+'('+X+' − '+idx(X,2)+')')},
+      return {form:'kette',sig:'b|'+[a,p,q].join('|'),frage:'Bestimme den Funktionsterm zum Graphen. Wähle Schritt für Schritt.',bild:k.svg(kurveHTML(k,T.f,'gg'),''),start:{h:fx(A_+MAL+'('+X+' − '+idx(X,1)+')'+MAL+'('+X+' − '+idx(X,2)+')')},
         kette:K,schritte:K,denk:DENK.term,erkl:'info1',T,gl:()=>glKurve(k,fx(nsf(a,p,q)),T.f,'lg',{frei:[[xP,yP]]})};},
     /* Level 3: Term eintippen. Vom Graphen, aus Nullstellen und Punkt, über die y-Achse, über die Höhe des Hoch- oder Tiefpunkts.
        a wird am eigenen Ansatz gemessen: Folgt es richtig aus falschen Linearfaktoren, bekommt es den Haken in Klammern */
@@ -5014,7 +5020,7 @@ const GEN={
       const frage=T.art==='graph'?'Bestimme den Funktionsterm zum Graphen in Nullstellenform.':'Bestimme den Funktionsterm in Nullstellenform.';
       const angabe=T.art==='graph'?undefined:T.art==='punkt'?'Nullstellen '+zahl(p)+' und '+zahl(q)+', der Graph geht durch '+nw(punkt('P',xP,yP))+'.'
         :T.art==='yachse'?'Nullstellen '+zahl(p)+' und '+zahl(q)+', der '+V('y')+'-Achsenabschnitt ist '+zahl(yP)+'.':'Nullstellen '+zahl(p)+' und '+zahl(q)+', der '+(T.hoch?'Hochpunkt':'Tiefpunkt')+' liegt bei '+V('y')+' = '+zahl(yP)+'.';
-      return {form:'eingabe',frage,term:angabe?'<span class="q4angabe">'+angabe+'</span>':undefined,bild:T.art==='graph'?k.svg(kurveHTML(k,T.f,'gg'),''):undefined,ein:nsfEin('f'),einKl:'nsf',erkl:'info1',
+      return {form:'eingabe',sig:'w|'+[T.art,a,p,q].join('|'),frage,term:angabe?'<span class="q4angabe">'+angabe+'</span>':undefined,bild:T.art==='graph'?k.svg(kurveHTML(k,T.f,'gg'),''):undefined,ein:nsfEin('f'),einKl:'nsf',erkl:'info1',
         denk:DENK.term,denk2:T.art==='hoehe'?'Der '+(T.hoch?'Hochpunkt':'Tiefpunkt')+' liegt in der Mitte der Nullstellen.':T.art==='yachse'?'Auf der '+V('y')+'-Achse ist '+X+' = 0.':undefined,
         schritte:termZeilen(T),T,notiz:'Wähle in jeder Klammer das Vorzeichen.',vz:{p:'s1',q:'s2'},tauschbar:true,folgt:{a:['s1','p','s2','q']},
         pruefe(w){w._g=true;const e=nsfLies(w),u=lfUrteil([p,q],[e.z1,e.z2],w),Fa=u.F.slice(),Fo=[];let hin=u.hin;
@@ -5146,26 +5152,27 @@ const NE='<span class="ne">≠</span>';
 function watch(titel,SCH,kl){
   const e=ebene(titel,'Watch','<main class="exm wt"><div class="bild wbx"></div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div></div></main>'+
     '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+SCH.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+' aria-label="Schritt '+(j+1)+': '+String(x.titel).replace(/<[^>]+>/g,'')+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
-  e.classList.add('watch',...kl.split(' '));let i=0,lauf=0,K=null;const timers=[];
+  e.classList.add('watch',...kl.split(' '));let i=0,lauf=0,K=null;const timers=[],warte=weiterWarte(()=>{if(e.isConnected)$('.haupt',e).disabled=false;});
   const bild=$('.wbx',e),wz=$('.wz',e);
   const zeigZeilen=(s,j)=>{const z=s.nurBild?[]:(s.zeilen||[]);wz.innerHTML=z.slice(0,j).map((r,n)=>'<div class="zl'+(r.text?' text':'')+(n===j-1?' neu':'')+'"><span>'+(r.text?mtext(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</div>').join('');
     if(K){$$('.gk[data-ab]',bild).forEach(c=>c.classList.toggle('weg',j<+c.dataset.ab));if(s.marken)$('.marken',bild).innerHTML=s.marken(K,j);zeigeGl(s.gl?s.gl(K,j)||[]:[],bild);}
     if(s.nachZeile)s.nachZeile(bild,K,j);};
-  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;
+  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;warte.neu();
     $('.ex-titel',e).innerHTML=s.titel;$('.ex-text',e).innerHTML=s.text||'';
     if(s.html){K=null;bild.innerHTML=s.html();bild.classList.add('text');}
     else if(s.kurven){bild.classList.remove('text');const F=s.X?{X:s.X,Y:s.Y,o:s.o}:fenster(s.win,{breite:330,hoehe:310});K=koord(F.X,F.Y,F.o);
       bild.innerHTML=K.svg(s.kurven.map(c=>'<path class="gk '+(c.kl||'')+(RUHIG||c.ab?'':' neu')+'" pathLength="1"'+(c.ab?' data-ab="'+c.ab+'"':'')+' d="'+K.pfad(c.f,c.von,c.bis)+'"/>').join('')+(s.extra?s.extra(K):''),'');}
     const n=(s.zeilen||[]).length;zeigZeilen(s,RUHIG?n:0);if(s.start)s.start(bild,K);
     if(!RUHIG)for(let j=1;j<=n;j++)timers.push(setTimeout(()=>{if(nr===lauf&&e.isConnected)zeigZeilen(s,j);},350+j*ZEIT));
+    warte.bis(i,n?650+n*ZEIT:0);
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';};
+    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';warte.bild('b'+i,bild);h.disabled=warte.zu();};
   /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
-  e._schritt=d=>{if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
+  e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
   bild.addEventListener('click',()=>e._schritt(1));
-  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);zu();};
+  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);warte.neu();zu();};
   zeig();return e;}
 /* Rechnung groß in der Mitte, ohne Bild: Die Zeilen erscheinen nacheinander, mit Umformungsstrich */
 function grossR(s){s.html=()=>'<div class="gross-r">'+(s.kopf||'')+'<div class="gr-z"></div></div>';s.nurBild=true;
@@ -5338,7 +5345,7 @@ QUELLEN.qf5=(function(){
    QF5-Training „Der Korbwurf“ (Anwendungstraining „Modellierung“): Einstellung
    Titel, Kopfzeile, Aufgabentypen, Fälle und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v9';
+const VERSION='v10.1';
 const EINHEIT='der-korbwurf';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Der Korbwurf',KURZ='QF5';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -5421,6 +5428,7 @@ const SIT={
   anhalte:{name:'Der Anhalteweg',fn:'W',v:'v',a:0.01,b:0.3,c:0,D:[0,130],eS:'km/h',eW:'m',
     kurz:V('W')+'('+V('v')+') gibt an, wie lang der Anhalteweg eines Autos bei '+V('v')+' km/h ist (in m).',
     satz:(a,b)=>'Bei '+zahl(a)+' km/h ist der Anhalteweg '+zahl(b)+' m lang.',fS:b=>'Bei welchem Tempo ist der Anhalteweg '+zahl(b)+' m lang?',fW:a=>'Wie lang ist der Anhalteweg bei '+zahl(a)+' km/h?',
+    satz0:'Bei 0 km/h ist der Anhalteweg 0 m lang.',
     andere:(a,b)=>['Nach '+zahl(a)+' m Fahrt ist das Auto '+zahl(b)+' km/h schnell.',V('v')+' ist das Tempo in km/h, '+V('W')+'('+V('v')+') der Anhalteweg in m.'],
     weit:b=>'Das Auto fährt '+zahl(b)+' km/h.',ueberall:b=>'Der Anhalteweg ist bei jedem Tempo '+zahl(b)+' m lang.',
     paare:[[10,4],[20,10],[30,18],[50,40],[100,130]],ko:{X:[0,110],Y:[0,140],ex:3,ey:1.6,sx:10,sy:20,lx:20,ly:40},at:['Tempo '+svgI('v')+' [km/h]','Anhalteweg '+svgI('W')+'('+svgI('v')+') [m]']},
@@ -5563,7 +5571,7 @@ function groessenWahl(art0,sid){
   return {form:'wahl',frage:mitLage(s,'Was bedeutet das?'),term:aus,opts:shuffle(opts),erkl:'zahlen',denk:DENK.groessen,art,sit:s.id,a,b};}
 /* Level 2: Zuordnen. Vier Angaben, fünf Sätze; übrig bleibt der Satz, in dem Stelle und Wert vertauscht sind */
 function groessenZu(sid){
-  const s=SIT[sid||pick(['feuer','korb','tank','ticket','bruecke','turm'])],v=V(s.v),P=shuffle(s.paare),[a,b]=P[0],k=(P.find(p=>p[1]!==b)||[0,b])[1];
+  const s=SIT[sid||pick(S_GR)],v=V(s.v),P=shuffle(s.paare),[a,b]=P[0],k=(P.find(p=>p[1]!==b)||[0,b])[1];
   const L=[],R=[];
   if(s.fNull&&Math.random()<.5){L.push({id:'d',html:s.F(v)+' = 0',ok:'d',art:'gl'});R.push({id:'d',html:'Gesucht: '+s.fNull});}
   else{L.push({id:'d',html:s.F('0')+' = '+zahl(s.c),ok:'d',art:'aus'});R.push({id:'d',html:s.satz0});}
@@ -5575,7 +5583,7 @@ function groessenZu(sid){
     l.h[r.id]=r.id==='ue'&&l.id==='gl'?tausch(s):l.art==='aus'?(ra==='aus'?'In der Klammer steht die Stelle, rechts der Wert: '+l.html+'.':AUS):(ra==='aus'?GL:r.id==='ue'?tausch(s):'Achte auf die Zahl rechts: Gesucht ist die Stelle zu diesem Wert.');});});
   const Ls=shuffle(L);
   return {form:'zuordnen',frage:mitLage(s,'Welcher Satz gehört zu welcher Angabe? Ein Satz bleibt übrig.'),links:Ls,rechts:shuffle(R),folge:Ls.map(l=>l.id),
-    schritte:Ls.map(l=>zul(l.html,R.find(r=>r.id===l.ok).html)),erkl:'zahlen',denk:DENK.groessen,sit:s.id};}
+    schritte:Ls.map(l=>zul(l.html,R.find(r=>r.id===l.ok).html)),erkl:'zahlen',denk:DENK.groessen,sit:s.id,sig:['gz',s.id,L[0].art,a,k].join('|')};}
 
 /* =====================================================================
    5.2 Ansatz aufstellen: ein Schritt von der Frage zum Ansatz. Stelle gegeben: einsetzen. Wert gegeben: Gleichung lösen.
@@ -5766,13 +5774,13 @@ const DEUT=[
 ];
 function deutFall(id){const D=id?DEUT.find(d=>d.id===id):pick(DEUT),w=D.var?pick(D.var):[D.gl],s=D.s?SIT[D.s]:null;return {D,w,s,lageH:s?lage(s):'<span class="q5lage">'+D.lage+'</span>',frage:typeof D.frage==='function'?D.frage(...w):D.frage,rech:D.rech(...w)};}
 function deutenWahl(id){const F=deutFall(id);
-  return {form:'wahl',frage:F.lageH+'Die Rechnung steht da. '+F.frage,term:F.rech,opts:shuffle(F.D.opts(...F.w)),erkl:'deuten',denk:DENK.deuten,fall:F.D.id,art:F.D.art,sit:F.D.s};}
+  return {form:'wahl',frage:F.lageH+'Die Rechnung steht da. '+F.frage,term:F.rech,opts:shuffle(F.D.opts(...F.w)),erkl:'deuten',denk:DENK.deuten,fall:F.D.id,art:F.D.art,sit:F.D.s||F.D.id};}
 /* Level 2: Satz mit Lücken. Erst entscheiden, welche Lösung gilt, dann die Antwort mit Zahl und Einheit oder der Definitionsbereich */
 const DEUT_SATZ=DEUT.filter(d=>d.satz).map(d=>d.id);
 function deutenSatz(id){const F=deutFall(id||pick(DEUT_SATZ)),D=F.D,Z=D.satz,L=Z.L||[F.w[1],F.w[2]],v=V(Z.v||(F.s?F.s.v:'x')),loesA=Z.a!==undefined?Z.a:(Z.gilt==='a'?L[0]:L[1]);
   const um=UM('g',[['a','nur '+zahl(L[0])],['b','nur '+zahl(L[1])],['beide','beide']],'q5drei'),grund=Z.gilt==='beide'?'Beide Lösungen liegen im Modell.':zahl(Z.gilt==='a'?L[1]:L[0])+' liegt nicht im Modell und entfällt.';
   const ohneG=(F.D.opts(...F.w).find(o=>!o.ok&&/entfällt|Beide/.test(o.hinweis||''))||{}).hinweis||grund;
-  return {form:'eingabe',frage:F.lageH.replace('</span>',(Z.mehr?' '+Z.mehr:'')+'</span>')+F.frage+' Fülle die Lücken.',term:F.rech,ein:sz('Es gilt:',um)+Z.zeile(),einKl:'satz',rtitel:'Lösung',rleer:'',erkl:'deuten',denk:DENK.deuten,fall:D.id,sit:D.s,L,
+  return {form:'eingabe',frage:F.lageH.replace('</span>',(Z.mehr?' '+Z.mehr:'')+'</span>')+F.frage+' Fülle die Lücken.',term:F.rech,ein:sz('Es gilt:',um)+Z.zeile(),einKl:'satz',rtitel:'Lösung',rleer:'',erkl:'deuten',denk:DENK.deuten,fall:D.id,sit:D.s||D.id,L,
     schritte:[zt(grund),zt('Antwort: '+F.D.opts(...F.w).find(o=>o.ok).html+'.')].concat(Z.ah?[zt(Z.ah)]:[]),
     pruefe(w){const Fa=[];let hin=null;const sag=t=>{if(!hin)hin=t;};
       if(w.g!==Z.gilt){Fa.push('g');sag(ohneG);}
@@ -5805,7 +5813,7 @@ const pktT=(x,y)=>nw('('+zahl(x)+' | '+zahl(y)+')');
 function dreiFall(sid,nr){const s=SIT[sid||pick(Object.keys(DREI))],L=DREI[s.id],P=nr===undefined?pick(L):L[nr];return {s,P0:[0,s.c],P1:P[0],P2:P[1]};}
 const dreiBild=D=>sitBild(D.s,{ohneKurve:true,pkt:[D.P0,D.P1,D.P2].map(p=>[p[0],p[1],'q5mp'])});
 const allgF=s=>s.F(V(s.v))+' = '+V('a')+V(s.v)+Q+' + '+V('b')+V(s.v)+' + '+V('c');
-function termWahl(art0,sid){const art=art0||pick(['pool','liga','gaeste','gewinn','anhalte','param','param','punkt']);let frage,opts,term,bild,erkl='teile',denk=DENK.term;
+function termWahl(art0,sid){const art=art0||pick(['pool','liga','gaeste','gewinn','anhalte','param','param','punkt']);let frage,opts,term,bild,sit={gaeste:'ticket',gewinn:'ticket'}[art]||art,erkl='teile',denk=DENK.term;
   if(art==='pool'){frage=band_(POOL_L)+'Welcher Term gibt die Fläche des Rands an?';bild=poolBild();
     opts=[{html:'(6 + 2'+X+') · (4 + 2'+X+') − 24',ok:true},{html:'(6 + '+X+') · (4 + '+X+') − 24',hinweis:'Der Rand liegt auf beiden Seiten: Die Länge wächst um 2'+X+', die Breite auch.'},
       {html:'(6 + 2'+X+') · (4 + 2'+X+')',hinweis:'Das ist die Fläche von Pool und Rand zusammen. Die Fläche des Pools, 6 · 4 = 24, wird abgezogen.'},{html:'6 · 4 + 2'+X,hinweis:'Das ist keine Fläche des Rands: Außen misst das Rechteck (6 + 2'+X+') mal (4 + 2'+X+').'}];}
@@ -5821,7 +5829,7 @@ function termWahl(art0,sid){const art=art0||pick(['pool','liga','gaeste','gewinn
   else if(art==='anhalte'){frage=band_(ANH_L)+'Welcher Term gibt den Anhalteweg an?';
     opts=[{html:'0,01'+V('v')+Q+' + 0,3'+V('v'),ok:true},{html:'0,1'+V('v')+Q+' + 0,3'+V('v'),hinweis:'('+V('v')+' : 10) · ('+V('v')+' : 10) = '+V('v')+Q+' : 100 = 0,01'+V('v')+Q+'.'},
       {html:'0,01'+V('v')+Q+' + 3'+V('v'),hinweis:'('+V('v')+' : 10) · 3 = 0,3'+V('v')+'.'},{html:'0,01'+V('v')+Q+' · 0,3'+V('v'),hinweis:'Reaktionsweg und Bremsweg liegen hintereinander: Sie werden addiert.'}];}
-  else{const D=dreiFall(sid),s=D.s,v=V(s.v);erkl='punkte';denk=DENK.punkte;bild=dreiBild(D).svg;
+  else{const D=dreiFall(sid),s=D.s,v=V(s.v);sit=s.id;erkl='punkte';denk=DENK.punkte;bild=dreiBild(D).svg;
     if(art==='param'){frage=mitLage(s,'Der Graph geht durch '+pktT(...D.P0)+', '+pktT(...D.P1)+' und '+pktT(...D.P2)+'. Welchen Parameter liest du ohne Rechnung ab?');term=allgF(s);
       const gr=s.F('0')+' = '+V('a')+' · 0'+Q+' + '+V('b')+' · 0 + '+V('c')+' = '+V('c')+': Der Punkt '+pktT(...D.P0)+' liefert '+V('c')+'.';
       opts=shuffle([{html:V('c')+' = '+zahl(s.c),ok:true},{html:V('a')+' = '+zahl(s.c),hinweis:gr},{html:V('b')+' = '+zahl(s.c),hinweis:gr}]).concat([{html:'keinen',hinweis:gr}]);
@@ -5831,7 +5839,7 @@ function termWahl(art0,sid){const art=art0||pick(['pool','liga','gaeste','gewinn
     opts=[{html:T(q,x1,true,y1),ok:true},{html:T(r4(y1*y1),y1,true,x1),hinweis:'Stelle und Wert vertauscht: Für '+v+' wird '+zahl(x1)+' eingesetzt, rechts steht '+zahl(y1)+'.'},{html:T(q,x1,false,y1),hinweis:V('c')+' = '+zahl(s.c)+' gehört dazu.'}];
     if(x1!==1)opts.push({html:T(x1,x1,true,y1),hinweis:'Vor '+V('a')+' steht '+v+Q+': '+zahl(x1)+Q+' = '+zahl(q)+'.'});}
   if(['pool','gewinn','anhalte','punkt'].includes(art))opts.forEach(o=>{o.html='<span class="q5lang">'+o.html+'</span>';});      // lange Terme: untereinander, ohne Umbruch
-  return {form:'wahl',frage,term,bild,opts:shuffle(opts),erkl,denk,art,sit:sid};}
+  return {form:'wahl',frage,term,bild,opts:shuffle(opts),erkl,denk,art,sit};}
 /* Level 2, aus Teilen: den Term aus Kärtchen bauen (Form bauen). Bei einem Produkt gelten beide Reihenfolgen */
 const PS=i=>'<span class="ps" data-s="'+i+'"></span>';
 function termBau(art0){const art=art0||pick(['ticket','ticket','pool','liga','anhalte']);let lageH,vorlage,teile,loes,fehler,schritte,bild,frage='<b>Baue den Term.</b>';
@@ -5852,7 +5860,7 @@ function termBau(art0){const art=art0||pick(['ticket','ticket','pool','liga','an
     teile=mk(['3','('+v+' : 10)',v,'10','('+v+' : 3)']);loes=[[0,1]];
     fehler=(i,j)=>i===0?'Der Reaktionsweg ist ('+v+' : 10) · 3.':'Der Bremsweg ist ('+v+' : 10) · ('+v+' : 10).';
     schritte=[zt('Anhalteweg = Reaktionsweg + Bremsweg'),zl(V('W')+'('+v+') = ('+v+' : 10) · 3 + ('+v+' : 10) · ('+v+' : 10)'),zl(V('W')+'('+v+') = 0,3'+v+' + 0,01'+v+Q)];}
-  return {form:'bauen',frage:lageH+frage,vorlage,teile,loes,fehler,schritte,bild,rtitel:'So entsteht der Term',notiz:'Tippe ein Kärtchen an: Es kommt in das blaue Feld.',erkl:'teile',denk:DENK.term,art};}
+  return {form:'bauen',frage:lageH+frage,vorlage,teile,loes,fehler,schritte,bild,rtitel:'So entsteht der Term',notiz:'Tippe ein Kärtchen an: Es kommt in das blaue Feld.',erkl:'teile',denk:DENK.term,art,sit:art};}
 /* Gauß-Jordan mit zwei Unbekannten wie auf den Blättern: erweiterte Koeffizientenmatrix mit runden Klammern und Trennstrich */
 const matrix=M=>'<span class="q5mat">'+M.map(z=>'<span class="q5mz">'+z.map((x,i)=>'<span'+(i===2?' class="q5mr"':'')+'>'+zahl(x)+'</span>').join('')+'</span>').join('')+'</span>';
 const opI=(k,a,b)=>(k===1?'':k===-1?'−':zahl(k)+' · ')+a+' + '+b;
@@ -5904,7 +5912,7 @@ function termEin(art0,id){const art=art0||pick(['punkte','punkte','teile']),einF
         return {ok:false,falsch:F,hinweis:h};},
       nach(w,m){const B=sitBild(s,{pkt:[D.P0,D.P1,D.P2].map(p=>[p[0],p[1],'q5mp'])});const b=$('.bild',m);if(b)b.innerHTML=B.svg;}};}
   const T=id?TEIL_W.find(t=>t.id===id):pick(TEIL_W),v=V(T.v);
-  return {form:'eingabe',frage:band_(T.lage)+T.frage+' Multipliziere aus.',ein:einF(T.fn?V(T.fn)+'('+v+') =':'Zahl der Spiele:',v),einKl:'q5term',schritte:T.z(),rtitel:'Rechnung',erkl:'teile',denk:DENK.term,art,teil:T.id,loesung:T.abc,notiz:'Ein Minus tippst du mit ins Feld. Fehlt ein Glied, tippe 0.',
+  return {form:'eingabe',frage:band_(T.lage)+T.frage+' Multipliziere aus.',ein:einF(T.fn?V(T.fn)+'('+v+') =':'Zahl der Spiele:',v),einKl:'q5term',schritte:T.z(),rtitel:'Rechnung',erkl:'teile',denk:DENK.term,art,sit:T.id,teil:T.id,loesung:T.abc,notiz:'Ein Minus tippst du mit ins Feld. Fehlt ein Glied, tippe 0.',
     pruefe(w){const e=['a','b','c'].map(i=>num(w[i])),F=['a','b','c'].filter((i,j)=>!gleich(e[j],T.abc[j]));if(!F.length)return {ok:true};return {ok:false,falsch:F,hinweis:T.f(...e)};}};}
 
 /* =====================================================================
@@ -5941,13 +5949,19 @@ const AUS={
     ['Bei 4 € und bei 6 € ist der Gewinn gleich groß.',true]],
   korb:[['Vor dem Abwurf, für '+X+' &lt; 0, gilt das Modell nicht.',true],['(2 | 5) ist der höchste Punkt der Bahn, weil es der höchste gezeichnete Punkt ist.',false,'Der höchste Punkt liegt in der Mitte von zwei gleich hohen Stellen: bei '+X+' = 2,25.'],['Im Modell ist der Ball ein Punkt ohne Durchmesser.',true],
     [V('F')+'(0) = 2,5: Der Ball verlässt Leas Hände in 2,5 m Höhe.',true],['Eine Probe an einem Punkt, mit dem der Term bestimmt wurde, prüft den Term.',false,'Diese Punkte erfüllt jeder richtig gerechnete Term von selbst. Erst ein neuer Punkt prüft alles.'],
-    ['Die Lösung −0,92 von '+V('F')+'('+X+') = 0 gehört zur Antwort.',false,'−0,92 liegt vor dem Abwurf und nicht im Definitionsbereich.'],[V('F')+'(4,3) ≈ 2,93 zeigt: Lea trifft den Ring in 3,05 m Höhe nicht.',false,'Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.']]
+    ['Die Lösung −0,92 von '+V('F')+'('+X+') = 0 gehört zur Antwort.',false,'−0,92 liegt vor dem Abwurf und nicht im Definitionsbereich.'],[V('F')+'(4,3) ≈ 2,93 zeigt: Lea trifft den Ring in 3,05 m Höhe nicht.',false,'Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.']],
+  bruecke:[[V('S')+'(0) = 45: Am ersten Pylon ist das Seil 45 m lang.',true],['Das kürzeste Seil hängt in der Mitte, 200 m vom ersten Pylon entfernt.',true],['Das Modell gilt für alle '+X+'.',false,'Es gilt nur zwischen den Pylonen: von 0 bis 400.'],
+    ['Die Seile bei '+X+' = 100 und bei '+X+' = 300 sind gleich lang.',true],['Bei '+X+' = 100 ist das Seil halb so lang wie am ersten Pylon.',false,V('S')+'(100) = 15: Das ist nur ein Drittel von 45 m.'],
+    [V('S')+'('+X+') = 0 hat keine Lösung: Kein Seil hat die Länge 0 m.',true],['Je weiter weg vom ersten Pylon, desto kürzer das Seil.',false,'Nur bis zur Mitte bei 200 m. Danach werden die Seile wieder länger.']],
+  turm:[[V('h')+'(0) = 7,5: Beim Absprung ist die Springerin 7,5 m über dem Wasser.',true],['Nach 0,5 Sekunden ist die Springerin wieder so hoch wie beim Absprung.',true],['Beim Absprung ist die Springerin am höchsten.',false,'Sie springt erst nach oben. Am höchsten ist sie bei '+V('t')+' = 0,25, in der Mitte von 0 und 0,5.'],
+    ['Das Modell gilt von '+V('t')+' = 0 bis '+V('t')+' = 1,5.',true],['Die Lösung −1 von '+V('h')+'('+V('t')+') = 0 heißt: Die Springerin taucht zweimal ein.',false,'−1 liegt vor dem Absprung und nicht im Definitionsbereich.'],
+    [V('h')+'(1) = 5: Nach 1 Sekunde ist die Springerin 5 m über dem Wasser.',true],['In jeder halben Sekunde sinkt die Springerin um 2,5 m.',false,'Von '+V('t')+' = 0,5 bis '+V('t')+' = 1 sind es 2,5 m, von '+V('t')+' = 1 bis '+V('t')+' = 1,5 schon 5 m.']]
 };
-const AUS_PKT={feuer:[[0,1],[4,5.8],[12,5.8]],tank:[[0,100],[10,25],[20,0]],ticket:[[2,0],[5,450],[8,0]],korb:[[0,2.5],[2,5],[4,3.5]],anhalte:[[50,40],[100,130]]};
+const AUS_PKT={feuer:[[0,1],[4,5.8],[12,5.8]],tank:[[0,100],[10,25],[20,0]],ticket:[[2,0],[5,450],[8,0]],korb:[[0,2.5],[2,5],[4,3.5]],anhalte:[[50,40],[100,130]],bruecke:[[0,45],[200,5],[400,45]],turm:[[0,7.5],[0.5,7.5],[1.5,0]]};
 function modellAussagen(sid){const id=sid||pick(Object.keys(AUS)),s=SIT[id];let W;
   do{W=shuffle(AUS[id]).slice(0,4);}while(W.every(a=>a[1])||W.every(a=>!a[1]));      // nie viermal dasselbe
   const B=sitBild(s,{pkt:AUS_PKT[id].map(p=>[p[0],p[1],'q5mp']),bis:id==='korb'?5.42:undefined,ko:id==='tank'?{X:[0,24]}:undefined});
-  return {form:'aussagen',frage:mitLage(s,'Wahr oder falsch? Entscheide jede Aussage.','<span class="q5nw">'+s.FT+'</span>'),bild:B.svg,aus:W.map(a=>({html:a[0],wahr:a[1],grund:a[1]?'Die Aussage ist wahr.':a[2]})),erkl:'modell',denk:DENK.modell,sit:id};}
+  return {form:'aussagen',frage:mitLage(s,'Wahr oder falsch? Entscheide jede Aussage.','<span class="q5nw">'+s.FT+'</span>'),bild:B.svg,aus:W.map(a=>({html:a[0],wahr:a[1],grund:a[1]?'Die Aussage ist wahr.':a[2]})),erkl:'modell',denk:DENK.modell,sit:id,sig:'mo|'+id+'|'+W.map(a=>AUS[id].indexOf(a)).sort().join('')};}
 
 const DENK={
   groessen:'In der Klammer steht die Stelle. Rechts vom Gleichheitszeichen steht der Wert an dieser Stelle.',
@@ -6559,26 +6573,27 @@ const KORB=SIT.korb,KF=V('F'),KFX=KF+'('+X+')';
 function watch(titel,SCH,kl){
   const e=ebene(titel,'Watch','<main class="exm wt"><div class="bild wbx"></div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div></div></main>'+
     '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+SCH.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+' aria-label="Schritt '+(j+1)+': '+String(x.titel).replace(/<[^>]+>/g,'')+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
-  e.classList.add('watch',...kl.split(' '));let i=0,lauf=0,K=null;const timers=[];
+  e.classList.add('watch',...kl.split(' '));let i=0,lauf=0,K=null;const timers=[],warte=weiterWarte(()=>{if(e.isConnected)$('.haupt',e).disabled=false;});
   const bild=$('.wbx',e),wz=$('.wz',e);
   const zeigZeilen=(s,j)=>{const z=s.nurBild?[]:(s.zeilen||[]);wz.innerHTML=z.slice(0,j).map((r,n)=>'<div class="zl'+(r.text?' text':'')+(n===j-1?' neu':'')+'"><span>'+(r.text?mtext(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</div>').join('');
     if(K){$$('.gk[data-ab]',bild).forEach(c=>c.classList.toggle('weg',j<+c.dataset.ab));if(s.marken)$('.marken',bild).innerHTML=s.marken(K,j);}
     if(s.nachZeile)s.nachZeile(bild,K,j);};
-  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;
+  const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;warte.neu();
     $('.ex-titel',e).innerHTML=s.titel;$('.ex-text',e).innerHTML=s.text||'';
     if(s.html){K=null;bild.innerHTML=s.html();bild.classList.add('text');}
     else if(s.kurven){bild.classList.remove('text');const c=Object.assign({},KORB.ko,s.ko||{});K=achsen(c.X,c.Y,Object.assign({at:s.at||KORB.at,label:'Der Korbwurf'},c));
       bild.innerHTML=K.svg(s.kurven.map(c2=>'<path class="gk '+(c2.kl||'q5mod')+(RUHIG||c2.ab?'':' neu')+'" pathLength="1"'+(c2.ab?' data-ab="'+c2.ab+'"':'')+' d="'+K.pfad(c2.f||KORB.f,c2.von,c2.bis)+'"/>').join(''),'');}
     const n=(s.zeilen||[]).length;zeigZeilen(s,RUHIG?n:0);
     if(!RUHIG)for(let j=1;j<=n;j++)timers.push(setTimeout(()=>{if(nr===lauf&&e.isConnected)zeigZeilen(s,j);},350+j*ZEIT));
+    warte.bis(i,n?650+n*ZEIT:0);
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';};
+    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';warte.bild('b'+i,bild);h.disabled=warte.zu();};
   /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
-  e._schritt=d=>{if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
+  e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
   bild.addEventListener('click',()=>e._schritt(1));
-  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);zu();};
+  const zu=e._zu;e._zu=()=>{lauf++;timers.forEach(clearTimeout);warte.neu();zu();};
   zeig();return e;}
 /* Rechnung groß in der Mitte, ohne Bild: Die Zeilen erscheinen nacheinander, mit Umformungsstrich */
 function grossR(s){s.html=()=>'<div class="gross-r">'+(s.kopf||'')+'<div class="gr-z"></div></div>';s.nurBild=true;
@@ -6843,15 +6858,54 @@ function neueAufgabe(wieder){
   zeigeHilfen();zeigeEtappe();
   if(HINWEISF&&S.modus==='gesamt')hinweisZeige();      // einmal beim ersten Start: der Hinweis über der ersten Aufgabe (Baustein hinweis)
 }
-/* Richtig Gelöstes kommt nicht wieder (Lehrkraft 01.12.2026: „Aufgaben, die man richtig gelöst hat, sollten sich generell nicht wiederholen“; Schüler bekamen in PO1
-   x³ „ständig hintereinander“). Jede Aufgabe hat eine Kennung: sig, wenn ihr Generator sie setzt, sonst aus Form, Frage, Term und Fall. Was in dieser Sitzung
-   richtig und ohne Hilfe gelöst ist, und die Aufgabe direkt davor kommen nicht noch einmal. Die Art im Wechsel bleibt erhalten (die Zähler des Generators werden
-   zurückgesetzt); findet sie nach 20 Versuchen nichts Neues, darf die nächste Art kommen, nach 40 Versuchen auch eine Wiederholung. */
-const aufSig=a=>String(a.sig||[a.form,a.frage,a.term,JSON.stringify(a.fall||a.n||'')].join('|')).replace(/<[^>]+>/g,'');
-function frischeAufgabe(t,li){const key=t.level[li],G=GEN[t.id],L=S.geloest||(S.geloest={}),Z=S.letzteSig||(S.letzteSig={}),vor=Z[t.id];
-  const snap=Object.keys(G).filter(k=>typeof G[k]==='number').map(k=>[k,G[k]]);let auf;
-  for(let i=0;i<40;i++){if(i&&i<20)snap.forEach(([k,v])=>G[k]=v);auf=G[key]();const s=aufSig(auf);if(!L[t.id+'|'+s]&&s!==vor)break;}
-  Z[t.id]=aufSig(auf);return auf;}
+/* Erst alle Fassungen, dann eine Wiederholung (Lehrkraft 22.12.2026; Skill interaktiv, Training 2; löst „Richtig Gelöstes kommt nicht wieder“ vom 01.12.2026 ab).
+   Jede Aufgabe hat eine Kennung: sig, wenn ihr Generator sie setzt, sonst aus Form, Frage, Term und Fall. Je Stufe (Aufgabentyp und Level, auch je Herausforderung)
+   kommt keine Kennung wieder, bevor alle dran waren, auch nicht nach einer falschen Antwort. Der erste Durchgang behält die Art im Wechsel (die Zähler des Generators
+   werden zurückgesetzt); hat eine Art 40 Versuche lang nichts Neues, darf die nächste kommen. Findet sich gar nichts Neues mehr, beginnt der nächste Durchgang: ein
+   gemischter Stapel, erst die noch nie richtig und ohne Hilfe gelösten, dann die übrigen; die beiden zuletzt gezeigten rücken hinter Platz 2. Gemerkt werden je Stufe
+   nur kurze Kennungen: da (gezeigt, zuletzt gezeigte hinten), gut (gelöst), stapel (was im laufenden Durchgang noch kommt, null im ersten). Mit eingeschaltetem
+   Lernstand bleiben sie über Pausen erhalten (lernstand.js). */
+const aufSig=a=>String(a.sig||[a.form,a.frage,a.term,a.neben,JSON.stringify(a.fall||a.n||'')].join('|')).replace(/<[^>]+>/g,'')
+  .replace(/(^|[^A-Za-zäöüß])[a-z](?=\([a-z]\))/g,'$1f').replace(/"nm":"[a-z]"/g,'');      // f(x), g(x), h(x) mit denselben Zahlen: dieselbe Aufgabe
+const kennung=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);return (h>>>0).toString(36);};
+const RUNDE_MAX=400;      // so viele Kennungen je Stufe höchstens; bei mehr Fassungen darf die älteste wiederkommen
+function neuerDurchgang(R){const letzte=R.da.slice(-2),gut=h=>R.gut.includes(h),M=shuffle(R.da.filter(h=>!gut(h))).concat(shuffle(R.da.filter(gut))),
+    vorn=M.filter(h=>!letzte.includes(h)).slice(0,2);
+  R.stapel=vorn.concat(M.filter(h=>!vorn.includes(h)));if(R.stapel.length===2&&R.stapel[0]===letzte[1])R.stapel.reverse();}
+function ziehFrisch(k,zieh,sig,G){const R=S.runden[k]||(S.runden[k]={da:[],gut:[],stapel:null}),snap=G?Object.keys(G).filter(x=>typeof G[x]==='number').map(x=>[x,G[x]]):[];
+  if(!R.sit)R.sit=[];      // nur für diese Sitzung
+  /* Platz eines Vorschlags, der kleinste gewinnt. Noch nie gezeigt geht immer vor, darunter die Situation (sit, etwa in QF5), die am längsten nicht dran war. Im Durchgang
+     der Platz im Stapel; dahinter rückt, wer dieselbe Situation hat wie die Aufgabe eben (auch in einem anderen Aufgabentyp), noch weiter, wer schon gelöst ist, solange
+     Ungelöstes wartet, und ganz ans Ende, was unmittelbar vor dem Durchgang dran war: Es kommt nicht auf Platz 1 oder 2 */
+  const suche=()=>{const t0=performance.now(),St=R.stapel,n=St?R.da.length-St.length:0,sperr=n<2?R.da.slice(-2-n).slice(0,2):[],offen=St&&St.some(h=>!R.gut.includes(h));let gut=null,platz=Infinity;
+    for(let i=0;i<300&&(i<60||performance.now()-t0<80);i++){if(!St&&i<40)snap.forEach(([x,v])=>G[x]=v);
+      const auf=zieh(),h=kennung(sig(auf)),eben=auf.sit&&auf.sit===S.sitL?50:0;let p=-1;
+      if(!R.da.includes(h))p=(auf.sit?R.sit.indexOf(auf.sit)+1:0)+eben;
+      else if(St&&St.includes(h))p=100+St.indexOf(h)+eben+(offen&&R.gut.includes(h)?1000:0)+(sperr.includes(h)?5000:0);
+      if(p>=0&&p<platz){platz=p;gut={auf,h};}
+      if(gut&&(!platz||platz===100||i>=60&&platz<100))break;}
+    return gut;};
+  let z=R.stapel&&!R.stapel.length?null:suche();if(!z){neuerDurchgang(R);z=suche();}if(!z){const auf=zieh();z={auf,h:kennung(sig(auf))};}
+  R.da=R.da.filter(h=>h!==z.h).concat(z.h).slice(-RUNDE_MAX);if(R.da.length===RUNDE_MAX)R.gut=R.gut.filter(h=>R.da.includes(h));if(R.stapel)R.stapel=R.stapel.filter(h=>h!==z.h);
+  S.sitL=z.auf.sit||null;if(S.sitL)R.sit=R.sit.filter(x=>x!==S.sitL).concat(S.sitL);
+  z.auf.runde=[k,z.h];return z.auf;}
+function rundeGut(a){const x=a&&a.runde,R=x&&S.runden[x[0]];if(R&&!R.gut.includes(x[1]))R.gut.push(x[1]);}      // richtig und ohne Hilfe gelöst
+/* Anwendungen: dieselbe Regel für ihre festen Fälle (FAELLE); L ist die Liste, zurück kommt ein Fall daraus */
+const frischerFall=L=>L[ziehFrisch('anwendung',()=>({i:pick([...L.keys()])}),a=>String(a.i)).i];
+function frischeAufgabe(t,li){const key=t.level[li],G=GEN[t.id];return G.faelle?reihum(t,key):ziehFrisch(t.id+'-'+key,()=>G[key](),aufSig,G);}
+/* Sachaufgaben: erst alle Situationen, dann eine Wiederholung (Lehrkraft 22.12.2026; Skill interaktiv, Training 2). Ein Generator, der seine Situationen nennt
+   (faelle(): ihre Kennungen) und eine davon als Wunsch annimmt (q(fall), w(fall)), bekommt sie reihum, über alle Level des Aufgabentyps: jede einmal in zufälliger
+   Reihenfolge, auch nach falschen Antworten; danach neu gemischt, die noch nie richtig gelösten zuerst, die letzten beiden nie auf Platz 1 oder 2. Teilen sich zwei
+   Aufgabentypen dieselben Situationen, beginnt der zweite mit denen, die noch gar nicht da waren, und nimmt nie eine der letzten beiden. sig einer Aufgabe endet dort
+   mit „|<Kennung>“. */
+function reihum(t,key){const G=GEN[t.id],R=S.reihum,T=R.typ[t.id]||(R.typ[t.id]={stapel:[],letzte:[]}),L=S.geloest;
+  const passt=()=>T.stapel.filter(f=>!R.da.slice(-2).includes(f));
+  if(!passt().length){const rest=T.stapel,gut=f=>Object.keys(L).some(k=>k.startsWith(t.id+'|')&&k.endsWith('|'+f)),      /* leer oder nur noch, was der andere Typ gerade hatte: dann hängt der nächste Durchgang schon hinter dem Rest */
+      M=shuffle(G.faelle()).sort((p,q)=>gut(p)-gut(q)||R.da.includes(p)-R.da.includes(q)),vorn=M.filter(f=>!T.letzte.includes(f)&&!rest.includes(f)&&!R.da.slice(-2).includes(f)).slice(0,2);
+    T.stapel=rest.concat(vorn,M.filter(f=>!vorn.includes(f)));}
+  const snap=Object.keys(G).filter(k=>typeof G[k]==='number').map(k=>[k,G[k]]),frei=passt();let auf,fall;
+  for(const f of new Set(frei.length?frei:T.stapel)){snap.forEach(([k,v])=>G[k]=v);const a=G[key](f),neu=!L[t.id+'|'+aufSig(a)];if(neu||!auf){auf=a;fall=f;}if(neu)break;}      // dieselbe Frage zur selben Situation nicht noch einmal, wenn sie schon richtig gelöst ist
+  T.stapel.splice(T.stapel.indexOf(fall),1);T.letzte=T.letzte.concat(fall).slice(-2);R.da=R.da.filter(f=>f!==fall).concat(fall);return auf;}
 function zeigeLeer(){
   Object.keys(A).forEach(k=>delete A[k]);
   const m=$('.buehne');m.className='buehne eins';
@@ -6973,14 +7027,17 @@ const FORM={
      nach einem Fehler ist die richtige, nicht gewählte Antwort weiß mit grün gestricheltem Rand, ohne Zeichen; die übrigen verblassen
      (Lehrkraft 23.11.2026: „Ansonsten folge ich deinem Vorschlag für die Mechanik.“, „Ja gestrichelt mit 2 px ist gut.“). Vorher wurde die richtige grün mit ✓. */
   /* auf.optFest: Die Antworten sind Terme und brechen nicht um; am Handy rückt dafür ihr Rand enger (26.11.2026: „g(x) = −4/3 x −“ stand über der „1“) */
-  wahl(auf,m){
+  /* Mehrere Antworten dürfen richtig sein; eine antippen genügt. Die andere richtige ist danach grün gestrichelt, auch nach einer richtigen Antwort (LF2, Steigung mit Einheit).
+     auf.nach(o,m), freiwillig: Nach der Antwort o zeichnet die Aufgabe in ihr Bild, etwa das Steigungsdreieck zur gewählten Rechnung.
+     auf.denkBild, freiwillig: Der Denkanstoß steht unter dem Bild statt über den Antworten; sie rutschen dann nicht nach unten */
+  wahl(auf,m){const DK='<div class="denk" hidden></div>';
     m.className='buehne eins';
-    m.innerHTML='<section class="karte'+(auf.bild?' mitbild':'')+'">'+wasZeile()+'<div class="inhalt">'+(auf.bild?'<div class="bild">'+auf.bild+'</div>':'')+
-      '<div class="rechts"><p class="frage">'+auf.frage+'</p>'+(auf.term?'<p class="term">'+auf.term+'</p>':'')+'<div class="denk" hidden></div>'+
+    m.innerHTML='<section class="karte'+(auf.bild?' mitbild':'')+'">'+wasZeile()+'<div class="inhalt">'+(auf.bild?(auf.denkBild?'<div class="links"><div class="bild">'+auf.bild+'</div>'+DK+'</div>':'<div class="bild">'+auf.bild+'</div>'):'')+
+      '<div class="rechts"><p class="frage">'+auf.frage+'</p>'+(auf.term?'<p class="term">'+auf.term+'</p>':'')+(auf.denkBild?'':DK)+
       '<div class="opts eck n'+auf.opts.length+(auf.optFest?' ofest':'')+'">'+auf.opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+weich(o.html)+'</button>').join('')+'</div><div class="rueck" hidden></div></div></div></section>';
     $$('.opt',m).forEach(b=>b.addEventListener('click',()=>{if(A.gewertet)return;const o=auf.opts[+b.dataset.i];
-      $$('.opt',m).forEach((x,i)=>{x.disabled=true;x.classList.add(x===b?(o.ok?'ok':'falsch'):auf.opts[i].ok&&!o.ok?'fehlt':'uebrig');});
-      abgeben(!!o.ok,o.hinweis||null);}));
+      $$('.opt',m).forEach((x,i)=>{x.disabled=true;x.classList.add(x===b?(o.ok?'ok':'falsch'):auf.opts[i].ok?'fehlt':'uebrig');});
+      abgeben(!!o.ok,o.hinweis||null);if(auf.nach)auf.nach(o,m);}));
     setHaupt('weiter',false);
   },
   /* Write: Zahl mit dem eigenen Ziffernfeld. Einstellungen der Aufgabe: bruch (Taste a/b), bild (links Frage und Bild, rechts Eingabe und Rechnung), keineText (Knopf
@@ -7705,7 +7762,7 @@ const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
   const n=(a.schritte||[]).length,offen=n&&A.gezeigt<n&&!A.fertig;
-  s+=hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n,A.gezeigt||0,A.fertig||!offen&&n>0&&A.gezeigt>=n,'hilfe');
+  if(!(a.denkZu&&A.gewertet&&!A.denk))s+=hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n,A.gezeigt||0,A.fertig||!offen&&n>0&&A.gezeigt>=n,'hilfe');
   if(a.erkl)s+='<button class="hk erkl" data-akt="erklaerung">Erklärung</button>';
   h.innerHTML=s;}
 function hilfeGenutzt(){A.hilfe=true;}
@@ -7719,7 +7776,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -7727,7 +7784,7 @@ function abgeben(ok,hinweis,art){
     ereignis=werte(A.t,A.li,ok&&art!=='loesung',zaehlt);
     if(ANGEBOTF)angebotMerke(ok&&art!=='loesung',zaehlt);      // nach dem zweiten Fehler nacheinander: beim Tipp auf „Weiter“ die Erklärung anbieten (Baustein angebot)
     delete S.offen[offenKey()];
-    if(ok&&art!=='loesung'&&zaehlt&&A.auf)(S.geloest||(S.geloest={}))[A.t.id+'|'+aufSig(A.auf)]=true;      // richtig und ohne Hilfe: kommt in dieser Sitzung nicht wieder
+    if(ok&&art!=='loesung'&&zaehlt&&A.auf){if(A.auf.runde)rundeGut(A.auf);else S.geloest[A.t.id+'|'+aufSig(A.auf)]=true;}      // richtig und ohne Hilfe: kommt im nächsten Durchgang erst nach den übrigen
     const p=zaehlt&&ok&&art!=='loesung'?punkteFuer(A.t,A.key):0;      /* Punkte nur für eine richtige Antwort ohne Hilfe (Lehrkraft 01.12.2026: wildes Klicken bewegt keinen Balken) */if(S.modus==='gesamt'){S.pkt+=p;S.geuebt=true;}else{S.einzel.pkt+=p;if(ereignis==='sitzt')S.einzel.vollNeu=true;}
     zeigeEtappe();
     if(ok&&zaehlt)Sound.richtig();
@@ -7744,7 +7801,7 @@ function abgeben(ok,hinweis,art){
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
     /* Nach „Prüfen“ steht alles da, auch die Denkanstöße (Lehrkraft 01.12.2026, 22:37: „wenn man auf Prüfen geht, dann sollte alles angezeigt werden,
        durchaus eben auch der Denkanstoß und die gesamte Lösung“); der Hilfeknopf zeigt dazu den Endstand. Die Regel als zweite Zeile der Rückmeldung entfällt dann. */
-    if(A.auf.denk&&!(ok&&erst&&A.key==='q'&&!A.auf.nachher&&!A.auf.bleibt)){A.denk=denkZahl(A.auf);      /* nicht, wo es nach einer richtigen Antwort gleich von selbst weitergeht (der Kasten spränge kurz auf); im Rückblick steht er */const dk=$('.denk');if(dk){dk.hidden=false;dk.innerHTML=denkHTML(A.auf,A.denk);}}}
+    if(A.auf.denk&&!(ok&&erst&&A.key==='q'&&(A.auf.denkZu||!A.auf.nachher&&!A.auf.bleibt))){A.denk=denkZahl(A.auf);      /* nicht, wo es nach einer richtigen Antwort gleich von selbst weitergeht (der Kasten spränge kurz auf); im Rückblick steht er; auch nicht, wo die Aufgabe denkZu setzt: Nach einer richtigen Antwort steht dort schon der Satz aus nachher */const dk=$('.denk');if(dk){dk.hidden=false;dk.innerHTML=denkHTML(A.auf,A.denk);const r=$('.rueck');if(einmal&&r&&!r.hidden)r.scrollIntoView({block:'nearest',behavior:'smooth'});}}}      /* der Denkanstoß schiebt am Handy die Rückmeldung aus dem Bild: noch einmal hinrollen */
   setHaupt('weiter',true);zeigeHilfen();
   if(A.fertig){const gl=A.gl||A.auf.gl;if(gl)zeigeGl(typeof gl==='function'?gl():gl);}      // die Gleichung am Graphen, sobald die Lösung dasteht
   if(ok&&erst&&A.key==='q'&&!A.auf.nachher&&!A.auf.bleibt){      /* bleibt: Nach „Prüfen“ ist viel zu sehen, die Aufgabe wartet auf „Weiter“ (ruecklauf, LF3 30.11.2026) */const nr=A.nr;A.auto=setTimeout(()=>{if(A.nr===nr&&S.ansicht==='aufgabe'&&!$('.ov')&&!$('.ebene'))weiter();},1100);}
@@ -8162,7 +8219,8 @@ function ebene(titel,marke,innen,o){o=o||{};
   const zur=unten?unten._name:ausAufgabe?'Aufgabe':'Erklärungen',alle=o.alle!==false&&!unten&&(ausAufgabe||o.bleibt)&&!PCF;      // im PowerCheck gibt es keine Übersicht der Erklärungen
   const e=el('<div class="ebene"><div class="innen"><header class="kopf"><button class="kn" data-zu>‹ '+zur+'</button>'+(alle?'<button class="kn ealle" data-alle>Alle Erklärungen</button>':'')+
     '<h1>'+titel+'</h1>'+(marke?'<span class="mk dg">'+marke+'</span>':'')+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
-  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
+  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)
+  e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
   if(unten){unten.inert=true;unten.setAttribute('aria-hidden','true');}
   e._zu=()=>{e.remove();if(e._ende)e._ende();
     if(unten&&unten.isConnected){unten.inert=false;unten.removeAttribute('aria-hidden');adresse(unten._adr);}};
@@ -8180,6 +8238,19 @@ function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur 
 function erklEbene(){const adr=(location.hash||'').replace('#','');
   const e=ebene('Erklärungen','','<main class="seite eueb">'+erklKachelnHTML()+'</main>',{alle:false});e.classList.add('eueb-ebene');e._adr=adr;
   return e;}
+/* „Weiter“ wartet, bis alles zu sehen ist, was auf der Seite einer Erklärung von selbst abläuft: Zeilen, die nacheinander erscheinen, eine Bewegung im Bild, was die
+   richtige Antwort an einem Stopp auslöst; sonst tippt man die Erklärung weg (Lehrkraft 22.12.2026, in allen Trainings). Wer eine Seite schon ganz gesehen hat, wartet
+   nicht noch einmal; ohne Bewegung und im Überblick wartet niemand. k: Kennung des Ablaufs, Seite i (nach der Antwort) oder 'z'+i (Zeilen beim Zeigen).
+   halt(k) hält an und gibt zurück, was am Ende aufzurufen ist; bis(k,ms): die Seite steht nach ms;
+   bild(k,b): die CSS-Bewegungen im Bild b, die gerade beginnen (kurzes Einblenden bis 0,5 s zählt nicht); ablauf(k,zeit): das zeit(ms,f) für einen Ablauf, fertig nach dem
+   letzten Zeitgeber. neu(): beim Seitenwechsel. melde(): stellt „Weiter“ neu; der Spieler fragt zu(). */
+function weiterWarte(melde){const gesehen={};let nr=0,offen=0;
+  const W={zu:()=>offen>0,neu(){nr++;offen=0;},
+    halt(k){if(RUHIG||gesehen[k]||window.UEBK)return ()=>{};const n=nr;let an=true;offen++;return ()=>{if(!an||n!==nr)return;an=false;gesehen[k]=true;if(!--offen)melde();};},
+    bis(k,ms){if(ms>0)setTimeout(W.halt(k),ms);},
+    bild(k,b){const z=RUHIG||!b.getAnimations?0:Math.max(0,...b.getAnimations({subtree:true}).map(a=>a.effect.getComputedTiming().endTime).filter(isFinite));if(z>500)W.bis(k,z);},
+    ablauf(k,zeit){let z=0,los=null;return (ms,f)=>{if(!z++)los=W.halt(k);zeit(ms,()=>{f();if(!--z)los();});};}};
+  return W;}
 
 
 
@@ -8262,7 +8333,10 @@ document.addEventListener('keydown',e=>{
   const oben=$('.ov')||$('.menue');
   if(oben){if(e.key==='Escape'||((e.key==='Enter'||e.key===' ')&&(oben.classList.contains('krone-ov')||oben.classList.contains('finale')))){e.preventDefault();schliesse();}return;}
   const eb=$$('.ebene').pop();      // die oberste Ebene (Ebenen stapeln sich, seit 24.11.2026)
-  if(eb){if(e.key==='Escape')eb._zu();else if(eb._schritt&&(e.key==='ArrowRight'||e.key==='Enter'||e.key===' ')){e.preventDefault();eb._schritt(1);}else if(eb._schritt&&e.key==='ArrowLeft')eb._schritt(-1);return;}
+  if(eb){if(e.key==='Escape')eb._zu();
+    else if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.wsopts .opt'))return;      // Stopp: Die Antwort mit dem Fokus antwortet selbst
+    else if(/^[1-4]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const o=$$('.wsopts .opt',eb).filter(x=>x.offsetParent)[+e.key-1];if(o&&!o.disabled)o.click();}      // Stopp: 1 bis 4 wie in den Aufgaben
+    else if(eb._schritt&&(e.key==='ArrowRight'||e.key==='Enter'||e.key===' ')){e.preventDefault();eb._schritt(1);}else if(eb._schritt&&e.key==='ArrowLeft')eb._schritt(-1);return;}
   if(S.ansicht==='werk'){
     if(W.rb){if(e.key==='Escape'||e.key==='Enter'||e.key==='ArrowRight'||e.key===' '){e.preventDefault();W.rbEnde();}return;}      // Rückblick auf eine Station: zurück
     else if(/^[1-4]$/.test(e.key)){const o=$$('.wrechts .opt')[+e.key-1];if(o&&!o.disabled)o.click();return;}
@@ -8306,7 +8380,8 @@ window.QFPC={S,A,TYPEN,TYP,GEN,QUELLEN,FORM,weiter,abgeben,startGesamt,startWerk
 /* =====================================================================
    Trainingsrahmen: Lernstand auf diesem Gerät merken (Lehrkraft 24.11.2026: „ja“)
    Auf der Startseite ein Schalter, anfangs aus. Ist er an, steht der Stand des Trainings in localStorage unter happymatty:<EINHEIT>:lernstand:
-   Bänder, Kronen, Etappen, Level-Wahl, Ton. Keine Antworten, keine Eingaben, keine Zeiten, nichts Persönliches. An = es gibt den Eintrag,
+   Bänder, Kronen, Etappen, Level-Wahl, Ton, dazu je Stufe kurze Kennungen der gezeigten Aufgaben und welche davon gelöst sind (damit nach einer Pause neue
+   kommen, Lehrkraft 22.12.2026). Keine Antworten, keine Eingaben, keine Zeiten, nichts Persönliches. An = es gibt den Eintrag,
    aus = es gibt ihn nicht; beim Ausschalten wird er sofort gelöscht. „Lernstand löschen“ (nur wenn an) löscht ihn nach einer Rückfrage, schaltet aus
    und setzt den Stand der offenen Seite auf den Anfang. Unter file:// oder ohne Speicher verschwindet der Schalter still; jeder Zugriff in try/catch,
    ein kaputter oder veralteter Eintrag wird verworfen. Was hier steht, sagt auch die Datenschutzerklärung von happymatty.de.
@@ -8314,11 +8389,21 @@ window.QFPC={S,A,TYPEN,TYP,GEN,QUELLEN,FORM,weiter,abgeben,startGesamt,startWerk
 const LS={v:1,key:'happymatty:'+(typeof EINHEIT!=='undefined'?EINHEIT:KURZ)+':lernstand',sp:null,ok:false,an:false,zuletzt:'',t:0,frage:false};
 /* Speicher holen, ohne etwas hineinzuschreiben: Ist der Schalter aus, bleibt der Speicher unberührt */
 function lsSpeicher(){try{if(location.protocol==='file:')return null;const s=window.localStorage;if(!s||typeof s.getItem!=='function')return null;s.getItem(LS.key);return s;}catch(e){return null;}}
-/* Was gemerkt wird: nur Zähler und Einstellungen, keine Aufgaben, keine Eingaben, keine Zeiten (S.zeiten, S.offen, S.letzte, S.werk.lauf bleiben weg) */
+/* Die Reihenfolge der Aufgaben (ziehFrisch() und reihum() in ansicht.js) als kurze Listen; ein fehlendes oder kaputtes Feld verwirft nur sich selbst: Dann beginnt
+   der erste Durchgang neu */
+function folgeDaten(){const st={},ty={};Object.keys(S.runden).forEach(k=>{const R=S.runden[k];st[k]=[R.da.join(' '),R.gut.join(' ')].concat(R.stapel?[R.stapel.join(' ')]:[]);});
+  Object.keys(S.reihum.typ).forEach(k=>{const T=S.reihum.typ[k];ty[k]=[T.stapel.join(' '),T.letzte.join(' ')];});
+  return {st,ty,da:S.reihum.da.join(' '),gut:Object.keys(S.geloest)};}
+function folgeUebernimm(d){try{const L=x=>{if(typeof x!=='string'||x.length>9000||!/^[\w-]*( [\w-]+)*$/.test(x))throw 0;return x?x.split(' '):[];},R={},T={},G={};
+    Object.keys(d.st).forEach(k=>{const [a,b,c]=d.st[k];R[k]={da:L(a),gut:L(b),stapel:c===undefined?null:L(c)};});
+    const da=L(d.da);Object.keys(d.ty).forEach(k=>{const F=GEN[k]&&GEN[k].faelle&&GEN[k].faelle();if(F)T[k]={stapel:L(d.ty[k][0]).filter(f=>F.includes(f)),letzte:L(d.ty[k][1])};});
+    d.gut.forEach(x=>{if(typeof x!=='string')throw 0;G[x]=true;});
+    Object.assign(S,{runden:R,reihum:{da,typ:T},geloest:G});}catch(e){}}
+/* Was gemerkt wird: nur Zähler, Einstellungen und Kennungen, keine Eingaben, keine Zeiten (S.zeiten, S.offen, S.letzte, S.werk.lauf bleiben weg) */
 function lsDaten(){const typ={};
   TYPEN.forEach(t=>{const s=S.typ[t.id];typ[t.id]={top:s.top,streak:s.streak,sl:s.sl,halb:s.halb,falsch:s.falsch,zuletzt:s.zuletzt,faellig:s.faellig,rate:typeof s.rate==='number'?s.rate:1};});      // rate: Ratechance der Serie (Raten reicht nicht, seit 01.12.2026)
   const d={v:LS.v,merken:true,etappe:S.etappe,pkt:S.pkt,pos:S.pos,letzter:S.letzter,kronen:S.kronen,filter:{q:!!S.filter.q,b:!!S.filter.b,w:!!S.filter.w},ton:!!S.ton,
-    geuebt:!!S.geuebt,finale:!!S.finale,typ,werk:{ok:S.werk.ok.slice(),faellig:S.werk.faellig,n:S.werk.n}};
+    geuebt:!!S.geuebt,finale:!!S.finale,typ,werk:{ok:S.werk.ok.slice(),faellig:S.werk.faellig,n:S.werk.n},folge:folgeDaten()};
   if(FALLE)d.faelle=fallDaten();      // mehrere Anwendungen: der Stand jedes Falls (Baustein faelle); ohne FAELLE bleibt der Eintrag, wie er war
   if(PCF)d.pc=pcDaten();      // PowerCheck: Block, Versuche, Blätter der Etappe und das verbindende Stück (Baustein powercheck)
   if(HINWEISF)d.hinweis=hinweisGesehen;      // ob der Hinweis beim ersten Start schon gezeigt wurde (Baustein hinweis)
@@ -8351,6 +8436,7 @@ function lsUebernimm(d){
   if(HERAUSF&&d.heraus)herausUebernimm(d.heraus);
   if(PCF)pcUebernimm(d.pc);
   if(HINWEISF&&d.hinweis)hinweisGesehen=true;
+  if(d.folge)folgeUebernimm(d.folge);      // fehlt in Einträgen von vor dem 22.12.2026
   return true;}
 /* Beim Öffnen: still laden; ein kaputter oder veralteter Eintrag wird gelöscht */
 function lsLaden(){LS.sp=lsSpeicher();LS.ok=!!LS.sp;if(!LS.ok)return;
@@ -8429,8 +8515,8 @@ function notizFlaeche(f){notizStift();
       c.beginPath();c.lineWidth=breite(b,s);c.moveTo(m0.x,m0.y);c.quadraticCurveTo(a.x,a.y,m1.x,m1.y);c.stroke();}};
   function male(){const c=ctx();c.clearRect(0,0,cv.width,cv.height);striche.forEach(s=>strich(c,s,0));}
   let rect=null;const punkt=e=>({x:e.clientX-rect.left,y:e.clientY-rect.top,d:e.pressure});
-  /* iPadOS: Berührungen gehören ganz der Fläche (kein Scribble, keine Geste, kein Abbruch des Strichs) */
-  ['touchstart','touchmove','touchend'].forEach(t=>f.addEventListener(t,e=>{if(e.target!==weg&&!f.classList.contains('nzalt')&&e.cancelable)e.preventDefault();},{passive:false}));
+  /* iPadOS: Berührungen gehören ganz der Fläche (kein Scribble, keine Geste, kein Abbruch des Strichs); nicht in den Karten des Überblicks, dort würde es das Rollen bremsen */
+  if(S.ansicht!=='ueberblick')['touchstart','touchmove','touchend'].forEach(t=>f.addEventListener(t,e=>{if(e.target!==weg&&!f.classList.contains('nzalt')&&e.cancelable)e.preventDefault();},{passive:false}));
   const tippen=()=>getComputedStyle(tx).display!=='none';
   f.addEventListener('pointerdown',e=>{if(f.classList.contains('nzalt')||(e.button||0)>0||e.target===weg||(e.pointerType==='mouse'&&tippen()))return;      // die Maus setzt dort die Schreibmarke
     const pen=e.pointerType==='pen';

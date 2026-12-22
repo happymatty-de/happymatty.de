@@ -2023,7 +2023,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    Seit v18 (09.12.2026) in Teilen wie LF3 (Auftrag planung/LF2_Umbau_Teile_Auftrag.md): Das Training trägt auch ohne das Blatt.
    ===================================================================== */
-const VERSION='v21';
+const VERSION='v21.1';
 const EINHEIT='mehr-als-nur-steil';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:mehr-als-nur-steil:lernstand)
 const TITEL='Mehr als nur steil',KURZ='LF2';
 const FACH='Mathematik',THEMA='Lineare Funktionen',THEMA_URL='/lineare-funktionen/',TEILTHEMA='Steigung und y-Achsenabschnitt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -2623,14 +2623,6 @@ function stoppInsBild(sp,bild,vorrang){const eb=sp.closest('.ebene'),l=eb&&$('.l
   if(Math.abs(d)>=1)eb.scrollBy({top:d,behavior:RUHIG?'auto':'smooth'});}
 /* nach dem Seitenwechsel, wenn die Seite steht, und noch einmal, wenn die Zeilen eingeblendet sind: „Weiter“ ist am Stopp gesperrt, also müssen die Antworten zu sehen sein */
 function seiteInsBild(sp,bild,vorrang){const h=()=>{if(sp.isConnected)stoppInsBild(sp,bild,vorrang);};requestAnimationFrame(h);setTimeout(h,450);}
-/* „Weiter“ wartet, bis alles zu sehen ist, was die richtige Antwort auslöst oder was auf der Seite von selbst abläuft; sonst tippt man die Erklärung weg.
-   bis(i,ms): Seite i steht nach ms; ablauf(i,zeit): das zeit(ms,f) für den Ablauf der Seite i, fertig nach dem letzten Zeitgeber. Wer eine Seite schon ganz gesehen hat,
-   wartet nicht noch einmal; ohne Bewegung und im Überblick wartet niemand. neu(): beim Seitenwechsel. melde(): stellt „Weiter“ neu. */
-function stoppWarte(melde){const gesehen={},frei=i=>RUHIG||gesehen[i]||!!window.UEBK;let nr=0,zu=false;
-  const W={zu:()=>zu,neu(){nr++;zu=false;},fertig(i){gesehen[i]=true;if(zu){zu=false;melde();}},
-    bis(i,ms){if(!ms||frei(i))return;const n=nr;zu=true;setTimeout(()=>{if(n===nr)W.fertig(i);},ms);},
-    ablauf(i,zeit){const n=nr;let offen=0;return (ms,f)=>{offen++;if(!frei(i))zu=true;zeit(ms,()=>{f();if(!--offen&&n===nr)W.fertig(i);});};}};
-  return W;}
 
 /* Notizblatt (Auftrag aus dem Projekt Mathe BF2, 02.12.2026): Wo die Schüler rechnen oder skizzieren sollen, die Aufgabe aber keine Fläche „Rechne mit dem Stift.“
    hat (Umformung wählen, Anwendung, Herausforderungen, Felder mit Ziffernfeld ohne Auftrag), möchte die Lehrkraft ebenfalls eine Notiz, „auch wenn die Seite schon
@@ -5085,7 +5077,8 @@ function ebene(titel,marke,innen,o){o=o||{};
   const zur=unten?unten._name:ausAufgabe?'Aufgabe':'Erklärungen',alle=o.alle!==false&&!unten&&(ausAufgabe||o.bleibt)&&!PCF;      // im PowerCheck gibt es keine Übersicht der Erklärungen
   const e=el('<div class="ebene"><div class="innen"><header class="kopf"><button class="kn" data-zu>‹ '+zur+'</button>'+(alle?'<button class="kn ealle" data-alle>Alle Erklärungen</button>':'')+
     '<h1>'+titel+'</h1>'+(marke?'<span class="mk dg">'+marke+'</span>':'')+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
-  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
+  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)
+  e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
   if(unten){unten.inert=true;unten.setAttribute('aria-hidden','true');}
   e._zu=()=>{e.remove();if(e._ende)e._ende();
     if(unten&&unten.isConnected){unten.inert=false;unten.removeAttribute('aria-hidden');adresse(unten._adr);}};
@@ -5103,6 +5096,19 @@ function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur 
 function erklEbene(){const adr=(location.hash||'').replace('#','');
   const e=ebene('Erklärungen','','<main class="seite eueb">'+erklKachelnHTML()+'</main>',{alle:false});e.classList.add('eueb-ebene');e._adr=adr;
   return e;}
+/* „Weiter“ wartet, bis alles zu sehen ist, was auf der Seite einer Erklärung von selbst abläuft: Zeilen, die nacheinander erscheinen, eine Bewegung im Bild, was die
+   richtige Antwort an einem Stopp auslöst; sonst tippt man die Erklärung weg (Lehrkraft 22.12.2026, in allen Trainings). Wer eine Seite schon ganz gesehen hat, wartet
+   nicht noch einmal; ohne Bewegung und im Überblick wartet niemand. k: Kennung des Ablaufs, Seite i (nach der Antwort) oder 'z'+i (Zeilen beim Zeigen).
+   halt(k) hält an und gibt zurück, was am Ende aufzurufen ist; bis(k,ms): die Seite steht nach ms;
+   bild(k,b): die CSS-Bewegungen im Bild b, die gerade beginnen (kurzes Einblenden bis 0,5 s zählt nicht); ablauf(k,zeit): das zeit(ms,f) für einen Ablauf, fertig nach dem
+   letzten Zeitgeber. neu(): beim Seitenwechsel. melde(): stellt „Weiter“ neu; der Spieler fragt zu(). */
+function weiterWarte(melde){const gesehen={};let nr=0,offen=0;
+  const W={zu:()=>offen>0,neu(){nr++;offen=0;},
+    halt(k){if(RUHIG||gesehen[k]||window.UEBK)return ()=>{};const n=nr;let an=true;offen++;return ()=>{if(!an||n!==nr)return;an=false;gesehen[k]=true;if(!--offen)melde();};},
+    bis(k,ms){if(ms>0)setTimeout(W.halt(k),ms);},
+    bild(k,b){const z=RUHIG||!b.getAnimations?0:Math.max(0,...b.getAnimations({subtree:true}).map(a=>a.effect.getComputedTiming().endTime).filter(isFinite));if(z>500)W.bis(k,z);},
+    ablauf(k,zeit){let z=0,los=null;return (ms,f)=>{if(!z++)los=W.halt(k);zeit(ms,()=>{f();if(!--z)los();});};}};
+  return W;}
 
 /* =====================================================================
    Erklärungen LF2 „Mehr als nur steil“: zu jedem Aufgabentyp eine (Auftrag planung/LF2_Umbau_Teile_Auftrag.md, Abschnitt 4: Ziel vor Mittel)
@@ -5125,7 +5131,7 @@ const mGrossZ=(links,rechts)=>'<div class="zgross"><span class="zgw">'+links+'</
 /* ---------- Watch mit Stopp: der Spieler (aus LF1, dort erklärt) ----------
    SCH: Schritte {neu, titel, text, zeilen [{h,op,text}], bild(), stopp {frage, opts [{html, ok, hinweis}], lang, gut, bildDanach, zeilenDanach, anim}, gl(), gross, anim,
       feld, erkunder}; SCH.feld: die Ausgangslage im festen Feld oben; SCH.ziel steht nur im Code (Planung), nicht auf der Seite. */
-function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],antw={},warte=stoppWarte(()=>{if(o.melde&&wirt.isConnected)o.melde();});
+function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],antw={},warte=weiterWarte(()=>{if(o.melde&&wirt.isConnected)o.melde();});
   const bild=$('.wbx',wirt),wz=$('.wz',wirt),sp=$('.wstopp',wirt),fe=$('.wfeld',wirt);
   let feldJetzt=null;
   const zeigFeld=s=>{const f=s.feld||SCH.feld;if(f===feldJetzt)return;feldJetzt=f;fe.hidden=!f;fe.innerHTML=f?f.map(t=>'<span class="wfa">'+t+'</span>').join(''):'';};
@@ -5149,7 +5155,7 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
       if(SCH[i].stopp.anim)return zeig();
       if(SCH[i].stopp.bildDanach){bild.innerHTML=bildVon(SCH[i]);zeigeGl(SCH[i].gl?SCH[i].gl(true)||[]:[],bild);}
       if(SCH[i].stopp.zeilenDanach)neueZeilen(SCH[i],0,zeilenVon(i).length,lauf);zeigStopp();
-      const {bildDanach:bd,zeilenDanach:zd}=SCH[i].stopp;warte.bis(i,Math.max(bd?1000:0,zd?550+zd.length*ZEIT:0));if(o.melde)o.melde();}));};
+      const {bildDanach:bd,zeilenDanach:zd}=SCH[i].stopp;warte.bis(i,Math.max(bd?1000:0,zd?550+zd.length*ZEIT:0));warte.bild('n'+i,bild);if(o.melde)o.melde();}));};
   const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;warte.neu();
     $('.ex-titel',wirt).innerHTML=s.titel;$('.ex-text',wirt).innerHTML=nwP(s.text||'');zeigFeld(s);
     bild.innerHTML=bildVon(s);bild.classList.toggle('text',!!s.htmlBild);
@@ -5158,13 +5164,13 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
     gr.hidden=!s.gross;gr.innerHTML=s.gross||'';
     const zs=zeilenVon(i),n=zs.length,vor=zuletzt>=0?zeilenVon(zuletzt):[];let k=0;
     while(k<n&&k<vor.length&&vor[k].h===zs[k].h&&vor[k].op===zs[k].op&&!!vor[k].text===!!zs[k].text)k++;
-    zuletzt=i;neueZeilen(s,k,n,nr);
+    zuletzt=i;const k0=k;neueZeilen(s,k0,n,nr);const schon=s.stopp&&!s.stopp.anim&&antw[i]!==undefined;if(!schon)warte.bis('z'+i,n>k0?550+(n-k0)*ZEIT:0);      // schon: ein beantworteter Stopp wartet beim Wiederkommen nicht
     /* s.gl(danach): die Gleichung am Graphen; mit einem Stopp erst nach der Antwort, wenn s.gl das so will */
     zeigStopp();if(!s.stopp&&!s.erkunder)seiteInsBild(sp,bild);zeigeGl(s.gl?s.gl(!(s.stopp&&antw[i]===undefined))||[]:[],bild);
     const an=s.stopp&&s.stopp.anim?(antw[i]!==undefined?s.stopp.anim:null):s.anim;
     if(an)an({bild,wirt,feld:fe,gross:gr,ruhig:RUHIG,zeit:warte.ablauf(i,(ms,f)=>timers.push(setTimeout(()=>{if(nr===lauf&&wirt.isConnected)f();},ms))),
       zeile:r=>{wz.insertAdjacentHTML('beforeend',zeile(r,true));},nochmal:()=>zeig()});
-    if(o.melde)o.melde();};
+    if(!schon)warte.bild('b'+i,bild);if(o.melde)o.melde();};
   const C={get i(){return i;},n:SCH.length,SCH,zeig,
     gesperrt:()=>!!(SCH[i].stopp&&antw[i]===undefined)||warte.zu(),
     weiter(){if(C.gesperrt())return 'stopp';if(i<SCH.length-1){i++;zeig();return true;}return false;},

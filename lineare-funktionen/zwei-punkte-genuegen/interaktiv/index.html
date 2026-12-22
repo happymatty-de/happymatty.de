@@ -1913,7 +1913,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27';
+const VERSION='v27.1';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2525,14 +2525,6 @@ function stoppInsBild(sp,bild,vorrang){const eb=sp.closest('.ebene'),l=eb&&$('.l
   if(Math.abs(d)>=1)eb.scrollBy({top:d,behavior:RUHIG?'auto':'smooth'});}
 /* nach dem Seitenwechsel, wenn die Seite steht, und noch einmal, wenn die Zeilen eingeblendet sind: „Weiter“ ist am Stopp gesperrt, also müssen die Antworten zu sehen sein */
 function seiteInsBild(sp,bild,vorrang){const h=()=>{if(sp.isConnected)stoppInsBild(sp,bild,vorrang);};requestAnimationFrame(h);setTimeout(h,450);}
-/* „Weiter“ wartet, bis alles zu sehen ist, was die richtige Antwort auslöst oder was auf der Seite von selbst abläuft; sonst tippt man die Erklärung weg.
-   bis(i,ms): Seite i steht nach ms; ablauf(i,zeit): das zeit(ms,f) für den Ablauf der Seite i, fertig nach dem letzten Zeitgeber. Wer eine Seite schon ganz gesehen hat,
-   wartet nicht noch einmal; ohne Bewegung und im Überblick wartet niemand. neu(): beim Seitenwechsel. melde(): stellt „Weiter“ neu. */
-function stoppWarte(melde){const gesehen={},frei=i=>RUHIG||gesehen[i]||!!window.UEBK;let nr=0,zu=false;
-  const W={zu:()=>zu,neu(){nr++;zu=false;},fertig(i){gesehen[i]=true;if(zu){zu=false;melde();}},
-    bis(i,ms){if(!ms||frei(i))return;const n=nr;zu=true;setTimeout(()=>{if(n===nr)W.fertig(i);},ms);},
-    ablauf(i,zeit){const n=nr;let offen=0;return (ms,f)=>{offen++;if(!frei(i))zu=true;zeit(ms,()=>{f();if(!--offen&&n===nr)W.fertig(i);});};}};
-  return W;}
 
 /* Notizblatt (Auftrag aus dem Projekt Mathe BF2, 02.12.2026): Wo die Schüler rechnen oder skizzieren sollen, die Aufgabe aber keine Fläche „Rechne mit dem Stift.“
    hat (Umformung wählen, Anwendung, Herausforderungen, Felder mit Ziffernfeld ohne Auftrag), möchte die Lehrkraft ebenfalls eine Notiz, „auch wenn die Seite schon
@@ -4400,7 +4392,8 @@ function ebene(titel,marke,innen,o){o=o||{};
   const zur=unten?unten._name:ausAufgabe?'Aufgabe':'Erklärungen',alle=o.alle!==false&&!unten&&(ausAufgabe||o.bleibt)&&!PCF;      // im PowerCheck gibt es keine Übersicht der Erklärungen
   const e=el('<div class="ebene"><div class="innen"><header class="kopf"><button class="kn" data-zu>‹ '+zur+'</button>'+(alle?'<button class="kn ealle" data-alle>Alle Erklärungen</button>':'')+
     '<h1>'+titel+'</h1>'+(marke?'<span class="mk dg">'+marke+'</span>':'')+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
-  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
+  e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)
+  e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
   if(unten){unten.inert=true;unten.setAttribute('aria-hidden','true');}
   e._zu=()=>{e.remove();if(e._ende)e._ende();
     if(unten&&unten.isConnected){unten.inert=false;unten.removeAttribute('aria-hidden');adresse(unten._adr);}};
@@ -4418,6 +4411,19 @@ function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur 
 function erklEbene(){const adr=(location.hash||'').replace('#','');
   const e=ebene('Erklärungen','','<main class="seite eueb">'+erklKachelnHTML()+'</main>',{alle:false});e.classList.add('eueb-ebene');e._adr=adr;
   return e;}
+/* „Weiter“ wartet, bis alles zu sehen ist, was auf der Seite einer Erklärung von selbst abläuft: Zeilen, die nacheinander erscheinen, eine Bewegung im Bild, was die
+   richtige Antwort an einem Stopp auslöst; sonst tippt man die Erklärung weg (Lehrkraft 22.12.2026, in allen Trainings). Wer eine Seite schon ganz gesehen hat, wartet
+   nicht noch einmal; ohne Bewegung und im Überblick wartet niemand. k: Kennung des Ablaufs, Seite i (nach der Antwort) oder 'z'+i (Zeilen beim Zeigen).
+   halt(k) hält an und gibt zurück, was am Ende aufzurufen ist; bis(k,ms): die Seite steht nach ms;
+   bild(k,b): die CSS-Bewegungen im Bild b, die gerade beginnen (kurzes Einblenden bis 0,5 s zählt nicht); ablauf(k,zeit): das zeit(ms,f) für einen Ablauf, fertig nach dem
+   letzten Zeitgeber. neu(): beim Seitenwechsel. melde(): stellt „Weiter“ neu; der Spieler fragt zu(). */
+function weiterWarte(melde){const gesehen={};let nr=0,offen=0;
+  const W={zu:()=>offen>0,neu(){nr++;offen=0;},
+    halt(k){if(RUHIG||gesehen[k]||window.UEBK)return ()=>{};const n=nr;let an=true;offen++;return ()=>{if(!an||n!==nr)return;an=false;gesehen[k]=true;if(!--offen)melde();};},
+    bis(k,ms){if(ms>0)setTimeout(W.halt(k),ms);},
+    bild(k,b){const z=RUHIG||!b.getAnimations?0:Math.max(0,...b.getAnimations({subtree:true}).map(a=>a.effect.getComputedTiming().endTime).filter(isFinite));if(z>500)W.bis(k,z);},
+    ablauf(k,zeit){let z=0,los=null;return (ms,f)=>{if(!z++)los=W.halt(k);zeit(ms,()=>{f();if(!--z)los();});};}};
+  return W;}
 
 /* =====================================================================
    Erklärungen LF3: zu jedem Aufgabentyp eine, dazu „Minus minus“ zur häufigsten Stolperstelle (Auftrag, Abschnitt 6).
@@ -4465,7 +4471,7 @@ const RKP=t=>'<span class="rk"><span class="rkg">'+t+'</span></span>';
    Seit v24 (03.12.2026): s.gross (HTML unter dem Text, etwa m groß mit dem Bruch mit Pfeilen) und s.anim(ctx), ein Ablauf, der beim Zeigen des Schritts von selbst
    startet (stopp.anim: erst nach der Antwort); jedes erneute Zeigen spielt ihn neu ab, auch zeig() über den Knopf „Noch einmal“.
    Der Spieler zeichnet in den Wirt (.wbx, .ex-titel, .ex-text, .wgross, .wz, .wstopp) und meldet jede Änderung an o.melde(). */
-function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],antw={},warte=stoppWarte(()=>{if(o.melde&&wirt.isConnected)o.melde();});
+function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],antw={},warte=weiterWarte(()=>{if(o.melde&&wirt.isConnected)o.melde();});
   const bild=$('.wbx',wirt),wz=$('.wz',wirt),sp=$('.wstopp',wirt),fe=$('.wfeld',wirt);
   /* die Ausgangslage, in jedem Schritt dieselbe; ein Schritt mit eigenem Feld (s.feld, etwa die ersten drei Seiten von „Punkt und Steigung“) zeigt seine */
   let feldJetzt=null;const zeigFeld=s=>{const f=s.feld||SCH.feld;if(f===feldJetzt)return;feldJetzt=f;fe.hidden=!f;fe.innerHTML=f?f.map(t=>'<span class="wfa">'+t+'</span>').join(''):'';};
@@ -4485,7 +4491,7 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
       antw[i]=+b.dataset.n;Sound.richtig();requestAnimationFrame(()=>stoppInsBild(sp,bild,!!(SCH[i].stopp&&SCH[i].stopp.anim)));
       if(SCH[i].stopp.anim)return zeig();      // nach der Antwort läuft der Ablauf des Schritts (v24, „Wo endet der Weg?“): zeig() baut alles neu und startet ihn
       if(SCH[i].stopp.bildDanach)bild.innerHTML=bildVon(SCH[i]);if(SCH[i].stopp.zeilenDanach)neueZeilen(SCH[i],0,zeilenVon(i).length,lauf);zeigStopp();
-      const {bildDanach:bd,zeilenDanach:zd}=SCH[i].stopp;warte.bis(i,Math.max(bd?1000:0,zd?550+zd.length*ZEIT:0));if(o.melde)o.melde();}));};
+      const {bildDanach:bd,zeilenDanach:zd}=SCH[i].stopp;warte.bis(i,Math.max(bd?1000:0,zd?550+zd.length*ZEIT:0));warte.bild('n'+i,bild);if(o.melde)o.melde();}));};
   const zeig=()=>{const s=SCH[i],nr=++lauf;timers.forEach(clearTimeout);timers.length=0;warte.neu();
     $('.ex-titel',wirt).innerHTML=s.titel;$('.ex-text',wirt).innerHTML=s.stopp&&s.stopp.ohneText&&antw[i]!==undefined?'':s.text||'';zeigFeld(s);
     bild.innerHTML=bildVon(s);bild.classList.toggle('text',!!s.htmlBild);
@@ -4497,14 +4503,14 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0,zuletzt=-1;const timers=[],a
        was schon steht, wird nicht noch einmal animiert) */
     const zs=zeilenVon(i),n=zs.length,vor=zuletzt>=0?zeilenVon(zuletzt):[];let k=0;
     while(k<n&&k<vor.length&&vor[k].h===zs[k].h&&vor[k].op===zs[k].op&&!!vor[k].text===!!zs[k].text)k++;
-    zuletzt=i;neueZeilen(s,s.zeilenZiel?n:k,n,nr);
+    zuletzt=i;const k0=s.zeilenZiel?n:k;neueZeilen(s,k0,n,nr);const schon=s.stopp&&!s.stopp.anim&&antw[i]!==undefined;if(!schon)warte.bis('z'+i,n>k0?550+(n-k0)*ZEIT:0);      // schon: ein beantworteter Stopp wartet beim Wiederkommen nicht
     wz.classList.toggle('ziel',!!s.zeilenZiel);zeigStopp();seiteInsBild(s.zeilenZiel?wz:sp,bild,!!(SCH[i].stopp&&SCH[i].stopp.anim&&antw[i]!==undefined));      // zeilenZiel: der Ablauf spielt in den Zeilen, am Handy unter dem Bild
     zeigeGl(s.gl?s.gl()||[]:[],bild);
     /* der Ablauf des Schritts (v24): startet von selbst, beim Zurückblättern und mit „Noch einmal“ neu; die Zeitgeber gehören zu diesem Zeigen (lauf) */
     const an=s.stopp&&s.stopp.anim?(antw[i]!==undefined?s.stopp.anim:null):s.anim;
     if(an)an({bild,wirt,feld:fe,gross:gr,ruhig:RUHIG,zeit:warte.ablauf(i,(ms,f)=>timers.push(setTimeout(()=>{if(nr===lauf&&wirt.isConnected)f();},ms))),
       zeile:r=>{wz.insertAdjacentHTML('beforeend',zeile(r,true));},nochmal:()=>zeig()});
-    if(o.melde)o.melde();};
+    if(!schon)warte.bild('b'+i,bild);if(o.melde)o.melde();};
   const C={get i(){return i;},n:SCH.length,SCH,zeig,
     gesperrt:()=>!!(SCH[i].stopp&&antw[i]===undefined)||warte.zu(),
     weiter(){if(C.gesperrt())return 'stopp';if(i<SCH.length-1){i++;zeig();return true;}return false;},
@@ -4606,12 +4612,13 @@ function rlAnfang(o){const K=o.K(),{x,y}=o.P,h=o.s.w,b=y-h*x,x0=K.x(0),P0=K.x(x)
     '<circle class="gpkt pp" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/><text class="gbs pp" x="'+(K.x(x)-4)+'" y="'+(K.y(y)+23)+'">'+svgI('P')+'</text>');}
 /* ---------- Einsetzen: die Zahlen fliegen aus dem Punkt an ihren Platz (Lehrkraft 22.12.2026) ----------
    In jeder Erklärung gleich. Die Zeile steht zuerst mit ihren Buchstaben da (Gleichung mit Malpunkt, x und „= y“ schwarz; Formel mit y₂, y₁, x₂, x₁). Die Koordinaten werden im Punkt groß und
-   fett und fliegen auf ihren Buchstaben: der x-Wert in beide x, der y-Wert auf das y; in der Steigungsformel erst die y-Werte nach oben, dann die x-Werte nach unten. Nach einer Pause rechnet
+   fett und fliegen auf ihren Buchstaben, immer nur ein Wert nach dem anderen, in der Reihenfolge der Lücken: erst der x-Wert in beide x, dann in Ruhe der y-Wert auf das y; in der Steigungsformel
+   y₂, y₁, x₂, x₁ (Lehrkraft 22.12.2026: „zu viel auf einmal“; der nächste erst, wenn der vorige angekommen ist und kurz steht). Nach einer Pause rechnet
    dieselbe Seite weiter; was gefunden ist, kommt im Bild dazu. Mit „Bewegung reduzieren“ steht sofort das Ende. Zeiten in ms.
    e: {start, kopie (Pausen vor der Zeile und vor dem Flug, sonst EL), zeile (die Zeile mit den Lücken, darin .kopie; mit .rut rutscht sie als Kopie herunter), satz (Text der Seite ab dem Flug),
-   bogen (Höhe in em, wenn Punkt und Gleichung in derselben Zeile stehen: Die Zahlen fliegen unter der Zeile durch, dort ist noch nichts), los (Koordinate: so viel später),
+   bogen (Höhe in em, wenn Punkt und Gleichung in derselben Zeile stehen: Die Zahlen fliegen unter der Zeile durch, dort ist noch nichts), ruhe (so lange steht ein Wert, bevor der nächste kommt),
    zeilen [[neue Zeile oder 0 (dann erscheint das nächste .nach in der Zeile), was im Bild geschieht]]} */
-const EL={start:1800,kopie:900,gross:550,halt:300,flug:900,versatz:350,pause:1500,schritt:1300,linie:900};
+const EL={start:1800,kopie:900,gross:500,halt:250,flug:900,ruhe:1000,pause:1500,schritt:1300,linie:900};
 /* Lücke für die Koordinate k (x, y, x1, y1, x2, y2; dieselbe Kennung wie im Punkt), bis dahin steht dort der Buchstabe b */
 const LUECKE=(k,t,kl,b)=>'<span class="slot" data-v="'+k+'"><span class="sx">'+b+'</span><span class="sz '+kl+'">'+t+'</span></span>',
   VZ=(k,t,kl)=>'<span class="vz v'+k+' '+kl+'">'+t+'</span>',      // die Koordinate im Punkt, von der die Kopie losfliegt
@@ -4620,19 +4627,19 @@ const LUECKE=(k,t,kl,b)=>'<span class="slot" data-v="'+k+'"><span class="sx">'+b
 /* Mitte eines Zeichens in den Koordinaten der Zeilen (offset statt getBoundingClientRect: In der Tafel-Runde ist die Karte vergrößert) */
 function mitteIn(n,wz){let x=n.offsetWidth/2,y=n.offsetHeight/2;for(let k=n;k&&k!==wz;k=k.offsetParent){x+=k.offsetLeft;y+=k.offsetTop;}return {x,y};}
 const schrift=n=>parseFloat(getComputedStyle(n).fontSize);
-function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),bo=e.bogen||0,los=e.los||{},T=ms=>ctx.ruhig?0:ms;
+function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),bo=e.bogen||0,T=ms=>ctx.ruhig?0:ms;
   let z=null;const an=sel=>$$(sel,z).forEach(n=>n.classList.add('an')),satz=()=>{if(e.satz)$('.ex-text',ctx.wirt).innerHTML=ctx.ruhig?e.satz:'<span class="auf">'+e.satz+'</span>';};
-  const flug=(von,zu,warte,kl,da)=>{const A=mitteIn(von,wz),B=mitteIn($('.sz',zu),wz),em=von.offsetHeight,seit=/vx/.test(von.className)?-.12:.12,G=bo?1.5:1.8,E=schrift(zu)/schrift(von),
+  const flug=(von,zu,kl,da)=>{const A=mitteIn(von,wz),B=mitteIn($('.sz',zu),wz),em=von.offsetHeight,seit=/vx/.test(von.className)?-.12:.12,G=bo?1.5:1.8,E=schrift(zu)/schrift(von),
       f=el('<span class="flz '+kl+'" aria-hidden="true">'+von.textContent+'</span>');wz.appendChild(f);
     const setz=(p,g)=>{const h=(g-1)*em*(1-p);f.style.transform='translate('+(A.x+(B.x-A.x)*p+seit*h)+'px,'+(A.y+(B.y-A.y)*p+(bo?.25:-.25)*h+bo*em*4*p*(1-p))+'px) translate(-50%,-50%) scale('+g+')';};setz(0,1);
-    von.classList.add('weg');tween(EL.gross,p=>setz(0,1+(G-1)*p));ctx.zeit(EL.gross+EL.halt+warte,()=>{von.classList.remove('weg');tween(EL.flug,p=>setz(p,G+(E-G)*p),easeInOut).onDone=()=>{f.remove();da();};});};
+    von.classList.add('weg');tween(EL.gross,p=>setz(0,1+(G-1)*p));ctx.zeit(EL.gross+EL.halt,()=>{von.classList.remove('weg');tween(EL.flug,p=>setz(p,G+(E-G)*p),easeInOut).onDone=()=>{f.remove();da();};});};
   let t=e.start||EL.start;
   ctx.zeit(T(t),()=>{stoppInsBild(wz,ctx.bild);const kn=$('.rlnoch',wz);if(kn){kn.hidden=false;kn.onclick=ev=>{ev.stopPropagation();ctx.nochmal();};kn.onpointerdown=ev=>ev.stopPropagation();}
     ctx.zeile(e.zeile);z=$('.kopie',wz);if(ctx.ruhig){an('.rkp,.slot');satz();}});
-  if(!ctx.ruhig){t+=e.kopie||EL.kopie;let spaet=0;
-    [...new Set((e.zeile.h.match(/data-v="\w+"/g)||[]).map(x=>x.slice(8,-1)))].forEach(k=>{const erst=los[k]||0,warte=!e.los&&k[0]==='y'?EL.versatz:0;spaet=Math.max(spaet,erst+warte);
-      ctx.zeit(t+erst,()=>{if(!erst)satz();$$('.slot[data-v="'+k+'"]',z).forEach(s=>flug($('.v'+k,wz),s,warte,$('.sz',s).className.replace('sz ',''),()=>s.classList.add('an')));});});
-    t+=EL.gross+EL.halt+spaet+EL.flug;
+  if(!ctx.ruhig){t+=e.kopie||EL.kopie;ctx.zeit(t,satz);
+    [...new Set((e.zeile.h.match(/data-v="\w+"/g)||[]).map(x=>x.slice(8,-1)))].forEach((k,n)=>{if(n)t+=e.ruhe||EL.ruhe;
+      ctx.zeit(t,()=>$$('.slot[data-v="'+k+'"]',z).forEach(s=>flug($('.v'+k,wz),s,$('.sz',s).className.replace('sz ',''),()=>s.classList.add('an'))));
+      t+=EL.gross+EL.halt+EL.flug;});
     ctx.zeit(t+60,()=>an('.rkp'));}
   t+=EL.pause;
   e.zeilen.forEach((r,j)=>{ctx.zeit(T(t),()=>{if(r[0])ctx.zeile(r[0]);else $('.nach:not(.an)',z).classList.add('an');if(r[1])r[1](ctx);});t+=j<e.zeilen.length-1?EL.schritt:EL.linie;});
@@ -4641,7 +4648,7 @@ function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),bo=e.bogen||0,los=e.los||{},
 const setzP1=(p,nm,m,zeilen)=>{const l=()=>LUECKE('x1',zahl(p.x),'c1',X);return {start:900,kopie:1700,bogen:1.1,zeilen,
   zeile:zl('<span class="kopie">'+PV(1,p)+' ⇒ '+V(nm)+'('+l()+') = '+zahl(m)+' · '+l()+' + '+BL+' <span class="zus">= '+LUECKE('y1',zahl(p.y),'c1',V('y'))+'</span></span>')};};
 /* beide Punkte in die Steigungsformel; wie: aus dem Bruch und dem, was folgt, wird die Zeile */
-const setzM=(p1,p2,wie,zeilen,rut)=>{const l=(k,t,i,b)=>LUECKE(k,t,'c'+i,b);return {start:1300,kopie:1500,los:{x2:1300,x1:1300},zeilen,
+const setzM=(p1,p2,wie,zeilen,rut)=>{const l=(k,t,i,b)=>LUECKE(k,t,'c'+i,b);return {start:1000,kopie:1100,ruhe:350,zeilen,
   zeile:zl('<span class="kopie'+(rut===false?'':' rut')+'">'+wie(bruch(l('y2',zahl(p2.y),2,Y2)+' − '+l('y1',kl(p1.y),1,Y1),l('x2',zahl(p2.x),2,X2)+' − '+l('x1',kl(p1.x),1,X1)))+'</span>')};};
 const punkteZl=(p1,p2)=>zl(PV(1,p1)+', '+PV(2,p2),RL_NOCH);
 function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',unten:true};
