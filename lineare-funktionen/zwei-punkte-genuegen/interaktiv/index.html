@@ -1333,22 +1333,29 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .rk.li .rkm{text-align:left}
 .rke{padding:0 .25em;min-width:1.1em;text-align:center}
 .rkg{grid-column:2/-1;text-align:left}
-.lf3ps .wz{position:relative}
-.lf3ps .wz.ziel{min-height:9.8em}
-@media (max-width:760px){.lf3ps .exm:has(.wz.ziel) .wbx{width:74%;margin-inline:auto}}      /* P bleibt über den Zeilen zu sehen */
+.lf3w .wz{position:relative}
+.lf3w .wz.ziel{min-height:9.8em}
+@media (max-width:760px){.lf3w:not(.lf3sit) .exm:has(.wz.ziel) .wbx{width:74%;margin-inline:auto}}      /* P bleibt über den Zeilen zu sehen */
       /* Platz für alle sechs Zeilen von Anfang an: Am Handy rollt die Seite einmal hin, dann steht sie still */
-.lf3ps .wz .rlnoch{width:2.2rem;height:2.2rem;margin:-.4rem 0}
+.lf3w .wz .rlnoch{width:2.2rem;height:2.2rem;margin:-.4rem 0}
 .vz{display:inline-block;transition:opacity .25s}
 .vz.weg{opacity:0;transition:none}      /* solange die Kopie groß darübersteht */
 .slot{display:inline-grid;justify-items:center}
+.zus{white-space:nowrap}
+.zus .slot{justify-items:start}
 .slot>*{grid-area:1/1;transition:opacity .2s}
-.slot .sz,.slot.an .sx,.rk.kopie .rkp,.rk.kopie .rk2,.rk.kopie .rkr{opacity:0}
-.slot.an .sz,.rk.kopie .rkp.an,.rk.kopie .rk2.an,.rk.kopie .rkr.an{opacity:1}
-.rk.kopie .rkp,.rk.kopie .rk2{transition:opacity .35s}
-.watch .wz .zl.neu:has(.kopie){animation:rkkopie .55s ease-out}
+.slot .sz,.slot.an .sx,.rk.kopie .rkp{opacity:0}
+.slot.an .sz,.rk.kopie .rkp.an{opacity:1}
+.rk.kopie .rkp{transition:opacity .35s}
+.watch .wz .zl.neu:has(.rut){animation:rkkopie .55s ease-out}
 @keyframes rkkopie{from{transform:translateY(-1.6em);opacity:.2}to{transform:none;opacity:1}}
-.flz{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;z-index:2}
-.bpkt.auf,.ex-text .auf{animation:rlauf .4s ease-out both}
+.flz{font-weight:700;position:absolute;left:0;top:0;pointer-events:none;will-change:transform;z-index:2}
+.bpkt.auf,.rkf.auf,.ex-text .auf{animation:rlauf .4s ease-out both}
+.nach{opacity:0;transition:opacity .4s}
+.nach.an{opacity:1}
+.gz{color:var(--gruen)}      /* x-Wert der Frage, grün wie sein Punkt auf der Geraden */
+.vz.blick{animation:blick 1.2s ease-in-out}      /* Probe: der y-Wert im Punkt, mit dem verglichen wird */
+@keyframes blick{50%{transform:scale(1.7)}}
 /* Watch und Try in einer Erklärung (Lehrkraft 02.12.2026): die Try-Seite baut sich in .wtry, dessen Kinder Bild und Text der Seite sind */
 .wtry:not([hidden]){display:contents}
 .exm.wt>[hidden]{display:none!important}
@@ -1390,6 +1397,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .rzw{display:inline-grid;grid-template-columns:3.4em auto auto auto;align-items:baseline;white-space:nowrap}
 .rzwort{font-family:var(--hand);color:var(--grau)}
 .rzw .rzl{text-align:left}
+.rzf>.rze{padding:0 .25em}
 .rzf{display:inline-grid;grid-template-columns:4.1em auto auto;align-items:center;white-space:nowrap}
 .rzsp{display:inline-grid;grid-template-columns:auto auto auto;align-items:center;row-gap:.35em;white-space:nowrap}
 .rzzwei{display:flex;gap:2.2em;flex-wrap:wrap;align-items:flex-start}
@@ -1853,7 +1861,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v26';
+const VERSION='v26.1';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2603,7 +2611,8 @@ function psFehler(f){const {s,b,P}=f,p=s.w*P.x,L=[];
   if(P.x!==P.y)add(P.x-s.w*P.y,X+' und '+V('y')+' vertauscht: Für '+X+' kommt '+zahl(P.x)+' in den Term, heraus kommt '+zahl(P.y)+'.','xy');
   return L;}
 /* einen Punkt einsetzen, in einer Zeile (Lehrkraft 22.12.2026): f(2) = 3 · 2 + b = 5 */
-const einP=(s,P,nm)=>V(nm||'f')+'('+zahl(P.x)+') = '+mal(s,P.x)+' + '+BL+' = '+zahl(P.y);
+/* farbe: die eingesetzten Koordinaten in der Farbe ihres Punkts, wie in den Erklärungen (Lehrkraft 22.12.2026) */
+const einP=(s,P,nm,farbe)=>{const F=farbe||(t=>t);return V(nm||'f')+'('+F(zahl(P.x))+') = '+(farbe?mal(s,1).slice(0,-1)+F(kl(P.x)):mal(s,P.x))+' + '+BL+' = '+F(zahl(P.y));};
 const EINP=h=>'<span class="einp">'+h+'</span>';      // als Antwort: am Handy eine Spalte (style.css)
 /* die Rechnung wie in der Musterlösung: P(2 | 5) ⇒ f(2) = 3 · 2 + b = 5 ⇒ 6 + b = 5 | − 6 ⇒ b = −1, dann die Gleichung */
 function psSchritte(f,nm){const {s,b,P}=f,p=s.w*P.x;nm=nm||'f';
@@ -2781,7 +2790,7 @@ function glFehler(f){const {s,b,p1,p2}=f,L=[];
     else add(p.y+q,'Auf beiden Seiten '+(q>0?zahl(q)+' abziehen':zahl(-q)+' addieren')+'.','vz');add(q-p.y,'Falsch herum: '+BL+' = '+zahl(p.y)+' − '+kl(q)+', nicht umgekehrt.','herum');});
   return L;}
 function glSchritte(f){const {s,b,p1,p2,dx,dy}=f,q=s.w*p1.x,r=[zl(FORMEL+' = '+einges(p1,p2)+' = '+bruch(zahl(dy),zahl(dx))+(s.n===dx&&s.z===dy?'':' = '+CM(mText(s))))];
-  r.push(zl(fn('f',mxF(s)+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+einP(s,p1)),zl(F_+zahl(q)+' + '+BL+' = '+zahl(p1.y),opB(q)),zl(F_+CB(V('b')+' = '+zahl(b))),zl(mbFn(s,b)));
+  r.push(zl(fn('f',mxF(s)+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+einP(s,p1,'f',C1)),zl(F_+zahl(q)+' + '+BL+' = '+zahl(p1.y),opB(q)),zl(F_+CB(V('b')+' = '+zahl(b))),zl(mbFn(s,b)));
   r.push(zl('Probe mit '+PN(2)+': '+V('f')+'('+zahl(p2.x)+') = '+mal(s,p2.x)+(b<0?' − ':' + ')+zahl(Math.abs(b))+' = '+zahl(p2.y)+' ✓',null,true));
   return r;}
 /* Prüfen von m und b mit Folgefehler: b wird am eigenen m gemessen, mit P₁ oder P₂ (beides zählt) */
@@ -3756,7 +3765,7 @@ const INFA={
   /* Schritt 2: m und b aus den beiden Punkten (Teil 2 und Teil 1), dann der Inhalt zur gefragten Zeit */
   s2a(g){const dy=g.v2-g.v1,dx=g.t2-g.t1;
     const sch=[zl(ML+' = '+bruch(C2(zahl(g.v2))+' − '+C1(zahl(g.v1)),C2(zahl(g.t2))+' − '+C1(zahl(g.t1)))+' = '+bruch(zahl(dy),zahl(dx))+' = '+CM(zahl(g.m))),
-      zl(IF+' = '+CM(zahl(g.m))+IX+' + '+BL),zl(pkt(1,{x:g.t1,y:g.v1})+' ⇒ '+IV(g.t1)+' = '+zahl(g.m)+' · '+g.t1+' + '+BL+' = '+zahl(g.v1)),zl(F_+zahl(g.m*g.t1)+' + '+BL+' = '+zahl(g.v1),'| + '+zahl(-g.m*g.t1)),zl(F_+CB(V('b')+' = '+zahl(g.b))),zl(IF+' = '+infTerm(g.m,g.b))];
+      zl(IF+' = '+CM(zahl(g.m))+IX+' + '+BL),zl(pkt(1,{x:g.t1,y:g.v1})+' ⇒ '+V('I')+'('+C1(zahl(g.t1))+') = '+zahl(g.m)+' · '+C1(zahl(g.t1))+' + '+BL+' = '+C1(zahl(g.v1))),zl(F_+zahl(g.m*g.t1)+' + '+BL+' = '+zahl(g.v1),'| + '+zahl(-g.m*g.t1)),zl(F_+CB(V('b')+' = '+zahl(g.b))),zl(IF+' = '+infTerm(g.m,g.b))];
     return {frage:'Berechne erst '+ML+', dann '+BL+'.',term:pkt(1,{x:g.t1,y:g.v1})+'<span class="pp">'+pkt(2,{x:g.t2,y:g.v2})+'</span>',
       ein:'<span class="pkt"><span>'+ML+' =</span>'+FELD('m')+'</span><span class="pkt"><span>'+BL+' =</span>'+FELD('b')+'</span>',ids:['m','b'],
       denk:'Erst die Steigung aus den beiden Punkten: '+ML+' = '+FORMEL.replace(/^.*?= /,'')+'. Dann einen Punkt einsetzen und nach '+BL+' auflösen.',schritte:sch,loes:{m:g.m,b:g.b},notiz:IF+' = '+infTerm(g.m,g.b),
@@ -4277,29 +4286,46 @@ function rlAnfang(o){const K=o.K(),{x,y}=o.P,h=o.s.w,b=y-h*x,x0=K.x(0),P0=K.x(x)
     yFrag(K)+'<text class="gbs bpkt yfragt" x="'+(x0-26)+'" y="'+(K.y(5)+16)+'" text-anchor="end">'+svgI('b')+' = ?</text>'+
     '<path class="dr" d="M'+P0+'L'+P1+'L'+P2+'"/><text class="drz" x="'+K.x(x+.72)+'" y="'+(K.y(y)+19)+'" text-anchor="middle">1</text><text class="drz" x="'+(K.x(x+1)+7)+'" y="'+(K.y(y+h/2)+5)+'">'+zahl(h)+'</text>'+
     '<circle class="gpkt pp" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/><text class="gbs pp" x="'+(K.x(x)-4)+'" y="'+(K.y(y)+23)+'">'+svgI('P')+'</text>');}
-/* ---------- Einsetzen: die Zahlen fliegen aus P in die Gleichung (Lehrkraft 22.12.2026) ----------
-   Oben P(3 | 4), darunter f(x) = 2x + b, beide von Anfang an. Eine Kopie der Gleichung rutscht eine Zeile tiefer (dort steht der Malpunkt schon), 3 und 4 werden in P größer und fliegen
-   zusammen los: die 3 in beide x, die 4 hinter das neue Gleichheitszeichen. Dann, nach einer Pause, rechnet dieselbe Seite weiter bis zur fertigen Gleichung;
-   im Bild kommen b und die Gerade dazu. Mit „Bewegung reduzieren“ steht sofort das Ende. Zeiten in ms. */
-const EL={start:1800,kopie:650,gross:550,halt:300,flug:900,versatz:350,pause:1500,schritt:1300,linie:900};
-const LUECKE=t=>'<span class="slot kx"><span class="sx">'+X+'</span><span class="sz">'+t+'</span></span>';
+/* ---------- Einsetzen: die Zahlen fliegen aus dem Punkt an ihren Platz (Lehrkraft 22.12.2026) ----------
+   In jeder Erklärung gleich. Die Zeile steht zuerst mit ihren Buchstaben da (Gleichung mit Malpunkt, x und „= y“ schwarz; Formel mit y₂, y₁, x₂, x₁). Die Koordinaten werden im Punkt groß und
+   fett und fliegen auf ihren Buchstaben: der x-Wert in beide x, der y-Wert auf das y; in der Steigungsformel erst die y-Werte nach oben, dann die x-Werte nach unten. Nach einer Pause rechnet
+   dieselbe Seite weiter; was gefunden ist, kommt im Bild dazu. Mit „Bewegung reduzieren“ steht sofort das Ende. Zeiten in ms.
+   e: {start, kopie (Pausen vor der Zeile und vor dem Flug, sonst EL), zeile (die Zeile mit den Lücken, darin .kopie; mit .rut rutscht sie als Kopie herunter), satz (Text der Seite ab dem Flug),
+   bogen (Höhe in em, wenn Punkt und Gleichung in derselben Zeile stehen: Die Zahlen fliegen unter der Zeile durch, dort ist noch nichts), los (Koordinate: so viel später),
+   zeilen [[neue Zeile oder 0 (dann erscheint das nächste .nach in der Zeile), was im Bild geschieht]]} */
+const EL={start:1800,kopie:900,gross:550,halt:300,flug:900,versatz:350,pause:1500,schritt:1300,linie:900};
+/* Lücke für die Koordinate k (x, y, x1, y1, x2, y2; dieselbe Kennung wie im Punkt), bis dahin steht dort der Buchstabe b */
+const LUECKE=(k,t,kl,b)=>'<span class="slot" data-v="'+k+'"><span class="sx">'+b+'</span><span class="sz '+kl+'">'+t+'</span></span>',
+  VZ=(k,t,kl)=>'<span class="vz v'+k+' '+kl+'">'+t+'</span>',      // die Koordinate im Punkt, von der die Kopie losfliegt
+  PV=(i,p)=>(i===1?C1:C2)(PN(i)+'('+VZ('x'+i,zahl(p.x),'c'+i)+' | '+VZ('y'+i,zahl(p.y),'c'+i)+')'),
+  NACH=t=>'<span class="nach">'+t+'</span>';
 /* Mitte eines Zeichens in den Koordinaten der Zeilen (offset statt getBoundingClientRect: In der Tafel-Runde ist die Karte vergrößert) */
 function mitteIn(n,wz){let x=n.offsetWidth/2,y=n.offsetHeight/2;for(let k=n;k&&k!==wz;k=k.offsetParent){x+=k.offsetLeft;y+=k.offsetTop;}return {x,y};}
-function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),T=ms=>ctx.ruhig?0:ms;
-  let z=null;const an=sel=>$$(sel,z).forEach(n=>n.classList.add('an')),satz=()=>{$('.ex-text',ctx.wirt).innerHTML=ctx.ruhig?e.satz:'<span class="auf">'+e.satz+'</span>';};
-  const flug=(von,zu,start,kl,da)=>{const A=mitteIn(von,wz),B=mitteIn(zu,wz),em=von.offsetHeight,seit=kl==='kx'?-.12:.12,f=el('<span class="flz '+kl+'" aria-hidden="true">'+von.textContent+'</span>');wz.appendChild(f);
-    const setz=(p,g)=>{const h=(g-1)*em;f.style.transform='translate('+(A.x+(B.x-A.x)*p+seit*h)+'px,'+(A.y+(B.y-A.y)*p-.25*h)+'px) translate(-50%,-50%) scale('+g+')';};setz(0,1);
-    von.classList.add('weg');tween(EL.gross,p=>setz(0,1+.8*p));ctx.zeit(EL.gross+EL.halt+start,()=>{von.classList.remove('weg');tween(EL.flug,p=>setz(p,1.8-.8*p),easeInOut).onDone=()=>{f.remove();da();};});};
-  let t=EL.start;
+const schrift=n=>parseFloat(getComputedStyle(n).fontSize);
+function setzLauf(ctx,e){const wz=$('.wz',ctx.wirt),bo=e.bogen||0,los=e.los||{},T=ms=>ctx.ruhig?0:ms;
+  let z=null;const an=sel=>$$(sel,z).forEach(n=>n.classList.add('an')),satz=()=>{if(e.satz)$('.ex-text',ctx.wirt).innerHTML=ctx.ruhig?e.satz:'<span class="auf">'+e.satz+'</span>';};
+  const flug=(von,zu,warte,kl,da)=>{const A=mitteIn(von,wz),B=mitteIn($('.sz',zu),wz),em=von.offsetHeight,seit=/vx/.test(von.className)?-.12:.12,G=bo?1.5:1.8,E=schrift(zu)/schrift(von),
+      f=el('<span class="flz '+kl+'" aria-hidden="true">'+von.textContent+'</span>');wz.appendChild(f);
+    const setz=(p,g)=>{const h=(g-1)*em*(1-p);f.style.transform='translate('+(A.x+(B.x-A.x)*p+seit*h)+'px,'+(A.y+(B.y-A.y)*p+(bo?.25:-.25)*h+bo*em*4*p*(1-p))+'px) translate(-50%,-50%) scale('+g+')';};setz(0,1);
+    von.classList.add('weg');tween(EL.gross,p=>setz(0,1+(G-1)*p));ctx.zeit(EL.gross+EL.halt+warte,()=>{von.classList.remove('weg');tween(EL.flug,p=>setz(p,G+(E-G)*p),easeInOut).onDone=()=>{f.remove();da();};});};
+  let t=e.start||EL.start;
   ctx.zeit(T(t),()=>{stoppInsBild(wz,ctx.bild);const kn=$('.rlnoch',wz);if(kn){kn.hidden=false;kn.onclick=ev=>{ev.stopPropagation();ctx.nochmal();};kn.onpointerdown=ev=>ev.stopPropagation();}
-    ctx.zeile(e.kopie);z=$('.rk.kopie',wz);if(ctx.ruhig){an('.rkp,.rk2,.rkr,.slot');satz();}});
-  if(!ctx.ruhig){t+=EL.kopie;
-    ctx.zeit(t,()=>{satz();const d=$('.vx',wz),v=$('.vy',wz);$$('.slot',z).forEach(s=>flug(d,s,0,'kx',()=>s.classList.add('an')));flug(v,$('.rkr',z),EL.versatz,'ky',()=>an('.rkr'));});
-    t+=EL.gross+EL.halt+EL.versatz;ctx.zeit(t,()=>an('.rk2'));t+=EL.flug;
+    ctx.zeile(e.zeile);z=$('.kopie',wz);if(ctx.ruhig){an('.rkp,.slot');satz();}});
+  if(!ctx.ruhig){t+=e.kopie||EL.kopie;let spaet=0;
+    [...new Set((e.zeile.h.match(/data-v="\w+"/g)||[]).map(x=>x.slice(8,-1)))].forEach(k=>{const erst=los[k]||0,warte=!e.los&&k[0]==='y'?EL.versatz:0;spaet=Math.max(spaet,erst+warte);
+      ctx.zeit(t+erst,()=>{if(!erst)satz();$$('.slot[data-v="'+k+'"]',z).forEach(s=>flug($('.v'+k,wz),s,warte,$('.sz',s).className.replace('sz ',''),()=>s.classList.add('an')));});});
+    t+=EL.gross+EL.halt+spaet+EL.flug;
     ctx.zeit(t+60,()=>an('.rkp'));}
   t+=EL.pause;
-  e.zeilen.forEach((r,j)=>{ctx.zeit(T(t),()=>{ctx.zeile(r[0]);if(r[1])r[1](ctx);});t+=j<e.zeilen.length-1?EL.schritt:EL.linie;});
+  e.zeilen.forEach((r,j)=>{ctx.zeit(T(t),()=>{if(r[0])ctx.zeile(r[0]);else $('.nach:not(.an)',z).classList.add('an');if(r[1])r[1](ctx);});t+=j<e.zeilen.length-1?EL.schritt:EL.linie;});
   ctx.zeit(T(t),()=>{});}      // die Gerade ist gezeichnet: jetzt geht „Weiter“
+/* P₁ in f(x) = mx + b: P₁(1 | 3) ⇒ f(x) = 2 · x + b = y, die Koordinaten in der Farbe des Punkts */
+const setzP1=(p,nm,m,zeilen)=>{const l=()=>LUECKE('x1',zahl(p.x),'c1',X);return {start:900,kopie:1700,bogen:1.1,zeilen,
+  zeile:zl('<span class="kopie">'+PV(1,p)+' ⇒ '+V(nm)+'('+l()+') = '+zahl(m)+' · '+l()+' + '+BL+' <span class="zus">= '+LUECKE('y1',zahl(p.y),'c1',V('y'))+'</span></span>')};};
+/* beide Punkte in die Steigungsformel; wie: aus dem Bruch und dem, was folgt, wird die Zeile */
+const setzM=(p1,p2,wie,zeilen,rut)=>{const l=(k,t,i,b)=>LUECKE(k,t,'c'+i,b);return {start:1300,kopie:1500,los:{x2:1300,x1:1300},zeilen,
+  zeile:zl('<span class="kopie'+(rut===false?'':' rut')+'">'+wie(bruch(l('y2',zahl(p2.y),2,Y2)+' − '+l('y1',kl(p1.y),1,Y1),l('x2',zahl(p2.x),2,X2)+' − '+l('x1',kl(p1.x),1,X1)))+'</span>')};};
+const punkteZl=(p1,p2)=>zl(PV(1,p1)+', '+PV(2,p2),RL_NOCH);
 function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',unten:true};
   const r1={K,P:{x:3,y:4},s:stg(1),re:true,unten:true,zahlen:true,frag:true},
     r2={K:()=>koord([-2,7],[-2,6],{ex:30,lx:1,ly:1,label:'Koordinatensystem mit Gerade'}),P:{x:6,y:2},s:stg(-1,3),re:true,zahlen:true},
@@ -4307,7 +4333,7 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',
   const gl=()=>glGerade(fn('f','2'+X+' − 2'),{m:2,b:-2},'lg',{frei:[[3,4],[0,-2],[1,4],[2,2],[1,0]]});
   /* Einsetzen: x-Wert lila, y-Wert braun, in P und dort, wo sie eingesetzt stehen; gesucht ist b (blau) */
   const x3=KX('3'),y4=KY('4'),fv=t=>V('f')+'('+t+')',fx=fv(X),bild=o=>bildSVG(K(),Object.assign({punkte:[pk]},o));
-  const einges={kopie:zl(RK({pf:true,f:fv(LUECKE('3')),m:'2 · '+LUECKE('3')+' + '+BL,r:y4,kl:'kopie'})),
+  const einges={zeile:zl(RK({pf:true,f:fv(LUECKE('x','3','kx',X)),m:'2 · '+LUECKE('x','3','kx',X)+' + '+BL,r:LUECKE('y','4','ky',V('y')),kl:'kopie rut'})),
     satz:V('P')+' liegt auf der Geraden. Also '+x3+'&nbsp;für&nbsp;'+KX(X)+' einsetzen, heraus kommt der <span class="ganz">y-Wert '+y4+'.</span>',
     zeilen:[[zl(RK({pf:true,m:'6 + '+BL,r:'4'}),'| − 6')],
       [zl(RK({pf:true,m:BL,r:CB('−2')})),c=>{c.bild.innerHTML=bild({bpkt:-2});$$('.bpkt',c.bild).forEach(n=>n.classList.add('auf'));if(!c.ruhig)Sound.richtig();}],
@@ -4333,7 +4359,7 @@ function schPs(){const K=()=>geradeK(),P={x:3,y:4},pk={x:3,y:4,kl:'pp',name:'P',
     /* Erst die Frage, wie Punkt und Gleichung zusammenkommen; dann fliegen 3 und 4 aus P in die Gleichung, und die Rechnung läuft auf derselben Seite bis zur fertigen
        Gleichung (Lehrkraft 22.12.2026: eine Zeile statt f(3) = 4 und 2 · 3 + b = 4, keine Hinweisklammern, eine Seite statt drei). Zugleich der ganze Weg an einem Stück */
     {neu:1,titel:BL+' rechnerisch finden',text:'<span class="exfrage">Wie können wir Punkt und Gleichung zusammenbringen?</span>',bild:()=>bild(),zeilenZiel:true,
-      zeilen:[zl(RKP(V('P')+'(<span class="vz vx kx">3</span> | <span class="vz vy ky">4</span>)'),RL_NOCH),zl(RK({f:fx,m:'2'+X+' + '+BL,kl:'li'}))],anim:c=>setzLauf(c,einges)}],
+      zeilen:[zl(RKP(V('P')+'('+VZ('x','3','kx')+' | '+VZ('y','4','ky')+')'),RL_NOCH),zl(RK({f:fx,m:'2'+X+' + '+BL,kl:'li'}))],anim:c=>setzLauf(c,einges)}],
     [V('m')+' = 2',pkt(0,P),fn('f','2'+X+' + '+BL)]);}
 function zeigePs(o){return watch('Punkt und Steigung',schPs(),'lf3ps',o);}
 
@@ -4349,6 +4375,7 @@ function schSt(){const K=()=>gitterK([-1,6],[-1,9],28),p1={x:1,y:2},p2={x:4,y:8}
   const dr={x0:1,y0:2,x1:4,y1:8,zahlen:true};
   const MDELTA=ML+' = '+bruch(DY,DX);
   const formel=zl(FZ(MDELTA,bruch(Y2+' − '+Y1,X2+' − '+X1)));
+  const setz=setzM(p1,p2,br=>FZ('',br+NACH(' = '+bruch('6','3'))+NACH(' = '+CM('2'))),[[0],[0]]);
   return mitFeld([
     {neu:1,titel:'Zwei Punkte, Steigung gesucht',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Die Steigung steht nirgends.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
     /* m = Δy/Δx = Änderung der Höhe / Änderung der Länge: erst mathematisch, dann in Worten, beides als Bruch; beide m gleich groß */
@@ -4362,8 +4389,8 @@ function schSt(){const K=()=>gitterK([-1,6],[-1,9],28),p1={x:1,y:2},p2={x:4,y:8}
     {neu:1,titel:'Die Formel',text:'Mit Buchstaben: '+PN(1)+'('+X1+' | '+Y1+') und '+PN(2)+'('+X2+' | '+Y2+').',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{...dr,tl:svgI('x')+'₂ − '+svgI('x')+'₁',th:svgI('y')+'₂ − '+svgI('y')+'₁'}}),
       zeilen:[formel]},
     /* die Formel, darunter die Zahlen; das erste = der Zahlenzeile unter dem = vor der Formel mit Buchstaben */
-    {titel:'Der ganze Weg',text:'Koordinaten in die Formel einsetzen, oben und unten ausrechnen, kürzen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
-      zeilen:[formel,zl(FZ('',einges(p1,p2)+' = '+bruch('6','3')+' = '+CM('2')))]},
+    {titel:'Der ganze Weg',text:'Koordinaten in die Formel einsetzen, oben und unten ausrechnen, kürzen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),zeilenZiel:true,
+      zeilen:[punkteZl(p1,p2),formel],anim:c=>setzLauf(c,setz)},
     /* vertauscht (Lehrkraft): ohne Stopp und ohne Satz, links die Rechnung wie bisher, rechts mit vertauschten Punkten, beide bis zum Ergebnis */
     {neu:1,titel:PN(1)+' und '+PN(2)+' in der Rechnung vertauscht',text:'',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:dr}),
       zeilen:[zl('<span class="rzzwei">'+SPALTE([[ML,einges(p1,p2)],['',bruch('6','3')],['',CM('2')]])+SPALTE([[ML,bruch(C1('2')+' − '+C2('8'),C1('1')+' − '+C2('4'))],['',bruch('−6','−3')],['',CM('2')]])+'</span>'),
@@ -4383,8 +4410,8 @@ function schMm(){const p1={x:-2,y:-7},p2={x:2,y:-3},K=()=>gitterK([-3,4],[-9,1],
     {neu:1,titel:'Zwei Minus hintereinander',text:'Was kommt hier heraus?',bild:()=>bildSVG(K(),{punkte:pk,linien:li}),
       zeilen:[zl(C2('2')+' − '+C1('(−2)')+' = ?')],
       stopp:{opts:[{html:'0',hinweis:'0 kommt bei 2 − 2 heraus. Hier steht noch ein zweites Minus.'},{html:'−4',hinweis:'Von −2 bis 2 geht es nach rechts, nicht nach links.'},{html:'4',ok:true}],gut:'Richtig: 2 − (−2) = 2 + 2.'}},
-    {neu:1,titel:'Der ganze Weg',text:'Mit Klammern einsetzen, dann ausrechnen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{x0:p1.x,y0:p1.y,x1:p2.x,y1:p2.y,zahlen:true,zx:1}}),
-      zeilen:[zl(FORMEL),zl('= '+einges(p1,p2)),zl('= '+bruch('4','4')),zl('= '+CM('1'))]}],
+    {neu:1,titel:'Der ganze Weg',text:'Mit Klammern einsetzen, dann ausrechnen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{x0:p1.x,y0:p1.y,x1:p2.x,y1:p2.y,zahlen:true,zx:1}}),zeilenZiel:true,
+      zeilen:[punkteZl(p1,p2),zl(FORMEL)],anim:c=>setzLauf(c,setzM(p1,p2,br=>'= '+br,[[zl('= '+bruch('4','4'))],[zl('= '+CM('1'))]]))}],
     [pkt(1,p1),pkt(2,p2),ML+' = ?']);}
 function zeigeMm(o){return watch('Minus minus',schMm(),'lf3mm',o);}
 
@@ -4392,18 +4419,25 @@ function zeigeMm(o){return watch('Minus minus',schMm(),'lf3mm',o);}
    Ein Beispiel, P₁(1 | 3) und P₂(3 | 7): erst m, dann b, dann die Gleichung; Probe am zweiten Punkt. */
 function schGl(){const K=()=>gitterK([-2,5],[-1,9],28),p1={x:1,y:3},p2={x:3,y:7},pk=[P1(p1,false),P2(p2,true)],li=[{m:2,b:1}];
   const gl=()=>glKurve(gitterK([-2,5],[-1,9],28),fn('f','2'+X+' + 1'),x=>2*x+1,'lg',{frei:[[1,3],[3,7],[0,1],[3,3]]});
+  /* P₁ einsetzen wie in Teil 1; (0 | b) kommt erst ins Bild, wenn b ausgerechnet ist. Probe: Nur der x-Wert von P₂ fliegt, der y-Wert muss herauskommen */
+  const bild=b=>bildSVG(K(),{punkte:pk,linien:li,bpkt:b}),l2=()=>LUECKE('x2','3','c2',X);
+  const setzB=setzP1(p1,'f',2,[[zl(F_+'2 + '+BL+' = 3','| − 2')],
+      [zl(F_+CB(V('b')+' = 1')),c=>{c.bild.innerHTML=bild(1);$$('.bpkt',c.bild).forEach(n=>n.classList.add('auf'));if(!c.ruhig)Sound.richtig();}],
+      [zl(mbFn(stg(2),1)),c=>zeigeGl(gl(),c.bild)]]),
+    probe={start:1300,kopie:1300,zeile:zl('<span class="kopie rut">'+V('f')+'('+l2()+') = 2 · '+l2()+' + 1'+NACH(' = 7')+NACH(' ✓')+'</span>'),
+      zeilen:[[0],[0,c=>{$('.vy2',c.wirt).classList.add('blick');if(!c.ruhig)Sound.richtig();}],[zl(PN(2)+' liegt auf der Geraden.',null,true)]]};
   return mitFeld([
     {neu:1,titel:'Gesucht: die ganze Gleichung',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Es fehlen '+ML+' und '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
     {neu:1,titel:'1. Erst '+ML,text:'Wie in Teil 2: die Steigung aus den beiden Punkten.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{x0:1,y0:3,x1:3,y1:7,zahlen:true}}),
-      zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+bruch('4','2')+' = '+CM('2'))]},
+      zeilenZiel:true,zeilen:[punkteZl(p1,p2),zl(FORMEL)],anim:c=>setzLauf(c,setzM(p1,p2,br=>'= '+br+NACH(' = '+bruch('4','2'))+NACH(' = '+CM('2')),[[0],[0]]))},
     {titel:'Wie geht es weiter?',text:CM(V('m')+' = 2')+' steht. Jetzt fehlt '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li}),zeilen:[zl(fn('f',CM('2')+X+' + '+BL))],
       stopp:{frage:'Woher kommt '+BL+'?',lang:true,opts:[{html:CB(V('b')+' = 3')+' ablesen',hinweis:'3 ist der y-Wert von '+PN(1)+'. '+PN(1)+' liegt nicht auf der y-Achse.'},{html:'fertig: '+fn('f','2'+X),hinweis:BL+' fehlt noch: Die Gerade geht nicht durch den Ursprung.'},{html:'einen Punkt einsetzen',ok:true}]}},
-    {neu:1,titel:'2. Dann '+BL,text:'Wie in Teil 1: '+PN(1)+' einsetzen und nach '+BL+' auflösen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),
-      zeilen:[zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'(1) = 2 · 1 + '+BL+' = 3'),zl(F_+'2 + '+BL+' = 3','| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1))]},
-    {neu:1,titel:'3. Probe am zweiten Punkt',text:PN(2)+' einsetzen: Kommt sein y-Wert heraus, stimmt die Gleichung.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),gl,
-      zeilen:[zl(V('f')+'(3) = 2 · 3 + 1 = 7 ✓'),zl(PN(2)+' liegt auf der Geraden.',null,true)]},
+    {neu:1,titel:'2. Dann '+BL,text:'Wie in Teil 1: '+PN(1)+' einsetzen und nach '+BL+' auflösen.',bild:()=>bild(),zeilenZiel:true,
+      zeilen:[zl(fn('f',CM('2')+X+' + '+BL),RL_NOCH)],anim:c=>setzLauf(c,setzB)},
+    {neu:1,titel:'3. Probe am zweiten Punkt',text:PN(2)+' einsetzen: Kommt sein y-Wert heraus, stimmt die Gleichung.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),gl,zeilenZiel:true,
+      zeilen:[zl(PV(2,p2),RL_NOCH),zl(mbFn(stg(2),1))],anim:c=>setzLauf(c,probe)},
     {neu:1,titel:'Der ganze Weg',text:'Erst '+ML+', dann einen Punkt einsetzen und '+BL+' ausrechnen, die Gleichung aufschreiben, mit dem zweiten Punkt prüfen.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),gl,
-      zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+CM('2')),zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'(1) = 2 · 1 + '+BL+' = 3','| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1)),zl('Probe: '+V('f')+'(3) = 7 ✓',null,true)]},
+      zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+CM('2')),zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'('+C1('1')+') = 2 · '+C1('1')+' + '+BL+' = '+C1('3'),'| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1)),zl('Probe: '+V('f')+'(3) = 7 ✓',null,true)]},
     /* Die Try-Seite „Gleichung einstellen“ am Ende (Lehrkraft 02.12.2026: Watch und Try zusammenlegen, „nach den Watch-Seiten direkt die Try-Seite“) */
     {neu:1,titel:'Gleichung einstellen',erkunder:w=>baueZiehen(w,{gleichung:true})}],
 
@@ -4542,6 +4576,14 @@ function zeigeGleichungErk(o){return tryEbene('Gleichung einstellen',w=>baueZieh
 /* ---------- Zwei Punkte aus einer Situation (Teil 4, Die Infusion) ----------
    Aus zwei Ablesungen am Beutel werden zwei Punkte; dann weiter wie in Teil 3. Fester Fall: 500 ml, 2 ml pro Minute, Ablesungen nach 10 und 30 Minuten. */
 function schSit(){const g=INF.zahlen(0),p1={x:g.t1,y:g.v1},p2={x:g.t2,y:g.v2},B=(ml)=>()=>'<div class="sitbild">'+beutelSVG(g,ml)+'</div>',G=o=>()=>infGraphMit(g,o);
+  /* Einsetzen wie in Teil 2 und 3 (Lehrkraft 22.12.2026); b und der gefragte Punkt kommen erst ins Bild, wenn sie ausgerechnet sind */
+  const minus='Pro Minute '+g.r+' ml weniger: '+CM(V('m')+' = '+zahl(g.m))+'. ',lx=()=>LUECKE('x',zahl(g.tq),'gz',X);
+  const setzB=setzP1(p1,'I',g.m,[[zl(F_+zahl(g.m*g.t1)+' + '+BL+' = '+zahl(g.v1),'| + '+zahl(-g.m*g.t1))],
+      [zl(F_+CB(V('b')+' = '+zahl(g.b))),c=>{c.bild.innerHTML=G({punkte:true,linie:true,bpkt:true})();$$('.bpkt',c.bild).forEach(n=>n.classList.add('auf'));
+        $('.ex-text',c.wirt).innerHTML='<span class="auf">'+minus+'Am Anfang waren '+mlT(g.b)+' im Beutel: '+CB(V('b')+' = '+zahl(g.b))+'.</span>';if(!c.ruhig)Sound.richtig();}],
+      [zl(IF+' = '+infTerm(g.m,g.b))]]),
+    frage={start:1300,kopie:1300,zeile:zl('<span class="kopie rut">'+V('I')+'('+lx()+') = '+zahl(g.m)+' · '+lx()+' + '+zahl(g.b)+NACH(' = '+zahl(g.Z))+'</span>'),
+      zeilen:[[0,c=>{c.bild.innerHTML=G({punkte:true,linie:true,frage:true})();$$('.rkf',c.bild).forEach(n=>n.classList.add('auf'));}],[zl('Nach '+dauer(g.tq)+' sind noch '+mlT(g.Z)+' im Beutel.',null,true)]]};
   return mitFeld([
     {neu:1,titel:'Zwei Ablesungen',text:'Ein Infusionsbeutel, die Pumpe läuft gleichmäßig. Nach '+g.t1+' Minuten zeigt die Skala '+mlT(g.v1)+', nach '+g.t2+' Minuten '+mlT(g.v2)+'. Wie viel ist nach '+dauer(g.tq)+' noch drin?',bild:B(g.v2)},
     {neu:1,titel:'Was auf die Achsen kommt',text:'Die Zeit läuft: '+IX+' in Minuten. Der Inhalt hängt von der Zeit ab: '+IF+' in ml.',bild:G({}),
@@ -4550,11 +4592,11 @@ function schSit(){const g=INF.zahlen(0),p1={x:g.t1,y:g.v1},p2={x:g.t2,y:g.v2},B=
       stopp:{frage:'Welcher Punkt gehört zur zweiten Ablesung?',opts:[{html:P_(g.v2,g.t2),hinweis:'Erst die Zeit '+IX+', dann der Inhalt '+IF+'.'},{html:P_(g.t2,g.v2),ok:true},
         {html:P_(g.t2,g.v1-g.v2),hinweis:'Das ist der Unterschied. Der y-Wert ist die Ablesung.'}],gut:'Richtig: '+pkt(2,p2)+'.'}},
     {neu:1,titel:'Jetzt wie in Teil 3',text:'Zwei Punkte, eine Gerade: erst '+ML+', dann '+BL+'.',bild:G({punkte:true}),
-      zeilen:[zl(pkt(1,p1)+', '+pkt(2,p2)),zl(ML+' = '+bruch(C2(zahl(g.v2))+' − '+C1(zahl(g.v1)),C2(zahl(g.t2))+' − '+C1(zahl(g.t1)))+' = '+bruch(zahl(g.v2-g.v1),zahl(g.t2-g.t1))+' = '+CM(zahl(g.m)))]},
-    {neu:1,titel:'b und die Gleichung',text:'Pro Minute '+g.r+' ml weniger: '+CM(V('m')+' = '+zahl(g.m))+'. Am Anfang waren '+mlT(g.b)+' im Beutel: '+CB(V('b')+' = '+zahl(g.b))+'.',bild:G({punkte:true,linie:true,bpkt:true}),
-      zeilen:[zl(IF+' = '+CM(zahl(g.m))+IX+' + '+BL),zl(pkt(1,p1)+' ⇒ '+IV(g.t1)+' = '+zahl(g.m)+' · '+g.t1+' + '+BL+' = '+zahl(g.v1)),zl(F_+zahl(g.m*g.t1)+' + '+BL+' = '+zahl(g.v1),'| + '+zahl(-g.m*g.t1)),zl(F_+CB(V('b')+' = '+zahl(g.b))),zl(IF+' = '+infTerm(g.m,g.b))]},
-    {neu:1,titel:'Und die Frage?',text:'Nach '+dauer(g.tq)+', also '+IX+' = '+g.tq+': Die Gleichung rechnet aus, wie viel dann noch drin ist.',bild:G({punkte:true,linie:true,frage:true}),
-      zeilen:[zl(IV(g.tq)+' = '+zahl(g.m)+' · '+g.tq+' + '+zahl(g.b)+' = '+zahl(g.Z)),zl('Nach '+dauer(g.tq)+' sind noch '+mlT(g.Z)+' im Beutel.',null,true)]}],
+      zeilenZiel:true,zeilen:[punkteZl(p1,p2)],anim:c=>setzLauf(c,setzM(p1,p2,br=>ML+' = '+br+NACH(' = '+bruch(zahl(g.v2-g.v1),zahl(g.t2-g.t1)))+NACH(' = '+CM(zahl(g.m))),[[0],[0]],false))},
+    {neu:1,titel:BL+' und die Gleichung',text:minus+'Jetzt '+PN(1)+' einsetzen und nach '+BL+' auflösen.',bild:G({punkte:true,linie:true}),zeilenZiel:true,
+      zeilen:[zl(IF+' = '+CM(zahl(g.m))+IX+' + '+BL,RL_NOCH)],anim:c=>setzLauf(c,setzB)},
+    {neu:1,titel:'Und die Frage?',text:'Nach '+dauer(g.tq)+', also '+IX+' = '+g.tq+': Die Gleichung rechnet aus, wie viel dann noch drin ist.',bild:G({punkte:true,linie:true}),zeilenZiel:true,
+      zeilen:[zl(IX+' = '+VZ('x',zahl(g.tq),'gz'),RL_NOCH),zl(IF+' = '+infTerm(g.m,g.b))],anim:c=>setzLauf(c,frage)}],
     [minT(g.t1)+': '+mlT(g.v1),minT(g.t2)+': '+mlT(g.v2),(g.tq%60?minT(g.tq):g.tq/60+' h')+': ?']);}
 function zeigeSituation(o){return watch('Zwei Punkte aus einer Situation',schSit(),'lf3sit',o);}
 const ERKL={ps:zeigePs,st:zeigeSt,mm:zeigeMm,gl:zeigeGlErkl,situation:zeigeSituation};
