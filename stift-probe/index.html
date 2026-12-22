@@ -1768,12 +1768,8 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 /* der Notizblatt-Knopf von LF3 gehört nicht zur Probe */
 .stkopf .nzstift{display:none}
 
-/* Farben zum Ausprobieren, nur in der Probe: drei Punkte in der Kopfzeile */
-.stfarben{display:inline-flex;align-items:center;gap:.35rem;margin-right:.6rem}
-.stfarben span{font-size:.95rem;color:#5B6672;margin-right:.15rem}
-.stfarben button{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;padding:0}
-.stfarben i{display:block;width:24px;height:24px;border-radius:50%;background:var(--f)}
-.stfarben button.an i{box-shadow:0 0 0 3px #fff,0 0 0 5px #39424C}
+/* Glätten zum Vergleichen, nur in der Probe */
+.kn.stglatt{white-space:nowrap;min-width:8.6rem;margin-right:.4rem}
 
 /* Startseite */
 .stprobe .zwei{flex:none;height:12rem;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1812,22 +1808,23 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .zgbild>svg.graph{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none}}
 .zgbild svg{touch-action:none;cursor:crosshair;overflow:visible}
 .zgbild.aus svg{touch-action:manipulation;cursor:default}
-.gk.lmein{stroke:var(--stift,#D19A1D);stroke-width:2.6}
+.gk.lmein{stroke:var(--cs);stroke-width:2.6}
 .gk.lfalsch{stroke:var(--rot);stroke-width:2.6}
 .gk.ls{stroke:var(--gruen)}
 .gk.neu.spaet{animation-delay:1.1s}
 /* LF3 blendet .spaet bis zu seinem eigenen Stichwort aus; hier zeichnet sich die Lösungskurve von selbst */
 .zgbild .gk.spaet{opacity:1}
-.zblass{opacity:.22;animation:zblass .6s ease-out .55s backwards}
+.zblass{opacity:.36;animation:zblass .6s ease-out .55s backwards}
 @keyframes zblass{from{opacity:1}}
 .zspaet{animation:zkommt .45s ease-out 1s backwards}
 @keyframes zkommt{from{opacity:0}}
-.sp.eins,.sp.loesb{fill:var(--blau)}
+.sp.eins{fill:var(--cs)}      /* Eigenes ist hellblau: Stift, Linie, Punkte, Griffe (Lehrkraft 23.12.2026) */
+.sp.loesb{fill:var(--blau)}
 .sp.loesg,.sp.eins.ok{fill:var(--gruen)}
 .sp.eins.falsch{fill:var(--rot)}
 .zgx{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
-.zggriff{fill:#fff;stroke:var(--blau);stroke-width:2.6}
-.zgstrich{fill:none;stroke:var(--stift,#D19A1D);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.zggriff{fill:#fff;stroke:var(--cs);stroke-width:2.6}
+.zgstrich{fill:none;stroke:var(--cs);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .zgunten{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .zgunten .zghinw{flex:1;margin:0;min-height:2.7em;display:flex;align-items:center}
 .zgunten .zgweg{flex:none;min-height:44px}
@@ -5667,11 +5664,50 @@ else{const nach=nachAdresse,start=AKT.start;nachAdresse=()=>{if(!uebStart())nach
    Technik wie notizFlaeche() im Rahmen (notiz.js): je Zeiger ein Strich, getCoalescedEvents, geglättete Kurven, Druck des Pencils.
    Gezeichnet wird nur auf der weißen Fläche des Gitters (Lehrkraft 23.12.2026): Was darüber hinausgeht, ist nicht zu sehen; ein Strich beginnt nur darauf.
    ===================================================================== */
-const STF={penda:false,R:18,farbe:'#D19A1D',w:3,rad:{klein:16,gross:44}};      /* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite, rad: Durchmesser in px */
+const STF={penda:false,R:18,farbe:'#59A3CD',w:3,glatt:'leicht',rad:{klein:16,gross:44}};      /* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite, rad: Durchmesser in px */
 const STF_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8-3.6 9.4-9.4a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.8 16.6z"/><path d="M13.6 5.8l3.4 3.4M4.5 20.5h15"/></svg>';
 const STF_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 14.2L12.8 5a2 2 0 012.8 0l3.9 3.9a2 2 0 010 2.8L11.700 19.500H7.700l-4.100-3.100a1.500 1.500 0 010-2.200z"/><path d="M8.200 9.600l6.500 6.500M7.700 19.500h13"/></svg>';
 /* Stift oder Finger (Lehrkraft 23.12.2026: kein Umschalten): Hat der Pencil auf dieser Seite oder in dieser Aufgabe einmal geschrieben, zeichnet der Finger dort nicht mehr;
    so stört auch die aufliegende Hand nicht. Eine neue Seite oder Aufgabe, das Ausschalten von „Zeichnen“ und in den Aufgaben „Alles löschen“ geben den Finger wieder frei. */
+
+/* ---------- Glätten (Lehrkraft 23.12.2026) ----------
+   Beim Abheben wird der freie Strich ein wenig geglättet: kein Zittern, keine kleinen Schlenker am Anfang und am Ende. Es wird nichts begradigt.
+   Ecken bleiben scharf (abschnittsweise definierte Funktionen, Buchstaben): Dort wird der Strich geteilt und jedes Stück für sich geglättet.
+   P: Punkte in Pixeln {x,y,d}; art: 'leicht', 'mehr' oder 'aus'; pen: Der Pencil zittert weniger, er bekommt die halbe Weite. */
+const STG={schritt:2,arm:28,ecke:40,scharf:.7,vor:2,schlenker:14,weite:{leicht:15,mehr:21},klein:{leicht:16,mehr:11}};      /* px; arm: so weit wird um eine Ecke herum geschaut; ecke: ab diesem Knick in Grad; scharf: so viel vom Knick muss nah an der Stelle liegen; vor: so weit wird vor der Suche gemittelt; weite: Streuung der Gauß-Mittelung, höchstens der klein-te Teil des Stücks */
+function stgGleich(P,ab){const L=[P[0]];let rest=ab;for(let i=1;i<P.length;i++){let a=P[i-1];const b=P[i];let w=Math.hypot(b.x-a.x,b.y-a.y);
+    while(w>=rest&&w>0){const q=rest/w;a={x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,d:(a.d||0)+((b.d||0)-(a.d||0))*q};L.push(a);w-=rest;rest=ab;}rest-=w;}
+  const z=P[P.length-1],l=L[L.length-1];if(L.length>1&&Math.hypot(z.x-l.x,z.y-l.y)<ab/2)L[L.length-1]=z;else L.push(z);return L;}
+const stgKnick=(a,b,c)=>{const u=Math.atan2(b.y-a.y,b.x-a.x),v=Math.atan2(c.y-b.y,c.x-b.x);let w=Math.abs(v-u);if(w>Math.PI)w=2*Math.PI-w;return w*180/Math.PI;};
+/* der kleine Haken am Anfang: Knickt der Strich auf den ersten Pixeln deutlich ab, fällt weg, was davor liegt */
+function stgHaken(P){const n=P.length,k=Math.min(Math.round(STG.schlenker/STG.schritt),Math.floor(n*.08)),v=Math.round(16/STG.schritt);if(n*STG.schritt<100)return P;
+  let ab=0,w=55;for(let c=1;c<=k;c++){const q=stgKnick(P[0],P[c],P[c+v]);if(q>w){w=q;ab=c;}}return ab?P.slice(ab):P;}
+/* Ecken: Der Strich knickt an einer Stelle, davor und danach läuft er geradeaus. Bei einem Bogen, auch am Scheitel einer engen Parabel, dreht er sich auch davor und danach weiter.
+   Verglichen wird der Knick zwischen den nahen Hälften der beiden Arme (N) mit dem zwischen den fernen (F). */
+function stgEcken(R){const P=stgMittel(R,STG.vor/STG.schritt),n=P.length;if(n*STG.schritt<100)return [];      /* kleine Zeichen werden ohnehin kaum geglättet */
+  const A=Math.round(STG.arm/STG.schritt),m=A>>1,E=[],
+    mitte=(a,b)=>{let x=0,y=0;for(let i=a;i<=b;i++){x+=P[i].x;y+=P[i].y;}return {x:x/(b-a+1),y:y/(b-a+1)};},
+    /* Richtung des Arms von i aus, Schritte von a bis b, v = −1 zurück, 1 vor */
+    ri=(i,v,a,b)=>{const h=(a+b)>>1,t=(u,w)=>v>0?mitte(i+u,i+w):mitte(i-w,i-u),p=t(a,h),q=t(h+1,b);return Math.atan2(q.y-p.y,q.x-p.x)+(v<0?Math.PI:0);},
+    wi=(u,v)=>{let w=Math.abs(u-v)%(2*Math.PI);if(w>Math.PI)w=2*Math.PI-w;return w*180/Math.PI;};
+  const N=P.map((p,i)=>i<m||i>=n-m?0:wi(ri(i,-1,0,m),ri(i,1,0,m)));
+  for(let i=m;i<n-m;i++){if(N[i]<STG.ecke)continue;let max=true;for(let j=Math.max(0,i-m);j<=Math.min(n-1,i+m);j++)if(N[j]>N[i]||(N[j]===N[i]&&j<i)){max=false;break;}
+    if(!max)continue;const a=Math.min(A,i,n-1-i);if(a>=m+4&&N[i]<STG.scharf*wi(ri(i,-1,a-(m>>1)-1,a),ri(i,1,a-(m>>1)-1,a)))continue;
+    /* die Ecke selbst: am weitesten weg von der Verbindung der beiden Arme */
+    const u=R[i-m],w=R[i+m],L=Math.hypot(w.x-u.x,w.y-u.y)||1;let e=i,g=-1;for(let j=i-m+1;j<i+m;j++){const h=L<4?Math.hypot(R[j].x-u.x,R[j].y-u.y):Math.abs((w.x-u.x)*(R[j].y-u.y)-(w.y-u.y)*(R[j].x-u.x))/L;if(h>g){g=h;e=j;}}
+    E.push(e);}
+  return E;}
+/* Gauß-Mittelung; zu den Enden hin wird das Fenster kleiner, damit Anfang, Ende und Ecken bleiben, wo sie sind */
+function stgMittel(P,s){const n=P.length,r=Math.ceil(s*2.4);return P.map((p,i)=>{const f=Math.min(r,i,n-1-i);if(f<1)return p;const t=Math.min(s,f/2.4);let x=0,y=0,d=0,g=0;
+    for(let j=-f;j<=f;j++){const q=P[i+j],w=Math.exp(-j*j/(2*t*t));x+=q.x*w;y+=q.y*w;d+=(q.d||0)*w;g+=w;}return {x:x/g,y:y/g,d:d/g};});}
+/* zweimal gemittelt und zurückgerechnet: Bögen schrumpfen dabei kaum */
+function stgRuhig(P,s){if(P.length<4||s<.4)return P;const A=stgMittel(P,s),B=stgMittel(A,s);return P.map((p,i)=>({x:2*A[i].x-B[i].x,y:2*A[i].y-B[i].y,d:A[i].d}));}
+function glaette(P,art,pen){if(!STG.weite[art]||P.length<3)return P;let Q=stgGleich(P,STG.schritt);if(Q.length<8)return P;
+  Q=stgHaken(Q);Q=stgHaken(Q.reverse()).reverse();
+  const E=[0,...stgEcken(Q),Q.length-1],L=[];
+  for(let i=1;i<E.length;i++){const T=Q.slice(E[i-1],E[i]+1),lang=(T.length-1)*STG.schritt,s=Math.min(STG.weite[art]*(pen?.5:1),lang/STG.klein[art])/STG.schritt;      /* kleine Zeichen werden kaum verändert */
+    const M=stgRuhig(T,s);if(i>1)M.shift();L.push(...M);}
+  return L;}
 
 function freierStift(bild,o){o=o||{};STF.penda=false;
   const knopf=(kl,inhalt,name)=>'<button type="button" class="kn '+kl+'"'+(name?' aria-label="'+name+'" title="'+name+'"':'')+' aria-pressed="false">'+inhalt+'</button>';
@@ -5693,7 +5729,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     c.setTransform(d*M.a,0,0,d*M.d,d*(M.e-r.left),d*(M.f-r.top));c.lineCap='round';c.lineJoin='round';c.strokeStyle=STF.farbe;c.fillStyle=STF.farbe;return c;};
   const breite=(s,p)=>s.pen&&s.art==='stift'?s.w*(.5+(p.d||.5)):s.w;      /* Druck des Pencils ändert die Breite; bei halbem Druck wie der Finger */
   /* ab: erster noch nicht gezeichneter Punkt; ende: das letzte halbe Stück bis zur Spitze */
-  function linie(c,s,ab,ende){const P=s.p,rad=s.art!=='stift',f=feldBox();c.save();if(f){c.beginPath();c.rect(f.x,f.y,f.b,f.h);c.clip();}
+  function linie(c,s,ab,ende){const P=s.p,rad=s.art!=='stift',f=feldBox();c.save();if(f&&!rad){c.beginPath();c.rect(f.x,f.y,f.b,f.h);c.clip();}
     c.globalCompositeOperation=rad?'destination-out':'source-over';
     if(ab===0){c.beginPath();c.arc(P[0].x,P[0].y,breite(s,P[0])/2,0,7);c.fill();}
     for(let i=Math.max(1,ab);i<P.length;i++){const a=P[i-1],b=P[i];c.beginPath();c.lineWidth=breite(s,b);
@@ -5702,6 +5738,9 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
       c.stroke();}
     if(ende&&!rad&&P.length>1){const a=P[P.length-2],b=P[P.length-1];c.beginPath();c.lineWidth=breite(s,b);c.moveTo((a.x+b.x)/2,(a.y+b.y)/2);c.lineTo(b.x,b.y);c.stroke();}
     c.restore();}
+  /* roh: wie gezeichnet, in den Einheiten der viewBox; m: Maßstab beim Zeichnen */
+  const feile=s=>{s.p=glaette(s.roh.map(p=>({x:p.x*s.m,y:p.y*s.m,d:p.d})),STF.glatt,s.pen).map(p=>({x:p.x/s.m,y:p.y/s.m,d:p.d}));};
+  const neuGlatt=()=>{const offen=new Set(aktiv.values());ops.forEach(s=>{if(s.art==='stift'&&!offen.has(s))feile(s);});male();};
   const ziele=s=>s.art!=='stift'?[cvA,cvN]:[s.alt?cvA:cvN];      /* der Radiergummi wirkt auf beide Lagen */
   function male(){const M=lage();[cvA,cvN].forEach(cv=>{const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);});
     if(!M)return;const C=new Map([[cvA,flaeche(cvA,M)],[cvN,flaeche(cvN,M)]]),offen=new Set(aktiv.values());
@@ -5742,7 +5781,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     else if(e.pointerType==='touch'&&STF.penda)return;
     const M=lage();if(!M)return;
     e.preventDefault();try{feld.setPointerCapture(e.pointerId);}catch(_){}
-    const s={art:werkzeug,pen,t:jetzt,w:(werkzeug==='stift'?STF.w:STF.rad[werkzeug])/M.a,alt:false,p:[punkt(e,M)]};
+    const s={art:werkzeug,pen,t:jetzt,w:(werkzeug==='stift'?STF.w:STF.rad[werkzeug])/M.a,alt:false,m:M.a,p:[punkt(e,M)]};s.roh=s.p;
     aktiv.set(e.pointerId,s);ops.push(s);
     ziele(s).forEach(cv=>linie(flaeche(cv,M),s,0));
     if(s.art!=='stift')zeigRing(e,s);knoepfe();});
@@ -5750,7 +5789,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     const M=lage();if(!M)return;const n=s.p.length,co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x,M)));
     ziele(s).forEach(cv=>linie(flaeche(cv,M),s,n));if(s.art!=='stift')zeigRing(e,s);});
   const ende=e=>{const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)penKlick=Date.now();
-    if(s.art==='stift'){const M=lage();if(M)linie(flaeche(s.alt?cvA:cvN,M),s,s.p.length,true);}
+    if(s.art==='stift'){feile(s);male();}
     else{ring.hidden=true;male();if(leer())leere();}
     knoepfe();};
   feld.addEventListener('pointerup',ende);feld.addEventListener('pointercancel',ende);
@@ -5772,7 +5811,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   if(typeof ResizeObserver!=='undefined'){let raf=0;const R=new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;rahmen();});});R.observe(feld);R.observe(bild);R.observe(wirt);}
   const groesse=()=>{if(!block.isConnected)return removeEventListener('resize',groesse);rahmen();};addEventListener('resize',groesse);
   knoepfe();rahmen();requestAnimationFrame(rahmen);setTimeout(rahmen,450);
-  return {leere,male,stand:()=>({an,werkzeug,striche:ops.filter(s=>s.art==='stift').length,ops:ops.length,blass,seite})};}
+  return {leere,male,neuGlatt,stand:()=>({an,werkzeug,striche:ops.filter(s=>s.art==='stift').length,ops:ops.length,blass,seite})};}
 
 /* =====================================================================
    Form „ziehen“: eine Gerade oder Parabel mit Finger oder Stift ins Koordinatensystem ziehen (Probe „Stift im Koordinatensystem“; später Form des Rahmens).
@@ -6154,11 +6193,9 @@ function stpPar(a,d,e,frage){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',t=pgSt
 const STP_PARABELN=[()=>stpPar(1,1,-3),()=>stpPar(-.5,-1,4),()=>stpPar(2,-2,-4),
   ()=>stpPar(.5,2,-1,'Zeichne die Parabel mit dem Scheitelpunkt <span class="ganz">'+V('S')+'(2 | −1)</span> durch <span class="ganz">'+V('P')+'(0 | 1).</span>')];
 
-/* ---------- Farbe des Stifts zum Ausprobieren: drei Punkte in der Kopfzeile, die Zeichnung färbt sich sofort um ---------- */
-const STP_FARBEN=[['Gelb','#D19A1D'],['Hellblau','#59A3CD'],['Blau','#0072B2']];
-function stpFarben(kopf){const l=el('<div class="stfarben" role="group" aria-label="Farbe des Stifts"><span>Farbe</span>'+STP_FARBEN.map(([n,f])=>'<button type="button" aria-label="'+n+'" title="'+n+'" style="--f:'+f+'"><i></i></button>').join('')+'</div>');
-  const zeig=()=>{document.documentElement.style.setProperty('--stift',STF.farbe);$$('button',l).forEach((b,i)=>b.classList.toggle('an',STP_FARBEN[i][1]===STF.farbe));if(STP.stift)STP.stift.male();};
-  $$('button',l).forEach((b,i)=>b.addEventListener('click',()=>{STF.farbe=STP_FARBEN[i][1];zeig();}));kopf.insertBefore(l,$('.kn.ton',kopf));zeig();}
+/* ---------- Glätten zum Vergleichen: ein Knopf, der umschaltet; die Zeichnung ändert sich sofort mit ---------- */
+function stpGlatt(kopf){const N=['leicht','mehr','aus'],b=el('<button type="button" class="kn stglatt"></button>'),zeig=()=>{b.textContent='Glätten: '+STF.glatt;};
+  b.addEventListener('click',()=>{STF.glatt=N[(N.indexOf(STF.glatt)+1)%3];zeig();if(STP.stift)STP.stift.neuGlatt();});kopf.insertBefore(b,$('.kn.ton',kopf));zeig();}
 
 /* ---------- Startseite ---------- */
 function stpStart(){S.ansicht='start';adresse('');
@@ -6175,14 +6212,14 @@ function stpErkl(){adresse('erklaerung');const e=zeigePs(),P=e._spieler,exm=$('.
   const stift=freierStift($('.wbx',e),{neu:()=>P.i,antwort:()=>!!$('.wstopp .opt.ok',exm)});
   /* „Weiter“, „Zurück“ und die Punktreihe leeren die Zeichnung, auch ein Tipp auf den Punkt der Seite, die schon zu sehen ist */
   $('.leiste',e).addEventListener('click',ev=>{if(ev.target.closest('[data-s],.punkte button'))stift.leere();},true);
-  STP.stift=stift;STP.ebene=e;stpFarben($('.kopf',e));}
+  STP.stift=stift;STP.ebene=e;stpGlatt($('.kopf',e));}
 ebeneEndeText=()=>'Zur Probe';      /* der letzte Knopf der Erklärung führt zurück zur Probe */
 
 /* ---------- Aufgaben „Gerade ziehen“ und „Parabel ziehen“: der Aufgabenrahmen der Probe, ohne Hilfeknopf, Punkte und Bänder ---------- */
 function stpAufgabe(art){S.ansicht='aufgabe';STP.art=art;adresse(art);const flach=' zgflach';      /* flach: Kopf und Fuß schmaler, das Bild größer */
   setApp('<header class="kopf trk stkopf'+flach+'"><button class="kn" data-stp="probe">‹ Probe</button><span class="luft"></span>'+tonKnopf()+'</header>'+
     '<main class="buehne"></main><footer class="leiste'+flach+'"><div class="hilfen"></div><button class="haupt" disabled>Prüfen</button></footer>','tr');
-  $('[data-stp="probe"]').addEventListener('click',stpStart);STP.stift=null;stpFarben($('.kopf.stkopf'));
+  $('[data-stp="probe"]').addEventListener('click',stpStart);
   $('.leiste .haupt').addEventListener('click',stpHaupt);
   stpNeu();}
 function stpNeu(){const par=STP.art==='parabel',L=par?STP_PARABELN:STP_AUFGABEN,auf=L[(par?STP.nrP:STP.nr)%L.length]();
