@@ -1788,10 +1788,16 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .stleiste{display:flex;align-items:center;gap:.5rem;height:44px;width:max-content;flex:none}
 .stleiste .kn{height:44px;min-height:44px;min-width:44px;justify-content:center;padding:0 .7rem}
 .stleiste .kn svg{width:1.3rem;height:1.3rem;display:block;fill:none;stroke:#39424C;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.stleiste .stklein svg{width:1.1rem;height:1.1rem;stroke-width:2.2}
-.stleiste .stgross svg{width:1.8rem;height:1.8rem;stroke-width:1.5}
+.stleiste .stradier{gap:.55rem}
+.stleiste .stradier svg{width:1.8rem;height:1.8rem;stroke-width:1.5}
+.stradier .stgriff{fill:#EE8078}      /* Hellrot: Akzentrot, in OKLCH aufgehellt */
+.stradier .stspitze{fill:#fff}
+.stpkt{display:inline-flex;align-items:center;gap:.3rem}
+.stpkt i{display:block;width:8px;height:8px;border:1.6px solid #8A94A0;border-radius:50%;box-sizing:border-box}
+.stpkt i+i{width:16px;height:16px}
+.stpkt i.voll{background:#EE8078;border-color:#EE8078}
 .stleiste .kn.an{background:#E0EDF8;border-color:var(--blau)}
-.stleiste .kn.an svg{stroke:var(--blau)}
+.stleiste .stzeichnen.an svg{stroke:var(--blau)}
 .stleiste .stfort{visibility:hidden}
 @media (hover:none){.stleiste .kn:hover:not(.an){background:#fff;border-color:#B9C4D0}}
 @media (max-width:760px){
@@ -5666,7 +5672,8 @@ else{const nach=nachAdresse,start=AKT.start;nachAdresse=()=>{if(!uebStart())nach
    ===================================================================== */
 const STF={penda:false,R:18,farbe:'#59A3CD',w:3,glatt:'leicht',rad:{klein:16,gross:44}};      /* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite, rad: Durchmesser in px */
 const STF_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8-3.6 9.4-9.4a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.8 16.6z"/><path d="M13.6 5.8l3.4 3.4M4.5 20.5h15"/></svg>';
-const STF_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 14.2L12.8 5a2 2 0 012.8 0l3.9 3.9a2 2 0 010 2.8L11.700 19.500H7.700l-4.100-3.100a1.500 1.500 0 010-2.200z"/><path d="M8.200 9.600l6.500 6.500M7.700 19.500h13"/></svg>';
+/* Radiergummi: oben hellrot, wo man ihn anfasst, unten weiß */
+const STF_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-42 12 11)"><path class="stgriff" d="M9 6.500H19.600a2 2 0 012 2v5a2 2 0 01-2 2H9z"/><path class="stspitze" d="M9 6.500H5.200a2.800 2.800 0 00-2.800 2.800v3.400a2.800 2.800 0 002.800 2.800H9z"/></g><path d="M12.500 21.500h9"/></svg>';
 /* Stift oder Finger (Lehrkraft 23.12.2026: kein Umschalten): Hat der Pencil auf dieser Seite oder in dieser Aufgabe einmal geschrieben, zeichnet der Finger dort nicht mehr;
    so stört auch die aufliegende Hand nicht. Eine neue Seite oder Aufgabe, das Ausschalten von „Zeichnen“ und in den Aufgaben „Alles löschen“ geben den Finger wieder frei. */
 
@@ -5674,7 +5681,7 @@ const STF_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 14.2L12
    Beim Abheben wird der freie Strich ein wenig geglättet: kein Zittern, keine kleinen Schlenker am Anfang und am Ende. Es wird nichts begradigt.
    Ecken bleiben scharf (abschnittsweise definierte Funktionen, Buchstaben): Dort wird der Strich geteilt und jedes Stück für sich geglättet.
    P: Punkte in Pixeln {x,y,d}; art: 'leicht', 'mehr' oder 'aus'; pen: Der Pencil zittert weniger, er bekommt die halbe Weite. */
-const STG={schritt:2,arm:28,ecke:40,scharf:.7,vor:2,schlenker:14,weite:{leicht:15,mehr:21},klein:{leicht:16,mehr:11}};      /* px; arm: so weit wird um eine Ecke herum geschaut; ecke: ab diesem Knick in Grad; scharf: so viel vom Knick muss nah an der Stelle liegen; vor: so weit wird vor der Suche gemittelt; weite: Streuung der Gauß-Mittelung, höchstens der klein-te Teil des Stücks */
+const STG={schritt:2,arm:28,ecke:40,scharf:.7,vor:2,schlenker:14,weite:{leicht:19,mehr:28},klein:{leicht:13,mehr:9}};      /* px; arm: so weit wird um eine Ecke herum geschaut; ecke: ab diesem Knick in Grad; scharf: so viel vom Knick muss nah an der Stelle liegen; vor: so weit wird vor der Suche gemittelt; weite: so weit zählen die Nachbarn beim Glätten, höchstens der klein-te Teil des Stücks */
 function stgGleich(P,ab){const L=[P[0]];let rest=ab;for(let i=1;i<P.length;i++){let a=P[i-1];const b=P[i];let w=Math.hypot(b.x-a.x,b.y-a.y);
     while(w>=rest&&w>0){const q=rest/w;a={x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,d:(a.d||0)+((b.d||0)-(a.d||0))*q};L.push(a);w-=rest;rest=ab;}rest-=w;}
   const z=P[P.length-1],l=L[L.length-1];if(L.length>1&&Math.hypot(z.x-l.x,z.y-l.y)<ab/2)L[L.length-1]=z;else L.push(z);return L;}
@@ -5697,28 +5704,38 @@ function stgEcken(R){const P=stgMittel(R,STG.vor/STG.schritt),n=P.length;if(n*ST
     const u=R[i-m],w=R[i+m],L=Math.hypot(w.x-u.x,w.y-u.y)||1;let e=i,g=-1;for(let j=i-m+1;j<i+m;j++){const h=L<4?Math.hypot(R[j].x-u.x,R[j].y-u.y):Math.abs((w.x-u.x)*(R[j].y-u.y)-(w.y-u.y)*(R[j].x-u.x))/L;if(h>g){g=h;e=j;}}
     E.push(e);}
   return E;}
-/* Gauß-Mittelung; zu den Enden hin wird das Fenster kleiner, damit Anfang, Ende und Ecken bleiben, wo sie sind */
+/* leichte Mittelung vor der Suche nach Ecken; zu den Enden hin wird das Fenster kleiner */
 function stgMittel(P,s){const n=P.length,r=Math.ceil(s*2.4);return P.map((p,i)=>{const f=Math.min(r,i,n-1-i);if(f<1)return p;const t=Math.min(s,f/2.4);let x=0,y=0,d=0,g=0;
     for(let j=-f;j<=f;j++){const q=P[i+j],w=Math.exp(-j*j/(2*t*t));x+=q.x*w;y+=q.y*w;d+=(q.d||0)*w;g+=w;}return {x:x/g,y:y/g,d:d/g};});}
-/* zweimal gemittelt und zurückgerechnet: Bögen schrumpfen dabei kaum */
-function stgRuhig(P,s){if(P.length<4||s<.4)return P;const A=stgMittel(P,s),B=stgMittel(A,s);return P.map((p,i)=>({x:2*A[i].x-B[i].x,y:2*A[i].y-B[i].y,d:A[i].d}));}
+/* ein Stück glätten: an jeder Stelle ein kleiner Parabelbogen durch die Nachbarn, die nahen zählen mehr. So schrumpfen Bögen kaum, und auch an den Enden und neben Ecken wird es ruhig;
+   dort zählt eine kleinere Umgebung, und ganz außen wird aus dem Bogen eine Gerade, sonst schwingt er */
+function stgRuhig(P,weit){const n=P.length;if(n<4||weit<.4)return P;
+  return P.map((p,i)=>{const s=weit*(.5+.5*Math.min(1,Math.min(i,n-1-i)/(1.5*weit))),r=Math.ceil(s*2.4),a=Math.max(-r,-i),b=Math.min(r,n-1-i),S=[0,0,0,0,0],X=[0,0,0],Y=[0,0,0];let d=0;
+    for(let j=a;j<=b;j++){const u=j/s,w=Math.exp(-u*u/2),q=P[i+j];let v=w;for(let k=0;k<5;k++){S[k]+=v;if(k<3){X[k]+=v*q.x;Y[k]+=v*q.y;}v*=u;}d+=w*(q.d||0);}
+    const D=S[0]*(S[2]*S[4]-S[3]*S[3])-S[1]*(S[1]*S[4]-S[2]*S[3])+S[2]*(S[1]*S[3]-S[2]*S[2]),E=S[0]*S[2]-S[1]*S[1],m=Math.abs(D)<1e-9?0:Math.min(1,Math.min(i,n-1-i)/(s*.6)),
+      wert=T=>{const g=E?(T[0]*S[2]-T[1]*S[1])/E:T[0]/S[0];return m?m*(T[0]*(S[2]*S[4]-S[3]*S[3])-S[1]*(T[1]*S[4]-S[3]*T[2])+S[2]*(T[1]*S[3]-S[2]*T[2]))/D+(1-m)*g:g;};
+    return {x:wert(X),y:wert(Y),d:d/S[0]};});}
 function glaette(P,art,pen){if(!STG.weite[art]||P.length<3)return P;let Q=stgGleich(P,STG.schritt);if(Q.length<8)return P;
   Q=stgHaken(Q);Q=stgHaken(Q.reverse()).reverse();
-  const E=[0,...stgEcken(Q),Q.length-1],L=[];
-  for(let i=1;i<E.length;i++){const T=Q.slice(E[i-1],E[i]+1),lang=(T.length-1)*STG.schritt,s=Math.min(STG.weite[art]*(pen?.5:1),lang/STG.klein[art])/STG.schritt;      /* kleine Zeichen werden kaum verändert */
-    const M=stgRuhig(T,s);if(i>1)M.shift();L.push(...M);}
-  return L;}
+  const E=[0,...stgEcken(Q),Q.length-1],T=[];
+  for(let i=1;i<E.length;i++){const S=Q.slice(E[i-1],E[i]+1),lang=(S.length-1)*STG.schritt;
+    T.push(stgRuhig(S,Math.min(STG.weite[art]*(pen?.5:1),lang/STG.klein[art])/STG.schritt));}      /* kleine Zeichen werden kaum verändert */
+  /* an einer Ecke treffen sich beide Stücke in der Mitte; die letzten Punkte davor und danach rücken mit */
+  for(let i=1;i<T.length;i++){const A=T[i-1],B=T[i],a=A[A.length-1],b=B[0],z={x:(a.x+b.x)/2,y:(a.y+b.y)/2},rueck=(S,hin,v)=>{const m=Math.min(10,S.length-1);
+      for(let k=0;k<m;k++){const j=v?S.length-1-k:k,q=1-k/m;S[j]={x:S[j].x+hin.x*q,y:S[j].y+hin.y*q,d:S[j].d};}};
+    rueck(A,{x:z.x-a.x,y:z.y-a.y},true);rueck(B,{x:z.x-b.x,y:z.y-b.y},false);B.shift();}
+  return [].concat(...T);}
 
 function freierStift(bild,o){o=o||{};STF.penda=false;
   const knopf=(kl,inhalt,name)=>'<button type="button" class="kn '+kl+'"'+(name?' aria-label="'+name+'" title="'+name+'"':'')+' aria-pressed="false">'+inhalt+'</button>';
   const block=el('<div class="stblock"><div class="stfl"><canvas class="stcv stalt" aria-hidden="true"></canvas><canvas class="stcv stneu" aria-hidden="true"></canvas><div class="strad" aria-hidden="true" hidden></div></div>'+
-    '<div class="stleiste">'+knopf('stzeichnen',STF_STIFT+'<span>Zeichnen</span>')+knopf('stklein',STF_RAD,'Kleiner Radiergummi')+knopf('stgross',STF_RAD,'Großer Radiergummi')+
+    '<div class="stleiste">'+knopf('stzeichnen',STF_STIFT+'<span>Zeichnen</span>')+knopf('stradier',STF_RAD+'<span class="stpkt" aria-hidden="true"><i></i><i></i></span>','Radiergummi')+
     '<button type="button" class="kn stloesch">Alles löschen</button></div></div>');
   bild.before(block);
   const feld=$('.stfl',block),leiste=$('.stleiste',block),cvA=$('.stalt',feld),cvN=$('.stneu',feld),ring=$('.strad',feld),
-    bz=$('.stzeichnen',leiste),bk=$('.stklein',leiste),bg=$('.stgross',leiste),bl=$('.stloesch',leiste);
+    bz=$('.stzeichnen',leiste),br=$('.stradier',leiste),bl=$('.stloesch',leiste);
   feld.insertBefore(bild,cvA);
-  const aktiv=new Map();let ops=[],an=false,werkzeug='stift',blass=false,penKlick=0;
+  const aktiv=new Map();let ops=[],an=false,werkzeug='stift',weite='klein',blass=false,penKlick=0;
 
   /* ---------- Zeichnen ---------- */
   const lage=()=>{const svg=$('svg',bild),M=svg&&svg.getScreenCTM();return M&&M.a?M:null;};      /* viewBox → Bildschirm */
@@ -5756,11 +5773,14 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   /* ---------- Knöpfe ---------- */
   const gezeichnet=()=>ops.some(s=>s.art==='stift');
   function knoepfe(){feld.classList.toggle('an',an);
-    [[bz,'stift'],[bk,'klein'],[bg,'gross']].forEach(([b,w])=>{const ja=an&&werkzeug===w;b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
-    bk.classList.toggle('stfort',!an);bg.classList.toggle('stfort',!an);bl.classList.toggle('stfort',!(an&&gezeichnet()));}      /* stfort: unsichtbar, behält seinen Platz */
+    [[bz,werkzeug==='stift'],[br,werkzeug!=='stift']].forEach(([b,w])=>{const ja=an&&w;b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
+    $$('.stpkt i',br).forEach((p,i)=>p.classList.toggle('voll',an&&werkzeug===['klein','gross'][i]));
+    const name=an&&werkzeug!=='stift'?'Radiergummi, '+(werkzeug==='klein'?'klein':'groß'):'Radiergummi';br.title=name;br.setAttribute('aria-label',name);
+    br.classList.toggle('stfort',!an);bl.classList.toggle('stfort',!(an&&gezeichnet()));}      /* stfort: unsichtbar, behält seinen Platz */
   function schalte(ja,w){if(!ja){aktiv.clear();ring.hidden=true;}an=ja;werkzeug=w||'stift';knoepfe();male();}
   bz.addEventListener('click',()=>{const zu=an&&werkzeug==='stift';if(zu)STF.penda=false;schalte(!zu,'stift');});      /* mit Radiergummi: zurück zum Stift; beim Stift: aus */
-  bk.addEventListener('click',()=>schalte(true,'klein'));bg.addEventListener('click',()=>schalte(true,'gross'));
+  /* ein Knopf, zwei Größen (Lehrkraft 23.12.2026): Der erste Tipp nimmt den Radiergummi in der letzten Größe, jeder weitere wechselt sie; der gefüllte Kreis zeigt, welche gilt */
+  br.addEventListener('click',()=>{if(an&&werkzeug!=='stift')weite=weite==='klein'?'gross':'klein';schalte(true,weite);});
   function leere(){ops=[];aktiv.clear();ring.hidden=true;blass=false;cvA.classList.remove('stblass');male();knoepfe();}
   bl.addEventListener('click',leere);
   function verblasse(){if(!ops.length)return;aktiv.clear();ring.hidden=true;ops.forEach(s=>{if(s.art==='stift')s.alt=true;});blass=true;male();void cvA.offsetWidth;cvA.classList.add('stblass');}
