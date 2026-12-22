@@ -9,12 +9,19 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=66113f26">
 <meta name="robots" content="noindex">
 <script>
-/* Andere Schreibweisen von /ueberblick: überblick, Überblick, übersicht, uebersicht … */
+/* Aufgabenüberblick ohne Raute und in anderer Schreibweise (überblick, Übersicht, uebersicht):
+   /ueberblick                                   Sammelseite
+   /<thema>/<einheit>/interaktiv/ueberblick      …/interaktiv/#ueberblick, auch ohne /interaktiv
+   /<thema>/powercheck/ueberblick                …/powercheck/#ueberblick */
 (function(){
   var p=location.pathname;
   try{p=decodeURIComponent(p);}catch(e){}
-  p=p.toLowerCase().normalize('NFC').replace(/ü/g,'ue').replace(/^\/+|\/+$/g,'');
-  if(/^(aufgaben)?(ueberblick|uebersicht)$/.test(p)&&location.pathname!=='/ueberblick/')location.replace('/ueberblick/');
+  var t=p.toLowerCase().normalize('NFC').replace(/ü/g,'ue').split('/').filter(Boolean);
+  var m=/^(?:aufgaben)?(?:ueberblick|uebersicht)(-[a-z0-9-]+)?$/.exec(t.pop()||'');
+  if(!m)return;
+  if(t.length===2&&t[1]!=='powercheck')t.push('interaktiv');
+  if(t.length<2)location.replace('/ueberblick/');
+  else if(/^[a-z0-9-]+$/.test(t.join('')))location.replace('/'+t.join('/')+'/#ueberblick'+(m[1]||''));
 })();
 </script>
 <link rel="stylesheet" href="/stil/basis.css?v=125c618c">

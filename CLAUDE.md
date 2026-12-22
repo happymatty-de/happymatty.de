@@ -298,7 +298,8 @@ Skript.
 - **Aufgabenüberblick** `/ueberblick`: für die Lehrkraft, je Training mit Überblick eine grüne Karte auf
   `…/interaktiv#ueberblick`, geordnet wie `/trainings`; ein neues Training erscheint dort von selbst.
   Offen, aber von keiner Seite verlinkt und mit `noindex`, weil die Lösungen dort leicht zu finden
-  sind. Andere Schreibweisen (`/überblick`, `/uebersicht`) leitet `404.html` weiter.
+  sind. Adressen ohne Raute (`…/interaktiv/ueberblick`) und andere Schreibweisen (`/überblick`,
+  `/uebersicht`) leitet `404.html` weiter, auch bei jedem neuen Training.
 - **Themenseite** `/<thema>`: „Themeneinheiten“ nach `platz` (Titel, Kennzeichen, „Teilthema –
   Beschreibung“), danach gegebenenfalls „Interaktives Gesamttraining“ (`id="powercheck"`),
   „Probeklassenarbeit“, „Klassenarbeit“, „Wiederholungsklassenarbeit“.
