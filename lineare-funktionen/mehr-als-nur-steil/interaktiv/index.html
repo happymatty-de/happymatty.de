@@ -2023,7 +2023,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    Seit v18 (09.12.2026) in Teilen wie LF3 (Auftrag planung/LF2_Umbau_Teile_Auftrag.md): Das Training trägt auch ohne das Blatt.
    ===================================================================== */
-const VERSION='v20';
+const VERSION='v21';
 const EINHEIT='mehr-als-nur-steil';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:mehr-als-nur-steil:lernstand)
 const TITEL='Mehr als nur steil',KURZ='LF2';
 const FACH='Mathematik',THEMA='Lineare Funktionen',THEMA_URL='/lineare-funktionen/',TEILTHEMA='Steigung und y-Achsenabschnitt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -2689,7 +2689,9 @@ function uebGruppen(){const L=TYPEN.filter(t=>t.aktiv).map(t=>({id:t.id,titel:t.
   return L;}
 /* Variante einer Aufgabe: in welche Reihe sie gehört (Frageart) und welche Karte sie dort ist */
 const uebOhneZahlen=h=>uebText(String(h||'').replace(/<i>[a-zA-Z]<\/i>/g,'§')).replace(/[−-]?\d+(,\d+)?/g,'#');
-function uebVon(a){const lage=typeof a.fall==='string'?a.fall:'';
+const uebWort=t=>uebText(t).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/−/g,'minus').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function uebVon(a,id){const f=(UEBO.sicht||{})[id];if(f){const [r,v,platz,z]=f(a);return {reihe:a.form+'|'+(r||uebOhneZahlen(a.frage)),karte:uebWort(v||''),titel:r||'',name:v||'',platz:platz||0,z:z||''};}
+  const lage=typeof a.fall==='string'?a.fall:'';
   return {reihe:a.form+'|'+(a.uebr||(a.art&&lage?a.art:lage?'':uebOhneZahlen(a.frage))),karte:[a.ueb||'',lage].filter(Boolean).join('+')};}
 const uebKey=v=>v.reihe+'||'+v.karte;
 /* Überschrift der Reihe: die Frage, wenn sie kurz ist; sonst der Satz mit dem Fragezeichen, möglichst ohne die Zahlen dieser einen Aufgabe. Situationen: der letzte Satz, die Frage */
@@ -2699,19 +2701,19 @@ const uebName=k=>k.split('+').filter(Boolean).map(x=>(UEBO.namen||{})[x]||x).joi
 /* Alle Varianten eines Abschnitts: ziehen, bis 600 Aufgaben lang nichts Neues mehr kommt; die Saat ist fest, also ist auch die Nummer einer Karte fest */
 function uebVarianten(g,ab){const id=g.id+'-'+ab.k;if(U.da[id])return U.da[id];if(ab.w)return U.da[id]=uebWerkKarten(g,ab,id);
   const M=new Map(),N=Object.keys(UEBO.namen||{}),rang=k=>k.split('+').map(x=>{const i=N.indexOf(x);return i<0?999:i;});
-  uebSaat(id,()=>uebVorn(ab.G,()=>{for(let i=0,neu=0;i-neu<600&&i<9000;i++){const a=ab.zieh(),v=uebVon(a),k=uebKey(v);let e=M.get(k);if(!e){M.set(k,e={key:k,...v,a,Z:new Set()});neu=i;}if(a.uebz&&!e.Z.has(a.uebz)){e.Z.add(a.uebz);neu=i;}}}));
+  uebSaat(id,()=>uebVorn(ab.G,()=>{for(let i=0,neu=0;i-neu<600&&i<9000;i++){const a=ab.zieh(),v=uebVon(a,id),k=uebKey(v),z=v.z||a.uebz;let e=M.get(k);if(!e){M.set(k,e={key:k,...v,a,Z:new Set()});neu=i;}if(z&&!e.Z.has(z)){e.Z.add(z);neu=i;}}}));
   const R=new Map();[...M.values()].forEach(v=>{if(!R.has(v.reihe))R.set(v.reihe,[]);R.get(v.reihe).push(v);});
-  const reihen=[...R.values()].map(L=>{L.sort((p,q)=>{const a=rang(p.karte),b=rang(q.karte);for(let i=0;i<a.length;i++)if(a[i]!==(b[i]===undefined?-1:b[i]))return a[i]-(b[i]===undefined?-1:b[i]);return p.karte<q.karte?-1:1;});
-    return {titel:uebTitel(L[0].a,L.length>1&&!!L[0].a.fall),karten:L};});
-  let n=0;reihen.forEach(r=>{const oft={};r.karten.forEach((v,j)=>{v.nr=++n;v.name=uebName(v.karte)||(r.karten.length>1?'Variante '+(j+1):'');
-    if(v.Z.size){v.z=[...v.Z].sort((p,q)=>(oft[p]||0)-(oft[q]||0)||rang(p)[0]-rang(q)[0]||(p<q?-1:1))[0];oft[v.z]=(oft[v.z]||0)+1;if((UEBO.namen||{})[v.z])v.name+=' · '+UEBO.namen[v.z];}delete v.Z;v.reihentitel=r.titel;
+  const reihen=[...R.values()].map(L=>{L.sort((p,q)=>{if(p.platz!==q.platz)return p.platz-q.platz;const a=rang(p.karte),b=rang(q.karte);for(let i=0;i<a.length;i++)if(a[i]!==(b[i]===undefined?-1:b[i]))return a[i]-(b[i]===undefined?-1:b[i]);return p.karte<q.karte?-1:1;});
+    return {titel:L[0].titel||uebTitel(L[0].a,L.length>1&&typeof L[0].a.fall==='string'),karten:L};});
+  let n=0;reihen.forEach(r=>{const oft={};r.karten.forEach((v,j)=>{v.nr=++n;v.name=v.name||uebName(v.karte)||(r.karten.length>1?'Variante '+(j+1):'');
+    if(v.Z.size){v.z=[...v.Z].sort((p,q)=>(oft[p]||0)-(oft[q]||0)||rang(p)[0]-rang(q)[0]||(p<q?-1:1))[0];oft[v.z]=(oft[v.z]||0)+1;const t=(UEBO.namen||{})[v.z]||(v.titel===undefined?'':v.z);if(t)v.name=[v.name,t].filter(Boolean).join(' · ');}delete v.Z;delete v.titel;v.reihentitel=r.titel;v.ab=id;
     v.id=id+(v.karte?'-'+v.karte.replace(/\+/g,'-'):'');v.marke=uebMarke(v.id);delete v.a;});});
   return U.da[id]={g,ab,reihen,n};}
 const uebPasst=(L,id)=>(L||[]).some(e=>id===e||id.startsWith(e+'-'));
 const uebMarke=id=>uebPasst(UEBO.neu,id)?'neu':uebPasst(UEBO.geaendert,id)?'geändert':'';
 const uebHatNeu=()=>!!((UEBO.neu||[]).length+(UEBO.geaendert||[]).length);
 /* Die Aufgabe zu einer Karte; nr zählt „Andere Zahlen“ */
-function uebAufgabe(ab,v,nr){return uebSaat(v.id+'#'+v.nr+'#'+nr,()=>uebVorn(ab.G,()=>{let a;for(let i=0;i<9000;i++){a=ab.zieh();if(uebKey(uebVon(a))===v.key&&(!v.z||a.uebz===v.z))break;}return a;}));}
+function uebAufgabe(ab,v,nr){return uebSaat(v.id+'#'+v.nr+'#'+nr,()=>uebVorn(ab.G,()=>{let a;for(let i=0;i<9000;i++){a=ab.zieh();const w=uebVon(a,v.ab);if(uebKey(w)===v.key&&(!v.z||(w.z||a.uebz)===v.z))break;}return a;}));}
 /* Haben alle Aufgaben dieser Variante dieselben Zahlen (feste Situationen), gibt es kein „Andere Zahlen“; eine andere Reihenfolge der Antworten zählt nicht */
 function uebFest(x){if(x.ab.w)return false;if(x.v.fest===undefined){const z=nr=>[...JSON.stringify(uebAufgabe(x.ab,x.v,nr)).replace(/clip\d+/g,'')].sort().join(''),a=z(0);x.v.fest=[1,2,3,4].every(nr=>z(nr)===a);}return x.v.fest;}
 
@@ -2724,7 +2726,7 @@ function uebWerkKarten(g,ab,id){let n=0;const P=[...WPHASE,'Auflösung'];
   return {g,ab,reihen,n};}
 function uebWerkStand(v,nr){const alt=W.L;try{return uebSaat(v.saat+'#'+nr,()=>{const L=W.L=v.lauf.lauf();WDAT.forEach(k=>W.dat(k));return L;});}finally{W.L=alt;}}
 /* So sieht ein richtig gelöster Schritt aus */
-const uebWerkFertig=d=>!d?{}:d.opts?{fertig:true,wahl:d.opts.findIndex(o=>o.ok)}:{fertig:true,gewertet:true,gezeigt:d.schritte.length,w:Object.fromEntries(d.ids.map(i=>[i,zahl(d.loes[i])]))};
+const uebWerkFertig=d=>!d?{}:d.opts?{fertig:true,wahl:d.opts.findIndex(o=>o.ok),...(d.opts2?{fertig1:true,fertig2:true,wahl2:d.opts2.findIndex(o=>o.ok)}:{fertig1:true})}:{fertig:true,gewertet:true,gezeigt:(d.schritte||[]).length,...(d.loes&&d.loes.passt!==undefined?{wahl:d.loes.passt}:{}),w:Object.fromEntries((d.ids||Object.keys(d.loes||{})).map(i=>{const z=(d.loes||{})[i];return [i,typeof z==='number'?zahl(z):z===undefined?'':z];}))};
 function uebWerkBild(v,nr,loes,ganz){const L=uebWerkStand(v,nr),d=p=>p>=1&&p<=5?W.dat(WDAT[p-1]):null;
   clearTimeout(W.timer);cancelAnimationFrame(W.raf);W.lauf++;W.rb=null;S.modus='einzel';W.L=L;
   if(v.ph>0)L.tipp=L.x;L.gebucht=true;L.erg={rech:true,deut:true};werkRahmen();
@@ -2755,7 +2757,7 @@ function uebOeffneDort(){const T=uebAdr().split('-').slice(1),L=uebGruppen();ueb
 function vUeberblick(g,k){Object.assign(U,{g,k:k||null});S.ansicht='ueberblick';clearTimeout(A.auto);Object.keys(A).forEach(x=>delete A[x]);
   const L=uebGruppen(),G=L.find(x=>x.id===g),erkl=g==='erklaerungen',chip=(akt,an,t,neu)=>'<button class="ubw'+(an?' an':'')+'" '+akt+(an?' aria-current="true"':'')+'>'+t+(neu?'<i class="ubpunkt" title="Neu oder geändert"></i>':'')+'</button>';
   U.adr='ueberblick-'+g+(k?'-'+k:'');uebAdresse();
-  setApp('<div class="ubwerk" aria-hidden="true"></div><header class="ubkopf">'+(window.UEB_ZUERST?'':'<button class="ubk" data-akt="start">‹ Training</button>')+'<b class="ubt">Überblick · '+KURZ+' '+TITEL+'</b><span class="luft"></span>'+
+  setApp('<div class="ubwerk" aria-hidden="true"></div><header class="ubkopf">'+(window.UEB_ZUERST?'':'<button class="ubk" data-akt="start">‹ Training</button>')+'<b class="ubt">Überblick · '+(/\d/.test(KURZ)?KURZ+' ':'')+TITEL+'</b><span class="luft"></span>'+
     (erkl?'':'<button class="ubk'+(U.loes?' an':'')+'" data-akt="ubloes" aria-pressed="'+U.loes+'">Lösungen zeigen</button><button class="ubk" data-akt="ubneu">Andere Zahlen</button>')+'</header>'+
     '<main class="ubseite" tabindex="-1"><nav class="ubwahl" aria-label="Aufgabentyp">'+(uebHatNeu()?chip('data-akt="ubg" data-g="neu"',g==='neu','Neu und geändert',true):'')+
     L.map(x=>chip('data-akt="ubg" data-g="'+x.id+'"',x.id===g,x.titel,[].concat(UEBO.neu||[],UEBO.geaendert||[]).some(e=>e===x.id||e.startsWith(x.id+'-')))).join('')+
@@ -2880,7 +2882,7 @@ function uebKind(){if(!window.UEBK)return false;
   window.addEventListener('click',e=>{const r=e.target.closest('.ov .reihe[data-typ],.ov .reihe[data-heraus],.ov .reihe[data-fall],.ov .reihe[data-werk]');if(!r)return;e.stopPropagation();schliesse();      // die Zeilen im Stand
     if(r.dataset.typ)geh(r.dataset.typ);else if(r.dataset.heraus)geh('heraus');else if(UEBO.werk&&r.dataset.werk)geh(WERKSTOR.id);else sag('zu');},true);
   AKT.menue=b=>blase(b,'Das Level wählst du hier auf der Seite „Überblick“.');
-  window.addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||$('.ebene,.ov,.menue')||S.rueckblick||(ANW&&W.rb)||/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||(A.form==='wisch'&&!A.gewertet))return;
+  window.addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||$('.ebene,.ov,.menue')||S.rueckblick||(ANW&&W.rb)||/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||(A.form==='wisch'&&!A.gewertet&&e.key!=='Escape'))return;
     const m={ArrowRight:'weiter',ArrowLeft:'zurueck',Escape:'zu'}[e.key];if(m)sag(m);});
   document.documentElement.classList.add('ubkind');
   uebKind.weiter=()=>sag('weiter');uebKind.zu=()=>sag('zu');uebOhneStopp();
