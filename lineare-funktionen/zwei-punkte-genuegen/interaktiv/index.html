@@ -1351,6 +1351,8 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .fdw .yinfo{display:block;width:5rem;font-size:1.05rem;line-height:1;white-space:normal;text-align:right;margin:-.3rem 0}      /* Karte der Tafel-Runde und Handy: zwei Zeilen */
 @media (max-width:760px){.yinfo{display:block;width:5rem;font-size:1.05rem;line-height:1;white-space:normal;text-align:right;margin:-.3rem 0}.rk.breit{--zm:2.85em;--zb:2.35em}}
 .yin2{position:absolute;right:0;top:100%;margin-top:.35em}      /* darunter, neben der nächsten Zeile: verschiebt nichts */
+.probe .ganz{white-space:nowrap}
+.wz .zl:has(.probe){margin-top:.7em}      /* freiwillig, deshalb abgesetzt */
 /* Seiten, auf denen der Bruch das Thema ist (Lehrkraft 22.12.2026): alle Zeichen so groß wie die Punkte, Zeilen mit Luft */
 .grb .br{font-size:1em}
 .wz .zl:has(.grb){margin-top:.5em}
@@ -1934,7 +1936,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.7';
+const VERSION='v27.8';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -4846,7 +4848,7 @@ function schGl(){const K=()=>gitterK([-2,5],[-1,9],28),p1={x:1,y:3},p2={x:3,y:7}
   const setzB=setzPunkt(1,p1,'f','2',[[zl(RK({pf:true,m:'2',b:'+ '+BL,r:GLR('3')}),'| − 2')],
       [zl(RK({pf:true,b:BL,r:GLR(CB('1'))})),c=>{c.bild.innerHTML=bild(1);$$('.bpkt',c.bild).forEach(n=>n.classList.add('auf'));if(!c.ruhig)Sound.richtig();}],
       [zl(RK({pf:true,f:V('f')+'('+X+')',m:CM('2')+BU('',X),b:CB('+ 1')})),c=>zeigeGl(gl(),c.bild)],
-      [zl('Probe, wenn du willst: '+PN(2)+'(3 | 7) einsetzen: <span class="ganz">2 · 3 + 1 = 7 ✓</span>',null,true),c=>stoppInsBild($('.wz',c.wirt),c.bild)]],...setzText(PN(1),p1));
+      [zl('<span class="probe">Probe: '+PN(2)+'(3 | 7) einsetzen <span class="ganz">⇒ '+V('f')+'(3) = 2 · 3 + 1 = 7 ✓</span></span>',null,true),c=>stoppInsBild($('.wz',c.wirt),c.bild)]],...setzText(PN(1),p1));
   return mitFeld([
     {neu:1,titel:'Gesucht: die ganze Gleichung',text:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Es fehlen '+ML+' und '+BL+'.',bild:()=>bildSVG(K(),{punkte:pk,linien:li})},
     {neu:1,titel:'1. Erst '+ML,text:'Wie in Teil 2: die Steigung aus den beiden Punkten.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,dreieck:{x0:1,y0:3,x1:3,y1:7,zahlen:true}}),
@@ -4855,7 +4857,7 @@ function schGl(){const K=()=>gitterK([-2,5],[-1,9],28),p1={x:1,y:3},p2={x:3,y:7}
       stopp:{frage:'Woher kommt '+BL+'?',lang:true,opts:[{html:CB(V('b')+' = 3')+' ablesen',hinweis:'3 ist der y-Wert von '+PN(1)+'. '+PN(1)+' liegt nicht auf der y-Achse.'},{html:'fertig: '+fn('f','2'+X),hinweis:BL+' fehlt noch: Die Gerade geht nicht durch den Ursprung.'},{html:'einen Punkt einsetzen',ok:true}]}},
     {neu:1,knapp:true,titel:'2. '+PN(1)+' einsetzen, <span class="ganz">nach '+BL+' auflösen</span>',text:'Das geht genauso wie in Teil 1.',bild:()=>bild(),...setzB},
     {neu:1,titel:'Der ganze Weg',text:'Erst '+ML+', dann einen Punkt einsetzen und '+BL+' ausrechnen, die Gleichung aufschreiben.',bild:()=>bildSVG(K(),{punkte:pk,linien:li,bpkt:1}),gl,
-      zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+CM('2')),zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'('+C1('1')+') = 2 · '+C1('1')+' + '+BL+' = '+C1('3'),'| − 2'),zl(F_+CB(V('b')+' = 1')),zl(mbFn(stg(2),1,'f',true)),zl('Probe, wenn du willst: '+V('f')+'(3) = 7 ✓',null,true)]},
+      zeilen:[zl(FORMEL+' = '+einges(p1,p2)+' = '+CM('2')),zl(fn('f',CM('2')+X+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+V('f')+'('+C1('1')+') = 2 · '+C1('1')+' + '+BL+' = '+C1('3'),'| − 2'),zl(F_+CB(V('b')+' = 1')),zl(F_+mbFn(stg(2),1)),zl('<span class="probe">Probe: '+V('f')+'(3) = 7 ✓</span>',null,true)]},
     /* Die Try-Seite „Gleichung einstellen“ am Ende (Lehrkraft 02.12.2026: Watch und Try zusammenlegen, „nach den Watch-Seiten direkt die Try-Seite“) */
     {neu:1,titel:'Gleichung einstellen',erkunder:w=>baueZiehen(w,{gleichung:true})}],
 
@@ -5153,7 +5155,7 @@ const TAFEL=[
     const F={a:[1,3,3,7],b:[-2,5,2,-3],c:[2,1,6,3],d:[-1,-4,2,5]}[art],p1={x:F[0],y:F[1]},p2={x:F[2],y:F[3]};
     return {frage:'Welche Schritte führen zur Gleichung der Geraden?',term:pkt(1,p1)+'<span class="pp">'+pkt(2,p2)+'</span>',notiz:'Erst der Weg, noch ohne Rechnen.',
       schritte:[zl('1. Die Steigung '+ML+' aus den beiden Punkten.',null,true),zl('2. Einen Punkt einsetzen und nach '+BL+' auflösen.',null,true),
-        zl('3. Die Gleichung aufschreiben: '+V('f')+'('+X+') = '+ML+X+' + '+BL+'.',null,true),zl('Wer will: Probe mit dem anderen Punkt.',null,true)]};}},
+        zl('3. Die Gleichung aufschreiben: '+V('f')+'('+X+') = '+ML+X+' + '+BL+'.',null,true),zl('Probe: den anderen Punkt einsetzen.',null,true)]};}},
   /* 2 Erklärung: Gleichung aus zwei Punkten, dieselbe wie im Training */
   {teil:'t3',art:'erkl',typ:'Gleichung aus zwei Punkten',kl:'watch lf3w lf3gl',baue:(h,o)=>watchIn(h,schGl(),o)},
   /* (bis 02.12.2026 hier „Gleichung einstellen“ als Ausprobieren; seitdem die letzte Seite der Erklärung davor) */
