@@ -64,7 +64,8 @@ BILDUNGSGAENGE = {
 BEREICHE = ['Grundlagen']        # vorgesehen, noch ohne eigene Seite
 FAECHER = ['Mathematik', 'BWL']  # Reihenfolge der Überschriften auf den Einstiegsseiten
 RESERVIERT = {'stil', 'bf1', 'bf2', 'bgy', 'fstm', 'dbos', 'datenschutz', 'impressum', 'themen', 'trainings',
-              'ueberblick', 'uebersicht'}
+              'ueberblick', 'uebersicht',
+              'stift-probe'}   # Testseite für den Stift, nirgends verlinkt; nach dem Einbau in die Trainings löschen
 
 KOPF = '''<!DOCTYPE html>
 <html lang="de">
