@@ -2680,6 +2680,12 @@ function setzEnde(wz){$$('.gy,.vzb,.slot',wz).forEach(n=>n.classList.add('an'));
 /* was nach dem Einsetzen kommt, ab t; danach geht „Weiter“ */
 function setzRest(ctx,zeilen,t){zeilen.forEach((r,j)=>{ctx.zeit(ctx.ruhig?0:t,()=>{if(r[0])ctx.zeile(r[0]);else $('.kopie .nach:not(.an)',ctx.wirt).classList.add('an');if(r[1])r[1](ctx);});t+=j<zeilen.length-1?EL.schritt:EL.linie;});
   ctx.zeit(ctx.ruhig?0:t,()=>{});}
+/* Steht der Inhalt senkrecht mittig (QF-Trainings), rückte jede neue Zeile alles darüber nach oben, auch die Überschrift: Der Platz für das Ende ist deshalb von Anfang an frei
+   (Text in seiner längsten Fassung, alle Zeilen); seitenLauf nimmt ihn beim Seitenwechsel zurück */
+function setzPlatz(ctx,wz,tx,e){const m=$('.exm',ctx.wirt)||ctx.wirt;if(getComputedStyle(m).alignItems!=='center')return;
+  const vorher=wz.innerHTML,alt=tx.innerHTML;[e.zeile,...(e.zeilen||[]).map(r=>r[0]).filter(Boolean)].forEach(r=>wz.insertAdjacentHTML('beforeend',ctx.zeileHTML(r)));
+  wz.style.minHeight=wz.offsetHeight+'px';wz.innerHTML=vorher;
+  tx.style.minHeight=Math.max(...[alt,e.satz,e.loesen].filter(Boolean).map(x=>{tx.innerHTML=x;return tx.offsetHeight;}))+'px';tx.innerHTML=alt;}
 function setzLauf(c0,e){const ctx=Object.assign({},c0,{zeit:(ms,f)=>c0.zeit(ms*TEMPO,f),tween:(ms,f,z)=>c0.tween(ms*TEMPO,f,z)});
   const wz=ctx.ort||$('.wz',ctx.wirt),tx=$('.ex-text',ctx.wirt),E=e.tempo||EP,an=n=>n.classList.add('an'),text=x=>{if(x)tx.innerHTML=ctx.ruhig?x:'<span class="auf">'+x+'</span>';};
   const keys=[...new Set((e.zeile.h.match(/data-v="\w+"/g)||[]).map(x=>x.slice(8,-1)))],von=k=>$('.evz[data-k="'+k+'"]',wz),hell=(k,L)=>L.forEach(n=>n.classList.add(von(k).dataset.c,'hell')),imText=k=>$$('.txw[data-b="'+k+'"]',tx).forEach(n=>n.classList.add(von(k).dataset.c));
@@ -2689,9 +2695,10 @@ function setzLauf(c0,e){const ctx=Object.assign({},c0,{zeit:(ms,f)=>c0.zeit(ms*T
       if(p>0)bs.style.opacity=Math.max(0,Math.min(1,Math.hypot(B.x-x,B.y-y)/nah-1.2));};setz(0,1);      // hoch: groß nach oben, unter einem Buchstaben nach unten; der Buchstabe in der Lücke verblasst auf den letzten 2,2 bis 1,2 Schriftgrößen Abstand
     ctx.tween(E.gross,p=>setz(0,1+(G-1)*p));ctx.zeit(E.gross,()=>ctx.tween(E.flug,p=>setz(p,G+(Z-G)*p),easeInOut).onDone=()=>{f.remove();an(zu);});};
   if(ctx.ruhig){ctx.zeit(0,()=>{stoppInsBild(wz,ctx.bild);ctx.zeile(e.zeile);text(e.loesen||e.satz);setzEnde(wz);});return setzRest(ctx,e.zeilen||[],0);}
+  if(ctx.zeileHTML)setzPlatz(ctx,wz,tx,e);
   let t=e.start||EL.start;const dann=(ms,f)=>{ctx.zeit(t,f);t+=ms;};
   ctx.zeit(t,()=>stoppInsBild(wz,ctx.bild));
-  if(e.gy){const G=$$('.gy',wz);G.forEach((n,j)=>dann(EL.gy[j]+(G.length===1?700:0),()=>an(n)));}
+  if(e.gy){const G=$$('.gy',wz);G.forEach((n,j)=>dann(EL.gy[Math.min(j,EL.gy.length-1)]+(G.length===1?700:0),()=>an(n)));}
   if(e.satz)dann(EL.satz,()=>text(e.satz));
   keys.forEach(k=>{const B=$$('.bu[data-b="'+k+'"]',wz),klein=B.find(b=>b.closest('.vzb')),gl=B.filter(b=>b!==klein);
     if(klein)dann(E.klein,()=>an(klein.closest('.vzb')));
@@ -4669,7 +4676,9 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const la
     hoehe=h=>Math.round(h.offsetHeight/parseFloat(getComputedStyle(h).lineHeight));
   function neben(){const h=titel();if(!h)return null;let k=$('.rlnoch.auto',h);if(k)return k;
     h.style.fontSize='';const vor=hoehe(h);k=el(RL_NOCH);k.classList.add('auto');k.hidden=false;h.prepend(k);
-    const px=parseFloat(getComputedStyle(h).fontSize);for(let f=.95;hoehe(h)>vor&&f>.7;f-=.05)h.style.fontSize=(px*f)+'px';return k;}
+    const px=parseFloat(getComputedStyle(h).fontSize);for(let f=.95;hoehe(h)>vor&&f>.7;f-=.05)h.style.fontSize=(px*f)+'px';
+    if(document.fonts&&document.fonts.status==='loading')document.fonts.ready.then(()=>{if(k.isConnected){k.remove();neben();knopf();}});      // direkt über die Adresse geöffnet: noch einmal messen, wenn die Schrift da ist
+    return k;}
   function knopf(){if(!nochmal||!wirt.isConnected)return;      /* noch im Aufbau der Seite */
     const eigen=$('.rlnoch:not(.auto)',wirt);if(RUHIG){if(eigen)eigen.hidden=true;return;}
     if(uhr.dauer>=LAUF_AB)lang.add(seite);
@@ -4679,7 +4688,7 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const la
     k.onclick=ev=>{ev.stopPropagation();if(k.dataset.stand==='noch')return nochmal();if(uhr.steht)uhr.weiter();else uhr.halt();knopf();};}
   const weg=()=>{nochmal=null;uhr.neu();warte.neu();};
   return {uhr,warte,
-    neu(i){weg();seite=i;const h=titel();if(h)h.style.fontSize='';const a=$('.rlnoch.auto',wirt);if(a)a.remove();},
+    neu(i){weg();seite=i;const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();},
     zeit:(ms,f)=>uhr.zeit(ms,f),
     ablauf(k,an,ctx,gilt){an(Object.assign({ruhig:RUHIG,zeit:warte.ablauf(k,(ms,f)=>uhr.zeit(ms,()=>{if(gilt())f();})),tween:uhr.tween},ctx));},
     knopf(f,a){nochmal=f;anim=!!a;knopf();},
@@ -5725,7 +5734,8 @@ else{const nach=nachAdresse,start=AKT.start;nachAdresse=()=>{if(!uebStart())nach
    Die Punkte liegen in den Einheiten der viewBox des Graphen: Sie bleiben am Gitter, auch nach dem Drehen oder Ändern der Größe. Nichts wird gespeichert.
    Technik wie notizFlaeche() im Rahmen (notiz.js): je Zeiger ein Strich, getCoalescedEvents, geglättete Kurven, Druck des Pencils.
    Festhalten macht gerade (Lehrkraft 23.12.2026, wie in Notability; stfRuhe erkennt das Stillhalten): Hält man am Ende eines Strichs still, wird er zur Strecke mit zwei Griffen. An den Griffen dreht und
-   verlängert man sie, an der Strecke selbst verschiebt man sie; ein neuer Strich an anderer Stelle legt sie ab, Festhalten auf ihr holt die Griffe zurück.
+   verlängert man sie, an der Strecke selbst verschiebt man sie; ein neuer Strich an anderer Stelle legt sie ab, ein Tipp auf sie holt die Griffe zurück.
+   Der zweite Tipp auf dieselbe Strecke setzt dort einen Punkt; wer auf einer Strecke ansetzt und zieht, zeichnet (Steigungsdreieck).
    Was deutlich gebogen ist (Parabel, Kreis, Winkel), bleibt, wie es gezeichnet ist.
    Gezeichnet wird nur auf der weißen Fläche des Gitters (Lehrkraft 23.12.2026): Was darüber hinausgeht, ist nicht zu sehen; ein Strich beginnt nur darauf.
    ===================================================================== */
@@ -5797,8 +5807,15 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   /* Was fasst man an der Strecke an? 0 oder 1 ein Ende, 2 die Strecke selbst, −1 nichts */
   function greif(e,s,M){const p=punkt(e,M),[a,b]=s.p,l=Math.hypot(b.x-a.x,b.y-a.y)*M.a,D=[a,b].map(q=>Math.hypot(q.x-p.x,q.y-p.y)*M.a),i=D[0]<=D[1]?0:1;
     return D[i]<=Math.min(28,Math.max(14,l/3))?i:abstand(p,a,b)*M.a<=16?2:-1;}
-  const fasse=(id,e,teil)=>{zug={id,teil,x:e.clientX,y:e.clientY,p:wahl.p.map(p=>({x:p.x,y:p.y}))};};
-  function bewege(e,M){const x=(e.clientX-zug.x)/M.a,y=(e.clientY-zug.y)/M.d,[a,b]=zug.p,f=feldBox();
+  /* die nächste Strecke unter dem Zeiger, sonst null. Was der Radiergummi danach getroffen hat, bleibt liegen */
+  const heil=t=>ops.slice(ops.indexOf(t)+1).every(r=>r.art==='stift'||r.p.every((p,i)=>{const q=r.p[Math.max(0,i-1)];
+    return [0,.25,.5,.75,1].every(u=>abstand({x:q.x+(p.x-q.x)*u,y:q.y+(p.y-q.y)*u},t.p[0],t.p[1])>(r.w+t.w)/2);}));
+  function treffer(e,M,nah){const p=punkt(e,M);let best=null;ops.forEach(t=>{if(!t.ger||t.alt)return;const d=abstand(p,t.p[0],t.p[1])*M.a;if(d<=nah&&(!best||d<best.d)&&heil(t))best={d,t};});return best&&best.t;}
+  /* sie bekommt Griffe und rückt ans Ende der Liste, damit altes Radieren sie nicht trifft, wenn sie wandert */
+  function waehle(t){ops=ops.filter(q=>q!==t);ops.push(t);wahl=t;}
+  const nahe=typ=>typ==='touch'?14:10;
+  const fasse=(id,e,teil)=>{zug={id,teil,t:Date.now(),tipp:e.type==='pointerdown',los:false,x:e.clientX,y:e.clientY,p:wahl.p.map(p=>({x:p.x,y:p.y}))};};
+  function bewege(e,M){if(!zug.los&&Math.hypot(e.clientX-zug.x,e.clientY-zug.y)<=5)return;zug.los=true;const x=(e.clientX-zug.x)/M.a,y=(e.clientY-zug.y)/M.d,[a,b]=zug.p,f=feldBox();
     if(zug.teil<2){const p=lege({x:zug.p[zug.teil].x+x,y:zug.p[zug.teil].y+y},M),q=wahl.p[1-zug.teil];if(Math.hypot(p.x-q.x,p.y-q.y)*M.a>=20)wahl.p[zug.teil]=p;}
     else{let v={x,y};if(f)v={x:Math.max(f.x-Math.min(a.x,b.x),Math.min(f.x+f.b-Math.max(a.x,b.x),x)),y:Math.max(f.y-Math.min(a.y,b.y),Math.min(f.y+f.h-Math.max(a.y,b.y),y))};
       for(const q of [a,b]){const z={x:q.x+v.x,y:q.y+v.y},l=lege(z,M);if(l.x!==z.x||l.y!==z.y){v={x:l.x-q.x,y:l.y-q.y};break;}}
@@ -5807,8 +5824,8 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   /* der Zeiger hält still: aus dem Strich wird eine Strecke, oder die Strecke darunter bekommt ihre Griffe zurück */
   function halte(id,s){const M=lage(),e=s.ort;if(!M||aktiv.get(id)!==s||s.ger)return true;s.vers++;
     const b=punkt(e,M),K=[s.q[0]],nimm=p=>{const k=K[K.length-1];if(Math.hypot(p.x-k.x,p.y-k.y)*M.a>=4)K.push(p);};s.q.forEach(nimm);const a=K[0],vx=b.x-a.x,vy=b.y-a.y,l=Math.hypot(vx,vy)*M.a;
-    if(s.weit<=STF.fest){for(let i=ops.length-1;i>=0;i--){const t=ops[i];if(t.art!=='stift')return false;      /* vor dem Radieren gezeichnet: bleibt liegen */
-        if(t.ger&&!t.alt&&greif(e,t,M)>=0){ops=ops.filter(q=>q!==s);aktiv.delete(id);wahl=t;fasse(id,e,greif(e,t,M));male();knoepfe();return true;}}return false;}
+    if(s.weit<=STF.fest){const t=treffer(e,M,nahe(s.typ));if(!t)return false;      /* auf einer Strecke gehalten: Griffe zurück, und sie geht gleich mit */
+      ops=ops.filter(q=>q!==s);aktiv.delete(id);waehle(t);fasse(id,e,greif(e,t,M));male();knoepfe();return true;}
     /* Gerade gemeint? Der Zug bleibt nah an der Sehne und läuft nicht über ihre Enden hinaus. Reihenfolge und Zahl der Meldungen spielen keine Rolle */
     const neben=K.map(p=>abstand(p,a,b)*M.a/(l||1)).sort((u,v)=>u-v),bogen=neben[Math.floor(.9*(neben.length-1))];s.mass=[l,bogen];
     if(l<18||bogen>.25)return false;
@@ -5868,12 +5885,16 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     s.weit=Math.max(s.weit,Math.hypot(e.clientX-s.x0,e.clientY-s.y0));s.ort={clientX:e.clientX,clientY:e.clientY,pressure:.5};if(s.art==='stift'){s.q.push(punkt(e,M));s.wache.regt(e);}
     if(s.ger||aktiv.get(e.pointerId)!==s)return;const n=s.p.length,co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x,M)));
     ziele(s).forEach(cv=>linie(flaeche(cv,M),s,n));if(s.art!=='stift')zeigRing(e,s);});
-  const ende=e=>{if(zug&&zug.id===e.pointerId){zug=null;return;}const s=aktiv.get(e.pointerId);if(!s)return;
+  const ende=e=>{if(zug&&zug.id===e.pointerId){const z=zug,M=lage();zug=null;
+      if(z.tipp&&!z.los&&z.teil===2&&Date.now()-z.t<400&&e.type==='pointerup'&&M){      /* zweiter Tipp: Hier war ein Punkt gemeint */
+        wahl=null;ops.push({art:'stift',pen:e.pointerType==='pen',t:Date.now(),w:STF.w/M.a,alt:false,p:[punkt({clientX:z.x,clientY:z.y,pressure:.5},M)]});male();knoepfe();}
+      return;}const s=aktiv.get(e.pointerId);if(!s)return;
     /* Abgehoben, kurz bevor die Zeit um war, oder vom System beim langen Drücken abgebrochen: gilt als gehalten */
     if(s.art==='stift'&&!s.ger&&s.wache.aus(e.type==='pointercancel'?100:500))halte(e.pointerId,s);
     if(aktiv.get(e.pointerId)!==s){zug=null;return;}
     aktiv.delete(e.pointerId);if(s.pen)penKlick=Date.now();if(STF.melde)STF.melde(s,e.type);letzt=s.pen&&s.art==='stift'?{s,t:Date.now()}:null;
-    if(s.art==='stift'){if(s.ab&&s.weit<4)ops=ops.filter(q=>q!==s);male();}
+    if(s.art==='stift'){const M=lage(),t=!s.ger&&s.weit<=6&&e.type==='pointerup'&&M?treffer(s.ort,M,nahe(s.typ)):null;
+      if(t){ops=ops.filter(q=>q!==s);waehle(t);}else if(s.ab&&s.weit<4)ops=ops.filter(q=>q!==s);male();}
     else{ring.hidden=true;male();if(leer())leere();}
     knoepfe();};
   feld.addEventListener('pointerup',ende);feld.addEventListener('pointercancel',ende);
