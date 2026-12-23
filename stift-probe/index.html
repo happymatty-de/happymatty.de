@@ -1319,22 +1319,16 @@ svg.zieh{touch-action:none}
 .nzk.nzrad svg{width:1.8rem;height:1.8rem;stroke-width:1.5}
 .nzgriff{fill:var(--orange)}
 .nzspitze{fill:#fff}
-.nzpkt{display:inline-flex;align-items:center;gap:.3rem}
-.nzpkt i{display:block;width:8px;height:8px;border:1.6px solid #8A94A0;border-radius:50%;box-sizing:border-box}
-.nzpkt i+i{width:14px;height:14px}
-.nzpkt i.voll{background:var(--orange);border-color:var(--orange)}
 .nzk.an{background:#E0EDF8;border-color:var(--blau)}
 .nzk.nzpen path{stroke:var(--nzf,var(--blau))}      /* je Farbe eine Taste */
 .nzk.nzpen.an{border-color:var(--nzf);background:#fff;box-shadow:inset 0 0 0 1.5px var(--nzf)}
 .nzk.nzpen.an svg{transform:scale(1.12)}
 .nzk.nzweg{color:var(--blau)}
-/* schmale Fläche (nzeng, unter 460 px): mit drei Farben steht „Alles löschen“ zweizeilig */
-.nzeng.nzreihe,.nzeng.nzleiste{gap:4px;max-width:100%}
-.nzeng .nzk{flex:none}
-.nzeng .nzpen{flex:0 1 auto;width:44px;min-width:34px}      /* sehr schmale Handys */
-.nzeng .nzk{padding:0 .3rem}
-.nzeng .nzrad{gap:.25rem}
-.nzeng .nzweg{width:3.9rem;min-width:0;white-space:normal;line-height:1.1;font-size:.78rem;text-align:center}
+/* schmale Fläche (nzeng, unter 500 px): mit fünf Farben steht „Alles löschen“ zweizeilig; am Handy werden die Tasten schmaler, bleiben aber 44 px hoch und in einer Zeile */
+.nzeng.nzreihe,.nzeng.nzleiste{gap:3px;max-width:100%}
+.nzeng .nzk{flex:0 1 auto;width:44px;min-width:31px}
+.nzeng .nzk{padding:0 .2rem}
+.nzeng .nzweg{flex:none;width:3.9rem;min-width:0;white-space:normal;line-height:1.1;font-size:.78rem;text-align:center}
 .nzk:disabled{opacity:.4;cursor:default}
 @media (hover:none){.nzk:hover:not(.an){background:#fff;border-color:#B9C4D0}}
 .nzring{position:absolute;box-sizing:border-box;border:1px solid #8A94A0;border-radius:50%;pointer-events:none}
@@ -2121,7 +2115,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.14';
+const VERSION='v27.19';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -5764,33 +5758,32 @@ window.addEventListener('pagehide',lsMerken);
    (kein „Prüfen“ mit Enter, keine Ziffern ins Antwortfeld); Esc verlässt das Textfeld.
    Die Striche liegen nur im Speicher der Seite: Mit der nächsten Aufgabe ist die Fläche neu und leer. Nach „Prüfen“ (die Lösung steht in der Karte) verblasst die
    Notiz deutlich, und die Lösung steht darüber (Skill interaktiv, Seitengestaltung: Kommt die Lösung über etwas Eigenes, verblasst das Eigene).
-   Radiergummi und großes Blatt (Lehrkraft 23.12.2026): Der Radiergummi nimmt jeden Strich, den er berührt, ganz weg (nzRadiere),
-   in zwei Größen; „Alles löschen“ bleibt. Das große Blatt liegt als Fenster über allem: oben eine eingefrorene Kopie der Aufgabe, darunter
+   Radiergummi und großes Blatt (Lehrkraft 23.12.2026): Der Radiergummi nimmt jeden Strich, den er berührt, ganz weg (nzRadiere); „Alles löschen“ bleibt. Das große Blatt liegt als Fenster über allem: oben eine eingefrorene Kopie der Aufgabe, darunter
    das Karo über den ganzen Rest. Kleine Fläche und großes Blatt teilen sich die Daten (gleicher Ursprung oben links, gleiche Größe); passt nicht alles in die
    kleine Fläche, zeigt sie es verkleinert als Vorschau (Faktor k in ctx() und punkt()), ein Tipp darauf öffnet das große Blatt.
    In alle Trainings (Lehrkraft 02.12.2026, Auftrag aus dem Projekt Mathe BF2: „Schalte den Baustein „notiz“ in allen Trainings … ein“); fester Teil des Rahmens, weil
    er überall gelten soll (Skill interaktiv, Training, Planung und Vorgehen: Was allgemein gilt, gilt in allen Trainings). */
-const NZ={pen:0,an:false,weite:'klein',gross:null};      // pen: Zeitpunkt des letzten Pencil-Ereignisses (aufgesetzt oder schwebend); an: der Wächter dafür ist angemeldet; weite: zuletzt benutzter Radiergummi; gross: das offene große Blatt
+const NZ={pen:0,an:false,gross:null};      // pen: Zeitpunkt des letzten Pencil-Ereignisses (aufgesetzt oder schwebend); an: der Wächter dafür ist angemeldet; gross: das offene große Blatt
 /* Der Wächter für den Pencil hängt sich an, sobald es die erste Fläche gibt (nicht beim Laden: eine Anmeldung auf oberster Ebene verschöbe die Liste der Anmeldungen) */
 function notizStift(){if(NZ.an)return;NZ.an=true;addEventListener('pointermove',e=>{if(e.pointerType==='pen')NZ.pen=Date.now();},{passive:true});}
-const NZ_RADIEREN={klein:16,gross:34};      // Durchmesser in px
+const NZ_RADIEREN={pen:16,finger:28};      // Durchmesser in px, eine Größe (Lehrkraft 23.12.2026: Ein Objektradierer braucht keine zweite); der Finger fasst unsichtbar etwas weiter
 /* Symbole: Stift (auch der Knopf zum Notizblatt), Radiergummi (oben Akzentorange, wo man ihn anfasst, unten weiß), großes Blatt */
 const NZ_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8-3.6 9.4-9.4a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.8 16.6z" fill="none" stroke="#39424C" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.6 5.8l3.4 3.4M4.5 20.5h15" fill="none" stroke="#39424C" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const NZ_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-42 12 11)"><path class="nzgriff" d="M9 6.5h10.6a2 2 0 012 2v5a2 2 0 01-2 2H9z"/><path class="nzspitze" d="M9 6.5H5.2a2.8 2.8 0 00-2.8 2.8v3.4a2.8 2.8 0 002.8 2.8H9z"/></g><path d="M12.5 21.5h9"/></svg>';
 const NZ_WEIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg>';
 const NZ_ENG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5V10h5.5M20.5 3.5L14 10M10 19.5V14H4.5M3.5 20.5L10 14"/></svg>';      // Gegenstück: wieder klein
-/* Stiftfarben (Lehrkraft 23.12.2026: „auf unser Akzentblau“, „Schwarz nehmen wir raus“, die Farben, „die in der Aufgabe irgendwie vorkommen … bis zu 3“). Drei Tasten, jede wählt nur sich
-   selbst: Blau immer, dazu die ersten zwei Farben, die in der Aufgabe stehen, sonst Lila und Pink. Grün und Rot fehlen: Sie heißen richtig und falsch. */
-const NZ_FARBEN=[['Blau','#0072B2'],['Lila','#85609E'],['Pink','#CE65A2'],['Orange','#D55E00'],['Petrol','#007277'],['Türkis','#2FA9A3'],['Braun','#9A6500'],['Gold','#D19A1D']];
+/* Stiftfarben (Lehrkraft 23.12.2026: „auf unser Akzentblau“, „Schwarz nehmen wir raus“, die Farben, „die in der Aufgabe irgendwie vorkommen … bis zu 3“). Fünf Tasten, jede wählt nur sich
+   selbst: Blau, die ersten zwei Farben, die in der Aufgabe stehen, sonst Lila und Pink, dann Orange (die Steigung) und Anthrazit, etwa für ein eigenes Koordinatensystem; Blau, Orange und Anthrazit sind immer da. Grün und Rot fehlen: Sie heißen richtig und falsch. */
+const NZ_FARBEN=[['Blau','#0072B2'],['Lila','#85609E'],['Pink','#CE65A2'],['Orange','#D55E00'],['Petrol','#007277'],['Türkis','#2FA9A3'],['Braun','#9A6500'],['Gold','#D19A1D'],['Anthrazit','#646464']],NZ_ORANGE=3,NZ_GRAU=8;
 const nzRgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
-function notizFarben(f){const b=f.closest('.buehne')||$('#app>.buehne'),da=[],nimm=c=>{const i=c==='rgb(204, 121, 167)'?2:NZ_FARBEN.findIndex(x=>nzRgb(x[1])===c);if(i>0&&!da.includes(i))da.push(i);};      // auch das zweite Akzentpink des Rahmens
+function notizFarben(f){const b=f.closest('.buehne')||$('#app>.buehne'),da=[],nimm=c=>{const i=c==='rgb(204, 121, 167)'?2:NZ_FARBEN.findIndex(x=>nzRgb(x[1])===c);if(i>0&&i!==NZ_ORANGE&&i!==NZ_GRAU&&!da.includes(i))da.push(i);};      // auch das zweite Akzentpink des Rahmens
   if(b)for(const x of b.querySelectorAll('*')){if(da.length>1)break;if(x.closest(NZ_OHNE)||!x.getClientRects().length)continue;const c=getComputedStyle(x);
     if(x.ownerSVGElement){if(x.matches('g,defs,defs *'))continue;nimm(c.fill);nimm(c.stroke);}
     else if([...x.childNodes].some(n=>n.nodeType===3&&n.data.trim()))nimm(c.color);}
   for(const i of [1,2])if(da.length<2&&!da.includes(i))da.push(i);
-  return [0,...da.slice(0,2).sort((a,b)=>a-b)];}
-const NZ_KNOEPFE=[0,1,2].map(()=>'<button type="button" class="kn nzk nzpen" aria-pressed="false" hidden>'+NZ_STIFT+'</button>').join('')+
-  '<button type="button" class="kn nzk nzrad" aria-label="Radiergummi" title="Radiergummi" aria-pressed="false" hidden>'+NZ_RAD+'<span class="nzpkt" aria-hidden="true"><i></i><i></i></span></button>'+
+  return [0,...da.slice(0,2).sort((a,b)=>a-b),NZ_ORANGE,NZ_GRAU];}
+const NZ_KNOEPFE=[0,1,2,3,4].map(()=>'<button type="button" class="kn nzk nzpen" aria-pressed="false" hidden>'+NZ_STIFT+'</button>').join('')+
+  '<button type="button" class="kn nzk nzrad" aria-label="Radiergummi" title="Radiergummi" aria-pressed="false" hidden>'+NZ_RAD+'</button>'+
   '<button type="button" class="kn nzk nzweg" hidden>Alles löschen</button>';
 const NZ_BLATT='<canvas class="nzcv" aria-hidden="true"></canvas><textarea class="nztx" aria-label="Notiz" placeholder="Notiz tippen" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><div class="nzring" aria-hidden="true" hidden></div>';
 const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'<button type="button" class="kn nzk nzgr" aria-label="Großes Blatt" title="Großes Blatt">'+NZ_WEIT+'</button></div></div>';
@@ -5802,8 +5795,15 @@ const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'
 const nzStrecke=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/l)):0;return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);};
 function nzRadiere(ops,w,a,b){const quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;};
   return ops.filter(t=>!t.p.some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(nzStrecke(p,a,b),nzStrecke(q,a,b),nzStrecke(a,p,q),nzStrecke(b,p,q))<=(w+2.5)/2;}));}
+/* Tasten der Leiste (Lehrkraft 23.12.2026, Pencil Pro am iPad Air): Nach dem Tipp auf eine Farbe kam 1 bis 2 s lang kein Strich an, mit dem Finger schon. Vermutete
+   Ursache, nur am Gerät zu prüfen: Der Tipp auf der Taste gehörte noch iPadOS (Kritzeln, Doppeltipp), und bis das ausgewertet ist, verschluckt es den nächsten Zug des
+   Pencils ganz (WebKit-Fehler 217430 und 246313). Deshalb gehören Berührungen auch hier der Seite: touchstart, touchmove und touchend verhindert, der Klick kommt beim
+   Abheben von hier. Maus und Tastatur klicken wie sonst. */
+function nzTasten(R){['touchstart','touchmove','touchend'].forEach(t=>R.addEventListener(t,e=>{const b=e.target.closest('button');if(!b||!R.contains(b)||!e.cancelable)return;e.preventDefault();
+  if(t!=='touchend')return;const q=e.changedTouches[0],r=b.getBoundingClientRect();
+  if(q.clientX>=r.left-8&&q.clientX<=r.right+8&&q.clientY>=r.top-8&&q.clientY<=r.bottom+8)b.click();},{passive:false}));}
 function notizFlaeche(f,daten,leiste){notizStift();
-  const D=daten||{ops:[],text:'',werk:'stift',farbe:0,farben:[0,1,2]},gross=!!leiste,R=leiste||$('.nzreihe',f),cv=$('canvas',f),tx=$('.nztx',f),ring=$('.nzring',f),
+  const D=daten||{ops:[],text:'',werk:'stift',farbe:0,farben:[0,1,2,NZ_ORANGE,NZ_GRAU]},gross=!!leiste,R=leiste||$('.nzreihe',f),cv=$('canvas',f),tx=$('.nztx',f),ring=$('.nzring',f),
     pn=$$('.nzpen',R),rad=$('.nzrad',R),weg=$('.nzweg',R),gr=$('.nzgr',R),aktiv=new Map();
   let k=1,grDa=true,tipp=null,rect=null;      /* k: Faktor der Verkleinerung (1: in Originalgröße); tipp: ein Zeiger auf der Vorschau */
   const c2=cv.getContext('2d'),alt=()=>f.classList.contains('nzalt'),vorschau=()=>!gross&&k<1;
@@ -5813,17 +5813,15 @@ function notizFlaeche(f,daten,leiste){notizStift();
      Laptop ohne Touch, wo man tippt, fehlen Farben und Radiergummi. */
   function knoepfe(){const strich=D.ops.length>0,da=strich||!!D.text,a=alt();
     if(!strich)D.werk='stift';
-    const v=vorschau(),voll=gross||!a&&(strich||!tippen()||navigator.maxTouchPoints>0),b0=R.parentNode?R.parentNode.clientWidth:0;zeig(rad,voll);rad.disabled=!strich||v;if(b0&&R.classList.contains('nzeng')!==b0<460)R.classList.toggle('nzeng',b0<460);
+    const v=vorschau(),voll=gross||!a&&(strich||!tippen()||navigator.maxTouchPoints>0),b0=R.parentNode?R.parentNode.clientWidth:0;zeig(rad,voll);rad.disabled=!strich||v;if(b0&&R.classList.contains('nzeng')!==b0<500)R.classList.toggle('nzeng',b0<500);
     pn.forEach((b,i)=>{const [n,h]=NZ_FARBEN[D.farben[i]],ja=D.werk==='stift'&&D.farbe===D.farben[i];zeig(b,voll);b.disabled=v;
       if(b.title!==n){b.title=n;b.setAttribute('aria-label','Stift '+n);b.style.setProperty('--nzf',h);}
       b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
     zeig(weg,gross||!a);weg.disabled=!da;
     if(gr)zeig(gr,grDa&&!a);
     rad.classList.toggle('an',D.werk==='rad');rad.setAttribute('aria-pressed',D.werk==='rad'?'true':'false');
-    $$('.nzpkt i',rad).forEach((p,i)=>p.classList.toggle('voll',D.werk==='rad'&&NZ.weite===['klein','gross'][i]));
-    const n=D.werk==='rad'?'Radiergummi, '+(NZ.weite==='klein'?'klein':'groß'):'Radiergummi';rad.title=n;rad.setAttribute('aria-label',n);
     f.classList.toggle('nzradiert',D.werk==='rad');f.classList.toggle('nzvor',vorschau());}
-  const breite=(p,s)=>s.pen?1.1+2.2*(p.d||.5):2.2;
+  const breite=(p,s)=>s.pen?1.4+2*(p.d||.5):2.4;   // leicht 1,6, fest 3,4 px (Lehrkraft 23.12.2026: ein wenig dicker, vor allem bei leichtem Druck)
   /* gezeichnet wird nur, was auf der Fläche des Strichs zu sehen war (bw × bh) */
   const strich=(c,s,ab)=>{const P=s.p;c.save();c.beginPath();c.rect(0,0,s.bw,s.bh);c.clip();c.strokeStyle=c.fillStyle=NZ_FARBEN[s.farbe||0][1];
     if(ab===0){c.beginPath();c.arc(P[0].x,P[0].y,breite(P[0],s)/2,0,7);c.fill();}
@@ -5845,19 +5843,18 @@ function notizFlaeche(f,daten,leiste){notizStift();
   const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';D.pencil=false;D.farbe=0;D.farben=notizFarben(f);aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
   /* der Radiergummi s fährt bis p; D.ops bleibt dieselbe Liste, auch für das große Blatt */
   const radiere=(s,p)=>{const L=nzRadiere(D.ops,s.rad,s.o,p);s.o=p;if(L.length<D.ops.length){D.ops.splice(0,D.ops.length,...L);male();knoepfe();}};
-  const oeffne=()=>notizGross(D,f,api);
+  const oeffne=()=>notizGross(D,f,api);nzTasten(R);
   tx.value=D.text;
   tx.addEventListener('input',()=>{D.text=tx.value;knoepfe();});
   tx.addEventListener('keydown',e=>{e.stopPropagation();if(e.key!=='Escape')return;if(gross&&NZ.gross)NZ.gross.zu();else tx.blur();});      // Tasten bleiben im Textfeld
   pn.forEach((b,i)=>b.addEventListener('click',()=>{D.werk='stift';D.farbe=D.farben[i];knoepfe();}));
-  /* ein Knopf, zwei Größen: Der erste Tipp nimmt den Radiergummi in der letzten Größe, jeder weitere wechselt sie */
-  rad.addEventListener('click',()=>{if(D.werk==='rad')NZ.weite=NZ.weite==='klein'?'gross':'klein';D.werk='rad';knoepfe();});
+  rad.addEventListener('click',()=>{D.werk='rad';knoepfe();});
   weg.addEventListener('click',()=>{const c=D.farbe;leere();if(D.farben.includes(c))D.farbe=c;knoepfe();});      // die gewählte Farbe bleibt
   if(gr)gr.addEventListener('click',oeffne);
   /* iPadOS: Berührungen gehören ganz der Fläche (kein Scribble, keine Geste, kein Abbruch des Strichs); nicht in den Karten des Überblicks, dort würde es das Rollen bremsen */
   if(S.ansicht!=='ueberblick')['touchstart','touchmove','touchend'].forEach(t=>f.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('button'))&&!alt()&&e.cancelable)e.preventDefault();},{passive:false}));
-  const zeigRing=e=>{const r=f.getBoundingClientRect(),d=NZ_RADIEREN[NZ.weite];zeig(ring,true);ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
-  f.addEventListener('pointerdown',e=>{if(alt()||(e.button||0)>0||e.target.closest('button,.nzreihe'))return;
+  const zeigRing=e=>{const r=f.getBoundingClientRect(),d=NZ_RADIEREN.pen;zeig(ring,true);ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
+  const setzAn=e=>{if(alt()||(e.button||0)>0||e.target.closest('button,.nzreihe'))return;
     const pen=e.pointerType==='pen',touch=e.pointerType==='touch',hand=touch&&Date.now()-NZ.pen<3000;      // die Hand, die beim Schreiben aufliegt
     if(vorschau()){if(pen)NZ.pen=Date.now();if(hand||!grDa)return;e.preventDefault();tipp={id:e.pointerId,x:e.clientX,y:e.clientY};try{f.setPointerCapture(e.pointerId);}catch(_){}return;}      /* in der Vorschau wird nicht geschrieben */
     if(e.pointerType==='mouse'&&D.werk!=='rad'&&tippen())return;      // die Maus setzt dort die Schreibmarke
@@ -5868,10 +5865,12 @@ function notizFlaeche(f,daten,leiste){notizStift();
     else if(hand||(touch&&D.pencil))return;      /* Stift statt Hand (Lehrkraft 23.12.2026): Hat der Pencil hier geschrieben, zeichnet und radiert der Finger nicht mehr, klein wie groß; frei wird er mit „Alles löschen“ und der nächsten Aufgabe */
     e.preventDefault();try{f.setPointerCapture(e.pointerId);}catch(_){}
     rect=cv.getBoundingClientRect();
-    if(D.werk==='rad'){const s={rad:NZ_RADIEREN[NZ.weite]/k,pen,o:punkt(e)};aktiv.set(e.pointerId,s);zeigRing(e);return radiere(s,s.o);}
+    if(D.werk==='rad'){const s={rad:(touch?NZ_RADIEREN.finger:NZ_RADIEREN.pen)/k,pen,o:punkt(e)};aktiv.set(e.pointerId,s);zeigRing(e);return radiere(s,s.o);}
     const s={farbe:D.farbe,pen,t:Date.now(),bw:cv.clientWidth/k,bh:cv.clientHeight/k,p:[punkt(e)]};
-    aktiv.set(e.pointerId,s);D.ops.push(s);strich(ctx(),s,0);knoepfe();});
-  f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s)return;e.preventDefault();if(s.pen)NZ.pen=Date.now();
+    aktiv.set(e.pointerId,s);D.ops.push(s);strich(ctx(),s,0);knoepfe();};
+  f.addEventListener('pointerdown',setzAn);
+  f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s){if(e.pointerType==='pen'&&(e.buttons&1)&&e.pressure>0&&!tipp)setzAn(e);return;}      // hat iPadOS nur das Aufsetzen verschluckt, beginnt der Strich hier
+    e.preventDefault();if(s.pen)NZ.pen=Date.now();
     const co=e.getCoalescedEvents?e.getCoalescedEvents():[],L=co.length?co:[e];if(s.rad){L.forEach(x=>radiere(s,punkt(x)));return zeigRing(e);}
     const n=s.p.length;L.forEach(x=>s.p.push(punkt(x)));strich(ctx(),s,n);});
   const ende=e=>{if(tipp&&tipp.id===e.pointerId){const t=tipp;tipp=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<12)oeffne();return;}
@@ -5994,7 +5993,7 @@ else{const nach=nachAdresse,start=AKT.start;nachAdresse=()=>{if(!uebStart())nach
      Ein kurzer Tipp setzt mit beiden einen hellblauen Punkt, der nächste Tipp darauf nimmt ihn weg. Mit Hellblau wählt der erste Tipp auf eine Gerade sie aus, der zweite setzt den Punkt.
        Wer gerade daneben schreibt, meint mit dem Tipp ein i-Pünktchen oder Malzeichen: Dann bleibt er klein.
      Der Radiergummi nimmt ganze Objekte weg: Gerade, Dreieck, Punkt oder freien Strich, sobald er sie berührt.
-   Braucht aus dem Rechenteil von ziehen.js zgGerade, zgSchiebe, zgClip, zgStrecke.
+   Braucht aus dem Rechenteil von ziehen.js zgGerade, zgSchiebe, zgClip, zgStrecke, aus notiz.js nzTasten.
    ===================================================================== */
 const STF={penda:false,R:18,farben:{gerade:'#59A3CD',frei:'#59A3CD',punkt:'#59A3CD',dreieck:'#D55E00'},w:3,rad:16,halten:800,ruhe:10,fest:14,bogen:.12,schenkel:.45,punkt:6.5,neben:[1500,40]};
 /* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite (viewBox), rad: Durchmesser des Radiergummis in px; halten: so lange (ms) hält man still, bis der
@@ -6022,6 +6021,12 @@ function stfRuhe(dann){let P=[],uhr=0,schau0=0,lauf=false;const jetzt=()=>perfor
     regt(e){if(!lauf)return;P.push({t:jetzt(),x:e.clientX,y:e.clientY});if(P.length>600)P=P.slice(300);if(jetzt()-schau0>90)schau();},
     aus(ms){lauf=false;clearTimeout(uhr);return !!ms&&still(ms);},      /* angehalten; zurück: ruhte der Zeiger zuletzt schon ms lang? */
     werte(){const F=fenster(STF.halten)||P,x=mitte(F,'x'),y=mitte(F,'y'),W=F.map(p=>Math.hypot(p.x-x,p.y-y)).sort((a,b)=>a-b);return {n:F.length,streu:W[Math.floor(.85*(W.length-1))]||0,max:W[W.length-1]||0};}};}
+
+/* Hat iPadOS nur das Aufsetzen des Pencils verschluckt, etwa direkt nach dem Tipp auf eine Taste, beginnt der Strich bei der ersten Bewegung (wie in den Karofeldern, notiz.js).
+   beginn(e) läuft beim Aufsetzen auf f; zurück kommt verpasst(e) für den Anfang von pointermove: true, wenn der Strich erst jetzt beginnt */
+function stfAufsetzen(f,beginn){const unten=new Set();
+  f.addEventListener('pointerdown',e=>{unten.add(e.pointerId);beginn(e);});['pointerup','pointercancel'].forEach(t=>f.addEventListener(t,e=>unten.delete(e.pointerId)));
+  return e=>{if(e.pointerType!=='pen'||!(e.buttons&1)||!(e.pressure>0)||unten.has(e.pointerId))return false;unten.add(e.pointerId);beginn(e);return true;};}
 
 function freierStift(bild,o){o=o||{};STF.penda=false;
   const knopf=(kl,inhalt,name)=>'<button type="button" class="kn '+kl+'"'+(name?' aria-label="'+name+'" title="'+name+'"':'')+' aria-pressed="false">'+inhalt+'</button>';
@@ -6154,13 +6159,14 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   br.addEventListener('click',()=>{if(!radiert())schalte(true,'rad');});
   function leere(){if(radiert())werkzeug=stift;wahl=zug=null;ops=[];aktiv.clear();ring.hidden=true;blass=false;cvA.classList.remove('stblass');male();knoepfe();}
   bl.addEventListener('click',leere);
+  nzTasten(leiste);      /* sonst verschluckt iPadOS den Pencil-Strich direkt nach dem Tipp auf eine Taste (notiz.js; von der Lehrkraft am iPad bestätigt) */
   function verblasse(){if(!ops.length)return;wahl=zug=null;aktiv.clear();ring.hidden=true;ops.forEach(s=>s.alt=true);blass=true;male();void cvA.offsetWidth;cvA.classList.add('stblass');}
 
   /* ---------- Zeiger ---------- */
   const zeigRing=e=>{const r=feld.getBoundingClientRect(),d=STF.rad;ring.hidden=false;ring.style.width=ring.style.height=d+'px';
     ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
   const ort=e=>({clientX:e.clientX,clientY:e.clientY});
-  feld.addEventListener('pointerdown',e=>{const pen=e.pointerType==='pen',jetzt=Date.now(),L=lage(),teil=an&&wahl&&L?greif(e,wahl,L):-1;
+  const verpasst=stfAufsetzen(feld,e=>{const pen=e.pointerType==='pen',jetzt=Date.now(),L=lage(),teil=an&&wahl&&L?greif(e,wahl,L):-1;
     if((e.button||0)>0||(!an&&!pen)||(teil<0&&!drauf(e)))return;
     if(!an)schalte(true,stift);      /* der Pencil zeichnet sofort */
     if(pen){STF.penda=true;penKlick=jetzt;const greift=teil<0?treffer(e,L):wahl,hand=t=>!t.pen&&t!==greift&&jetzt-t.t<5000;      /* was die Hand kurz vor dem Pencil gemalt hat, verschwindet, außer der Pencil fasst es an */
@@ -6182,7 +6188,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     if(!s.orange){s.wache=stfRuhe(()=>{if(aktiv.get(s.id)!==s)return true;if(s.weit<=STF.fest||!begradige(s,true))return false;fertig(s);return true;});s.wache.an(e);}
     zeichne(flaeche(cvN,M),s,0);knoepfe();});
   const fertig=s=>{aktiv.delete(s.id);male();knoepfe();};
-  feld.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId),M=lage();if(!M)return;
+  feld.addEventListener('pointermove',e=>{if(verpasst(e))return;const s=aktiv.get(e.pointerId),M=lage();if(!M)return;
     if(zug&&zug.id===e.pointerId){e.preventDefault();if(e.pointerType==='pen')penKlick=Date.now();return bewege(e,M);}
     if(!s){if(!zug&&e.pointerType!=='touch')cvN.style.cursor=an&&!radiert()&&((wahl&&greif(e,wahl,M)>=0)||treffer(e,M))?'grab':'';return;}      /* über einer Geraden: Hier nähme man sie in die Hand */
     e.preventDefault();if(s.pen)penKlick=Date.now();const co=e.getCoalescedEvents?e.getCoalescedEvents():[],L=co.length?co:[e];
@@ -6505,7 +6511,7 @@ function zgForm(auf,m){
 
   /* wird gerade eine Kurve bewegt (an einem Ring oder als Ganzes), gilt wieder der Stand davor */
   const zurueck=g=>{if(g.griff!==null||g.schieb)G[g.art]=g.vorher;};
-  svg.addEventListener('pointerdown',e=>{if(A.fertig||(e.button||0)>0)return;const pen=e.pointerType==='pen',jetzt=Date.now();
+  const verpasst=stfAufsetzen(svg,e=>{if(A.fertig||(e.button||0)>0)return;const pen=e.pointerType==='pen',jetzt=Date.now();
     if(e.pointerType==='touch'&&STF.penda)return;      /* wer mit dem Stift anfängt, bleibt beim Stift (stift.js) */
     if(geste){if(!pen||geste.pen)return;zurueck(geste);geste=null;strich=null;}      /* je Zug ein Zeiger; der Pencil geht vor */
     if(pen){STF.penda=true;const h=hand.find(x=>jetzt-x.t<5000);if(h){pts=h.pts;G=h.G;wahl=h.wahl;}hand=[];}
@@ -6518,7 +6524,7 @@ function zgForm(auf,m){
   /* schwebt der Zeiger über einem Ring oder einer Kurve, zeigt er vor dem Aufsetzen, was er in die Hand nähme */
   function schwebe(e){if(e.pointerType==='touch'||geste||A.fertig)return;const f=e.type==='pointerleave'||gleit?null:anfassen(e),n=f&&f.griff===null?f.art:null;svg.style.cursor=f?'grab':'';if(n!==drueber){drueber=n;zeig();}}
   svg.addEventListener('pointerleave',schwebe);
-  svg.addEventListener('pointermove',e=>{const g=geste;if(!g)return schwebe(e);if(e.pointerId!==g.id)return;e.preventDefault();
+  svg.addEventListener('pointermove',e=>{if(verpasst(e))return;const g=geste;if(!g)return schwebe(e);if(e.pointerId!==g.id)return;e.preventDefault();
     const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>g.z.push(zuMathe(x)));
     if(!g.bewegt){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<ZG.tipp)return;g.bewegt=true;meldung='';if(g.art)wahl=g.art;}
     if(g.wache){g.wache.regt(e);if(geste!==g)return;}
@@ -6533,6 +6539,7 @@ function zgForm(auf,m){
   svg.addEventListener('pointercancel',e=>{const g=geste;if(!g||e.pointerId!==g.id)return;if(g.wache&&g.wache.aus(100)&&halteZug(g))return;geste=null;strich=null;zurueck(g);zeig();});
   /* iPadOS: kein Scrollen und kein Scribble auf dem Bild, solange gezeichnet werden kann */
   ['touchstart','touchmove','touchend'].forEach(t=>bild.addEventListener(t,e=>{if(!A.fertig&&e.cancelable)e.preventDefault();},{passive:false}));
+  nzTasten($('.zgunten',m));      /* wie beim freien Stift */
   weg.addEventListener('click',()=>{halt();STF.penda=false;hand=[];pts=[];typen.forEach(t=>G[t]=null);wahl=null;geste=null;strich=null;meldung='';zeig();});
 
   A.pruefe=()=>{halt();geste=null;strich=null;const u=zwei?zgUrteilZwei(G,pts,auf,nochmal):ZG_TYP[typen[0]].urteil(G[typen[0]],pts,auf,nochmal);
