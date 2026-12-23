@@ -5729,7 +5729,7 @@ else{const nach=nachAdresse,start=AKT.start;nachAdresse=()=>{if(!uebStart())nach
    Was deutlich gebogen ist (Parabel, Kreis, Winkel), bleibt, wie es gezeichnet ist.
    Gezeichnet wird nur auf der weißen Fläche des Gitters (Lehrkraft 23.12.2026): Was darüber hinausgeht, ist nicht zu sehen; ein Strich beginnt nur darauf.
    ===================================================================== */
-const STF={penda:false,R:18,farbe:'#59A3CD',w:3,rad:{klein:16,gross:34},halten:1000,ruhe:7,magnet:6};      /* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite, rad: Durchmesser in px; halten: so lange (ms) hält man still, bis der Strich gerade wird; ruhe: so weit (px) darf man dabei zittern; magnet: so nah (px) rastet ein Ende auf einem halben Kästchen ein */
+const STF={penda:false,R:18,farbe:'#59A3CD',w:3,rad:{klein:16,gross:34},halten:800,ruhe:{mouse:7,rest:14},magnet:6};      /* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite, rad: Durchmesser in px; halten: so lange (ms) hält man still, bis der Strich gerade wird; ruhe: so weit (px) darf man dabei zittern, mit Pencil und Finger mehr als mit der Maus; magnet: so nah (px) rastet ein Ende auf einem halben Kästchen ein */
 const STF_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8-3.6 9.4-9.4a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.8 16.6z"/><path d="M13.6 5.8l3.4 3.4M4.5 20.5h15"/></svg>';
 /* Radiergummi: oben Akzentorange, wo man ihn anfasst, unten weiß */
 const STF_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-42 12 11)"><path class="stgriff" d="M9 6.500H19.600a2 2 0 012 2v5a2 2 0 01-2 2H9z"/><path class="stspitze" d="M9 6.500H5.200a2.800 2.800 0 00-2.800 2.800v3.400a2.800 2.800 0 002.800 2.800H9z"/></g><path d="M12.500 21.500h9"/></svg>';
@@ -5791,16 +5791,20 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
       wahl.p=[a,b].map(q=>({x:q.x+v.x,y:q.y+v.y,d:.5}));}
     male();}
   /* der Zeiger hält still: aus dem Strich wird eine Strecke, oder die Strecke darunter bekommt ihre Griffe zurück */
-  function halte(id,s,e){const M=lage();if(!M||aktiv.get(id)!==s||s.ger)return;const a=s.p[0],b=s.p[s.p.length-1],l=Math.hypot(b.x-a.x,b.y-a.y)*M.a;
-    if(s.weit<=STF.ruhe){for(let i=ops.length-1;i>=0;i--){const t=ops[i];if(t.art!=='stift')return;      /* vor dem Radieren gezeichnet: bleibt liegen */
+  const ruhe=s=>STF.ruhe[s.typ]||STF.ruhe.rest;
+  function halte(id,s){const M=lage(),e=s.ort;clearTimeout(s.uhr);if(!M||aktiv.get(id)!==s||s.ger)return;const a=s.p[0],b=s.p[s.p.length-1],l=Math.hypot(b.x-a.x,b.y-a.y)*M.a;
+    if(s.weit<=ruhe(s)){for(let i=ops.length-1;i>=0;i--){const t=ops[i];if(t.art!=='stift')return;      /* vor dem Radieren gezeichnet: bleibt liegen */
         if(t.ger&&!t.alt&&greif(e,t,M)>=0){ops=ops.filter(q=>q!==s);aktiv.delete(id);wahl=t;fasse(id,e,greif(e,t,M));male();knoepfe();return;}}return;}
-    let w=0,c=a;s.p.forEach(p=>{const d=Math.hypot(p.x-c.x,p.y-c.y)*M.a;if(d>=5){w+=d;c=p;}});
-    if(l<40||w>1.5*l||Math.max(...s.p.map(p=>abstand(p,a,b)))*M.a>.25*l)return;
+    let w=0,c=a;s.p.slice(0,s.bis).forEach(p=>{      /* nur bis zum Stillhalten: Das Zittern danach zählt nicht als Weg */
+      const d=Math.hypot(p.x-c.x,p.y-c.y)*M.a;if(d>=5){w+=d;c=p;}});
+    const bogen=Math.max(...s.p.map(p=>abstand(p,a,b)))*M.a/(l||1);s.mass=[l,w/(l||1),bogen];if(l<40||w>1.5*l||bogen>.25)return;
     const f=feldBox();let t=1;if(f)[[a.x,b.x,f.x,f.x+f.b],[a.y,b.y,f.y,f.y+f.h]].forEach(([u,v,lo,hi])=>{if(v>hi)t=Math.min(t,(hi-u)/(v-u));if(v<lo)t=Math.min(t,(lo-u)/(v-u));});      /* endet am Rand, ohne die Richtung zu ändern */
     s.ger=true;s.p=[lege(a,M),lege({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},M)];wahl=s;male();}
-  /* die Uhr läuft neu, sobald sich der Zeiger merklich bewegt */
-  function horche(id,s,e){if(s.art!=='stift')return;if(s.uhr&&Math.hypot(e.clientX-s.ax,e.clientY-s.ay)<=STF.ruhe)return;
-    clearTimeout(s.uhr);s.ax=e.clientX;s.ay=e.clientY;const ort={clientX:e.clientX,clientY:e.clientY,pressure:.5};s.uhr=setTimeout(()=>halte(id,s,ort),STF.halten);}
+  /* Die Uhr läuft neu, sobald sich der Zeiger merklich bewegt. Der Pencil meldet sich auch beim Stillhalten über hundertmal in der Sekunde und zittert dabei; deshalb zählt
+     nicht nur die Uhr, sondern auch jede Meldung selbst (seit: Beginn der Ruhe) */
+  function horche(id,s,e){if(s.art!=='stift'||s.ger)return;const t=performance.now();s.ort={clientX:e.clientX,clientY:e.clientY,pressure:.5};
+    if(s.uhr&&Math.hypot(e.clientX-s.ax,e.clientY-s.ay)<=ruhe(s)){if(t-s.seit>=STF.halten&&!s.reif){s.reif=true;halte(id,s);}return;}
+    clearTimeout(s.uhr);s.ax=e.clientX;s.ay=e.clientY;s.seit=t;s.bis=s.p.length+1;s.reif=false;s.uhr=setTimeout(()=>{if(!s.reif){s.reif=true;halte(id,s);}},STF.halten);}
 
   function passe(){const d=window.devicePixelRatio||1,w=Math.round(feld.clientWidth*d),h=Math.round(feld.clientHeight*d);
     if(w&&h)[cvA,cvN].forEach(cv=>{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}});male();}
@@ -5843,16 +5847,18 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     e.preventDefault();try{feld.setPointerCapture(e.pointerId);}catch(_){}
     if(teil>=0&&wahl)return fasse(e.pointerId,e,teil);
     const ab=!!wahl;wahl=null;zeigGriffe(M);      /* ein bloßer Tipp daneben legt die Strecke nur ab */
-    const s={art:werkzeug,pen,t:jetzt,w:(werkzeug==='stift'?STF.w:STF.rad[werkzeug])/M.a,alt:false,ab,weit:0,x0:e.clientX,y0:e.clientY,p:[punkt(e,M)]};
+    const s={art:werkzeug,pen,typ:e.pointerType,t:jetzt,w:(werkzeug==='stift'?STF.w:STF.rad[werkzeug])/M.a,alt:false,ab,weit:0,x0:e.clientX,y0:e.clientY,p:[punkt(e,M)]};
     aktiv.set(e.pointerId,s);ops.push(s);
     ziele(s).forEach(cv=>linie(flaeche(cv,M),s,0));
     if(s.art!=='stift')zeigRing(e,s);horche(e.pointerId,s,e);knoepfe();});
   feld.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId),M=lage();if(zug&&zug.id===e.pointerId&&M){e.preventDefault();if(e.pointerType==='pen')penKlick=Date.now();return bewege(e,M);}
     if(!s||!M)return;e.preventDefault();if(s.pen)penKlick=Date.now();
     if(s.ger){const p=lege(punkt(e,M),M);if(Math.hypot(p.x-s.p[0].x,p.y-s.p[0].y)*M.a>=20)s.p[1]=p;return male();}      /* noch gehalten: Das Ende geht mit */
-    s.weit=Math.max(s.weit,Math.hypot(e.clientX-s.x0,e.clientY-s.y0));horche(e.pointerId,s,e);const n=s.p.length,co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x,M)));
+    s.weit=Math.max(s.weit,Math.hypot(e.clientX-s.x0,e.clientY-s.y0));horche(e.pointerId,s,e);if(s.ger||aktiv.get(e.pointerId)!==s)return;const n=s.p.length,co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x,M)));
     ziele(s).forEach(cv=>linie(flaeche(cv,M),s,n));if(s.art!=='stift')zeigRing(e,s);});
-  const ende=e=>{if(zug&&zug.id===e.pointerId){zug=null;return;}const s=aktiv.get(e.pointerId);if(!s)return;clearTimeout(s.uhr);aktiv.delete(e.pointerId);if(s.pen)penKlick=Date.now();
+  const ende=e=>{if(zug&&zug.id===e.pointerId){zug=null;return;}const s=aktiv.get(e.pointerId);if(!s)return;
+    if(e.type==='pointercancel'&&s.art==='stift'&&!s.ger&&performance.now()-s.seit>300)halte(e.pointerId,s);      /* Das System bricht beim langen Drücken ab: gilt als gehalten */
+    clearTimeout(s.uhr);aktiv.delete(e.pointerId);if(STF.melde)STF.melde(s,e.type);if(s.pen)penKlick=Date.now();
     if(s.art==='stift'){if(s.ab&&s.weit<4)ops=ops.filter(q=>q!==s);male();}
     else{ring.hidden=true;male();if(leer())leere();}
     knoepfe();};
@@ -6302,6 +6308,12 @@ function stpNach(){const h=(location.hash||'').replace('#','');$$('.ebene').forE
 vStart=stpStart;AKT.start=stpStart;nachAdresse=stpNach;      /* statt der Startseite und der Adressen von LF3 */
 addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(['','erklaerung','gerade','parabel'].includes(h))stpNach();});
 window.STP={STP,A,S,STP_AUFGABEN,STP_PARABELN,zgGerade,zgUrteil,pgParabel,pgUrteil};      /* für die Prüfläufe */
+
+/* Prüfanzeige, nur mit ?anzeige hinter der Adresse: was der Stift beim letzten Strich gemeldet hat (nur in der Probe, kommt nicht in den Rahmen) */
+if(/[?&]anzeige/.test(location.search)){const z=el('<div style="position:fixed;left:8px;top:3px;z-index:99;font:12px/1.3 monospace;color:#fff;background:#0009;padding:2px 6px;border-radius:4px;pointer-events:none">Anzeige bereit</div>');
+  document.body.append(z);
+  STF.melde=(s,ende)=>{if(s.art!=='stift')return;const m=s.mass||[];
+    z.textContent=[s.typ,'Ruhe '+Math.round(performance.now()-s.seit)+' ms',s.p.length+' Punkte',s.ger?'gerade':'nicht gerade',s.mass?'Länge '+Math.round(m[0])+', Weg '+m[1].toFixed(2)+', Bogen '+m[2].toFixed(2):'nie still',ende.replace('pointer','')].join(' · ');};}
 
 lsLaden();
 (function(){const h=(location.hash||'').replace('#','');if(h==='gesamttraining'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}nachAdresse();})();
