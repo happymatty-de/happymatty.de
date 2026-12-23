@@ -818,8 +818,7 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .nzbl{box-sizing:border-box;width:calc(100% - 1.6rem);height:calc(100% - 1.6rem);display:flex;flex-direction:column;gap:.5rem;padding:.6rem;background:#fff;border-radius:1rem;box-shadow:0 1rem 3rem rgba(0,0,0,.28)}
 .nzbl>.nzfl{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1 1 0;min-height:0;border:1px solid var(--rand)}
 .nzbl .nzcv{position:absolute;inset:0}
-.nzleiste{flex:none;display:flex;align-items:center;gap:6px}
-.nzleiste .haupt{margin-left:auto;min-height:44px}
+.nzleiste{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .nzauf{flex:none;max-height:34%;overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;gap:.8rem;padding:0 .3rem}
 .nzatext{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35rem}
 .nzabild{flex:none;display:flex;flex-direction:column;gap:4px}
@@ -828,8 +827,7 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .nzauf p{margin:0}
 .nzbb{position:relative;overflow:hidden}
 .nzauf *{animation-delay:-99s!important;animation-iteration-count:1!important;transition:none!important}      /* die Kopie steht im Endzustand */
-@media (max-width:760px){.nzbl{width:calc(100% - .8rem);height:calc(100% - .8rem);padding:.45rem}.nzauf{gap:.4rem}
-  .nzleiste .haupt{min-width:0;padding:.3rem .8rem;font-size:1.1rem}}
+@media (max-width:760px){.nzbl{width:calc(100% - .8rem);height:calc(100% - .8rem);padding:.45rem}.nzauf{gap:.4rem}}
 /* Modusanzeige (fest im Rahmen, src/modus.js; Lehrkraft 09.12.2026, Variante D): Erklärung hellgrün, Aufgabe hellblau, Übersichten neutral, dazu oben ein Band mit dem Wort in Grün bzw. Blau.
    Das Band reicht über die ganze Breite, auch neben dem 1240 px breiten Inhalt (box-shadow und clip-path); es ist ein Glied der Spalte, nichts liegt darüber. */
 html[data-modus=erkl] body,.ebene:not(.eueb-ebene):not(.tafelr),html[data-modus=erkl] .ebene.tafelr{background:#E4F0DF}
@@ -1353,7 +1351,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v21.3';
+const VERSION='v21.4';
 const EINHEIT='vom-term-zur-parabel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:vom-term-zur-parabel:lernstand)
 const TITEL='Vom Term zur Parabel',KURZ='QF1';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Strecken &amp; Verschieben'; // Kopfzeile der Startseite, wie _einheit.json
@@ -3913,10 +3911,10 @@ window.addEventListener('pagehide',lsMerken);
    - Berührungen auf der Fläche verhindern das, was iPadOS sonst daraus macht (touchstart und touchmove mit preventDefault, nicht passiv): Ohne das hält Safari den
      Pencil für Handschrift (Scribble) oder eine Geste, bricht den Strich nach kurzer Zeit ab (pointercancel) und es bleibt nur ein Punkt.
    - Mehrere Striche zugleich (je Zeiger einer); ein Finger nimmt dem Pencil den Strich nicht mehr weg.
-   - Handballen: Ein Finger schreibt nur, wenn der Pencil seit 3 s nicht mehr auf oder über der Fläche war (Lehrkraft 02.12.2026, 15:01: „auf 3 Sekunden stellen,
+   - Handballen (seit 23.12.2026 strenger: nach dem ersten Pencil-Strich schreibt der Finger in dieser Aufgabe gar nicht mehr): Ein Finger schreibt nur, wenn der Pencil seit 3 s nicht mehr auf oder über der Fläche war (Lehrkraft 02.12.2026, 15:01: „auf 3 Sekunden stellen,
      da man sonst schnell mit der Hand kleine Striche zeichnet“; vorher 1 s). Setzt der Pencil auf, verschwinden alle Fingerstriche, die in den 5 s davor begonnen
      haben, auch schon beendete: das war die Hand, die vor dem Pencil aufkam (Lehrkraft 15:19: „alle Fingerstriche der letzten 5 Sekunden werden entfernt“; der
-     Handrücken macht auch mehrere Zentimeter lange Striche, deshalb gilt keine Grenze für die Länge, wie sie v16 hatte). Danach schreibt der Finger wieder.
+     Handrücken macht auch mehrere Zentimeter lange Striche, deshalb gilt keine Grenze für die Länge, wie sie v16 hatte). Frei wird der Finger mit „Alles löschen“ und der nächsten Aufgabe.
    Tastatur (Lehrkraft 02.12.2026, 14:38, am MacBook): „auf dieser Fläche eben auch mit der Tastatur etwas schreiben … vielleicht gerade eine Hilfenotiz … wir dürfen
    das nicht zu kompliziert machen“. Auf Geräten mit Maus oder Trackpad (hover und feiner Zeiger) liegt deshalb über dem Karo ein Textfeld: Die Maus setzt die
    Schreibmarke, man tippt; zeichnen mit der Maus entfällt dort. Pencil und Finger zeichnen weiter, auch über dem Textfeld (es bekommt dabei nie den Fokus).
@@ -3938,12 +3936,13 @@ const NZ_RADIEREN={klein:16,gross:34};      // Durchmesser in px
 const NZ_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8-3.6 9.4-9.4a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.8 16.6z" fill="none" stroke="#39424C" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.6 5.8l3.4 3.4M4.5 20.5h15" fill="none" stroke="#39424C" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const NZ_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-42 12 11)"><path class="nzgriff" d="M9 6.5h10.6a2 2 0 012 2v5a2 2 0 01-2 2H9z"/><path class="nzspitze" d="M9 6.5H5.2a2.8 2.8 0 00-2.8 2.8v3.4a2.8 2.8 0 002.8 2.8H9z"/></g><path d="M12.5 21.5h9"/></svg>';
 const NZ_WEIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg>';
+const NZ_ENG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5V10h5.5M20.5 3.5L14 10M10 19.5V14H4.5M3.5 20.5L10 14"/></svg>';      // Gegenstück: wieder klein
 const NZ_KNOEPFE='<button type="button" class="kn nzk nzpen" aria-label="Stift" title="Stift" aria-pressed="true" hidden>'+NZ_STIFT+'</button>'+
   '<button type="button" class="kn nzk nzrad" aria-label="Radiergummi" title="Radiergummi" aria-pressed="false" hidden>'+NZ_RAD+'<span class="nzpkt" aria-hidden="true"><i></i><i></i></span></button>'+
   '<button type="button" class="kn nzk nzweg" hidden>Alles löschen</button>';
 const NZ_BLATT='<canvas class="nzcv" aria-hidden="true"></canvas><textarea class="nztx" aria-label="Notiz" placeholder="Notiz tippen" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><div class="nzring" aria-hidden="true" hidden></div>';
 const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'<button type="button" class="kn nzk nzgr" aria-label="Großes Blatt" title="Großes Blatt">'+NZ_WEIT+'</button></div></div>';
-/* Eine Fläche zum Schreiben (f: das Element .nzfl). daten: {ops, text, werk}, von der kleinen Fläche und dem großen Blatt gemeinsam benutzt; leiste: die Knöpfe des
+/* Eine Fläche zum Schreiben (f: das Element .nzfl). daten: {ops, text, werk, pencil}, von der kleinen Fläche und dem großen Blatt gemeinsam benutzt; leiste: die Knöpfe des
    großen Blatts (ohne sie: die Reihe in f). Zurück kommen passe() (Leinwand an die Größe anpassen), leere() (alles löschen), frisch() (neu zeichnen, nachdem das
    große Blatt zu ist), alt() (nach „Prüfen“) und mitGross() (Knopf fürs große Blatt). Ist f verblasst (.nzalt), nimmt sie nichts mehr an. */
 function notizFlaeche(f,daten,leiste){notizStift();
@@ -3982,7 +3981,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
     if(anders){cv.width=w;cv.height=h;}
     k=k1;const kar=k<1?1.5*nzRem()*k+'px':'';f.style.backgroundSize=kar&&kar+' '+kar;f.style.backgroundPosition=kar&&-k+'px '+-k+'px';      /* das Karo schrumpft mit */
     male();knoepfe();};
-  const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
+  const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';D.pencil=false;aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
   /* nach dem Radieren: Ist nichts mehr zu sehen, ist alles wie am Anfang */
   const nichtsMehr=()=>{const [x,y]=umfang();if(!cv.width||x*k>cv.clientWidth+1||y*k>cv.clientHeight+1)return;
     const g=c2.getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<g.length;i+=4)if(g[i]>40)return;D.ops.length=0;D.werk='stift';male();};
@@ -4000,14 +3999,14 @@ function notizFlaeche(f,daten,leiste){notizStift();
   const tippen=()=>getComputedStyle(tx).display!=='none';
   const zeigRing=e=>{const r=f.getBoundingClientRect(),d=NZ_RADIEREN[NZ.weite];zeig(ring,true);ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
   f.addEventListener('pointerdown',e=>{if(alt()||(e.button||0)>0||e.target.closest('button'))return;
-    const pen=e.pointerType==='pen',hand=e.pointerType==='touch'&&Date.now()-NZ.pen<3000;      // die Hand, die beim Schreiben aufliegt
+    const pen=e.pointerType==='pen',touch=e.pointerType==='touch',hand=touch&&Date.now()-NZ.pen<3000;      // die Hand, die beim Schreiben aufliegt
     if(vorschau()){if(pen)NZ.pen=Date.now();if(hand||!grDa)return;e.preventDefault();tipp={id:e.pointerId,x:e.clientX,y:e.clientY};try{f.setPointerCapture(e.pointerId);}catch(_){}return;}      /* in der Vorschau wird nicht geschrieben */
     if(e.pointerType==='mouse'&&D.werk!=='rad'&&tippen())return;      // die Maus setzt dort die Schreibmarke
-    if(pen){const jetzt=Date.now();NZ.pen=jetzt;let weg1=false;
+    if(pen){const jetzt=Date.now();NZ.pen=jetzt;D.pencil=true;let weg1=false;
       aktiv.forEach((s,id)=>{if(!s.pen){aktiv.delete(id);zeig(ring,false);}});
       for(let i=D.ops.length-1;i>=0;i--){const s=D.ops[i];if(!s.pen&&s.t&&jetzt-s.t<5000){D.ops.splice(i,1);weg1=true;}}      // Handstriche kurz vor dem Pencil
       if(weg1)male();}
-    else if(hand)return;
+    else if(hand||(touch&&D.pencil))return;      /* Stift statt Hand (Lehrkraft 23.12.2026): Hat der Pencil hier geschrieben, zeichnet und radiert der Finger nicht mehr, klein wie groß; frei wird er mit „Alles löschen“ und der nächsten Aufgabe */
     e.preventDefault();try{f.setPointerCapture(e.pointerId);}catch(_){}
     rect=cv.getBoundingClientRect();const s={art:D.werk,w:NZ_RADIEREN[NZ.weite]/k,pen,t:Date.now(),bw:cv.clientWidth/k,bh:cv.clientHeight/k,p:[punkt(e)]};
     aktiv.set(e.pointerId,s);D.ops.push(s);strich(ctx(),s,0);if(s.art==='rad')zeigRing(e);knoepfe();});
@@ -4048,8 +4047,9 @@ function notizKopie(buehne){
   return {el:auf,passe};}
 /* Das große Blatt öffnen: daten und die kleine Fläche f, von der es kommt. Ein Fenster wie die anderen (.ov): Escape schließt, andere Tasten gehen nicht an die Aufgabe */
 function notizGross(daten,f,klein){if(NZ.gross)return;
-  const ov=el('<div class="ov dunkel nzov"><div class="nzbl" role="dialog" aria-modal="true" aria-label="Großes Schreibblatt"><div class="nzfl">'+NZ_BLATT+'</div>'+
-    '<div class="nzleiste">'+NZ_KNOEPFE+'<button type="button" class="haupt">Fertig</button></div></div></div>'),
+  const ov=el('<div class="ov dunkel nzov"><div class="nzbl" role="dialog" aria-modal="true" aria-label="Großes Schreibblatt"><div class="nzleiste">'+NZ_KNOEPFE+'<button type="button" class="kn nzk nzzu" aria-label="Wieder klein" title="Wieder klein">'+NZ_ENG+'</button></div>'+
+    '<div class="nzfl">'+NZ_BLATT+'</div></div></div>'),      /* die Knöpfe stehen wie bei der kleinen Fläche rechts über dem Karo, ganz rechts der zum Verkleinern (Lehrkraft 23.12.2026) */
+   
     B=$('.nzbl',ov),fl=$('.nzfl',ov),app=$('#app'),war=app.inert,buehne=f.closest('.buehne')||$('#app>.buehne'),kopie=buehne&&notizKopie(buehne);
   if(kopie)B.prepend(kopie.el);
   document.body.appendChild(ov);app.inert=true;      // auch die Tabtaste erreicht die Aufgabe nicht
@@ -4060,7 +4060,7 @@ function notizGross(daten,f,klein){if(NZ.gross)return;
   if(R){R.observe(B);R.observe(fl);}
   const zu=()=>{if(!NZ.gross)return;NZ.gross=null;if(R)R.disconnect();app.inert=war;ov.remove();klein.frisch();};
   NZ.gross={zu,f};ov._zu=zu;
-  $('.haupt',ov).addEventListener('click',zu);$('.haupt',ov).focus();}
+  $('.nzzu',ov).addEventListener('click',zu);$('.nzzu',ov).focus();}
 /* Platz unter dem Auftrag: ein Zuschlag auf den Innenabstand unten, so dass die Karte mindestens soll(h) hoch ist; h ist ihre Höhe ohne Zuschlag (bis zum letzten
    sichtbaren Kind, ohne die Fläche). Ein Zuschlag zählt zum Inhalt der Karte: Anders als eine Mindesthöhe drückt ihn das Raster der Bühne nicht unter den Inhalt
    (02.12.2026: mit Mindesthöhe war die Fläche unter Ziffernfeld und Feldern am Handy null hoch, und in „Eine Nullstelle fehlt“, QF4, rollte die Bühne am Laptop). */
