@@ -2002,7 +2002,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.18';
+const VERSION='v27.19';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -5682,6 +5682,13 @@ const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'
 const nzStrecke=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/l)):0;return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);};
 function nzRadiere(ops,w,a,b){const quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;};
   return ops.filter(t=>!t.p.some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(nzStrecke(p,a,b),nzStrecke(q,a,b),nzStrecke(a,p,q),nzStrecke(b,p,q))<=(w+2.5)/2;}));}
+/* Tasten der Leiste (Lehrkraft 23.12.2026, Pencil Pro am iPad Air): Nach dem Tipp auf eine Farbe kam 1 bis 2 s lang kein Strich an, mit dem Finger schon. Vermutete
+   Ursache, nur am Gerät zu prüfen: Der Tipp auf der Taste gehörte noch iPadOS (Kritzeln, Doppeltipp), und bis das ausgewertet ist, verschluckt es den nächsten Zug des
+   Pencils ganz (WebKit-Fehler 217430 und 246313). Deshalb gehören Berührungen auch hier der Seite: touchstart, touchmove und touchend verhindert, der Klick kommt beim
+   Abheben von hier. Maus und Tastatur klicken wie sonst. */
+function nzTasten(R){['touchstart','touchmove','touchend'].forEach(t=>R.addEventListener(t,e=>{const b=e.target.closest('button');if(!b||!R.contains(b)||!e.cancelable)return;e.preventDefault();
+  if(t!=='touchend')return;const q=e.changedTouches[0],r=b.getBoundingClientRect();
+  if(q.clientX>=r.left-8&&q.clientX<=r.right+8&&q.clientY>=r.top-8&&q.clientY<=r.bottom+8)b.click();},{passive:false}));}
 function notizFlaeche(f,daten,leiste){notizStift();
   const D=daten||{ops:[],text:'',werk:'stift',farbe:0,farben:[0,1,2,NZ_ORANGE,NZ_GRAU]},gross=!!leiste,R=leiste||$('.nzreihe',f),cv=$('canvas',f),tx=$('.nztx',f),ring=$('.nzring',f),
     pn=$$('.nzpen',R),rad=$('.nzrad',R),weg=$('.nzweg',R),gr=$('.nzgr',R),aktiv=new Map();
@@ -5723,7 +5730,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
   const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';D.pencil=false;D.farbe=0;D.farben=notizFarben(f);aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
   /* der Radiergummi s fährt bis p; D.ops bleibt dieselbe Liste, auch für das große Blatt */
   const radiere=(s,p)=>{const L=nzRadiere(D.ops,s.rad,s.o,p);s.o=p;if(L.length<D.ops.length){D.ops.splice(0,D.ops.length,...L);male();knoepfe();}};
-  const oeffne=()=>notizGross(D,f,api);
+  const oeffne=()=>notizGross(D,f,api);nzTasten(R);
   tx.value=D.text;
   tx.addEventListener('input',()=>{D.text=tx.value;knoepfe();});
   tx.addEventListener('keydown',e=>{e.stopPropagation();if(e.key!=='Escape')return;if(gross&&NZ.gross)NZ.gross.zu();else tx.blur();});      // Tasten bleiben im Textfeld
@@ -5734,7 +5741,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
   /* iPadOS: Berührungen gehören ganz der Fläche (kein Scribble, keine Geste, kein Abbruch des Strichs); nicht in den Karten des Überblicks, dort würde es das Rollen bremsen */
   if(S.ansicht!=='ueberblick')['touchstart','touchmove','touchend'].forEach(t=>f.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('button'))&&!alt()&&e.cancelable)e.preventDefault();},{passive:false}));
   const zeigRing=e=>{const r=f.getBoundingClientRect(),d=NZ_RADIEREN.pen;zeig(ring,true);ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
-  f.addEventListener('pointerdown',e=>{if(alt()||(e.button||0)>0||e.target.closest('button,.nzreihe'))return;
+  const setzAn=e=>{if(alt()||(e.button||0)>0||e.target.closest('button,.nzreihe'))return;
     const pen=e.pointerType==='pen',touch=e.pointerType==='touch',hand=touch&&Date.now()-NZ.pen<3000;      // die Hand, die beim Schreiben aufliegt
     if(vorschau()){if(pen)NZ.pen=Date.now();if(hand||!grDa)return;e.preventDefault();tipp={id:e.pointerId,x:e.clientX,y:e.clientY};try{f.setPointerCapture(e.pointerId);}catch(_){}return;}      /* in der Vorschau wird nicht geschrieben */
     if(e.pointerType==='mouse'&&D.werk!=='rad'&&tippen())return;      // die Maus setzt dort die Schreibmarke
@@ -5747,8 +5754,10 @@ function notizFlaeche(f,daten,leiste){notizStift();
     rect=cv.getBoundingClientRect();
     if(D.werk==='rad'){const s={rad:(touch?NZ_RADIEREN.finger:NZ_RADIEREN.pen)/k,pen,o:punkt(e)};aktiv.set(e.pointerId,s);zeigRing(e);return radiere(s,s.o);}
     const s={farbe:D.farbe,pen,t:Date.now(),bw:cv.clientWidth/k,bh:cv.clientHeight/k,p:[punkt(e)]};
-    aktiv.set(e.pointerId,s);D.ops.push(s);strich(ctx(),s,0);knoepfe();});
-  f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s)return;e.preventDefault();if(s.pen)NZ.pen=Date.now();
+    aktiv.set(e.pointerId,s);D.ops.push(s);strich(ctx(),s,0);knoepfe();};
+  f.addEventListener('pointerdown',setzAn);
+  f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s){if(e.pointerType==='pen'&&(e.buttons&1)&&e.pressure>0&&!tipp)setzAn(e);return;}      // hat iPadOS nur das Aufsetzen verschluckt, beginnt der Strich hier
+    e.preventDefault();if(s.pen)NZ.pen=Date.now();
     const co=e.getCoalescedEvents?e.getCoalescedEvents():[],L=co.length?co:[e];if(s.rad){L.forEach(x=>radiere(s,punkt(x)));return zeigRing(e);}
     const n=s.p.length;L.forEach(x=>s.p.push(punkt(x)));strich(ctx(),s,n);});
   const ende=e=>{if(tipp&&tipp.id===e.pointerId){const t=tipp;tipp=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<12)oeffne();return;}
