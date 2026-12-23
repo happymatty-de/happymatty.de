@@ -405,10 +405,12 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .hk.hilfe.benutzt,.hk.hilfe.hd:active,.hk.hilfe.hl:active{background:#fff}.hk.hilfe.hd:active{border-color:var(--lila)}.hk.hilfe.hl:active{border-color:var(--orange)}
 .hk.hilfe.aus{cursor:default}.hk.hilfe.aus:active{transform:none}      /* Hilfeknopf (Lehrkraft 01.12.2026, an LF3 erprobt): benutzt weiß, ausgeschöpft bleibt er stehen und tut nichts */
 .hk.erkl:active:not(:disabled){background:#fff;border-color:var(--gruen)}
-/* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas kommt (Lehrkraft 01.12.2026, iPad: „so 'n Kreis mit dem Pfeil nach unten“) */
-.runter{position:fixed;z-index:60;width:2.9rem;height:2.9rem;margin-left:-1.45rem;border-radius:50%;border:none;background:var(--blau);box-shadow:0 .25rem .8rem rgba(31,41,51,.32);display:grid;place-items:center;cursor:pointer;animation:runterwipp 1.8s ease-in-out infinite}
-.runter svg{width:1.55rem;height:1.55rem}.runter:hover,.runter:active{background:#00527F}
-@keyframes runterwipp{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@media (prefers-reduced-motion:reduce){.runter{animation:none}}
+/* Pfeil nach unten, wenn unter dem sichtbaren Bereich noch etwas Wichtiges kommt (Lehrkraft 01.12.2026, iPad). Seit 23.12.2026 kein schwebender Kreis mehr („sehr groß …
+   schwebt störend einem vor der Nase rum“), sondern eine flache Lasche am unteren Rand; die Trefferfläche reicht darüber hinaus */
+.runter{position:fixed;z-index:60;width:3.4rem;height:1.25rem;margin-left:-1.7rem;padding:0;border-radius:.65rem .65rem 0 0;border:none;background:var(--blau);display:grid;place-items:center;cursor:pointer}
+.runter::after{content:'';position:absolute;left:-.4rem;right:-.4rem;bottom:0;height:44px}
+.runter svg{width:1.15rem;height:1.15rem;animation:runterwipp 1.8s ease-in-out infinite}.runter:hover,.runter:active{background:#00527F}
+@keyframes runterwipp{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}@media (prefers-reduced-motion:reduce){.runter svg{animation:none}}
 .haupt{background:var(--blau);color:#fff;border:0;border-radius:.75rem;min-width:9.5rem;min-height:3rem;font-size:1.3rem;font-weight:700;box-shadow:0 .2rem 0 var(--blau-d);padding:.3rem 1.2rem}
 .haupt:disabled{background:#B9C9D6;box-shadow:none;cursor:default}
 
@@ -1334,15 +1336,21 @@ svg.zieh{touch-action:none}
 .rueckblick .nzreihe,.ubmini .nzreihe,.ubwerk .nzreihe{display:none}
 .nzfl.nzalt{opacity:.25;pointer-events:none}
 .nzfl.nzalt .nztx{cursor:default}
-/* das große Schreibblatt: oben die Aufgabe als Kopie, darunter das Karo über den ganzen Rest, unten die Werkzeuge und „Fertig“ */
+/* das große Schreibblatt: oben die Aufgabe als Kopie, darunter das Karo über den ganzen Rest, dazwischen die Werkzeuge mit dem Griff */
+/* Griff zum Ziehen (Notizblatt und großes Blatt): schmaler Strich, große Greiffläche unter den Knöpfen */
+.nzzug{position:absolute;top:0;left:50%;width:11rem;margin-left:-5.5rem;height:3.3rem;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nzzug::before{content:'';position:absolute;top:.55rem;left:50%;width:3.2rem;height:.34rem;margin-left:-1.6rem;border-radius:.2rem;background:#B4BDC7}
+.nzzug:active::before{background:var(--blau)}
+.nzleiste>button{position:relative}      /* über der Greiffläche */
+.nzleiste .nzzug{top:-.3rem}
+@media (max-width:760px){.nzzug{left:0;margin-left:0;width:5.4rem}.nzzug::before{left:1.1rem;margin-left:0;width:2.6rem}.nzleiste .nzzug::before{left:.2rem}}      /* der Strich weicht den Knöpfen aus */
 .nzov{animation:nzein .18s ease-out}
 @keyframes nzein{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.nzov{animation:none}}
 .nzbl{box-sizing:border-box;width:calc(100% - 1.6rem);height:calc(100% - 1.6rem);display:flex;flex-direction:column;gap:.5rem;padding:.6rem;background:#fff;border-radius:1rem;box-shadow:0 1rem 3rem rgba(0,0,0,.28)}
 .nzbl>.nzfl{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1 1 0;min-height:0;border:1px solid var(--rand)}
 .nzbl .nzcv{position:absolute;inset:0}
-.nzleiste{flex:none;display:flex;align-items:center;gap:6px}
-.nzleiste .haupt{margin-left:auto;min-height:44px}
+.nzleiste{position:relative;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .nzauf{flex:none;max-height:34%;overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;gap:.8rem;padding:0 .3rem}
 .nzatext{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35rem}
 .nzabild{flex:none;display:flex;flex-direction:column;gap:4px}
@@ -1351,8 +1359,7 @@ svg.zieh{touch-action:none}
 .nzauf p{margin:0}
 .nzbb{position:relative;overflow:hidden}
 .nzauf *{animation-delay:-99s!important;animation-iteration-count:1!important;transition:none!important}      /* die Kopie steht im Endzustand */
-@media (max-width:760px){.nzbl{width:calc(100% - .8rem);height:calc(100% - .8rem);padding:.45rem}.nzauf{gap:.4rem}
-  .nzleiste .haupt{min-width:0;padding:.3rem .8rem;font-size:1.1rem}}
+@media (max-width:760px){.nzbl{width:calc(100% - .8rem);height:calc(100% - .8rem);padding:.45rem}.nzauf{gap:.4rem}}
 /* Baustein notizblatt (Erprobung an LF3, 02.12.2026): Stift-Knopf in der Kopfzeile, Notizblatt auf Karo zwischen Aufgabe und Leiste über die untere Hälfte */
 .kn.nzstift{padding:.25rem .55rem}
 .kn.nzstift svg{width:1.3rem;height:1.3rem;display:block}
@@ -1361,11 +1368,10 @@ svg.zieh{touch-action:none}
 .nzblatt{flex:none;position:relative;height:0;overflow:hidden;visibility:hidden;background:#fff;box-shadow:0 -.35rem 1rem rgba(31,41,51,.1);
   transition:height .28s ease,visibility 0s linear .28s}
 .nzblatt.auf{height:max(11rem,calc(50dvh - 3.6rem));visibility:visible;border-top:1.5px solid var(--rand);transition:height .28s ease}
-.nzblatt::before{content:'';position:absolute;top:.6rem;left:50%;width:2.6rem;height:.28rem;margin-left:-1.3rem;border-radius:.2rem;background:#D9DFE6}      /* Griff: ein Blatt, das von unten kommt */
+.nzblatt.auf.zieht{transition:none}
 .nzblatt .nzfl{top:3.4rem}
 .nzblatt .nzreihe{top:-48px}      /* die Knöpfe oben rechts auf dem Blatt */
-@media (max-width:760px){.nzblatt.auf{height:max(10rem,calc(50dvh - 6rem))}      /* am Handy ist die Leiste zweizeilig */
-  .nzblatt::before{left:1.1rem;margin-left:0}}      /* der Griff weicht den Knöpfen aus */
+@media (max-width:760px){.nzblatt.auf{height:max(10rem,calc(50dvh - 6rem))}}      /* am Handy ist die Leiste zweizeilig */
 /* Baustein tryzeichen (LF3, Lehrkraft 03.12.2026): Schritt mit Erkunder in der Punktreihe als Verschiebekreuz. Kantenlänge .95rem; Pfeilspitzen Höhe .25, halbe Breite .17
    der Kante, Mittelscheibe Radius .13 der Kante (Maske). Farben und Zustände wie die Punkte (grau, grün ab „an“); der Hof bei „jetzt“ ein Ring von .2rem um den Kreis,
    der das Kreuz umschließt. Trefferfläche wie ein Punkt-Knopf (Innenabstand um die größere Kante kleiner), Mitte auf Höhe der Punkte; wächst beim Darüberfahren wie ein Punkt. */
@@ -1853,22 +1859,29 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .stpkt i{display:block;width:8px;height:8px;border:1.6px solid #8A94A0;border-radius:50%;box-sizing:border-box}
 .stpkt i+i{width:14px;height:14px}
 .stpkt i.voll{background:var(--orange);border-color:var(--orange)}
-.stleiste .stwerk{gap:.35rem}
-.stleiste .stwerk svg{width:1.6rem;height:1.6rem;stroke:var(--cs);stroke-width:2.6;opacity:.32;transition:opacity .15s}
-.stleiste .stwerk .stdre{stroke:var(--orange)}
+.stleiste .stwerk{display:flex}
+.stleiste .stwerk .kn{width:48px;padding:0}
+.stleiste .stwerk .stger{border-radius:.6rem 0 0 .6rem}
+.stleiste .stwerk .stdre{border-radius:0 .6rem .6rem 0;margin-left:-1px}
+.stleiste .stwerk svg{width:1.6rem;height:1.6rem;stroke:var(--cs);stroke-width:2.6;opacity:.4}
+.stleiste .stwerk .stdre svg{stroke:var(--orange)}
 .stleiste .stwerk .stfl15{fill:var(--orange);fill-opacity:.18;stroke:none}
-.stleiste .stwerk svg.voll{opacity:1}
+.stleiste .stwerk .stwahl{background:#E0EDF8;border-color:var(--blau);position:relative}
+.stleiste .stwerk .stwahl svg{opacity:1}
 .stleiste .kn.an{background:#E0EDF8;border-color:var(--blau)}
 .stleiste .stzeichnen.an svg{stroke:var(--blau)}
 .stleiste .stzeichnen.an.storange svg{stroke:var(--orange)}
 .stleiste .stfort{visibility:hidden}
 /* ausgeschaltet steht nur „Zeichnen“ da; eingeschaltet braucht es das Wort nicht mehr, so bleibt die Leiste schmal genug für die Spalte und das Handy */
 .stleiste.aus .kn:not(.stzeichnen),.stleiste:not(.aus) .stzeichnen span{display:none}
-@media (hover:none){.stleiste .kn:hover:not(.an){background:#fff;border-color:#B9C4D0}}
+@media (hover:none){.stleiste .kn:hover:not(.an):not(.stwahl){background:#fff;border-color:#B9C4D0}}
 @media (max-width:760px){
+.stleiste .stwerk .kn{width:44px}
+.stleiste .stradier{gap:.35rem}
 .exm .stblock{max-width:19rem}
 .stleiste{gap:.25rem}
-.stleiste .kn{padding:0 .5rem;font-size:.9rem}}
+.stleiste .kn{padding:0 .5rem;font-size:.9rem}
+.stleiste .stradier{padding:0 .2rem}}
 
 
 /* Gerade ziehen (ziehen.js) */
@@ -2104,7 +2117,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.10';
+const VERSION='v27.12';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2792,26 +2805,39 @@ function setzLauf(c0,e){const ctx=Object.assign({},c0,{zeit:(ms,f)=>c0.zeit(ms*T
    das nicht zu kompliziert machen. Die Seite soll immer noch so möglichst einfach sein wie möglich bei der Benutzung. Also wenn das jetzt mit irgendwas anderem
    kollidiert, dann lassen wir das erstmal weg.“
    Von Claude:
-   - Das Blatt liegt zwischen Aufgabe und Leiste: Die Aufgabe rückt nach oben und lässt sich weiter ganz durchscrollen (der Pfeil nach unten zeigt, wenn darunter
-     noch etwas ist), „Prüfen“, Hilfeknopf und „Erklärung“ bleiben unten frei. Nichts liegt verdeckt darunter.
+   - Das Blatt liegt zwischen Aufgabe und Leiste: Die Aufgabe rückt nach oben und lässt sich weiter ganz durchscrollen (ohne Pfeil nach unten, solange das Blatt offen ist, Lehrkraft
+     23.12.2026), „Prüfen“, Hilfeknopf und „Erklärung“ bleiben unten frei. Nichts liegt verdeckt darunter.
    - Hat die Aufgabe ihre eigene Fläche in der Karte, ist der Knopf unsichtbar (sein Platz bleibt, damit Ton und Vollbild nicht rücken): zwei Notizflächen auf einem
      Bildschirm wären doppelt.
    - Die nächste Aufgabe schiebt das Blatt weg und leert es; in der Anwendung gilt ein Durchgang als eine Aufgabe (die Schritte bauen aufeinander auf). */
-const NB={el:null,F:null,key:undefined,auf:false};
+const NB={el:null,F:null,key:undefined,auf:false,h:0,gross:true};      // h: gezogene Höhe in px, 0: die übliche
+/* Ziehen am Griff (Lehrkraft 23.12.2026): stufenlos; ganz nach oben wird das große Blatt daraus (dort steht die Aufgabe oben), ganz nach unten geht das Blatt zu.
+   Der Inhalt bleibt, die Höhe gilt bis zur nächsten Aufgabe. oben: ab hier wäre von der Aufgabe zu wenig zu sehen. */
+const nbMass=()=>{const b=$('#app>.buehne'),r=nzRem(),H=(b?b.offsetHeight:0)+NB.el.offsetHeight;return {H,oben:Math.max(10*r,H-7*r),unten:6*r};};
+const nbHoehe=h=>{NB.el.style.height=NB.auf&&h?Math.round(h)+'px':'';};
+function nbGriff(){let h0=0,m=null;const neu=d=>Math.max(0,Math.min(NB.gross?m.H:m.oben,h0+d));
+  notizZug($('.nzzug',NB.el),{start:()=>{h0=NB.el.offsetHeight;m=nbMass();NB.el.classList.add('zieht');},zieh:d=>nbHoehe(neu(d)||1),
+    ende:(d,ab)=>{NB.el.classList.remove('zieht');const h=neu(d);
+      if(ab||Math.abs(d)<6)nbHoehe(NB.h);
+      else if(h<m.unten){NB.h=0;nbZeige(false);}
+      else if(h>m.oben){nbHoehe(NB.h);NB.F.oeffne();}
+      else nbHoehe(NB.h=h);}});
+  $('.nzfl',NB.el)._nzHoch=y=>{const m=nbMass(),u=NB.el.getBoundingClientRect().bottom;nbHoehe(NB.h=Math.max(m.unten,Math.min(m.oben,u-y)));};
+  addEventListener('resize',()=>{if(NB.auf&&NB.h){NB.h=Math.min(NB.h,nbMass().oben);nbHoehe(NB.h);}});}
 /* Was als eine Aufgabe zählt: in der Anwendung der Durchgang (W.L), sonst die Nummer der Aufgabe an der Bühne */
 function nbSchluessel(){if(S.ansicht==='werk')return W.L||null;const m=$('#app>.buehne');return m?(m.dataset.nr||''):null;}
-function nbZeige(auf){NB.auf=auf;NB.el.classList.toggle('auf',auf);const b=$('.kn.nzstift');if(b){b.classList.toggle('an',auf);b.setAttribute('aria-pressed',auf?'true':'false');}
+function nbZeige(auf){NB.auf=auf;NB.el.classList.toggle('auf',auf);nbHoehe(NB.h);const b=$('.kn.nzstift');if(b){b.classList.toggle('an',auf);b.setAttribute('aria-pressed',auf?'true':'false');}
   if(!auf)$('.nztx',NB.el).blur();}
 /* Nach jeder Änderung der Seite (notizPruefe): Knopf in die Kopfzeile der Aufgabe, Blatt vor die Leiste, bei einer neuen Aufgabe leeren und wegschieben */
 function notizBlattPruefe(){const k=$('#app>header.kopf.trk');
   if(!k){if(NB.el&&NB.auf)nbZeige(false);return;}      // keine Aufgabe (Startseite, Übersichten): kein Blatt
-  if(!NB.el){NB.el=el('<section class="nzblatt" aria-label="Notizblatt">'+NZ_HTML+'</section>');NB.F=notizFlaeche($('.nzfl',NB.el));
+  if(!NB.el){NB.el=el('<section class="nzblatt" aria-label="Notizblatt">'+NZ_ZUG+NZ_HTML+'</section>');NB.F=notizFlaeche($('.nzfl',NB.el));nbGriff();
     if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>NB.F.passe()).observe(NB.el);}
   let b=$('.kn.nzstift',k);
   if(!b){b=el('<button type="button" class="kn nzstift" aria-label="Notizblatt" aria-pressed="'+(NB.auf?'true':'false')+'">'+NZ_STIFT+'</button>');b.classList.toggle('an',NB.auf);
     k.insertBefore(b,$('.kn.ton',k));b.addEventListener('click',()=>nbZeige(!NB.auf));}
-  const s=nbSchluessel();if(s!==NB.key){NB.key=s;if(NZ.gross&&NB.el.contains(NZ.gross.f))NZ.gross.zu();NB.F.leere();if(NB.auf)nbZeige(false);}
-  NB.F.mitGross(!(S.ansicht==='aufgabe'&&A.gewertet));      // nach „Prüfen“ kein großes Blatt: oben stünde die Lösung
+  const s=nbSchluessel();if(s!==NB.key){NB.key=s;if(NZ.gross&&NB.el.contains(NZ.gross.f))NZ.gross.zu();NB.F.leere();NB.h=0;if(NB.auf)nbZeige(false);}
+  NB.gross=!(S.ansicht==='aufgabe'&&A.gewertet);NB.F.mitGross(NB.gross);      // nach „Prüfen“ kein großes Blatt: oben stünde die Lösung
   const l=$('#app>.leiste');if(l&&NB.el.nextElementSibling!==l)l.before(NB.el);
   const v=$('#app>.buehne .rechnung.mitnotiz')&&!NB.auf?'hidden':'';if(b.style.visibility!==v)b.style.visibility=v;}
 
@@ -4161,14 +4187,28 @@ function abgeben(ok,hinweis,art){
 }
 /* Unten geht es weiter (Lehrkraft 01.12.2026, am Windrad: Auf den iPads lag etwas zum Antippen unter dem Rand, „Weiter“ war gesperrt, erst Scrollen zeigte es;
    „so 'n Kreis mit dem Pfeil nach unten“). Ragt Inhalt unter den sichtbaren Rand der Bühne oder einer Erklärung, steht unten in der Mitte ein runder Knopf mit Pfeil
-   nach unten; ein Tipp rollt weiter. Er verschwindet, sobald das Ende sichtbar ist, und solange ein Fenster offen ist. */
-const RUNTER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+   nach unten; ein Tipp rollt weiter. Er verschwindet, sobald das Ende sichtbar ist, und solange ein Fenster offen ist.
+   Seit 23.12.2026 (Lehrkraft: „sehr groß“, stört, „wenn unten nur 2 mm noch kommen“) zurückhaltender: eine flache Lasche am Rand; nur, wenn Text, ein Bild oder ein Knopf
+   wirklich verdeckt ist (Karo, Ränder und ein paar Millimeter zählen nicht); wer selbst gerollt hat, sieht sie erst wieder, wenn Neues dazukommt; bei offenem Notizblatt nie. */
+const RUNTER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5l7 7 7-7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let runterHand=0;      // zuletzt von Hand gerollt (Finger, Rad, Tipp auf die Lasche)
+['touchmove','wheel'].forEach(t=>document.addEventListener(t,()=>{runterHand=Date.now();},{passive:true,capture:true}));
+/* was der Pfeil gerade zeigen würde: Aufgabe bzw. Seite der Erklärung und die Höhe des Inhalts */
+const runterStand=w=>{const t=$('.ex-titel',w);return {k:(w.dataset.nr||'')+'|'+(t?t.textContent:''),h:w.scrollHeight};};
+document.addEventListener('scroll',e=>{const w=e.target;if(w&&w.nodeType===1&&w.matches('.buehne,.exm')&&w.scrollTop>8&&Date.now()-runterHand<1500)w._gerollt=runterStand(w);},{passive:true,capture:true});
+function runterVerdeckt(w){const u=w.getBoundingClientRect().bottom;
+  for(const x of w.querySelectorAll('*')){if(x.closest('.nzfl')||x.parentElement.closest('svg'))continue;
+    const bild=x.matches('svg,img,canvas');if(!bild&&!x.matches('button,input')&&![...x.childNodes].some(n=>n.nodeType===3&&n.data.trim()))continue;
+    const r=x.getBoundingClientRect();if(r.bottom<=u+4||!r.width||!r.height||getComputedStyle(x).visibility==='hidden')continue;
+    if(r.bottom-u>Math.min(r.height/2,bild?40:20))return true;}
+  return false;}
 function runterPruefe(){const eb=$$('.ebene'),wirt=eb.length?$('.exm',eb[eb.length-1]):$('.buehne');let k=$('.runter');
-  const rest=wirt&&wirt.isConnected&&wirt.offsetParent!==null&&!$('.ov')?wirt.scrollHeight-wirt.clientHeight-wirt.scrollTop:0;
-  if(rest<24){if(k)k.remove();return;}
+  const da=wirt&&wirt.isConnected&&wirt.offsetParent!==null&&!$('.ov')&&!(!eb.length&&$('.nzblatt.auf'))&&wirt.scrollHeight-wirt.clientHeight-wirt.scrollTop>8,
+    g=da&&wirt._gerollt,s=g&&runterStand(wirt);
+  if(!da||(g&&g.k===s.k&&s.h-g.h<40)||!runterVerdeckt(wirt)){if(k)k.remove();return;}
   if(!k){k=el('<button class="runter" type="button" aria-label="Weiter unten geht es weiter">'+RUNTER+'</button>');document.body.appendChild(k);
-    k.addEventListener('click',()=>{const z=k._wirt;if(z&&z.isConnected)z.scrollBy({top:Math.round(z.clientHeight*.75),behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
-  k._wirt=wirt;const r=wirt.getBoundingClientRect();k.style.left=Math.round(r.left+r.width/2)+'px';k.style.top=Math.round(r.bottom-60)+'px';}
+    k.addEventListener('click',()=>{const z=k._wirt;runterHand=Date.now();if(z&&z.isConnected)z.scrollBy({top:Math.round(z.clientHeight*.75),behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
+  k._wirt=wirt;const r=wirt.getBoundingClientRect();k.style.left=Math.round(r.left+r.width/2)+'px';k.style.top=Math.round(r.bottom-k.offsetHeight)+'px';}
 setInterval(runterPruefe,400);
 /* ---------- Rückblick: die letzte gewertete Aufgabe noch einmal ansehen (Lehrkraft 21.11.2026) ----------
    Verlässt man eine gewertete Aufgabe, bleibt ein Bild ihrer Bühne stehen: eine Kopie, eingefroren, nichts antippbar, nichts zählt.
@@ -5709,10 +5749,10 @@ window.addEventListener('pagehide',lsMerken);
    - Berührungen auf der Fläche verhindern das, was iPadOS sonst daraus macht (touchstart und touchmove mit preventDefault, nicht passiv): Ohne das hält Safari den
      Pencil für Handschrift (Scribble) oder eine Geste, bricht den Strich nach kurzer Zeit ab (pointercancel) und es bleibt nur ein Punkt.
    - Mehrere Striche zugleich (je Zeiger einer); ein Finger nimmt dem Pencil den Strich nicht mehr weg.
-   - Handballen: Ein Finger schreibt nur, wenn der Pencil seit 3 s nicht mehr auf oder über der Fläche war (Lehrkraft 02.12.2026, 15:01: „auf 3 Sekunden stellen,
+   - Handballen (seit 23.12.2026 strenger: nach dem ersten Pencil-Strich schreibt der Finger in dieser Aufgabe gar nicht mehr): Ein Finger schreibt nur, wenn der Pencil seit 3 s nicht mehr auf oder über der Fläche war (Lehrkraft 02.12.2026, 15:01: „auf 3 Sekunden stellen,
      da man sonst schnell mit der Hand kleine Striche zeichnet“; vorher 1 s). Setzt der Pencil auf, verschwinden alle Fingerstriche, die in den 5 s davor begonnen
      haben, auch schon beendete: das war die Hand, die vor dem Pencil aufkam (Lehrkraft 15:19: „alle Fingerstriche der letzten 5 Sekunden werden entfernt“; der
-     Handrücken macht auch mehrere Zentimeter lange Striche, deshalb gilt keine Grenze für die Länge, wie sie v16 hatte). Danach schreibt der Finger wieder.
+     Handrücken macht auch mehrere Zentimeter lange Striche, deshalb gilt keine Grenze für die Länge, wie sie v16 hatte). Frei wird der Finger mit „Alles löschen“ und der nächsten Aufgabe.
    Tastatur (Lehrkraft 02.12.2026, 14:38, am MacBook): „auf dieser Fläche eben auch mit der Tastatur etwas schreiben … vielleicht gerade eine Hilfenotiz … wir dürfen
    das nicht zu kompliziert machen“. Auf Geräten mit Maus oder Trackpad (hover und feiner Zeiger) liegt deshalb über dem Karo ein Textfeld: Die Maus setzt die
    Schreibmarke, man tippt; zeichnen mit der Maus entfällt dort. Pencil und Finger zeichnen weiter, auch über dem Textfeld (es bekommt dabei nie den Fokus).
@@ -5734,12 +5774,13 @@ const NZ_RADIEREN={klein:16,gross:34};      // Durchmesser in px
 const NZ_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8-3.6 9.4-9.4a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.8 16.6z" fill="none" stroke="#39424C" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.6 5.8l3.4 3.4M4.5 20.5h15" fill="none" stroke="#39424C" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const NZ_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-42 12 11)"><path class="nzgriff" d="M9 6.5h10.6a2 2 0 012 2v5a2 2 0 01-2 2H9z"/><path class="nzspitze" d="M9 6.5H5.2a2.8 2.8 0 00-2.8 2.8v3.4a2.8 2.8 0 002.8 2.8H9z"/></g><path d="M12.5 21.5h9"/></svg>';
 const NZ_WEIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg>';
+const NZ_ENG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5V10h5.5M20.5 3.5L14 10M10 19.5V14H4.5M3.5 20.5L10 14"/></svg>';      // Gegenstück: wieder klein
 const NZ_KNOEPFE='<button type="button" class="kn nzk nzpen" aria-label="Stift" title="Stift" aria-pressed="true" hidden>'+NZ_STIFT+'</button>'+
   '<button type="button" class="kn nzk nzrad" aria-label="Radiergummi" title="Radiergummi" aria-pressed="false" hidden>'+NZ_RAD+'<span class="nzpkt" aria-hidden="true"><i></i><i></i></span></button>'+
   '<button type="button" class="kn nzk nzweg" hidden>Alles löschen</button>';
 const NZ_BLATT='<canvas class="nzcv" aria-hidden="true"></canvas><textarea class="nztx" aria-label="Notiz" placeholder="Notiz tippen" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea><div class="nzring" aria-hidden="true" hidden></div>';
 const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'<button type="button" class="kn nzk nzgr" aria-label="Großes Blatt" title="Großes Blatt">'+NZ_WEIT+'</button></div></div>';
-/* Eine Fläche zum Schreiben (f: das Element .nzfl). daten: {ops, text, werk}, von der kleinen Fläche und dem großen Blatt gemeinsam benutzt; leiste: die Knöpfe des
+/* Eine Fläche zum Schreiben (f: das Element .nzfl). daten: {ops, text, werk, pencil}, von der kleinen Fläche und dem großen Blatt gemeinsam benutzt; leiste: die Knöpfe des
    großen Blatts (ohne sie: die Reihe in f). Zurück kommen passe() (Leinwand an die Größe anpassen), leere() (alles löschen), frisch() (neu zeichnen, nachdem das
    große Blatt zu ist), alt() (nach „Prüfen“) und mitGross() (Knopf fürs große Blatt). Ist f verblasst (.nzalt), nimmt sie nichts mehr an. */
 function notizFlaeche(f,daten,leiste){notizStift();
@@ -5778,7 +5819,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
     if(anders){cv.width=w;cv.height=h;}
     k=k1;const kar=k<1?1.5*nzRem()*k+'px':'';f.style.backgroundSize=kar&&kar+' '+kar;f.style.backgroundPosition=kar&&-k+'px '+-k+'px';      /* das Karo schrumpft mit */
     male();knoepfe();};
-  const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
+  const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';D.pencil=false;aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
   /* nach dem Radieren: Ist nichts mehr zu sehen, ist alles wie am Anfang */
   const nichtsMehr=()=>{const [x,y]=umfang();if(!cv.width||x*k>cv.clientWidth+1||y*k>cv.clientHeight+1)return;
     const g=c2.getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<g.length;i+=4)if(g[i]>40)return;D.ops.length=0;D.werk='stift';male();};
@@ -5796,14 +5837,14 @@ function notizFlaeche(f,daten,leiste){notizStift();
   const tippen=()=>getComputedStyle(tx).display!=='none';
   const zeigRing=e=>{const r=f.getBoundingClientRect(),d=NZ_RADIEREN[NZ.weite];zeig(ring,true);ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
   f.addEventListener('pointerdown',e=>{if(alt()||(e.button||0)>0||e.target.closest('button'))return;
-    const pen=e.pointerType==='pen',hand=e.pointerType==='touch'&&Date.now()-NZ.pen<3000;      // die Hand, die beim Schreiben aufliegt
+    const pen=e.pointerType==='pen',touch=e.pointerType==='touch',hand=touch&&Date.now()-NZ.pen<3000;      // die Hand, die beim Schreiben aufliegt
     if(vorschau()){if(pen)NZ.pen=Date.now();if(hand||!grDa)return;e.preventDefault();tipp={id:e.pointerId,x:e.clientX,y:e.clientY};try{f.setPointerCapture(e.pointerId);}catch(_){}return;}      /* in der Vorschau wird nicht geschrieben */
     if(e.pointerType==='mouse'&&D.werk!=='rad'&&tippen())return;      // die Maus setzt dort die Schreibmarke
-    if(pen){const jetzt=Date.now();NZ.pen=jetzt;let weg1=false;
+    if(pen){const jetzt=Date.now();NZ.pen=jetzt;D.pencil=true;let weg1=false;
       aktiv.forEach((s,id)=>{if(!s.pen){aktiv.delete(id);zeig(ring,false);}});
       for(let i=D.ops.length-1;i>=0;i--){const s=D.ops[i];if(!s.pen&&s.t&&jetzt-s.t<5000){D.ops.splice(i,1);weg1=true;}}      // Handstriche kurz vor dem Pencil
       if(weg1)male();}
-    else if(hand)return;
+    else if(hand||(touch&&D.pencil))return;      /* Stift statt Hand (Lehrkraft 23.12.2026): Hat der Pencil hier geschrieben, zeichnet und radiert der Finger nicht mehr, klein wie groß; frei wird er mit „Alles löschen“ und der nächsten Aufgabe */
     e.preventDefault();try{f.setPointerCapture(e.pointerId);}catch(_){}
     rect=cv.getBoundingClientRect();const s={art:D.werk,w:NZ_RADIEREN[NZ.weite]/k,pen,t:Date.now(),bw:cv.clientWidth/k,bh:cv.clientHeight/k,p:[punkt(e)]};
     aktiv.set(e.pointerId,s);D.ops.push(s);strich(ctx(),s,0);if(s.art==='rad')zeigRing(e);knoepfe();});
@@ -5813,9 +5854,18 @@ function notizFlaeche(f,daten,leiste){notizStift();
     const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)NZ.pen=Date.now();
     if(s.art==='rad'){zeig(ring,false);nichtsMehr();knoepfe();}};
   f.addEventListener('pointerup',ende);f.addEventListener('pointercancel',ende);
-  const api={passe,leere,frisch:()=>{tx.value=D.text;passe(true);knoepfe();},alt:()=>{aktiv.clear();zeig(ring,false);tx.readOnly=true;tx.blur();knoepfe();},
+  const api={passe,leere,oeffne,frisch:()=>{tx.value=D.text;passe(true);knoepfe();},alt:()=>{aktiv.clear();zeig(ring,false);tx.readOnly=true;tx.blur();knoepfe();},
     mitGross:ja=>{if(ja!==grDa){grDa=ja;knoepfe();}}};
   return api;}
+/* Der graue Strich über dem Karo ist ein Griff (Lehrkraft 23.12.2026: „hochziehen und runterziehen können“): Finger, Pencil und Maus, auch wenn der Finger auf dem
+   Karo gesperrt ist. Die Greiffläche ist viel größer als der Strich. o: start(), zieh(d), ende(d, abgebrochen); d: so weit über dem Anfang, in px. */
+const NZ_ZUG='<div class="nzzug" aria-hidden="true"></div>';
+function notizZug(g,o){let z=null;
+  g.addEventListener('pointerdown',e=>{if(z||(e.button||0)>0)return;e.preventDefault();z={id:e.pointerId,y0:e.clientY,y:e.clientY};try{g.setPointerCapture(e.pointerId);}catch(_){}o.start();});
+  g.addEventListener('pointermove',e=>{if(!z||z.id!==e.pointerId)return;e.preventDefault();z.y=e.clientY;o.zieh(z.y0-z.y);});
+  const ende=e=>{if(!z||z.id!==e.pointerId)return;const d=z.y0-z.y;z=null;o.ende(d,e.type!=='pointerup');};
+  ['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,ende));
+  ['touchstart','touchmove'].forEach(t=>g.addEventListener(t,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));}      // nichts rollt mit
 /* ---------- das große Blatt ---------- */
 /* Was nicht zur Aufgabe gehört: Zeile mit dem Aufgabentyp, Rückmeldung, Ziffernfeld, Hinweise, alles von der Lösung */
 const NZ_OHNE='.was,.rueck,.tasten,.notiz,.keinezeile,.nzfl,.lt,.vor,.zeilen,.ezeilen,.leer,.wrech,.sr,.wzeilen,.wdrei,.wfuss,.wurteil,.wknoepfe,[hidden]';
@@ -5844,8 +5894,8 @@ function notizKopie(buehne){
   return {el:auf,passe};}
 /* Das große Blatt öffnen: daten und die kleine Fläche f, von der es kommt. Ein Fenster wie die anderen (.ov): Escape schließt, andere Tasten gehen nicht an die Aufgabe */
 function notizGross(daten,f,klein){if(NZ.gross)return;
-  const ov=el('<div class="ov dunkel nzov"><div class="nzbl" role="dialog" aria-modal="true" aria-label="Großes Schreibblatt"><div class="nzfl">'+NZ_BLATT+'</div>'+
-    '<div class="nzleiste">'+NZ_KNOEPFE+'<button type="button" class="haupt">Fertig</button></div></div></div>'),
+  const ov=el('<div class="ov dunkel nzov"><div class="nzbl" role="dialog" aria-modal="true" aria-label="Großes Schreibblatt"><div class="nzleiste">'+NZ_ZUG+NZ_KNOEPFE+'<button type="button" class="kn nzk nzzu" aria-label="Wieder klein" title="Wieder klein">'+NZ_ENG+'</button></div>'+
+    '<div class="nzfl">'+NZ_BLATT+'</div></div></div>'),      /* die Knöpfe stehen wie bei der kleinen Fläche rechts über dem Karo, ganz rechts der zum Verkleinern (Lehrkraft 23.12.2026) */
     B=$('.nzbl',ov),fl=$('.nzfl',ov),app=$('#app'),war=app.inert,buehne=f.closest('.buehne')||$('#app>.buehne'),kopie=buehne&&notizKopie(buehne);
   if(kopie)B.prepend(kopie.el);
   document.body.appendChild(ov);app.inert=true;      // auch die Tabtaste erreicht die Aufgabe nicht
@@ -5856,7 +5906,10 @@ function notizGross(daten,f,klein){if(NZ.gross)return;
   if(R){R.observe(B);R.observe(fl);}
   const zu=()=>{if(!NZ.gross)return;NZ.gross=null;if(R)R.disconnect();app.inert=war;ov.remove();klein.frisch();};
   NZ.gross={zu,f};ov._zu=zu;
-  $('.haupt',ov).addEventListener('click',zu);$('.haupt',ov).focus();}
+  /* am Griff herunterziehen: Das Blatt folgt; losgelassen ab 60 px wird es klein, das Notizblatt endet dann, wo man loslässt (_nzHoch) */
+  let y0=0;notizZug($('.nzzug',ov),{start:()=>{B.style.transition='none';y0=$('.nzzug',ov).getBoundingClientRect().top;},zieh:d=>{B.style.transform='translateY('+Math.max(0,-d)+'px)';},
+    ende:(d,ab)=>{B.style.transition=B.style.transform='';if(!ab&&d<-60){zu();if(f._nzHoch)f._nzHoch(y0-d);}}});
+  $('.nzzu',ov).addEventListener('click',zu);$('.nzzu',ov).focus();}
 /* Platz unter dem Auftrag: ein Zuschlag auf den Innenabstand unten, so dass die Karte mindestens soll(h) hoch ist; h ist ihre Höhe ohne Zuschlag (bis zum letzten
    sichtbaren Kind, ohne die Fläche). Ein Zuschlag zählt zum Inhalt der Karte: Anders als eine Mindesthöhe drückt ihn das Raster der Bühne nicht unter den Inhalt
    (02.12.2026: mit Mindesthöhe war die Fläche unter Ziffernfeld und Feldern am Handy null hoch, und in „Eine Nullstelle fehlt“, QF4, rollte die Bühne am Laptop). */
@@ -5926,7 +5979,7 @@ const STF_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8
 /* Radiergummi: oben Akzentorange, wo man ihn anfasst, unten weiß */
 const STF_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-42 12 11)"><path class="stgriff" d="M9 6.500H19.600a2 2 0 012 2v5a2 2 0 01-2 2H9z"/><path class="stspitze" d="M9 6.500H5.200a2.800 2.800 0 00-2.800 2.800v3.400a2.800 2.800 0 002.800 2.800H9z"/></g><path d="M12.500 21.500h9"/></svg>';
 /* die zwei Werkzeuge: Gerade und Steigungsdreieck */
-const STF_WERK='<svg class="stger" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L21 5"/></svg><svg class="stdre" viewBox="0 0 24 24" aria-hidden="true"><path class="stfl15" d="M3.500 19H19.500V6z"/><path d="M3.500 19H19.500V6"/></svg>';
+const STF_GER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L21 5"/></svg>',STF_DRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="stfl15" d="M3.500 19H19.500V6z"/><path d="M3.500 19H19.500V6"/></svg>';
 /* Stift oder Finger (Lehrkraft 23.12.2026: kein Umschalten): Hat der Pencil auf dieser Seite oder in dieser Aufgabe einmal geschrieben, zeichnet der Finger dort nicht mehr;
    so stört auch die aufliegende Hand nicht. Eine neue Seite oder Aufgabe, das Ausschalten von „Zeichnen“ und in den Aufgaben „Alles löschen“ geben den Finger wieder frei. */
 
@@ -5947,13 +6000,13 @@ function stfRuhe(dann){let P=[],uhr=0,schau0=0,lauf=false;const jetzt=()=>perfor
 function freierStift(bild,o){o=o||{};STF.penda=false;
   const knopf=(kl,inhalt,name)=>'<button type="button" class="kn '+kl+'"'+(name?' aria-label="'+name+'" title="'+name+'"':'')+' aria-pressed="false">'+inhalt+'</button>';
   const block=el('<div class="stblock"><div class="stfl"><canvas class="stcv stalt" aria-hidden="true"></canvas><canvas class="stcv stneu" aria-hidden="true"></canvas><div class="strad" aria-hidden="true" hidden></div><i class="stgrf" hidden></i><i class="stgrf" hidden></i></div>'+
-    '<div class="stleiste">'+knopf('stzeichnen',STF_STIFT+'<span>Zeichnen</span>','Zeichnen')+knopf('stwerk',STF_WERK,'Werkzeug')+knopf('stradier',STF_RAD+'<span class="stpkt" aria-hidden="true"><i></i><i></i></span>','Radiergummi')+
+    '<div class="stleiste">'+knopf('stzeichnen',STF_STIFT+'<span>Zeichnen</span>','Zeichnen')+'<span class="stwerk" role="group" aria-label="Werkzeug">'+knopf('stger',STF_GER,'Gerade und Punkte')+knopf('stdre',STF_DRE,'Steigungsdreieck')+'</span>'+knopf('stradier',STF_RAD+'<span class="stpkt" aria-hidden="true"><i></i><i></i></span>','Radiergummi')+
     '<button type="button" class="kn stloesch">Alles löschen</button></div></div>');
   bild.before(block);
   const feld=$('.stfl',block),leiste=$('.stleiste',block),cvA=$('.stalt',feld),cvN=$('.stneu',feld),ring=$('.strad',feld),grf=$$('.stgrf',feld),
-    bz=$('.stzeichnen',leiste),bw=$('.stwerk',leiste),br=$('.stradier',leiste),bl=$('.stloesch',leiste);
+    bz=$('.stzeichnen',leiste),bg=$('.stger',leiste),bd=$('.stdre',leiste),br=$('.stradier',leiste),bl=$('.stloesch',leiste);
   feld.insertBefore(bild,cvA);
-  /* ops: die Objekte auf dem Bild, {art:'frei'|'gerade'|'dreieck'|'punkt', p, w, alt}; p in der viewBox: der Strich, die zwei Ringe, Anfang–Ecke–Ende (oder nur ein Schenkel), der Punkt */
+  /* ops: die Objekte auf dem Bild, {art:'frei'|'gerade'|'dreieck'|'punkt', p, w, alt, orange: mit dem Dreieck gezeichnet}; p in der viewBox: der Strich, die zwei Ringe, Anfang–Ecke–Ende (oder nur ein Schenkel), der Punkt */
   const aktiv=new Map();let letzt=null,ops=[],an=false,werkzeug='gerade',stift='gerade',weite='klein',blass=false,penKlick=0,      /* werkzeug: gerade, dreieck, klein, gross (Radiergummi); stift, weite: zuletzt gewählt */
     wahl=null,zug=null;      /* wahl: die Gerade, die gerade Ringe hat; zug: sie wird gerade bewegt {id,teil,x,y,p}, teil 0/1 ein Ring, 2 die Linie */
   const radiert=()=>werkzeug==='klein'||werkzeug==='gross';
@@ -5986,7 +6039,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     frei(c,s,ab,ende){const P=s.p;if(!ab){c.beginPath();c.arc(P[0].x,P[0].y,breite(s,P[0])/2,0,7);c.fill();}
       for(let i=Math.max(1,ab||0);i<P.length;i++){const a=P[i-1],b=P[i],v=i>1?{x:(P[i-2].x+a.x)/2,y:(P[i-2].y+a.y)/2}:a;c.beginPath();c.lineWidth=breite(s,b);c.moveTo(v.x,v.y);c.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2);c.stroke();}
       if(ende&&P.length>1){const a=P[P.length-2],b=P[P.length-1];c.beginPath();c.lineWidth=breite(s,b);c.moveTo((a.x+b.x)/2,(a.y+b.y)/2);c.lineTo(b.x,b.y);c.stroke();}}};
-  function zeichne(c,s,ab,ende){const f=feldBox();c.save();c.strokeStyle=c.fillStyle=STF.farben[s.art];if(f&&s.art!=='punkt'){c.beginPath();c.rect(f.x,f.y,f.b,f.h);c.clip();}male1[s.art](c,s,ab,ende);c.restore();}
+  function zeichne(c,s,ab,ende){const f=feldBox();c.save();c.strokeStyle=c.fillStyle=STF.farben[s.orange?'dreieck':s.art];if(f&&s.art!=='punkt'){c.beginPath();c.rect(f.x,f.y,f.b,f.h);c.clip();}male1[s.art](c,s,ab,ende);c.restore();}
   /* Punkte liegen immer oben */
   function male(){const M=lage();[cvA,cvN].forEach(cv=>{const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);});
     if(!M)return;const C=[flaeche(cvN,M),flaeche(cvA,M)],offen=new Set(aktiv.values());
@@ -6027,6 +6080,21 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   function anschluss(s){const gleich=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1,flach=t=>t.p[0].y===t.p[1].y;for(const t of ops){if(t===s||t.art!=='dreieck'||t.alt||t.p.length!==2||flach(t)===flach(s))continue;
       for(const i of [0,1])for(const j of [0,1])if(gleich(t.p[i],s.p[j])){s.p=[t.p[1-i],t.p[i],s.p[1-j]];ops=ops.filter(x=>x!==t);return;}}}
 
+  /* Ist der Strich s in Orange Handschrift, etwa eine Zahl am Dreieck (Lehrkraft 23.12.2026), oder ein Schenkel? Ein Schenkel läuft nie zurück, eine Ziffer schon.
+     Ein kurzer gerader Strich dicht bei einem Schenkel gilt als Eins, wenn er neben ihm herläuft oder keine Ecke, Gerade und keinen Punkt trifft. Alles in Kästchen */
+  function schrift(s,M){const G=gitter();if(!G)return false;const Q=s.q.map(G.zu),a=Q[0],b=Q[Q.length-1];
+    const reich=k=>{let lo=a[k],hi=lo,ab=0,auf=0;Q.forEach(({[k]:v})=>{lo=Math.min(lo,v);hi=Math.max(hi,v);ab=Math.max(ab,hi-v);auf=Math.max(auf,v-lo);});return [hi-lo,Math.min(ab,auf)];};      /* Ausdehnung und wie weit es zurückging */
+    const [w,wz]=reich('x'),[h,hz]=reich('y'),l=Math.max(w,h);
+    if(l<STF.schenkel)return true;
+    if(l<=2&&klein(s,M))return true;      /* der zweite Strich einer Ziffer, die zweite Ziffer */
+    if(l<=2.5&&Math.max(wz,hz)>=Math.max(.2,.22*l))return true;
+    if(l>1.3)return false;
+    const D=ops.filter(t=>t!==s&&t.art==='dreieck'&&!t.alt).map(t=>t.p.map(G.zu)),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},S=D.flatMap(P=>P.slice(1).map((p,i)=>[P[i],p]));
+    if(!S.some(([u,v])=>zgStrecke(m,u,v)<=1.3))return false;
+    const neben=S.some(([u,v])=>{const k=Math.abs(u.x-v.x)<.1?'y':'x',q=k==='y'?'x':'y',d=Math.abs(m[q]-u[q]);return (k==='y'?h>2*w:w>2*h)&&d>.15&&d<=.8&&m[k]>Math.min(u[k],v[k])&&m[k]<Math.max(u[k],v[k]);});
+    const trifft=[a,b].some(p=>D.flat().some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=.3)||ops.some(t=>!t.alt&&(t.art==='gerade'?zgStrecke(p,...enden(t).map(G.zu))<=.25:t.art==='punkt'&&Math.hypot(p.x-G.zu(t.p[0]).x,p.y-G.zu(t.p[0]).y)<=.3)));
+    return neben||!trifft;}
+
   /* ---------- Punkte und Radiergummi ---------- */
   const punktBei=q=>ops.find(t=>t.art==='punkt'&&!t.alt&&Math.hypot(t.p[0].x-q.x,t.p[0].y-q.y)<STF.punkt);
   /* ein kurzer Tipp: ein Punkt auf dem nächsten halben Kästchen, wie in den Aufgaben; liegt dort schon einer, geht er weg */
@@ -6050,15 +6118,15 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   /* ---------- Knöpfe ---------- */
   function knoepfe(){feld.classList.toggle('an',an);leiste.classList.toggle('aus',!an);
     [[bz,!radiert()],[br,radiert()]].forEach(([b,w])=>{const ja=an&&w;b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
-    [['.stger','gerade'],['.stdre','dreieck']].forEach(([k,w])=>$(k,bw).classList.toggle('voll',an&&werkzeug===w));bz.classList.toggle('storange',stift==='dreieck');
+    [[bg,'gerade'],[bd,'dreieck']].forEach(([b,w])=>{b.classList.toggle('stwahl',an&&werkzeug===w);b.setAttribute('aria-pressed',an&&werkzeug===w?'true':'false');});bz.classList.toggle('storange',stift==='dreieck');
     $$('.stpkt i',br).forEach((p,i)=>p.classList.toggle('voll',an&&werkzeug===['klein','gross'][i]));
-    const nenne=(b,n)=>{b.title=n;b.setAttribute('aria-label',n);};
-    nenne(bw,stift==='gerade'?'Gerade und Punkte':'Steigungsdreieck');nenne(br,an&&radiert()?'Radiergummi, '+(werkzeug==='klein'?'klein':'groß'):'Radiergummi');
-    [bw,br].forEach(b=>b.classList.toggle('stfort',!an));bl.classList.toggle('stfort',!(an&&ops.length));}      /* stfort: unsichtbar, behält seinen Platz */
+    const name=an&&radiert()?'Radiergummi, '+(werkzeug==='klein'?'klein':'groß'):'Radiergummi';br.title=name;br.setAttribute('aria-label',name);
+    [bg,bd,br].forEach(b=>b.classList.toggle('stfort',!an));bl.classList.toggle('stfort',!(an&&ops.length));}      /* stfort: unsichtbar, behält seinen Platz */
   function schalte(ja,w){wahl=zug=null;aktiv.clear();ring.hidden=true;an=ja;werkzeug=w;knoepfe();male();buendig();}
   bz.addEventListener('click',()=>{const zu=an&&!radiert();if(zu)STF.penda=false;schalte(!zu,stift);});      /* mit Radiergummi: zurück zum Stift; beim Stift: aus */
-  /* je ein Knopf mit zwei Möglichkeiten (Lehrkraft 23.12.2026): Der erste Tipp nimmt die zuletzt benutzte, jeder weitere wechselt; hervorgehoben ist, was gilt */
-  bw.addEventListener('click',()=>{if(an&&!radiert())stift=stift==='gerade'?'dreieck':'gerade';schalte(true,stift);});
+  /* Gerade oder Steigungsdreieck: gewählt wird, was man antippt; ist es schon gewählt, passiert nichts (Lehrkraft 23.12.2026) */
+  [[bg,'gerade'],[bd,'dreieck']].forEach(([b,w])=>b.addEventListener('click',()=>{if(werkzeug===w)return;stift=w;schalte(true,w);}));
+  /* Radiergummi: ein Knopf, zwei Größen. Der erste Tipp nimmt die zuletzt benutzte, jeder weitere wechselt; der gefüllte Kreis zeigt, welche gilt */
   br.addEventListener('click',()=>{if(an&&radiert())weite=weite==='klein'?'gross':'klein';schalte(true,weite);});
   function leere(){wahl=zug=null;ops=[];aktiv.clear();ring.hidden=true;blass=false;cvA.classList.remove('stblass');male();knoepfe();}
   bl.addEventListener('click',leere);
@@ -6085,11 +6153,10 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     const t=treffer(e,M);if(t){const G=gitter();wahl=t;knoepfe();return fasse(e,2,!(G&&punktBei(halb(punkt(e,M),G))));}      /* eine andere Gerade: in die Hand nehmen; liegt hier ein Punkt auf ihr, gilt schon der erste Tipp ihm */
     wahl=null;zeigGriffe(M);      /* wer woanders ansetzt, legt die Gerade ab */
     if(radiert()){const s={rad:STF.rad[weite]/M.a,pen,o:punkt(e,M)};aktiv.set(e.pointerId,s);zeigRing(e);return radiere(s.rad,s.o,s.o);}
-    const s={art:werkzeug==='gerade'?'frei':'dreieck',pen,typ:e.pointerType,id:e.pointerId,ort:ort(e),x0:e.clientX,y0:e.clientY,weit:0,q:[punkt(e,M)],p:[punkt(e,M)],t:jetzt,w:STF.w,alt:false};
+    const s={art:'frei',orange:werkzeug==='dreieck',pen,typ:e.pointerType,id:e.pointerId,ort:ort(e),x0:e.clientX,y0:e.clientY,weit:0,q:[punkt(e,M)],p:[punkt(e,M)],roh:[punkt(e,M)],t:jetzt,w:STF.w,alt:false};
     aktiv.set(e.pointerId,s);ops.push(s);
-    if(s.art==='frei'){s.wache=stfRuhe(()=>{if(aktiv.get(s.id)!==s)return true;if(s.weit<=STF.fest||!begradige(s,true))return false;fertig(s);return true;});s.wache.an(e);zeichne(flaeche(cvN,M),s,0);}
-    else winkel(s);
-    knoepfe();});
+    if(!s.orange){s.wache=stfRuhe(()=>{if(aktiv.get(s.id)!==s)return true;if(s.weit<=STF.fest||!begradige(s,true))return false;fertig(s);return true;});s.wache.an(e);}
+    zeichne(flaeche(cvN,M),s,0);knoepfe();});
   const fertig=s=>{aktiv.delete(s.id);male();knoepfe();};
   feld.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId),M=lage();if(!M)return;
     if(zug&&zug.id===e.pointerId){e.preventDefault();if(e.pointerType==='pen')penKlick=Date.now();return bewege(e,M);}
@@ -6097,7 +6164,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     e.preventDefault();if(s.pen)penKlick=Date.now();const co=e.getCoalescedEvents?e.getCoalescedEvents():[],L=co.length?co:[e];
     if(s.rad){L.forEach(x=>{const p=punkt(x,M);radiere(s.rad,s.o,p);s.o=p;});return zeigRing(e);}
     s.weit=Math.max(s.weit,Math.hypot(e.clientX-s.x0,e.clientY-s.y0));s.ort=ort(e);s.q.push(punkt(e,M));
-    if(s.art==='dreieck'){winkel(s);return male();}
+    if(s.orange){L.forEach(x=>s.roh.push(punkt(x,M)));s.art=schrift(s,M)?'frei':'dreieck';if(s.art==='frei')s.p=s.roh;else winkel(s);return male();}
     s.wache.regt(e);if(aktiv.get(e.pointerId)!==s)return;const n=s.p.length;L.forEach(x=>s.p.push(punkt(x,M)));zeichne(flaeche(cvN,M),s,n);});
   const ende=e=>{const M=lage(),auf=e.type==='pointerup';if(zug&&zug.id===e.pointerId){const z=zug;zug=null;
       if(!z.neu&&!z.los&&z.teil===2&&auf&&M){wahl=null;tippe({clientX:z.x,clientY:z.y,pointerType:e.pointerType},M);}      /* zweiter Tipp auf die Gerade: Hier ist ein Punkt gemeint */
@@ -6106,9 +6173,9 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
     if(s.rad){aktiv.delete(e.pointerId);ring.hidden=true;if(!ops.length)leere();return;}
     const ruht=!!s.wache&&s.wache.aus(auf?500:100);      /* abgehoben, kurz bevor die Zeit um war, oder vom System beim langen Drücken abgebrochen: gilt als gehalten */
     s.zu=Date.now();letzt=s.pen?{s,t:s.zu,ops:ops.slice()}:null;
-    if(s.weit<=6){if(!auf)ersetze(s);else if(s.art==='dreieck'||!klein(s,M)){ersetze(s);if(M)tippe({clientX:s.x0,clientY:s.y0,pointerType:s.typ},M);}}
-    else if(s.art==='frei')begradige(s,ruht);
-    else if(s.p.length<2)ersetze(s);else if(s.p.length===2)anschluss(s);
+    if(s.weit<=6){if(!auf)ersetze(s);else if(!klein(s,M)){ersetze(s);if(M)tippe({clientX:s.x0,clientY:s.y0,pointerType:s.typ},M);}}
+    else if(!s.orange)begradige(s,ruht);
+    else if(s.art==='frei');else if(s.p.length<2)ersetze(s);else if(s.p.length===2)anschluss(s);
     if(STF.melde)STF.melde(s,e.type);fertig(s);};
   feld.addEventListener('pointerup',ende);feld.addEventListener('pointercancel',ende);
   /* iPadOS: Berührungen gehören beim Zeichnen ganz der Fläche (kein Scrollen, kein Scribble, kein Abbruch des Strichs). Ausgeschaltet bleibt der Finger frei,
@@ -6130,7 +6197,7 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   const groesse=()=>{if(!block.isConnected)return removeEventListener('resize',groesse);rahmen();};addEventListener('resize',groesse);
   knoepfe();rahmen();requestAnimationFrame(rahmen);setTimeout(rahmen,450);
   const rund=P=>P.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10]),alle=art=>ops.filter(t=>t.art===art).map(t=>rund(t.p));
-  return {leere,stand:()=>({an,werkzeug,objekte:ops.length,frei:alle('frei').length,geraden:alle('gerade'),dreiecke:alle('dreieck'),punkte:alle('punkt').map(p=>p[0]),griffe:!!wahl,blass,seite})};}
+  return {leere,stand:()=>({an,werkzeug,objekte:ops.length,frei:alle('frei').length,orange:ops.filter(t=>t.art==='frei'&&t.orange).length,geraden:alle('gerade'),dreiecke:alle('dreieck'),punkte:alle('punkt').map(p=>p[0]),griffe:!!wahl,blass,seite})};}
 
 /* =====================================================================
    Form „ziehen“: eine Gerade oder Parabel mit Finger oder Stift ins Koordinatensystem ziehen (Probe „Stift im Koordinatensystem“; später Form des Rahmens).
