@@ -1853,14 +1853,23 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .stpkt i{display:block;width:8px;height:8px;border:1.6px solid #8A94A0;border-radius:50%;box-sizing:border-box}
 .stpkt i+i{width:14px;height:14px}
 .stpkt i.voll{background:var(--orange);border-color:var(--orange)}
+.stleiste .stwerk{gap:.35rem}
+.stleiste .stwerk svg{width:1.6rem;height:1.6rem;stroke:var(--cs);stroke-width:2.6;opacity:.32;transition:opacity .15s}
+.stleiste .stwerk .stdre{stroke:var(--orange)}
+.stleiste .stwerk .stfl15{fill:var(--orange);fill-opacity:.18;stroke:none}
+.stleiste .stwerk svg.voll{opacity:1}
 .stleiste .kn.an{background:#E0EDF8;border-color:var(--blau)}
 .stleiste .stzeichnen.an svg{stroke:var(--blau)}
+.stleiste .stzeichnen.an.storange svg{stroke:var(--orange)}
 .stleiste .stfort{visibility:hidden}
+/* ausgeschaltet steht nur „Zeichnen“ da; eingeschaltet braucht es das Wort nicht mehr, so bleibt die Leiste schmal genug für die Spalte und das Handy */
+.stleiste.aus .kn:not(.stzeichnen),.stleiste:not(.aus) .stzeichnen span{display:none}
 @media (hover:none){.stleiste .kn:hover:not(.an){background:#fff;border-color:#B9C4D0}}
 @media (max-width:760px){
 .exm .stblock{max-width:19rem}
 .stleiste{gap:.25rem}
 .stleiste .kn{padding:0 .5rem;font-size:.9rem}}
+
 
 /* Gerade ziehen (ziehen.js) */
 .zbild{max-width:min(22rem,calc(100dvh - 19.5rem))!important;margin:0 auto;width:100%}
@@ -5889,25 +5898,35 @@ else{const nach=nachAdresse,start=AKT.start;nachAdresse=()=>{if(!uebStart())nach
   /* Wer über „‹ Training“ aus dem Überblick kommt, findet auf der Startseite den Weg zurück; sonst steht der Knopf dort nie */
   AKT.start=b=>{start(b);const h=$('#app .kopf .luft');if(U.g&&S.ansicht==='start'&&h)h.insertAdjacentHTML('beforebegin','<button class="kn" data-akt="ubrueck">‹ Überblick</button>');};}
 /* =====================================================================
-   Freier Stift über dem Bild einer Erklärung (Probe „Stift im Koordinatensystem“, Stufe 1; später Baustein „stift“ des Rahmens).
+   Freier Stift über dem Bild einer Erklärung (Probe „Stift im Koordinatensystem“; später Baustein „stift“ des Rahmens).
    freierStift(bild, {neu, antwort}): bild ist das Element des Bilds (.wbx), dessen Inhalt sich beim Zeigen neu aufbaut. Die Zeichenfläche liegt deshalb
    neben dem Bild in einem Rahmen (.stfl), nicht darin; darunter die Leiste.
      neu()     nennt die Seite, die gerade zu sehen ist; wechselt sie, wird die Zeichnung geleert.
      antwort() sagt, ob der Stopp dieser Seite richtig beantwortet ist; wird er es, verblasst, was bis dahin gezeichnet ist.
    Zurück kommt {leere, stand} (stand: für die Prüfläufe).
    Die Punkte liegen in den Einheiten der viewBox des Graphen: Sie bleiben am Gitter, auch nach dem Drehen oder Ändern der Größe. Nichts wird gespeichert.
-   Technik wie notizFlaeche() im Rahmen (notiz.js): je Zeiger ein Strich, getCoalescedEvents, geglättete Kurven, Druck des Pencils.
-   Festhalten macht gerade (Lehrkraft 23.12.2026, wie in Notability; stfRuhe erkennt das Stillhalten): Hält man am Ende eines Strichs still, wird er zur Strecke mit zwei Griffen. An den Griffen dreht und
-   verlängert man sie, an der Strecke selbst verschiebt man sie. Ein neuer Strich an anderer Stelle legt sie ab. Wer auf oder dicht neben einer Strecke ansetzt, nimmt sie in die Hand
-   (Griffe kommen zurück, Ziehen verschiebt sie); gezeichnet wird nur mit Abstand zu ihr. Der zweite Tipp auf dieselbe Strecke setzt dort einen Punkt. Freie Striche fasst man nicht an,
-   sonst ließe sich nicht mehr schreiben (ein Pluszeichen kreuzt seinen ersten Strich).
-   Was deutlich gebogen ist (Parabel, Kreis, Winkel), bleibt, wie es gezeichnet ist.
-   Gezeichnet wird nur auf der weißen Fläche des Gitters (Lehrkraft 23.12.2026): Was darüber hinausgeht, ist nicht zu sehen; ein Strich beginnt nur darauf.
+   Gezeichnet wird nur auf der weißen Fläche des Gitters: Was darüber hinausgeht, ist nicht zu sehen; ein Strich beginnt nur darauf.
+   Jedes Werkzeug macht sein Objekt (Lehrkraft 23.12.2026):
+     Hellblau, Gerade: Ein Zug, der ungefähr gerade ist, wird beim Loslassen (oder wenn man am Ende stillhält) eine Gerade bis zum Rand, mit denselben Regeln wie in den Aufgaben (zgGerade).
+       An den zwei Ringen dreht man sie, an der Linie selbst verschiebt man sie. Wer auf einer Geraden ansetzt, nimmt sie in die Hand; gezeichnet wird mit Abstand zu ihr.
+       Deutlich Gebogenes und ganz Kurzes bleibt, wie es gezeichnet ist (einkreisen, beschriften); solche freien Striche fasst man nicht an, sonst ließe sich nicht mehr schreiben.
+     Orange, Steigungsdreieck: nur waagerechte und senkrechte Schenkel auf halben Kästchen, sofort beim Ziehen. Ein Zug in eine Richtung gibt einen Schenkel, ein Winkel oder ein schräger Zug von Punkt
+       zu Punkt das ganze Dreieck, ebenso zwei Schenkel nacheinander. Orange greift nichts, also beginnt das Dreieck direkt auf der Geraden.
+     Ein kurzer Tipp setzt mit beiden einen hellblauen Punkt, der nächste Tipp darauf nimmt ihn weg. Mit Hellblau wählt der erste Tipp auf eine Gerade sie aus, der zweite setzt den Punkt.
+       Wer gerade daneben schreibt, meint mit dem Tipp ein i-Pünktchen oder Malzeichen: Dann bleibt er klein.
+     Der Radiergummi nimmt ganze Objekte weg: Gerade, Dreieck, Punkt oder freien Strich, sobald er sie berührt.
+   Braucht aus dem Rechenteil von ziehen.js zgGerade, zgSchiebe, zgClip, zgStrecke.
    ===================================================================== */
-const STF={penda:false,R:18,farbe:'#59A3CD',w:3,rad:{klein:16,gross:34},halten:800,ruhe:10,fest:14,magnet:6};      /* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite, rad: Durchmesser in px; halten: so lange (ms) hält man still, bis der Strich gerade wird; ruhe: so weit (px) darf man dabei um die Stelle zittern; fest: bis hierhin (px) gilt ein Strich als bloßes Draufhalten; magnet: so nah (px) rastet ein Ende auf einem halben Kästchen ein */
+const STF={penda:false,R:18,farben:{gerade:'#59A3CD',frei:'#59A3CD',punkt:'#59A3CD',dreieck:'#D55E00'},w:3,rad:{klein:16,gross:34},halten:800,ruhe:10,fest:14,bogen:.12,schenkel:.45,punkt:6.5,neben:[1500,40]};
+/* penda: Auf dieser Seite oder in dieser Aufgabe schreibt der Pencil; R: Rand des Gitters in der viewBox (koord); w: Strichbreite (viewBox), rad: Durchmesser in px; halten: so lange (ms) hält man still, bis der
+   Strich gerade wird; ruhe: so weit (px) darf man dabei um die Stelle zittern; fest: bis hierhin (px) gilt ein Strich als bloßes Draufhalten; bogen: bis zu dieser Abweichung von der Sehne wird ein Zug beim
+   Loslassen gerade (wer stillhält, darf doppelt so krumm ziehen); schenkel: ab so viel Kästchen quer entsteht der zweite Schenkel; punkt: Radius (viewBox);
+   neben: bis zu so viel ms nach einem freien Strich und so nah (px) an ihm bleibt ein Tipp klein */
 const STF_STIFT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.2l.8-3.6 9.4-9.4a1.7 1.7 0 012.4 0l.6.6a1.7 1.7 0 010 2.4L8.8 16.6z"/><path d="M13.6 5.8l3.4 3.4M4.5 20.5h15"/></svg>';
 /* Radiergummi: oben Akzentorange, wo man ihn anfasst, unten weiß */
 const STF_RAD='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-42 12 11)"><path class="stgriff" d="M9 6.500H19.600a2 2 0 012 2v5a2 2 0 01-2 2H9z"/><path class="stspitze" d="M9 6.500H5.200a2.800 2.800 0 00-2.800 2.800v3.400a2.800 2.800 0 002.800 2.800H9z"/></g><path d="M12.500 21.500h9"/></svg>';
+/* die zwei Werkzeuge: Gerade und Steigungsdreieck */
+const STF_WERK='<svg class="stger" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L21 5"/></svg><svg class="stdre" viewBox="0 0 24 24" aria-hidden="true"><path class="stfl15" d="M3.500 19H19.500V6z"/><path d="M3.500 19H19.500V6"/></svg>';
 /* Stift oder Finger (Lehrkraft 23.12.2026: kein Umschalten): Hat der Pencil auf dieser Seite oder in dieser Aufgabe einmal geschrieben, zeichnet der Finger dort nicht mehr;
    so stört auch die aufliegende Hand nicht. Eine neue Seite oder Aufgabe, das Ausschalten von „Zeichnen“ und in den Aufgaben „Alles löschen“ geben den Finger wieder frei. */
 
@@ -5928,73 +5947,98 @@ function stfRuhe(dann){let P=[],uhr=0,schau0=0,lauf=false;const jetzt=()=>perfor
 function freierStift(bild,o){o=o||{};STF.penda=false;
   const knopf=(kl,inhalt,name)=>'<button type="button" class="kn '+kl+'"'+(name?' aria-label="'+name+'" title="'+name+'"':'')+' aria-pressed="false">'+inhalt+'</button>';
   const block=el('<div class="stblock"><div class="stfl"><canvas class="stcv stalt" aria-hidden="true"></canvas><canvas class="stcv stneu" aria-hidden="true"></canvas><div class="strad" aria-hidden="true" hidden></div><i class="stgrf" hidden></i><i class="stgrf" hidden></i></div>'+
-    '<div class="stleiste">'+knopf('stzeichnen',STF_STIFT+'<span>Zeichnen</span>')+knopf('stradier',STF_RAD+'<span class="stpkt" aria-hidden="true"><i></i><i></i></span>','Radiergummi')+
+    '<div class="stleiste">'+knopf('stzeichnen',STF_STIFT+'<span>Zeichnen</span>','Zeichnen')+knopf('stwerk',STF_WERK,'Werkzeug')+knopf('stradier',STF_RAD+'<span class="stpkt" aria-hidden="true"><i></i><i></i></span>','Radiergummi')+
     '<button type="button" class="kn stloesch">Alles löschen</button></div></div>');
   bild.before(block);
   const feld=$('.stfl',block),leiste=$('.stleiste',block),cvA=$('.stalt',feld),cvN=$('.stneu',feld),ring=$('.strad',feld),grf=$$('.stgrf',feld),
-    bz=$('.stzeichnen',leiste),br=$('.stradier',leiste),bl=$('.stloesch',leiste);
+    bz=$('.stzeichnen',leiste),bw=$('.stwerk',leiste),br=$('.stradier',leiste),bl=$('.stloesch',leiste);
   feld.insertBefore(bild,cvA);
-  const aktiv=new Map();let letzt=null,ops=[],an=false,werkzeug='stift',weite='klein',blass=false,penKlick=0,
-    wahl=null,zug=null;      /* wahl: die Strecke, die gerade Griffe hat; zug: sie wird gerade bewegt {id,teil,x,y,p}, teil 0/1 ein Ende, 2 die ganze Strecke */
+  /* ops: die Objekte auf dem Bild, {art:'frei'|'gerade'|'dreieck'|'punkt', p, w, alt}; p in der viewBox: der Strich, die zwei Ringe, Anfang–Ecke–Ende (oder nur ein Schenkel), der Punkt */
+  const aktiv=new Map();let letzt=null,ops=[],an=false,werkzeug='gerade',stift='gerade',weite='klein',blass=false,penKlick=0,      /* werkzeug: gerade, dreieck, klein, gross (Radiergummi); stift, weite: zuletzt gewählt */
+    wahl=null,zug=null;      /* wahl: die Gerade, die gerade Ringe hat; zug: sie wird gerade bewegt {id,teil,x,y,p}, teil 0/1 ein Ring, 2 die Linie */
+  const radiert=()=>werkzeug==='klein'||werkzeug==='gross';
 
-  /* ---------- Zeichnen ---------- */
+  /* ---------- Gitter ---------- */
   const lage=()=>{const svg=$('svg',bild),M=svg&&svg.getScreenCTM();return M&&M.a?M:null;};      /* viewBox → Bildschirm */
   /* die weiße Fläche des Gitters in der viewBox: das Rechteck, mit dem koord() die Graphen beschneidet */
   const feldBox=()=>{const q=$('svg clipPath rect',bild);return q?{x:+q.getAttribute('x'),y:+q.getAttribute('y'),b:+q.getAttribute('width'),h:+q.getAttribute('height')}:null;};
-  const drauf=e=>{const M=lage(),f=feldBox();if(!M||!f)return !!M;const x=(e.clientX-M.e)/M.a,y=(e.clientY-M.f)/M.d;return x>=f.x&&x<=f.x+f.b&&y>=f.y&&y<=f.y+f.h;};
-  const flaeche=(cv,M)=>{const c=cv.getContext('2d'),d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();
-    c.setTransform(d*M.a,0,0,d*M.d,d*(M.e-r.left),d*(M.f-r.top));c.lineCap='round';c.lineJoin='round';c.strokeStyle=STF.farbe;c.fillStyle=STF.farbe;return c;};
-  const breite=(s,p)=>s.pen&&s.art==='stift'?s.w*(.5+(p.d||.5)):s.w;      /* Druck des Pencils ändert die Breite; bei halbem Druck wie der Finger */
-  /* ab: erster noch nicht gezeichneter Punkt; ende: das letzte halbe Stück bis zur Spitze */
-  function linie(c,s,ab,ende){const P=s.p,rad=s.art!=='stift',f=feldBox();c.save();if(f&&!rad){c.beginPath();c.rect(f.x,f.y,f.b,f.h);c.clip();}
-    c.globalCompositeOperation=rad?'destination-out':'source-over';
-    if(ab===0){c.beginPath();c.arc(P[0].x,P[0].y,breite(s,P[0])/2,0,7);c.fill();}
-    for(let i=Math.max(1,ab);i<P.length;i++){const a=P[i-1],b=P[i];c.beginPath();c.lineWidth=breite(s,b);
-      if(rad){c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}      /* der Radiergummi löscht genau, wo man reibt */
-      else{const v=i>1?{x:(P[i-2].x+a.x)/2,y:(P[i-2].y+a.y)/2}:a;c.moveTo(v.x,v.y);c.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2);}
-      c.stroke();}
-    if(ende&&!rad&&P.length>1){const a=P[P.length-2],b=P[P.length-1];c.beginPath();c.lineWidth=breite(s,b);c.moveTo((a.x+b.x)/2,(a.y+b.y)/2);c.lineTo(b.x,b.y);c.stroke();}
-    c.restore();}
-  const ziele=s=>s.art!=='stift'?[cvA,cvN]:[s.alt?cvA:cvN];      /* der Radiergummi wirkt auf beide Lagen */
-  function male(){const M=lage();[cvA,cvN].forEach(cv=>{const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);});
-    if(!M)return;const C=new Map([[cvA,flaeche(cvA,M)],[cvN,flaeche(cvN,M)]]),offen=new Set(aktiv.values());
-    ops.forEach(s=>ziele(s).forEach(cv=>linie(C.get(cv),s,0,s.ger||!offen.has(s))));zeigGriffe(M);}
+  const drauf=e=>{const M=lage(),f=feldBox();if(!M||!f)return !!M;const p=punkt(e,M);return p.x>=f.x&&p.x<=f.x+f.b&&p.y>=f.y&&p.y<=f.y+f.h;};
+  const punkt=(e,M)=>({x:(e.clientX-M.e)/M.a,y:(e.clientY-M.f)/M.d,d:e.pressure});
+  /* viewBox ↔ Kästchen des sichtbaren Gitters; B ist das Feld in Kästchen, wie es der Rechenteil von ziehen.js erwartet */
+  function gitter(){const L=$$('svg .gl',bild).map(l=>['x1','x2','y1','y2'].map(k=>+l.getAttribute(k))),f=feldBox(),W=(i,j,k)=>[...new Set(L.filter(l=>l[j]===l[k]).map(l=>l[i]))].sort((a,b)=>a-b),X=W(0,0,1),Y=W(2,2,3);
+    if(!f||X.length<2||Y.length<2)return null;const x=X[0],y=Y[0],u=X[1]-x,v=Y[1]-y;
+    return {zu:p=>({x:(p.x-x)/u,y:(p.y-y)/v}),von:p=>({x:x+p.x*u,y:y+p.y*v,d:.5}),B:{x0:(f.x-x)/u,x1:(f.x+f.b-x)/u,y0:(f.y-y)/v,y1:(f.y+f.h-y)/v}};}
+  /* der nächste Halbkästchenpunkt im Feld */
+  function halb(p,G){const q=G.zu(p),r=(v,a,b)=>Math.max(Math.ceil(2*a-1e-9),Math.min(Math.floor(2*b+1e-9),Math.round(2*v)))/2;return G.von({x:r(q.x,G.B.x0,G.B.x1),y:r(q.y,G.B.y0,G.B.y1)});}
+  /* die Gerade t bis zum Rand des Felds */
+  function enden(t){const G=gitter(),s=G&&zgClip(G.zu(t.p[0]),G.zu(t.p[1]),G.B);return s?s.map(G.von):t.p;}
+  const eigene=G=>ops.filter(t=>t.art==='punkt'&&!t.alt).map(t=>G.zu(t.p[0]));
 
-  /* ---------- Strecken ---------- */
-  function zeigGriffe(M){if(wahl&&(!an||werkzeug!=='stift'||!ops.includes(wahl)))wahl=zug=null;const r=feld.getBoundingClientRect(),d=20.6*M.a;
+  /* ---------- Zeichnen ---------- */
+  const flaeche=(cv,M)=>{const c=cv.getContext('2d'),d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();
+    c.setTransform(d*M.a,0,0,d*M.d,d*(M.e-r.left),d*(M.f-r.top));c.lineCap='round';c.lineJoin='round';return c;};
+  const breite=(s,p)=>s.pen?s.w*(.5+(p.d||.5)):s.w;      /* Druck des Pencils ändert die Breite freier Striche; bei halbem Druck wie der Finger */
+  const male1={
+    punkt(c,s){for(const [r,w] of [[STF.punkt+2,'#fff'],[STF.punkt,STF.farben.punkt]]){c.fillStyle=w;c.beginPath();c.arc(s.p[0].x,s.p[0].y,r,0,7);c.fill();}},      /* mit weißem Rand wie in den Aufgaben */
+    gerade(c,s){const [a,b]=enden(s);c.lineWidth=zug&&s===wahl&&zug.teil===2?s.w*1.7:s.w;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();},      /* in der Hand kräftiger */
+    dreieck(c,s){const weg=()=>{c.beginPath();s.p.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));};if(s.p.length>2){c.globalAlpha=.15;weg();c.fill();c.globalAlpha=1;}c.lineWidth=s.w;weg();c.stroke();},
+    /* ab: erster noch nicht gezeichneter Punkt; ende: das letzte halbe Stück bis zur Spitze */
+    frei(c,s,ab,ende){const P=s.p;if(!ab){c.beginPath();c.arc(P[0].x,P[0].y,breite(s,P[0])/2,0,7);c.fill();}
+      for(let i=Math.max(1,ab||0);i<P.length;i++){const a=P[i-1],b=P[i],v=i>1?{x:(P[i-2].x+a.x)/2,y:(P[i-2].y+a.y)/2}:a;c.beginPath();c.lineWidth=breite(s,b);c.moveTo(v.x,v.y);c.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2);c.stroke();}
+      if(ende&&P.length>1){const a=P[P.length-2],b=P[P.length-1];c.beginPath();c.lineWidth=breite(s,b);c.moveTo((a.x+b.x)/2,(a.y+b.y)/2);c.lineTo(b.x,b.y);c.stroke();}}};
+  function zeichne(c,s,ab,ende){const f=feldBox();c.save();c.strokeStyle=c.fillStyle=STF.farben[s.art];if(f&&s.art!=='punkt'){c.beginPath();c.rect(f.x,f.y,f.b,f.h);c.clip();}male1[s.art](c,s,ab,ende);c.restore();}
+  /* Punkte liegen immer oben */
+  function male(){const M=lage();[cvA,cvN].forEach(cv=>{const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);});
+    if(!M)return;const C=[flaeche(cvN,M),flaeche(cvA,M)],offen=new Set(aktiv.values());
+    ops.filter(s=>s.art!=='punkt').concat(ops.filter(s=>s.art==='punkt')).forEach(s=>zeichne(C[s.alt?1:0],s,0,!offen.has(s)));zeigGriffe(M);}
+
+  /* ---------- Geraden ---------- */
+  function zeigGriffe(M){if(wahl&&(!an||werkzeug!=='gerade'||!ops.includes(wahl)))wahl=zug=null;const r=feld.getBoundingClientRect(),d=20.6*M.a;
     grf.forEach((g,i)=>{g.hidden=!wahl;if(wahl){const p=wahl.p[i];g.style.cssText='width:'+d+'px;height:'+d+'px;border-width:'+2.6*M.a+'px;left:'+(M.a*p.x+M.e-r.left-d/2)+'px;top:'+(M.d*p.y+M.f-r.top-d/2)+'px';}});}
-  /* ein Ende bleibt auf der weißen Fläche und rastet in der Nähe eines halben Kästchens ein */
-  function lege(p,M){const f=feldBox();if(f)p={x:Math.max(f.x,Math.min(f.x+f.b,p.x)),y:Math.max(f.y,Math.min(f.y+f.h,p.y))};
-    const L=$$('svg .gl',bild).map(l=>['x1','x2','y1','y2'].map(k=>+l.getAttribute(k))),halb=W=>{W=[...new Set(W)].sort((a,b)=>a-b);return W.concat(W.slice(1).map((w,i)=>(w+W[i])/2));},
-      nah=(W,v)=>W.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a,Infinity),q={x:nah(halb(L.filter(l=>l[0]===l[1]).map(l=>l[0])),p.x),y:nah(halb(L.filter(l=>l[2]===l[3]).map(l=>l[2])),p.y)};
-    return Math.hypot(q.x-p.x,q.y-p.y)*M.a<=STF.magnet?{x:q.x,y:q.y,d:.5}:{x:p.x,y:p.y,d:.5};}
-  const abstand=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/l)):0;return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);};
-  /* Was fasst man an der Strecke an? 0 oder 1 ein Ende, 2 die Strecke selbst, −1 nichts */
-  function greif(e,s,M){const p=punkt(e,M),[a,b]=s.p,l=Math.hypot(b.x-a.x,b.y-a.y)*M.a,D=[a,b].map(q=>Math.hypot(q.x-p.x,q.y-p.y)*M.a),i=D[0]<=D[1]?0:1;
-    return D[i]<=Math.min(28,Math.max(14,l/3))?i:abstand(p,a,b)*M.a<=nahe(e.pointerType||s.typ)?2:-1;}
-  /* die nächste Strecke unter dem Zeiger, sonst null. Was der Radiergummi danach getroffen hat, bleibt liegen */
-  const heil=t=>ops.slice(ops.indexOf(t)+1).every(r=>r.art==='stift'||r.p.every((p,i)=>{const q=r.p[Math.max(0,i-1)];
-    return [0,.25,.5,.75,1].every(u=>abstand({x:q.x+(p.x-q.x)*u,y:q.y+(p.y-q.y)*u},t.p[0],t.p[1])>(r.w+t.w)/2);}));
-  function treffer(e,M,nah){const p=punkt(e,M);let best=null;ops.forEach(t=>{if(!t.ger||t.alt)return;const d=abstand(p,t.p[0],t.p[1])*M.a;if(d<=nah&&(!best||d<best.d)&&heil(t))best={d,t};});return best&&best.t;}
-  /* sie bekommt Griffe und rückt ans Ende der Liste, damit altes Radieren sie nicht trifft, wenn sie wandert */
-  function waehle(t){ops=ops.filter(q=>q!==t);ops.push(t);wahl=t;}
-  const nahe=typ=>typ==='touch'?14:10;      /* rund 2 mm am iPad, der Finger etwas mehr */
-  const fasse=(id,e,teil,neu)=>{zug={id,teil,neu,pen:e.pointerType==='pen',t:Date.now(),tipp:e.type==='pointerdown',los:false,x:e.clientX,y:e.clientY,p:wahl.p.map(p=>({x:p.x,y:p.y}))};};
-  function bewege(e,M){if(!zug.los&&Math.hypot(e.clientX-zug.x,e.clientY-zug.y)<=5)return;zug.los=true;const x=(e.clientX-zug.x)/M.a,y=(e.clientY-zug.y)/M.d,[a,b]=zug.p,f=feldBox();
-    if(zug.teil<2){const p=lege({x:zug.p[zug.teil].x+x,y:zug.p[zug.teil].y+y},M),q=wahl.p[1-zug.teil];if(Math.hypot(p.x-q.x,p.y-q.y)*M.a>=20)wahl.p[zug.teil]=p;}
-    else{let v={x,y};if(f)v={x:Math.max(f.x-Math.min(a.x,b.x),Math.min(f.x+f.b-Math.max(a.x,b.x),x)),y:Math.max(f.y-Math.min(a.y,b.y),Math.min(f.y+f.h-Math.max(a.y,b.y),y))};
-      for(const q of [a,b]){const z={x:q.x+v.x,y:q.y+v.y},l=lege(z,M);if(l.x!==z.x||l.y!==z.y){v={x:l.x-q.x,y:l.y-q.y};break;}}
-      wahl.p=[a,b].map(q=>({x:q.x+v.x,y:q.y+v.y,d:.5}));}
+  const nahe=e=>e.pointerType==='touch'?7:5,ringNah=e=>e.pointerType==='touch'?22:18;      /* an der Linie rund 1 mm am iPad, der Finger etwas mehr (Lehrkraft 23.12.2026: genau tippen) */
+  /* Was fasst man an der Geraden t an? 0 oder 1 ein Ring, 2 die Linie, −1 nichts */
+  function greif(e,t,M){const p=punkt(e,M),D=t.p.map(q=>Math.hypot(q.x-p.x,q.y-p.y)*M.a),i=D[0]<=D[1]?0:1,[a,b]=enden(t);return D[i]<=ringNah(e)?i:zgStrecke(p,a,b)*M.a<=nahe(e)?2:-1;}
+  /* die nächste Gerade unter dem Zeiger, sonst null */
+  function treffer(e,M){if(werkzeug!=='gerade')return null;const p=punkt(e,M);let best=null;
+    ops.forEach(t=>{if(t.art!=='gerade'||t.alt)return;const [a,b]=enden(t),d=zgStrecke(p,a,b)*M.a;if(d<=nahe(e)&&(!best||d<best.d))best={d,t};});return best&&best.t;}
+  const fasse=(e,teil,neu)=>{zug={id:e.pointerId,teil,neu,pen:e.pointerType==='pen',t:Date.now(),los:false,x:e.clientX,y:e.clientY,p:wahl.p};male();};      /* neu: gerade erst ausgewählt, der Tipp setzt keinen Punkt */
+  function bewege(e,M){const G=gitter();if(!G||!zug.los&&Math.hypot(e.clientX-zug.x,e.clientY-zug.y)<=5)return;zug.los=true;const x=(e.clientX-zug.x)/M.a,y=(e.clientY-zug.y)/M.d,[a,b]=zug.p;
+    if(zug.teil<2){const p=halb({x:zug.p[zug.teil].x+x,y:zug.p[zug.teil].y+y},G),q=zug.p[1-zug.teil];if(Math.hypot(p.x-q.x,p.y-q.y)>1)wahl.p=zug.teil?[q,p]:[p,q];}
+    else{const k=zgSchiebe({a:G.zu(a),b:G.zu(b)},{x:0,y:0},(({x:u,y:v},n)=>({x:u-n.x,y:v-n.y}))(G.zu({x:a.x+x,y:a.y+y}),G.zu(a)),[],G.B);if(k)wahl.p=[k.a,k.b].map(G.von);}
     male();}
-  /* der Zeiger hält still: aus dem Strich wird eine Strecke */
-  function halte(id,s){const M=lage(),e=s.ort;if(!M||aktiv.get(id)!==s||s.ger)return true;s.vers++;
-    const b=punkt(e,M),K=[s.q[0]],nimm=p=>{const k=K[K.length-1];if(Math.hypot(p.x-k.x,p.y-k.y)*M.a>=4)K.push(p);};s.q.forEach(nimm);const a=K[0],vx=b.x-a.x,vy=b.y-a.y,l=Math.hypot(vx,vy)*M.a;
-    if(s.weit<=STF.fest)return false;
-    /* Gerade gemeint? Der Zug bleibt nah an der Sehne und läuft nicht über ihre Enden hinaus. Reihenfolge und Zahl der Meldungen spielen keine Rolle */
-    const neben=K.map(p=>abstand(p,a,b)*M.a/(l||1)).sort((u,v)=>u-v),bogen=neben[Math.floor(.9*(neben.length-1))];s.mass=[l,bogen];
-    if(l<18||bogen>.25)return false;
-    const f=feldBox();let t=1;if(f)[[a.x,b.x,f.x,f.x+f.b],[a.y,b.y,f.y,f.y+f.h]].forEach(([u,v,lo,hi])=>{if(v>hi)t=Math.min(t,(hi-u)/(v-u));if(v<lo)t=Math.min(t,(lo-u)/(v-u));});      /* endet am Rand, ohne die Richtung zu ändern */
-    s.ger=true;s.p=[lege(a,M),lege({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},M)];wahl=s;male();return true;}
+  /* aus dem freien Strich s wird eine Gerade, wenn er ungefähr gerade ist; gehalten: Man hat am Ende stillgehalten und meint es so. Zurück: die Gerade oder null */
+  function begradige(s,gehalten){const G=gitter();if(!G)return null;const Z=[];s.q.forEach(p=>{const q=G.zu(p),k=Z[Z.length-1];if(!k||Math.hypot(q.x-k.x,q.y-k.y)>=.08)Z.push(q);});if(Z.length<2)return null;
+    /* Der Zug bleibt nah an der Sehne und läuft nicht über ihre Enden hinaus. Reihenfolge und Zahl der Meldungen spielen keine Rolle: Safari meldet zusammengefasste Punkte vor und zurück */
+    const a=Z[0],b=Z[Z.length-1],l=Math.hypot(b.x-a.x,b.y-a.y),neben=Z.map(p=>zgStrecke(p,a,b)/(l||1)).sort((u,v)=>u-v),bogen=neben[Math.floor(.9*(neben.length-1))];s.mass=[l,bogen];
+    if(bogen>(gehalten?2:1)*STF.bogen)return null;
+    const k=zgGerade(Z,eigene(G),G.B);if(k.fehler)return null;
+    const t={art:'gerade',pen:s.pen,t:s.t,w:STF.w,alt:false,p:[k.a,k.b].map(G.von)};ersetze(s,t);wahl=t;return t;}
+  const ersetze=(s,...neu)=>{ops=ops.filter(x=>x!==s).concat(neu);};
+
+  /* ---------- Steigungsdreieck ---------- */
+  /* von s.q[0] bis zum Zeiger, mit geraden Schenkeln auf halben Kästchen. Wo die Ecke liegt, sagt der Zug: auf der Seite, nach der er sich wölbt; schräg gezogen zuerst waagerecht */
+  function winkel(s){const G=gitter();if(!G)return;const v=G.zu(s.q[0]),n=G.zu(s.q[s.q.length-1]),A=halb(s.q[0],G),B=halb(s.q[s.q.length-1],G),x=n.x-v.x,y=n.y-v.y,l=Math.hypot(x,y);
+    const quer=Math.abs(x)>=STF.schenkel&&A.x!==B.x,hoch=Math.abs(y)>=STF.schenkel&&A.y!==B.y;
+    if(!quer&&!hoch){s.p=[A];return;}
+    if(!quer||!hoch){s.p=[A,quer?{x:B.x,y:A.y}:{x:A.x,y:B.y}];return;}
+    const seite=p=>(x*(p.y-v.y)-y*(p.x-v.x))/l;let weit=0;s.q.forEach(p=>{const d=seite(G.zu(p));if(Math.abs(d)>Math.abs(weit))weit=d;});      /* Abstand von der Sehne, mit Vorzeichen */
+    s.p=[A,Math.abs(weit)>.1*l&&weit*seite({x:n.x,y:v.y})<0?{x:A.x,y:B.y}:{x:B.x,y:A.y},B];}
+  /* zwei Schenkel nacheinander: Berührt der neue ein Ende des ersten und steht senkrecht dazu, sind sie zusammen das Dreieck, und der erste geht darin auf */
+  function anschluss(s){const gleich=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1,flach=t=>t.p[0].y===t.p[1].y;for(const t of ops){if(t===s||t.art!=='dreieck'||t.alt||t.p.length!==2||flach(t)===flach(s))continue;
+      for(const i of [0,1])for(const j of [0,1])if(gleich(t.p[i],s.p[j])){s.p=[t.p[1-i],t.p[i],s.p[1-j]];ops=ops.filter(x=>x!==t);return;}}}
+
+  /* ---------- Punkte und Radiergummi ---------- */
+  const punktBei=q=>ops.find(t=>t.art==='punkt'&&!t.alt&&Math.hypot(t.p[0].x-q.x,t.p[0].y-q.y)<STF.punkt);
+  /* ein kurzer Tipp: ein Punkt auf dem nächsten halben Kästchen, wie in den Aufgaben; liegt dort schon einer, geht er weg */
+  function tippe(e,M){const G=gitter(),q=G?halb(punkt(e,M),G):punkt(e,M),t=punktBei(q);if(t){ersetze(t);return null;}
+    const n={art:'punkt',pen:e.pointerType==='pen',t:Date.now(),w:2*STF.punkt,alt:false,p:[q]};ops.push(n);return n;}
+  /* gerade eben daneben geschrieben? */
+  const klein=(s,M)=>ops.some(t=>t!==s&&t.art==='frei'&&s.t-t.zu<STF.neben[0]&&t.p.some(p=>Math.hypot(p.x-s.p[0].x,p.y-s.p[0].y)*M.a<=STF.neben[1]));
+  /* der Radiergummi (Breite w) fährt von a nach b: Was er dabei berührt, geht ganz weg */
+  function radiere(w,a,b){const n=ops.length,quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;},
+      beruehrt=t=>(t.art==='gerade'?enden(t):t.p).some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(zgStrecke(p,a,b),zgStrecke(q,a,b),zgStrecke(a,p,q),zgStrecke(b,p,q))<=(w+t.w)/2;});
+    ops=ops.filter(t=>!beruehrt(t));if(ops.length<n){male();knoepfe();}}
+
   function passe(){const d=window.devicePixelRatio||1,w=Math.round(feld.clientWidth*d),h=Math.round(feld.clientHeight*d);
     if(w&&h)[cvA,cvN].forEach(cv=>{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}});male();}
   /* die Leiste linksbündig mit dem Gitter; reicht der Platz nach rechts nicht, rückt sie so weit nach links, wie nötig */
@@ -6004,72 +6048,74 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   const rahmen=()=>{if(block.hidden!==bild.hidden)block.hidden=bild.hidden;passe();buendig();};
 
   /* ---------- Knöpfe ---------- */
-  const gezeichnet=()=>ops.some(s=>s.art==='stift');
-  function knoepfe(){feld.classList.toggle('an',an);
-    [[bz,werkzeug==='stift'],[br,werkzeug!=='stift']].forEach(([b,w])=>{const ja=an&&w;b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
+  function knoepfe(){feld.classList.toggle('an',an);leiste.classList.toggle('aus',!an);
+    [[bz,!radiert()],[br,radiert()]].forEach(([b,w])=>{const ja=an&&w;b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
+    [['.stger','gerade'],['.stdre','dreieck']].forEach(([k,w])=>$(k,bw).classList.toggle('voll',an&&werkzeug===w));bz.classList.toggle('storange',stift==='dreieck');
     $$('.stpkt i',br).forEach((p,i)=>p.classList.toggle('voll',an&&werkzeug===['klein','gross'][i]));
-    const name=an&&werkzeug!=='stift'?'Radiergummi, '+(werkzeug==='klein'?'klein':'groß'):'Radiergummi';br.title=name;br.setAttribute('aria-label',name);
-    br.classList.toggle('stfort',!an);bl.classList.toggle('stfort',!(an&&gezeichnet()));}      /* stfort: unsichtbar, behält seinen Platz */
-  function schalte(ja,w){wahl=zug=null;if(!ja){aktiv.clear();ring.hidden=true;}an=ja;werkzeug=w||'stift';knoepfe();male();}
-  bz.addEventListener('click',()=>{const zu=an&&werkzeug==='stift';if(zu)STF.penda=false;schalte(!zu,'stift');});      /* mit Radiergummi: zurück zum Stift; beim Stift: aus */
-  /* ein Knopf, zwei Größen (Lehrkraft 23.12.2026): Der erste Tipp nimmt den Radiergummi in der letzten Größe, jeder weitere wechselt sie; der gefüllte Kreis zeigt, welche gilt */
-  br.addEventListener('click',()=>{if(an&&werkzeug!=='stift')weite=weite==='klein'?'gross':'klein';schalte(true,weite);});
+    const nenne=(b,n)=>{b.title=n;b.setAttribute('aria-label',n);};
+    nenne(bw,stift==='gerade'?'Gerade und Punkte':'Steigungsdreieck');nenne(br,an&&radiert()?'Radiergummi, '+(werkzeug==='klein'?'klein':'groß'):'Radiergummi');
+    [bw,br].forEach(b=>b.classList.toggle('stfort',!an));bl.classList.toggle('stfort',!(an&&ops.length));}      /* stfort: unsichtbar, behält seinen Platz */
+  function schalte(ja,w){wahl=zug=null;aktiv.clear();ring.hidden=true;an=ja;werkzeug=w;knoepfe();male();buendig();}
+  bz.addEventListener('click',()=>{const zu=an&&!radiert();if(zu)STF.penda=false;schalte(!zu,stift);});      /* mit Radiergummi: zurück zum Stift; beim Stift: aus */
+  /* je ein Knopf mit zwei Möglichkeiten (Lehrkraft 23.12.2026): Der erste Tipp nimmt die zuletzt benutzte, jeder weitere wechselt; hervorgehoben ist, was gilt */
+  bw.addEventListener('click',()=>{if(an&&!radiert())stift=stift==='gerade'?'dreieck':'gerade';schalte(true,stift);});
+  br.addEventListener('click',()=>{if(an&&radiert())weite=weite==='klein'?'gross':'klein';schalte(true,weite);});
   function leere(){wahl=zug=null;ops=[];aktiv.clear();ring.hidden=true;blass=false;cvA.classList.remove('stblass');male();knoepfe();}
   bl.addEventListener('click',leere);
-  function verblasse(){if(!ops.length)return;wahl=zug=null;aktiv.clear();ring.hidden=true;ops.forEach(s=>{if(s.art==='stift')s.alt=true;});blass=true;male();void cvA.offsetWidth;cvA.classList.add('stblass');}
-  /* ist nach dem Radieren noch etwas zu sehen? */
-  const leer=()=>[cvA,cvN].every(cv=>{if(!cv.width)return true;const D=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
-    for(let i=3;i<D.length;i+=4)if(D[i]>40)return false;return true;});
+  function verblasse(){if(!ops.length)return;wahl=zug=null;aktiv.clear();ring.hidden=true;ops.forEach(s=>s.alt=true);blass=true;male();void cvA.offsetWidth;cvA.classList.add('stblass');}
 
   /* ---------- Zeiger ---------- */
-  const punkt=(e,M)=>({x:(e.clientX-M.e)/M.a,y:(e.clientY-M.f)/M.d,d:e.pressure});
-  const zeigRing=(e,s)=>{const r=feld.getBoundingClientRect(),d=STF.rad[s.art];ring.hidden=false;ring.style.width=ring.style.height=d+'px';
+  const zeigRing=e=>{const r=feld.getBoundingClientRect(),d=STF.rad[weite];ring.hidden=false;ring.style.width=ring.style.height=d+'px';
     ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
+  const ort=e=>({clientX:e.clientX,clientY:e.clientY});
   feld.addEventListener('pointerdown',e=>{const pen=e.pointerType==='pen',jetzt=Date.now(),L=lage(),teil=an&&wahl&&L?greif(e,wahl,L):-1;
     if((e.button||0)>0||(!an&&!pen)||(teil<0&&!drauf(e)))return;
-    if(!an)schalte(true,'stift');      /* der Pencil zeichnet sofort */
-    if(pen){STF.penda=true;penKlick=jetzt;const hand=s=>!s.pen&&!s.ger&&jetzt-s.t<5000;      /* Handstriche kurz vor dem Pencil verschwinden, begradigte waren gewollt */
+    if(!an)schalte(true,stift);      /* der Pencil zeichnet sofort */
+    if(pen){STF.penda=true;penKlick=jetzt;const greift=teil<0?treffer(e,L):wahl,hand=t=>!t.pen&&t!==greift&&jetzt-t.t<5000;      /* was die Hand kurz vor dem Pencil gemalt hat, verschwindet, außer der Pencil fasst es an */
       aktiv.forEach((s,id)=>{if(!s.pen){aktiv.delete(id);ring.hidden=true;}});
-      if(zug&&!zug.pen){if(wahl)wahl.p=zug.p.map(p=>({x:p.x,y:p.y,d:.5}));zug=null;male();}      /* was die Hand verschoben hat, gilt nicht */
-      if(teil<0&&ops.some(hand)){ops=ops.filter(s=>!hand(s));male();}}
+      if(zug&&!zug.pen){if(wahl)wahl.p=zug.p;zug=null;male();}      /* was die Hand verschoben hat, gilt nicht */
+      if(ops.some(hand)){ops=ops.filter(t=>!hand(t));male();}}
     else if(e.pointerType==='touch'&&STF.penda)return;
-    const M=lage();if(!M||zug||[...aktiv.values()].some(s=>s.ger))return;      /* eine Strecke bewegt nur ein Zeiger */
+    const M=lage();if(!M||zug)return;      /* eine Gerade bewegt nur ein Zeiger */
     e.preventDefault();try{feld.setPointerCapture(e.pointerId);}catch(_){}
-    if(teil>=0&&wahl)return fasse(e.pointerId,e,teil);
-    /* Der Pencil hatte nur kurz den Kontakt verloren: derselbe Strich */
-    if(pen&&werkzeug==='stift'&&letzt&&jetzt-letzt.t<150&&ops.includes(letzt.s)&&!letzt.s.ger&&Math.hypot(e.clientX-letzt.s.ort.clientX,e.clientY-letzt.s.ort.clientY)<=STF.fest){
-      const s=letzt.s;s.ort={clientX:e.clientX,clientY:e.clientY,pressure:.5};s.neu++;aktiv.set(e.pointerId,s);s.id=e.pointerId;s.wache.an(e);return;}
-    const t=werkzeug==='stift'?treffer(e,M,nahe(e.pointerType)):null;if(t){waehle(t);male();knoepfe();return fasse(e.pointerId,e,2,true);}      /* eine andere Strecke: in die Hand nehmen */
-    const ab=!!wahl;wahl=null;zeigGriffe(M);      /* ein bloßer Tipp daneben legt die Strecke nur ab */
-    const s={art:werkzeug,pen,typ:e.pointerType,id:e.pointerId,vers:0,neu:0,ort:{clientX:e.clientX,clientY:e.clientY,pressure:.5},q:[punkt(e,M)],t:jetzt,w:(werkzeug==='stift'?STF.w:STF.rad[werkzeug])/M.a,alt:false,ab,weit:0,x0:e.clientX,y0:e.clientY,p:[punkt(e,M)]};
-    s.wache=stfRuhe(()=>s.art!=='stift'||halte(s.id,s));aktiv.set(e.pointerId,s);ops.push(s);
-    ziele(s).forEach(cv=>linie(flaeche(cv,M),s,0));
-    if(s.art!=='stift')zeigRing(e,s);else s.wache.an(e);knoepfe();});
-  feld.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId),M=lage();
-    if(!s&&!zug&&M&&e.pointerType!=='touch')cvN.style.cursor=an&&werkzeug==='stift'&&((wahl&&greif(e,wahl,M)>=0)||treffer(e,M,nahe(e.pointerType)))?'grab':'';      /* über einer Strecke: Hier nähme man sie in die Hand */
-    if(zug&&zug.id===e.pointerId&&M){e.preventDefault();if(e.pointerType==='pen')penKlick=Date.now();return bewege(e,M);}
-    if(!s||!M)return;e.preventDefault();if(s.pen)penKlick=Date.now();
-    if(s.ger){if(!s.los&&Math.hypot(e.clientX-s.ort.clientX,e.clientY-s.ort.clientY)<=STF.fest)return;s.los=true;const p=lege(punkt(e,M),M);if(Math.hypot(p.x-s.p[0].x,p.y-s.p[0].y)*M.a>=20)s.p[1]=p;return male();}      /* noch gehalten: Das Ende geht mit, aber nicht schon beim Zittern */
-    s.weit=Math.max(s.weit,Math.hypot(e.clientX-s.x0,e.clientY-s.y0));s.ort={clientX:e.clientX,clientY:e.clientY,pressure:.5};if(s.art==='stift'){s.q.push(punkt(e,M));s.wache.regt(e);}
-    if(s.ger||aktiv.get(e.pointerId)!==s)return;const n=s.p.length,co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>s.p.push(punkt(x,M)));
-    ziele(s).forEach(cv=>linie(flaeche(cv,M),s,n));if(s.art!=='stift')zeigRing(e,s);});
-  const ende=e=>{if(zug&&zug.id===e.pointerId){const z=zug,M=lage();zug=null;
-      if(z.tipp&&!z.neu&&!z.los&&z.teil===2&&Date.now()-z.t<400&&e.type==='pointerup'&&M){      /* zweiter Tipp: Hier war ein Punkt gemeint */
-        wahl=null;ops.push({art:'stift',pen:e.pointerType==='pen',t:Date.now(),w:STF.w/M.a,alt:false,p:[punkt({clientX:z.x,clientY:z.y,pressure:.5},M)]});male();knoepfe();}
-      return;}const s=aktiv.get(e.pointerId);if(!s)return;
-    /* Abgehoben, kurz bevor die Zeit um war, oder vom System beim langen Drücken abgebrochen: gilt als gehalten */
-    if(s.art==='stift'&&!s.ger&&s.wache.aus(e.type==='pointercancel'?100:500))halte(e.pointerId,s);
-    if(aktiv.get(e.pointerId)!==s){zug=null;return;}
-    aktiv.delete(e.pointerId);if(s.pen)penKlick=Date.now();if(STF.melde)STF.melde(s,e.type);letzt=s.pen&&s.art==='stift'?{s,t:Date.now()}:null;
-    if(s.art==='stift'){if(s.ab&&s.weit<4)ops=ops.filter(q=>q!==s);male();}
-    else{ring.hidden=true;male();if(leer())leere();}
-    knoepfe();};
+    /* Der Pencil hatte nur kurz den Kontakt verloren: derselbe Strich. Was beim Abheben aus ihm wurde (Gerade, Punkt), gilt nicht */
+    if(pen&&!radiert()&&letzt&&jetzt-letzt.t<150&&Math.hypot(e.clientX-letzt.s.ort.clientX,e.clientY-letzt.s.ort.clientY)<=STF.fest){
+      const s=letzt.s;ops=letzt.ops;wahl=null;s.ort=ort(e);aktiv.set(e.pointerId,s);s.id=e.pointerId;if(s.wache)s.wache.an(e);male();return;}
+    if(teil>=0&&wahl)return fasse(e,teil,false);
+    const t=treffer(e,M);if(t){const G=gitter();wahl=t;knoepfe();return fasse(e,2,!(G&&punktBei(halb(punkt(e,M),G))));}      /* eine andere Gerade: in die Hand nehmen; liegt hier ein Punkt auf ihr, gilt schon der erste Tipp ihm */
+    wahl=null;zeigGriffe(M);      /* wer woanders ansetzt, legt die Gerade ab */
+    if(radiert()){const s={rad:STF.rad[weite]/M.a,pen,o:punkt(e,M)};aktiv.set(e.pointerId,s);zeigRing(e);return radiere(s.rad,s.o,s.o);}
+    const s={art:werkzeug==='gerade'?'frei':'dreieck',pen,typ:e.pointerType,id:e.pointerId,ort:ort(e),x0:e.clientX,y0:e.clientY,weit:0,q:[punkt(e,M)],p:[punkt(e,M)],t:jetzt,w:STF.w,alt:false};
+    aktiv.set(e.pointerId,s);ops.push(s);
+    if(s.art==='frei'){s.wache=stfRuhe(()=>{if(aktiv.get(s.id)!==s)return true;if(s.weit<=STF.fest||!begradige(s,true))return false;fertig(s);return true;});s.wache.an(e);zeichne(flaeche(cvN,M),s,0);}
+    else winkel(s);
+    knoepfe();});
+  const fertig=s=>{aktiv.delete(s.id);male();knoepfe();};
+  feld.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId),M=lage();if(!M)return;
+    if(zug&&zug.id===e.pointerId){e.preventDefault();if(e.pointerType==='pen')penKlick=Date.now();return bewege(e,M);}
+    if(!s){if(!zug&&e.pointerType!=='touch')cvN.style.cursor=an&&!radiert()&&((wahl&&greif(e,wahl,M)>=0)||treffer(e,M))?'grab':'';return;}      /* über einer Geraden: Hier nähme man sie in die Hand */
+    e.preventDefault();if(s.pen)penKlick=Date.now();const co=e.getCoalescedEvents?e.getCoalescedEvents():[],L=co.length?co:[e];
+    if(s.rad){L.forEach(x=>{const p=punkt(x,M);radiere(s.rad,s.o,p);s.o=p;});return zeigRing(e);}
+    s.weit=Math.max(s.weit,Math.hypot(e.clientX-s.x0,e.clientY-s.y0));s.ort=ort(e);s.q.push(punkt(e,M));
+    if(s.art==='dreieck'){winkel(s);return male();}
+    s.wache.regt(e);if(aktiv.get(e.pointerId)!==s)return;const n=s.p.length;L.forEach(x=>s.p.push(punkt(x,M)));zeichne(flaeche(cvN,M),s,n);});
+  const ende=e=>{const M=lage(),auf=e.type==='pointerup';if(zug&&zug.id===e.pointerId){const z=zug;zug=null;
+      if(!z.neu&&!z.los&&z.teil===2&&auf&&M){wahl=null;tippe({clientX:z.x,clientY:z.y,pointerType:e.pointerType},M);}      /* zweiter Tipp auf die Gerade: Hier ist ein Punkt gemeint */
+      male();knoepfe();return;}
+    const s=aktiv.get(e.pointerId);if(!s)return;if(s.pen)penKlick=Date.now();
+    if(s.rad){aktiv.delete(e.pointerId);ring.hidden=true;if(!ops.length)leere();return;}
+    const ruht=!!s.wache&&s.wache.aus(auf?500:100);      /* abgehoben, kurz bevor die Zeit um war, oder vom System beim langen Drücken abgebrochen: gilt als gehalten */
+    s.zu=Date.now();letzt=s.pen?{s,t:s.zu,ops:ops.slice()}:null;
+    if(s.weit<=6){if(!auf)ersetze(s);else if(s.art==='dreieck'||!klein(s,M)){ersetze(s);if(M)tippe({clientX:s.x0,clientY:s.y0,pointerType:s.typ},M);}}
+    else if(s.art==='frei')begradige(s,ruht);
+    else if(s.p.length<2)ersetze(s);else if(s.p.length===2)anschluss(s);
+    if(STF.melde)STF.melde(s,e.type);fertig(s);};
   feld.addEventListener('pointerup',ende);feld.addEventListener('pointercancel',ende);
   /* iPadOS: Berührungen gehören beim Zeichnen ganz der Fläche (kein Scrollen, kein Scribble, kein Abbruch des Strichs). Ausgeschaltet bleibt der Finger frei,
      nur der Pencil (touchType „stylus“) schaltet ein */
   const stylus=e=>[...(e.changedTouches||[])].some(t=>t.touchType==='stylus'&&(an||drauf(t)));
   ['touchstart','touchmove','touchend'].forEach(t=>feld.addEventListener(t,e=>{const st=stylus(e);if(!an&&!st)return;
-    if(st){penKlick=Date.now();if(!an&&t==='touchstart')schalte(true,'stift');}
+    if(st){penKlick=Date.now();if(!an&&t==='touchstart')schalte(true,stift);}
     if(e.cancelable)e.preventDefault();},{passive:false}));
   /* eingeschaltet (und nach einem Pencil-Strich) blättert der Tipp auf das Bild nicht weiter */
   feld.addEventListener('click',e=>{if(an||Date.now()-penKlick<700){e.stopPropagation();e.preventDefault();}},true);
@@ -6083,7 +6129,8 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   if(typeof ResizeObserver!=='undefined'){let raf=0;const R=new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;rahmen();});});R.observe(feld);R.observe(bild);R.observe(wirt);}
   const groesse=()=>{if(!block.isConnected)return removeEventListener('resize',groesse);rahmen();};addEventListener('resize',groesse);
   knoepfe();rahmen();requestAnimationFrame(rahmen);setTimeout(rahmen,450);
-  return {leere,stand:()=>({linien:ops.filter(s=>s.ger).map(s=>s.p.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10])),griffe:!!wahl,an,werkzeug,striche:ops.filter(s=>s.art==='stift').length,ops:ops.length,blass,seite})};}
+  const rund=P=>P.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10]),alle=art=>ops.filter(t=>t.art===art).map(t=>rund(t.p));
+  return {leere,stand:()=>({an,werkzeug,objekte:ops.length,frei:alle('frei').length,geraden:alle('gerade'),dreiecke:alle('dreieck'),punkte:alle('punkt').map(p=>p[0]),griffe:!!wahl,blass,seite})};}
 
 /* =====================================================================
    Form „ziehen“: eine Gerade oder Parabel mit Finger oder Stift ins Koordinatensystem ziehen (Probe „Stift im Koordinatensystem“; später Form des Rahmens).
@@ -6092,9 +6139,12 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
    Braucht den Baustein „koord“, geradeK(), glGerade(), glKurve(), dreieckSeiten(), dreieckFlaeche().
    Alles Rechnen steht oben und kennt nur Zahlen in Kästchen (prüfbar ohne Browser). zgGerade() bekommt die Lösung nicht: Begradigt wird nie zu ihr hin.
    ===================================================================== */
-const ZG={rand:5,tipp:8,punktNah:24,griffNah:28,max:6,gleit:280,bogen:.09};      /* bogen: bis zu dieser Abweichung von der Sehne (im Verhältnis zu ihrer Länge) ist eine Gerade gemeint */
+const ZG={rand:5,tipp:8,punktNah:24,max:6,gleit:280,bogen:.09};      /* bogen: bis zu dieser Abweichung von der Sehne (im Verhältnis zu ihrer Länge) ist eine Gerade gemeint */
 
 /* ---------- Rechnen ---------- */
+/* B: das Feld in Kästchen, ohne Angabe −5 bis 5; der freie Stift gibt das Gitter seines Bilds an. Halbe Kästchen zählen von der Null aus */
+const ZG_FELD={x0:-ZG.rand,x1:ZG.rand,y0:-ZG.rand,y1:ZG.rand};
+const zgIn=(p,B)=>p.x>=B.x0-1e-9&&p.x<=B.x1+1e-9&&p.y>=B.y0-1e-9&&p.y<=B.y1+1e-9;
 const zgRunde=v=>Math.round(v*2)/2+0;      /* auf halbe Kästchen */
 const zgImGitter=v=>Math.max(-ZG.rand,Math.min(ZG.rand,v));
 const zgAbstand=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return Math.abs((p.x-a.x)*dy-(p.y-a.y)*dx)/Math.hypot(dx,dy);};      /* senkrecht zur Geraden durch a und b */
@@ -6115,18 +6165,18 @@ function zgAchse(P){const n=P.length;let x=0,y=0;P.forEach(p=>{x+=p.x;y+=p.y;});
   P.forEach(p=>{const t=(p.x-x)*dx+(p.y-y)*dy,e=(p.x-x)*dy-(p.y-y)*dx;q+=e*e;t0=Math.min(t0,t);t1=Math.max(t1,t);});
   return {x,y,dx,dy,t0,t1,rms:Math.sqrt(q/n)};}
 /* das Stück der Geraden durch a und b, das im Gitter liegt (von a her in Richtung b), oder null */
-function zgClip(a,b){const dx=b.x-a.x,dy=b.y-a.y,R=ZG.rand;let lo=-Infinity,hi=Infinity;
-  for(const [p,d] of [[a.x,dx],[a.y,dy]]){if(Math.abs(d)<1e-9){if(Math.abs(p)>R+1e-9)return null;continue;}
-    let u=(-R-p)/d,v=(R-p)/d;if(u>v){const h=u;u=v;v=h;}lo=Math.max(lo,u);hi=Math.min(hi,v);}
+function zgClip(a,b,B=ZG_FELD){const dx=b.x-a.x,dy=b.y-a.y;let lo=-Infinity,hi=Infinity;
+  for(const [p,d,von,bis] of [[a.x,dx,B.x0,B.x1],[a.y,dy,B.y0,B.y1]]){if(Math.abs(d)<1e-9){if(p<von-1e-9||p>bis+1e-9)return null;continue;}
+    let u=(von-p)/d,v=(bis-p)/d;if(u>v){const h=u;u=v;v=h;}lo=Math.max(lo,u);hi=Math.min(hi,v);}
   return lo>hi+1e-9?null:[{x:a.x+dx*lo,y:a.y+dy*lo},{x:a.x+dx*hi,y:a.y+dy*hi}];}
 /* Halbkästchenpunkte höchstens 0,25 neben der Geraden durch a und b */
-function zgHalbpunkte(a,b){const L=[];for(let i=-2*ZG.rand;i<=2*ZG.rand;i++)for(let j=-2*ZG.rand;j<=2*ZG.rand;j++){const p={x:i/2,y:j/2};if(zgAbstand(p,a,b)<=.25+1e-9)L.push(p);}return L;}
+function zgHalbpunkte(a,b,B){const L=[];for(let i=Math.ceil(2*B.x0-1e-9);i<=2*B.x1+1e-9;i++)for(let j=Math.ceil(2*B.y0-1e-9);j<=2*B.y1+1e-9;j++){const p={x:i/2,y:j/2};if(zgAbstand(p,a,b)<=.25+1e-9)L.push(p);}return L;}
 /* die Ausgleichsgerade des Zugs S, ihre Enden F0, F1 und sein erstes und letztes Drittel entlang dieser Geraden */
 function zgLauf(S){const F=zgAchse(S),auf=t=>({x:F.x+F.dx*t,y:F.y+F.dy*t}),lauf=p=>(p.x-F.x)*F.dx+(p.y-F.y)*F.dy,drittel=(F.t1-F.t0)/3;
   return {F,F0:auf(F.t0),F1:auf(F.t1),lauf,
     erstes:p=>{const t=lauf(p);return t>=F.t0-1e-9&&t<=F.t0+drittel+1e-9;},letztes:p=>{const t=lauf(p);return t<=F.t1+1e-9&&t>=F.t1-drittel-1e-9;}};}
 /* Begradigen. strich: Punkte des Zugs, punkte: eigene Punkte; beides in Kästchen. Zurück: {fehler:'kurz'|'krumm'} oder {a, b (die Griffe), fest} */
-function zgGerade(strich,punkte){
+function zgGerade(strich,punkte,B=ZG_FELD){
   if(!strich||strich.length<2)return {fehler:'kurz'};
   const S=zgGleichmass(strich,.05),{F,F0,F1,lauf,erstes,letztes}=zgLauf(S);
   if(F.t1-F.t0<1.5)return {fehler:'kurz'};
@@ -6139,28 +6189,28 @@ function zgGerade(strich,punkte){
   /* ein eigener Punkt: Gerade durch ihn, Richtung vom Zug; der zweite Griff ins fernere Drittel */
   if(nah.length===1){const p=zgPkt(nah[0]),mit=t=>({x:p.x+F.dx*(t-lauf(p)),y:p.y+F.dy*(t-lauf(p))}),G0=mit(F.t0),G1=mit(F.t1),
       vorn=Math.abs(F.t0-lauf(p))>Math.abs(F.t1-lauf(p)),dort=vorn?erstes:letztes;
-    let q=null;zgHalbpunkte(G0,G1).forEach(h=>{if(!dort(h)||zgWeit(p,h)<1-1e-9)return;const e=Math.max(zgAbstand(G0,p,h),zgAbstand(G1,p,h));
+    let q=null;zgHalbpunkte(G0,G1,B).forEach(h=>{if(!dort(h)||zgWeit(p,h)<1-1e-9)return;const e=Math.max(zgAbstand(G0,p,h),zgAbstand(G1,p,h));
       if(!q||e<q.e-1e-9)q={e,h};});
     if(q)return {a:p,b:q.h,fest:false};
-    let z=zgEnde(p,vorn?G0:G1);if(zgWeit(p,z)<1)z=zgEnde(p,{x:p.x+(vorn?-2:2)*F.dx,y:p.y+(vorn?-2:2)*F.dy});
+    let z=zgEnde(p,vorn?G0:G1,B);if(zgWeit(p,z)<1)z=zgEnde(p,{x:p.x+(vorn?-2:2)*F.dx,y:p.y+(vorn?-2:2)*F.dy},B);
     return {a:p,b:z,fest:false};}
   /* sonst: je ein Halbkästchenpunkt im ersten und im letzten Drittel, die zusammen die Gerade am wenigsten ändern */
-  const H=zgHalbpunkte(F0,F1),A=H.filter(erstes),B=H.filter(letztes);let paar=null;
-  A.forEach(a=>B.forEach(b=>{const w=zgWeit(a,b);if(w<1e-9)return;const e=Math.max(zgAbstand(F0,a,b),zgAbstand(F1,a,b));
+  const H=zgHalbpunkte(F0,F1,B),A=H.filter(erstes),C=H.filter(letztes);let paar=null;
+  A.forEach(a=>C.forEach(b=>{const w=zgWeit(a,b);if(w<1e-9)return;const e=Math.max(zgAbstand(F0,a,b),zgAbstand(F1,a,b));
     if(!paar||e<paar.e-1e-9||(e<paar.e+1e-9&&w>paar.w))paar={e,w,a,b};}));
   if(paar)return {a:paar.a,b:paar.b,fest:false};
-  return {a:zgEnde(F1,F0),b:zgEnde(F0,F1),fest:false};}      /* die Enden des Zugs, auf die Gerade gelotet */
+  return {a:zgEnde(F1,F0,B),b:zgEnde(F0,F1,B),fest:false};}      /* die Enden des Zugs, auf die Gerade gelotet */
 /* das Ende z, falls es außerhalb des Gitters liegt, entlang der Geraden durch von und z an den Rand geholt */
-function zgEnde(von,z){if(Math.abs(z.x)<=ZG.rand&&Math.abs(z.y)<=ZG.rand)return zgPkt(z);
-  const s=zgClip(von,z);if(!s)return {x:zgImGitter(z.x),y:zgImGitter(z.y)};return zgWeit(s[0],z)<zgWeit(s[1],z)?s[0]:s[1];}
+function zgEnde(von,z,B){if(zgIn(z,B))return zgPkt(z);
+  const s=zgClip(von,z,B);if(!s)return {x:Math.max(B.x0,Math.min(B.x1,z.x)),y:Math.max(B.y0,Math.min(B.y1,z.y))};return zgWeit(s[0],z)<zgWeit(s[1],z)?s[0]:s[1];}
 
 /* die Gerade k parallel verschieben, vom Punkt von nach bis, in halben Kästchen. Verließe ein Griff dabei das Gitter, rutschen beide auf der Geraden so weit zurück, wie nötig,
    immer von Halbkästchenpunkt zu Halbkästchenpunkt; der Abstand bleibt, wenn es geht. null: So weit draußen hat sie keine zwei Punkte im Gitter mehr */
-function zgSchiebe(k,von,bis,punkte){const x=zgRunde(bis.x-von.x),y=zgRunde(bis.y-von.y),R=ZG.rand+1e-9,auf=h=>punkte.some(o=>zgWeit(o,h)<1e-9);
+function zgSchiebe(k,von,bis,punkte,B=ZG_FELD){const x=zgRunde(bis.x-von.x),y=zgRunde(bis.y-von.y),auf=h=>punkte.some(o=>zgWeit(o,h)<1e-9);
   if(!x&&!y)return k;
   const a={x:k.a.x+x,y:k.a.y+y},ux=k.b.x-k.a.x,uy=k.b.y-k.a.y,ggt=(p,q)=>q?ggt(q,p%q):p,ganz=[k.a.x,k.a.y,k.b.x,k.b.y].every(v=>Math.abs(v*2-Math.round(v*2))<1e-9),
     g=ganz?ggt(Math.round(Math.abs(ux)*2),Math.round(Math.abs(uy)*2)):1,stelle=n=>({x:a.x+ux/g*n,y:a.y+uy/g*n}),L=[];
-  for(let n=-40;n<=g+40;n++){const q=stelle(n);if(Math.abs(q.x)<=R&&Math.abs(q.y)<=R)L.push(n);}
+  for(let n=-40;n<=g+40;n++){if(zgIn(stelle(n),B))L.push(n);}
   if(L.length<2)return null;
   const w=Math.min(g,L[L.length-1]-L[0]),i=Math.max(L[0],Math.min(L[L.length-1]-w,0)),n={a:stelle(i),b:stelle(i+w)};
   return {a:n.a,b:n.b,fest:auf(n.a)&&auf(n.b)};}
@@ -6205,7 +6255,7 @@ function zgGemeinsam(gerade,parabel){
 /* Fast als Tangente an die eigene Parabel gezogen: Dann wird die Gerade genau Tangente (durch Halbkästchenpunkte wie in zgGerade). Nach der Lösung richtet sie sich nie */
 function zgAnschmiegen(gerade,parabel,strich){
   if(gerade.fest)return gerade;
-  const {F0,F1,erstes,letztes}=zgLauf(zgGleichmass(strich,.05)),H=zgHalbpunkte(F0,F1),B=H.filter(letztes);let best=null;
+  const {F0,F1,erstes,letztes}=zgLauf(zgGleichmass(strich,.05)),H=zgHalbpunkte(F0,F1,ZG_FELD),B=H.filter(letztes);let best=null;
   H.filter(erstes).forEach(a=>B.forEach(b=>{const w=zgWeit(a,b);if(w<1e-9)return;const e=Math.max(zgAbstand(F0,a,b),zgAbstand(F1,a,b));if(e>.3+1e-9)return;
     const t=zgGemeinsam({a,b},parabel);if(t.art!=='beruehrt')return;const r=Math.abs(t.h2)<1e-9?0:1;      /* ein genaues Berühren geht vor */
     if(!best||r<best.r||(r===best.r&&(e<best.e-1e-9||(e<best.e+1e-9&&w>best.w))))best={r,e,w,a,b};}));
@@ -6307,14 +6357,14 @@ function zgForm(auf,m){
   const alle=()=>typen.every(t=>G[t]),eine=()=>typen.some(t=>G[t]);
   /* Abstand des Punkts q (Kästchen) zur Kurve, in px */
   const kurveWeit=(art,q)=>ZG_TYP[art].weit(q,G[art])*svg.getScreenCTM().a*K.ex;
-  const fang=e=>e.pointerType==='touch'?14:10;      /* rund 2 mm am iPad, der Finger etwas mehr */
+  const fang=e=>e.pointerType==='touch'?7:5;      /* rund 1 mm am iPad, der Finger etwas mehr (Lehrkraft 23.12.2026: genau tippen) */
   /* Was nimmt der Zeiger hier in die Hand? {art, griff} ein Ring der ausgewählten Kurve, {art, griff:null} eine Kurve als Ganzes, null nichts: Dort wird gezeichnet (Lehrkraft 23.12.2026: klar getrennt).
-     Nah am Ring geht der Ring vor, danach die Linie, dann noch der weitere Umkreis des Rings; bei zwei Kurven ist er enger, die nächste beginnt oft nahe an einem Ring */
+     Am Ring geht der Ring vor, danach die Linie */
   function anfassen(e){const art=gewaehlt(),q=zuMathe(e);let r=null;
     if(art&&G[art])ZG_TYP[art].griffe(G[art]).forEach((p,i)=>{const o=zuSchirm(p),w=Math.hypot(o.x-e.clientX,o.y-e.clientY);if(!r||w<r.w)r={w,art,griff:i};});
-    if(r&&r.w<=fang(e)+8)return r;
-    if(Math.max(Math.abs(q.x),Math.abs(q.y))<=ZG.rand+.3){const n=typen.filter(t=>G[t]).map(t=>({w:kurveWeit(t,q),art:t,griff:null})).filter(x=>x.w<=fang(e)).sort((x,y)=>(y.art===art)-(x.art===art)||x.w-y.w)[0];if(n)return n;}
-    return !zwei&&r&&r.w<=ZG.griffNah?r:null;}
+    if(r&&r.w<=(e.pointerType==='touch'?22:18))return r;
+    if(Math.max(Math.abs(q.x),Math.abs(q.y))>ZG.rand+.3)return null;
+    return typen.filter(t=>G[t]).map(t=>({w:kurveWeit(t,q),art:t,griff:null})).filter(x=>x.w<=fang(e)).sort((x,y)=>(y.art===art)-(x.art===art)||x.w-y.w)[0]||null;}
 
   function zeig(){let k='',mk='';
     typen.forEach(art=>{const i=gleit?gleit.L.findIndex(g=>g.art===art):-1;
@@ -6666,9 +6716,8 @@ window.STP={STP,A,S,STP_AUFGABEN,STP_PARABELN,STP_TANGENTEN,zgGerade,zgUrteil,pg
 /* Prüfanzeige, nur mit ?anzeige hinter der Adresse: was der Stift beim letzten Strich gemeldet hat (nur in der Probe, kommt nicht in den Rahmen) */
 if(/[?&]anzeige/.test(location.search)){const z=el('<div style="position:fixed;left:8px;top:3px;z-index:99;font:12px/1.3 monospace;color:#fff;background:#0009;padding:2px 6px;border-radius:4px;pointer-events:none">Anzeige bereit</div>');
   document.body.append(z);
-  STF.melde=(s,ende)=>{if(s.art!=='stift')return;const m=s.mass||[],w=s.wache.werte();
-    z.textContent=[s.typ,s.ger?'GERADE':'nicht gerade',w.n+' Meld.','Streu '+w.streu.toFixed(1)+' max '+w.max.toFixed(0),s.p.length+'/'+s.q.length+' Pkt',s.vers+' Vers.',s.neu+' neu',
-      s.mass?'L '+Math.round(m[0])+' B '+m[1].toFixed(2):'nie still',ende.replace('pointer','')].join(' · ');};}
+  STF.melde=(s,ende)=>{const m=s.mass,w=s.wache&&s.wache.werte();
+    z.textContent=[s.typ,s.art,w?w.n+' Meld. Streu '+w.streu.toFixed(1)+' max '+w.max.toFixed(0):'',s.p.length+'/'+s.q.length+' Pkt',m?'L '+m[0].toFixed(1)+' B '+m[1].toFixed(2):'nicht gemessen',ende.replace('pointer','')].join(' · ');};}
 
 lsLaden();
 (function(){const h=(location.hash||'').replace('#','');if(h==='gesamttraining'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}nachAdresse();})();
