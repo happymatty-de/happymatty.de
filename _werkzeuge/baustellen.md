@@ -7,3 +7,4 @@ Muster: `- Bereich · Gegenstand · Zweig · Dateien und Ordner · seit TT.MM.JJ
 
 ## Laufend
 
+- HappyMatty Werkstatt · Stift im Koordinatensystem in allen Trainings und im gemeinsamen Rahmen · main · trainingsrahmen/ (Backup), alle interaktiv/index.html, quadratische-funktionen/powercheck/ · seit 25.12.2026 04:22
