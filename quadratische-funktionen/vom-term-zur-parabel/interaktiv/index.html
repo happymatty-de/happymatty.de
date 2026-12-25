@@ -164,9 +164,6 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .was .wasol:active{color:var(--blau-d);text-decoration:underline}
 /* Aufgabenkopf: links Aufgabentyp und Level, rechts der Weg zur letzten Aufgabe */
 .was{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
-.was .wasr{background:none;border:0;border-radius:.3rem;padding:.4rem .3rem;margin:-.4rem -.3rem;color:var(--blau);white-space:nowrap;flex:none}
-.was .wasr:hover{text-decoration:underline}
-.was .wasr:active{color:var(--blau-d);text-decoration:underline}
 .was .wasm{flex:none;font-size:.8rem;font-weight:700;color:#fff;background:var(--dgrau);border-radius:.25rem;padding:.06rem .45rem .12rem;white-space:nowrap;line-height:1.25}
 /* Rückblick: das Bild der letzten Aufgabe ist eingefroren; nur der Aufgabentyp bleibt antippbar */
 .buehne.rueckblick>*{pointer-events:none}
@@ -1362,7 +1359,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v21.6';
+const VERSION='v21.7';
 const EINHEIT='vom-term-zur-parabel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:vom-term-zur-parabel:lernstand)
 const TITEL='Vom Term zur Parabel',KURZ='QF1';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Strecken &amp; Verschieben'; // Kopfzeile der Startseite, wie _einheit.json
@@ -2287,7 +2284,7 @@ const weich=h=>h.replace(/Normalparabel/g,'Normal\u00ADparabel').replace(/Scheit
 // Davor steht der Ort, „Gesamttraining ·“ oder „Einzeltraining ·“: Der Knopf oben links nennt nur den Rückweg, nicht den Ort. Auch der Ort ist blau und antippbar (AKT.ort):
 // „Einzeltraining“ führt zur Übersicht des Einzeltrainings, „Gesamttraining“ öffnet nur den Hinweis, dass man schon dort ist (Lehrkraft 21.11.2026)
 const ortHTML=()=>TEILEF&&imTeil()?'':'<span class="waso"><button class="wasol" data-akt="ort">'+(S.modus==='einzel'?'Einzeltraining':'Gesamttraining')+'</button> · </span>';
-const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():TEILEF&&imTeil()?teilWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';
+const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():TEILEF&&imTeil()?teilWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+'</p>';
 const kopfTeil=auf=>{const t=auf.term?'<p class="term">'+auf.term+'</p>':'';return wasZeile()+(auf.termOben?t:'')+'<p class="frage">'+auf.frage+'</p>'+(auf.termOben?'':t)+'<div class="denk" hidden></div>';};      // termOben: der Term steht über der Frage („f(x) = 2x + 1. In welchem Punkt …“; LF2, Fordere mich heraus)
 const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt">'+titel+'</h3><div class="vor"></div><div class="zeilen"></div><p class="leer">'+(leer||'')+'</p></section>';
 function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
@@ -2689,12 +2686,15 @@ function hilfeKnopf(D,d,N,g,fertig,akt){if(!D&&!N)return '';
   const geist=gl?' data-breit="'+gl+'" style="--hb:'+(gn?(.65*gn-.2+.5).toFixed(2)+'rem':'0px')+'"':'';
   return '<button class="hk hilfe '+kl+(ben?' benutzt':'')+(aus?' aus':'')+'"'+(aus?' aria-disabled="true"':' data-akt="'+akt+'"')+geist+'><span class="hin">'+lab+(pkt?'<span class="hpk" aria-hidden="true">'+pkt+'</span>':'')+'</span></button>';}
 const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
+/* „Zurück“ (Lehrkraft 22.12.2026: „generell unten links“) ist der erste Knopf der Leiste, wie in Erklärungen und Tafel-Runde; ohne gewertete Aufgabe davor und im Rückblick selbst grau,
+   damit nichts verrutscht. Nicht in „Fordere mich heraus“ und in Abläufen, die keine letzte Aufgabe merken (A.ohneLetzte). */
+const zurueckKnopf=aus=>'<button class="hk zurl" data-akt="letzte" title="Letzte Aufgabe ansehen" aria-label="Zurück zur letzten Aufgabe"'+(S.letzte&&!aus?'':' disabled')+'>Zurück</button>';
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
   const n=(a.schritte||[]).length,offen=n&&A.gezeigt<n&&!A.fertig;
   if(!(a.denkZu&&A.gewertet&&!A.denk))s+=hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n,A.gezeigt||0,A.fertig||!offen&&n>0&&A.gezeigt>=n,'hilfe');
   if(a.erkl)s+='<button class="hk erkl" data-akt="erklaerung">Erklärung</button>';
-  h.innerHTML=s;}
+  h.innerHTML=(A.ohneLetzte?'':zurueckKnopf())+s;}
 function hilfeGenutzt(){A.hilfe=true;}
 function naechsterSchritt(){const n=A.auf.schritte.length;if(A.fertig||A.gezeigt>=n)return;hilfeGenutzt();
   if(A.form==='ordnen'){A.setze(A.gezeigt);if(A.gezeigt>=n)return abgeben(false,null,'loesung');}
@@ -2763,14 +2763,14 @@ function runterPruefe(){const eb=$$('.ebene'),wirt=eb.length?$('.exm',eb[eb.leng
 setInterval(runterPruefe,400);
 /* ---------- Rückblick: die letzte gewertete Aufgabe noch einmal ansehen (Lehrkraft 21.11.2026) ----------
    Verlässt man eine gewertete Aufgabe, bleibt ein Bild ihrer Bühne stehen: eine Kopie, eingefroren, nichts antippbar, nichts zählt.
-   „‹ Letzte Aufgabe“ (rechts in der Zeile mit dem Aufgabentyp) zeigt es. Die laufende Aufgabe wird solange aus der Seite genommen
+   „Zurück“ (unten links, zurueckKnopf) zeigt es. Die laufende Aufgabe wird solange aus der Seite genommen
    und danach unverändert wieder eingehängt: Eingaben und Bedienung bleiben. Es gibt genau eine Aufgabe zurück, keinen Verlauf.
    Im Rückblick bleiben drei Wege offen (Lehrkraft 21.11.2026): der Aufgabentyp führt in sein Einzeltraining, dazu Denkanstoß und Erklärung dieser Aufgabe. */
 var RB=null;
 function merkeLetzte(){const m=$('.buehne');
   if(!m||S.rueckblick||!A.gewertet||A.heraus||A.ohneLetzte||!m.firstChild||m.dataset.nr!==String(A.nr)||(S.letzte&&S.letzte.nr===A.nr))return;      // aus dem Bereich „Fordere mich heraus“ gibt es keinen Rückblick
   $$('input',m).forEach(i=>i.setAttribute('value',i.value));              // Regler: die Kopie übernimmt nur das Attribut
-  const k=m.cloneNode(true);$$('.wasr,.waso',k).forEach(x=>x.remove());
+  const k=m.cloneNode(true);$$('.waso',k).forEach(x=>x.remove());
   $$('.wasl',k).forEach(x=>{const b=document.createElement('b');b.innerHTML=x.innerHTML;x.replaceWith(b);});
   $$('.was',k).forEach(w=>w.appendChild(el('<span class="wasm">Letzte Aufgabe</span>')));
   S.letzte={nr:A.nr,klasse:m.className,bild:k,t:A.t,auf:A.auf};}
@@ -2783,7 +2783,7 @@ function zeigeLetzte(){if(!S.letzte||S.rueckblick||S.ansicht!=='aufgabe')return;
   if(b){const x=el('<button class="wasl" data-akt="einzeltyp" data-typ="'+L.t.id+'"></button>');x.innerHTML=b.innerHTML;b.replaceWith(x);x.insertAdjacentHTML('beforebegin',ortHTML());}
   if(hi){const D=denkZahl(L.auf),N=(L.auf.schritte||[]).length;      /* Rückblick wie nach „Prüfen“: Denkanstöße offen, der Hilfeknopf im Endstand, ohne Wirkung (Lehrkraft 01.12.2026, 22:37: „wenn man die Aufgabe zurückgeht, … dann ist das halt immer noch so“) */
     if(d&&D){d.hidden=false;d.innerHTML=denkHTML(L.auf,D);}
-    hi.innerHTML=hilfeKnopf(D,D,N,N,true,'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');}
+    hi.innerHTML=zurueckKnopf(true)+hilfeKnopf(D,D,N,N,true,'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');}
   h.hidden=false;h.disabled=false;h.textContent='Weiter';S.rueckblick=true;}
 function endeLetzte(){if(!S.rueckblick)return;S.rueckblick=false;const m=$('.buehne'),h=$('.leiste .haupt');
   if(m&&RB){m.textContent='';m.className=RB.klasse;m.appendChild(RB.frag);m.scrollTop=RB.scroll;
