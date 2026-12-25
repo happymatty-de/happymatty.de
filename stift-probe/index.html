@@ -1835,8 +1835,9 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .stkopf .nzstift{display:none}
 
 /* Startseite */
-/* vier Kacheln zu zweit (in einer Reihe wäre „Parabel und Tangente“ breiter als seine Kachel), am Handy untereinander */
-.stprobe .zwei{flex:none;height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:9rem}
+/* fünf Kacheln: „Frei zeichnen“ über die volle Breite, darunter zu zweit (in einer Reihe wäre „Parabel und Tangente“ breiter als seine Kachel), am Handy untereinander */
+.stprobe .zwei{flex:none;height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:8rem}
+.stprobe .zwei>.mittel:first-child{grid-column:1/-1}
 .stprobe .mittel{text-align:center}
 .stprobe .mittel b{white-space:nowrap}
 @media (max-width:760px){.stprobe .zwei{grid-template-columns:1fr;grid-auto-rows:6rem}}
@@ -1922,11 +1923,11 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .zgsp.zgneu{animation:zgda .2s ease-out backwards}
 @keyframes zgda{from{opacity:0}}
 .gbs.zgpn{fill:var(--rot)}
-/* am Handy steht „Alles löschen“ bei zwei Kurven unter der Zeile: So passt auch der längste Satz in zwei Zeilen */
+/* am Handy steht „Alles löschen“ bei zwei Kurven und beim Verlauf unter der Zeile: So passt auch der längste Satz in zwei Zeilen */
 @media (max-width:760px){
-.zgt-zwei .zgunten{flex-direction:column;align-items:stretch;gap:.2rem}
-.zgt-zwei .zgunten .zghinw{flex:none}
-.zgt-zwei .zgunten .zgweg{align-self:flex-end}}
+.zgt-zwei .zgunten,.zgt-potenz .zgunten{flex-direction:column;align-items:stretch;gap:.2rem}
+.zgt-zwei .zgunten .zghinw,.zgt-potenz .zgunten .zghinw{flex:none}
+.zgt-zwei .zgunten .zgweg,.zgt-potenz .zgunten .zgweg{align-self:flex-end}}
 
 /* Terme und Punkte im Auftrag brechen nicht in sich um */
 .zgb .frage .ganz{white-space:nowrap}
@@ -5795,8 +5796,8 @@ const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'
 const nzStrecke=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/l)):0;return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);};
 function nzRadiere(ops,w,a,b){const quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;};
   return ops.filter(t=>!t.p.some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(nzStrecke(p,a,b),nzStrecke(q,a,b),nzStrecke(a,p,q),nzStrecke(b,p,q))<=(w+2.5)/2;}));}
-/* Tasten der Leiste (Lehrkraft 23.12.2026, Pencil Pro am iPad Air): Nach dem Tipp auf eine Farbe kam 1 bis 2 s lang kein Strich an, mit dem Finger schon. Vermutete
-   Ursache, nur am Gerät zu prüfen: Der Tipp auf der Taste gehörte noch iPadOS (Kritzeln, Doppeltipp), und bis das ausgewertet ist, verschluckt es den nächsten Zug des
+/* Tasten der Leiste (Lehrkraft 23.12.2026, Pencil Pro am iPad Air): Nach dem Tipp auf eine Farbe kam 1 bis 2 s lang kein Strich an, mit dem Finger schon. Ursache
+   (die Abhilfe hat die Lehrkraft am Gerät bestätigt): Der Tipp auf der Taste gehörte noch iPadOS (Kritzeln, Doppeltipp), und bis das ausgewertet ist, verschluckt es den nächsten Zug des
    Pencils ganz (WebKit-Fehler 217430 und 246313). Deshalb gehören Berührungen auch hier der Seite: touchstart, touchmove und touchend verhindert, der Klick kommt beim
    Abheben von hier. Maus und Tastatur klicken wie sonst. */
 function nzTasten(R){['touchstart','touchmove','touchend'].forEach(t=>R.addEventListener(t,e=>{const b=e.target.closest('button');if(!b||!R.contains(b)||!e.cancelable)return;e.preventDefault();
@@ -6230,9 +6231,9 @@ function freierStift(bild,o){o=o||{};STF.penda=false;
   return {leere,stand:()=>({an,werkzeug,objekte:ops.length,frei:alle('frei').length,orange:ops.filter(t=>t.art==='frei'&&t.orange).length,geraden:alle('gerade'),dreiecke:alle('dreieck'),punkte:alle('punkt').map(p=>p[0]),griffe:!!wahl,blass,seite})};}
 
 /* =====================================================================
-   Form „ziehen“: eine Gerade oder Parabel mit Finger oder Stift ins Koordinatensystem ziehen (Probe „Stift im Koordinatensystem“; später Form des Rahmens).
-   auf: {form:'ziehen', typ ('gerade' ohne Angabe, 'parabel' aus parabel.js) oder typen (z. B. ['parabel','gerade'], dazu beruehr {x, y}), frage, term, schritte},
-   dazu je Typ die Lösung: Gerade s (Steigung, stg), b, tname (Name der Funktion, ohne Angabe f); Parabel a, d, e.
+   Form „ziehen“: eine Gerade, Parabel oder Potenzfunktion mit Finger oder Stift ins Koordinatensystem ziehen (Probe „Stift im Koordinatensystem“; später Form des Rahmens).
+   auf: {form:'ziehen', typ ('gerade' ohne Angabe, 'parabel' aus parabel.js, 'potenz' aus potenz.js) oder typen (z. B. ['parabel','gerade'], dazu beruehr {x, y}), frage, term, schritte},
+   dazu je Typ die Lösung: Gerade s (Steigung, stg), b, tname (Name der Funktion, ohne Angabe f); Parabel a, d, e; Potenzfunktion a, n.
    Braucht den Baustein „koord“, geradeK(), glGerade(), glKurve(), dreieckSeiten(), dreieckFlaeche().
    Alles Rechnen steht oben und kennt nur Zahlen in Kästchen (prüfbar ohne Browser). zgGerade() bekommt die Lösung nicht: Begradigt wird nie zu ihr hin.
    ===================================================================== */
@@ -6376,10 +6377,12 @@ function zgUrteilZwei(G,punkte,auf,nochmal){
 
 /* ---------- Die Typen ---------- */
 /* Die Bedienung (zgForm) ist für alle gleich; ein Typ ist nur dieser Satz Funktionen. k: die Kurve des Typs, K: das Koordinatensystem, auf: die Aufgabe.
-   hinweis {leer, da, je Fehler ein Satz} · begradige(strich, punkte) → {fehler} oder k · kopie(k) · griffe(k) · zieh(k beim Anfassen, Griff, Halbpunkt, punkte) → k oder null (Lage bleibt)
+   hinweis {leer, da (Satz oder Funktion von k), je Fehler ein Satz} · begradige(strich, punkte, bisher) → {fehler} oder k · kopie(k) · griffe(k) · zieh(k beim Anfassen, Griff, Halbpunkt, punkte) → k oder null (Lage bleibt)
    weit(p, k) → Abstand eines Punkts zur Kurve in Kästchen · schiebe(k beim Anfassen, von, bis, punkte) → k als Ganzes verschoben, oder null (Lage bleibt)
-   svg(K, k, klasse) · legen(k, von) → je Punkt des Zugs sein Ziel auf der Kurve, oder null · urteil(k, punkte, auf, nochmal) · liegtAuf(p, auf)
-   genau(auf) → die richtige k · weg(k, k) → [Punkte vorher, Punkte nachher] für das Gleiten · loesung(K, auf) → {marken, kurve} · schild(auf, spaet, punkte) */
+   svg(K, k, klasse, seite) · legen(k, von) → je Punkt des Zugs sein Ziel auf der Kurve, {P, nach} (beide Listen neu), oder null · urteil(k, punkte, auf, nochmal) · liegtAuf(p, auf)
+   genau(auf) → die richtige k · weg(k, k) → [Punkte vorher, Punkte nachher] für das Gleiten · loesung(K, auf) → {marken, kurve} · schild(auf, spaet, punkte, eigene falsche k oder null)
+   Freiwillig: gitter() → das Koordinatensystem (ohne Angabe geradeK()) · vollstaendig(k) → false sperrt „Prüfen“ · seite(k, p) → welcher Teil der Kurve unter p liegt (0: die ganze) · teile(k, auf) → {gut, falsch}: was an einer falschen Kurve stimmt, oder null.
+   In den Punktlisten für das Gleiten trennt null zwei Teilpfade. */
 const ZG_HINWEIS={leer:'Zieh die Gerade mit dem Finger oder Stift. Ein Tipp setzt einen Punkt.',da:'An der Geraden verschieben, an den Ringen drehen.',
   kurz:'Zieh die Linie etwas länger.',krumm:'Das ist noch keine Gerade. Zieh sie in einem Zug.'};
 /* die Zeile unter dem Bild bei Parabel und Gerade: leer, nur eine fehlt (ihr Name), beide da */
@@ -6387,7 +6390,7 @@ const ZG_ZWEI={leer:'Zieh die Parabel und die Gerade mit dem Finger oder Stift. 
   da:'An einer Kurve verschieben, an ihren Ringen ändern.'};
 const ZG_TYP={};
 ZG_TYP.gerade={
-  hinweis:ZG_HINWEIS,begradige:zgGerade,
+  hinweis:ZG_HINWEIS,begradige:(strich,punkte)=>zgGerade(strich,punkte),      /* das dritte Argument von zgGerade ist das Feld, nicht die bisherige Gerade */
   kopie:k=>({a:zgPkt(k.a),b:zgPkt(k.b),fest:k.fest}),
   griffe:k=>[k.a,k.b],schiebe:zgSchiebe,
   weit(p,k){const s=zgClip(k.a,k.b);return s?zgStrecke(p,s[0],s[1]):Infinity;},
@@ -6433,10 +6436,13 @@ function zgNamePlatz(P,hart){let best=null;const H=hart.concat(zgZahlen());for(l
 /* ---------- Die Form ---------- */
 /* Ein Typ (auf.typ) oder mehrere (auf.typen); je Typ liegt höchstens eine Kurve im Bild */
 function zgForm(auf,m){
-  const typen=auf.typen||[auf.typ||'gerade'],zwei=typen.length>1,K=geradeK();m.className='buehne zgb zgt-'+(zwei?'zwei':typen[0]);
+  const typen=auf.typen||[auf.typ||'gerade'],zwei=typen.length>1,K=ZG_TYP[typen[0]].gitter?ZG_TYP[typen[0]].gitter():geradeK();m.className='buehne zgb zgt-'+(zwei?'zwei':typen[0]);
+  const B={x0:K.X[0],x1:K.X[1],y0:K.Y[0],y1:K.Y[1]};      /* das Gitter in Kästchen */
+  const bei=(q,r)=>q.x>=B.x0-r&&q.x<=B.x1+r&&q.y>=B.y0-r&&q.y<=B.y1+r;      /* im Gitter oder höchstens r daneben */
+  const halbIm=q=>({x:Math.max(B.x0,Math.min(B.x1,zgRunde(q.x))),y:Math.max(B.y0,Math.min(B.y1,zgRunde(q.y)))});      /* der nächste Halbkästchenpunkt im Gitter */
   STF.penda=false;      /* neue Aufgabe: Stift oder Finger, wer anfängt */
   let hand=[];      /* Stand vor den Fingergesten der letzten Zeit: Setzt der Pencil auf, war es die Hand */
-  let pts=[],G={},wahl=null,strich=null,geste=null,drueber=null,gleit=null,meldung='',nochmal=false,loes='',loesK='',richtig={},seit=0;      /* G: die Kurven je Typ; wahl: die ausgewählte; drueber: die Kurve, die der Zeiger jetzt anfassen würde (Maus, schwebender Pencil); seit: seit wann die gemeinsamen Punkte zu sehen sind */
+  let pts=[],G={},wahl=null,strich=null,geste=null,drueber=null,dSeite=0,gleit=null,meldung='',nochmal=false,loes='',loesK='',richtig={},seit=0;      /* G: die Kurven je Typ; wahl: die ausgewählte; drueber: die Kurve, die der Zeiger jetzt anfassen würde (Maus, schwebender Pencil); seit: seit wann die gemeinsamen Punkte zu sehen sind */
   typen.forEach(t=>G[t]=null);
   m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="bild setz zbild zgbild">'+K.svg('<g class="zg-k"></g>','<g class="zg-m"></g>')+'</div>'+
     '<div class="zgunten"><p class="notiz zghinw"></p><button type="button" class="hk zgweg">Alles löschen</button></div></section>'+
@@ -6445,13 +6451,15 @@ function zgForm(auf,m){
 
   const zuMathe=e=>{const M=svg.getScreenCTM();return {x:K.X[0]+((e.clientX-M.e)/M.a-K.R)/K.ex,y:K.Y[1]-((e.clientY-M.f)/M.d-K.R)/K.ey};};
   const zuSchirm=p=>{const M=svg.getScreenCTM();return {x:M.a*K.x(p.x)+M.e,y:M.d*K.y(p.y)+M.f};};
-  const d=P=>P.map((p,i)=>(i?'L':'M')+K.x(p.x)+' '+K.y(p.y)).join('');
+  const d=P=>P.map((p,i)=>p?(i&&P[i-1]?'L':'M')+K.x(p.x)+' '+K.y(p.y):'').join('');      /* null: Dort beginnt ein neuer Teilpfad */
   const pfad=(P,kl,mehr)=>'<path class="'+kl+'"'+(mehr||'')+' d="'+d(P)+'"/>';
   const punktSVG=p=>{const x=K.x(p.x),y=K.y(p.y);return '<circle class="sp eins'+(p.k?' '+p.k:'')+'" cx="'+x+'" cy="'+y+'" r="7.5"/>'+
     (p.k==='falsch'?'<path class="zgx" d="M'+(x-3)+' '+(y-3)+'l6 6M'+(x+3)+' '+(y-3)+'l-6 6"/>':'');};
   const gewaehlt=()=>zwei?wahl:typen[0];      /* bei einem Typ ist seine Kurve immer ausgewählt */
   const zweit=art=>zwei&&art==='gerade'?' zweit':'';      /* die zweite Farbe */
   const alle=()=>typen.every(t=>G[t]),eine=()=>typen.some(t=>G[t]);
+  const bereit=()=>alle()&&typen.every(t=>!ZG_TYP[t].vollstaendig||ZG_TYP[t].vollstaendig(G[t]));      /* „Prüfen“ */
+  const seiteBei=(art,q)=>art&&ZG_TYP[art].seite?ZG_TYP[art].seite(G[art],q):0;
   /* Abstand des Punkts q (Kästchen) zur Kurve, in px */
   const kurveWeit=(art,q)=>ZG_TYP[art].weit(q,G[art])*svg.getScreenCTM().a*K.ex;
   const fang=e=>e.pointerType==='touch'?7:5;      /* rund 1 mm am iPad, der Finger etwas mehr (Lehrkraft 23.12.2026: genau tippen) */
@@ -6460,16 +6468,18 @@ function zgForm(auf,m){
   function anfassen(e){const art=gewaehlt(),q=zuMathe(e);let r=null;
     if(art&&G[art])ZG_TYP[art].griffe(G[art]).forEach((p,i)=>{const o=zuSchirm(p),w=Math.hypot(o.x-e.clientX,o.y-e.clientY);if(!r||w<r.w)r={w,art,griff:i};});
     if(r&&r.w<=(e.pointerType==='touch'?22:18))return r;
-    if(Math.max(Math.abs(q.x),Math.abs(q.y))>ZG.rand+.3)return null;
+    if(!bei(q,.3))return null;
     return typen.filter(t=>G[t]).map(t=>({w:kurveWeit(t,q),art:t,griff:null})).filter(x=>x.w<=fang(e)).sort((x,y)=>(y.art===art)-(x.art===art)||x.w-y.w)[0]||null;}
 
+  const teil=art=>A.fertig&&!richtig[art]&&ZG_TYP[art].teile?ZG_TYP[art].teile(G[art],auf):null;      /* nach dem Prüfen: was an einer falschen Kurve trotzdem stimmt */
   function zeig(){let k='',mk='';
     typen.forEach(art=>{const i=gleit?gleit.L.findIndex(g=>g.art===art):-1;
       if(i>=0)k+=pfad(gleit.L[i].P,gleit.L[i].kl,' data-g="'+i+'"');
-      else if(G[art])k+=ZG_TYP[art].svg(K,G[art],'gk '+(!A.fertig?'lmein'+zweit(art)+((geste&&geste.schieb?geste.art:geste?null:drueber)===art?' zghand':''):richtig[art]?'lg':'lfalsch zblass'));});
+      else if(G[art]&&teil(art)){const t=teil(art);k+=ZG_TYP[art].svg(K,t.gut,'gk lg')+ZG_TYP[art].svg(K,t.falsch,'gk lfalsch zblass');}
+      else if(G[art])k+=ZG_TYP[art].svg(K,G[art],'gk '+(!A.fertig?'lmein'+zweit(art)+((geste&&geste.schieb?geste.art:geste?null:drueber)===art?' zghand':''):richtig[art]?'lg':'lfalsch zblass'),geste?geste.seite:dSeite);});
     gk.innerHTML=loesK+k;
     /* gemeinsame Punkte: nicht, solange eine Kurve gleitet oder ein neuer Zug läuft */
-    const GP=zwei&&!A.fertig&&!gleit&&!strich&&alle()?zgGemeinsam(G.gerade,G.parabel).punkte.filter(p=>Math.abs(p.x)<=ZG.rand+1e-9&&Math.abs(p.y)<=ZG.rand+1e-9):[];
+    const GP=zwei&&!A.fertig&&!gleit&&!strich&&alle()?zgGemeinsam(G.gerade,G.parabel).punkte.filter(p=>zgIn(p,B)):[];
     if(!GP.length)seit=0;else if(!seit)seit=performance.now();
     const alt=performance.now()-seit,neu=!RUHIG&&alt<200;
     GP.forEach(p=>mk+='<circle class="sp zgsp'+(neu?' zgneu" style="animation-delay:-'+Math.round(alt)+'ms':'')+'" cx="'+K.x(p.x)+'" cy="'+K.y(p.y)+'" r="6.5"/>');
@@ -6478,35 +6488,35 @@ function zgForm(auf,m){
     pts.forEach(p=>mk+=punktSVG(p));
     if(strich)mk+='<g clip-path="url(#'+K.id+')">'+pfad(strich,'zgstrich')+'</g>';      /* zu sehen nur auf der weißen Fläche */
     gm.innerHTML=loes+mk;
-    const satz=!zwei?(G[typen[0]]?ZG_TYP[typen[0]].hinweis.da:ZG_TYP[typen[0]].hinweis.leer):ZG_ZWEI[alle()?'da':G.parabel?'gerade':G.gerade?'parabel':'leer'];
+    const H=ZG_TYP[typen[0]].hinweis,satz=!zwei?(G[typen[0]]?(typeof H.da==='function'?H.da(G[typen[0]]):H.da):H.leer):ZG_ZWEI[alle()?'da':G.parabel?'gerade':G.gerade?'parabel':'leer'];
     hinw.textContent=A.fertig?'':meldung||satz;
     weg.disabled=A.fertig||!(eine()||pts.length);
-    if(!A.fertig)setHaupt('pruefen',alle());}
+    if(!A.fertig)setHaupt('pruefen',bereit());}
 
   /* je Kurve in L ({art, P, nach, kl}) die Punkte P in 280 ms nach nach schieben */
   function gleiten(L,dann){halt();if(RUHIG||!L.length){if(dann)dann();zeig();return;}
-    const von=L.map(g=>g.P);gleit={L};gleit.t=tween(ZG.gleit,q=>{L.forEach((g,i)=>{g.P=von[i].map((p,j)=>({x:p.x+(g.nach[j].x-p.x)*q,y:p.y+(g.nach[j].y-p.y)*q}));
+    const von=L.map(g=>g.P);gleit={L};gleit.t=tween(ZG.gleit,q=>{L.forEach((g,i)=>{g.P=von[i].map((p,j)=>p&&{x:p.x+(g.nach[j].x-p.x)*q,y:p.y+(g.nach[j].y-p.y)*q});
       const e=$('[data-g="'+i+'"]',gk);if(e)e.setAttribute('d',d(g.P));});},easeInOut);
     gleit.t.onDone=()=>{gleit=null;if(dann)dann();zeig();};zeig();}
   function halt(){if(gleit){gleit.t.cancel();gleit=null;}}
   const gemeint=z=>zwei?zgArt(z):typen[0];
   /* der freie Zug gleitet in die glatte Kurve, die bis an den Rand des Gitters läuft; sie ersetzt nur die Kurve desselben Typs */
-  function begradige(z){const art=gemeint(z),T=ZG_TYP[art];let r=T.begradige(z,pts);if(r.fehler){meldung=T.hinweis[r.fehler];return;}
+  function begradige(z){const art=gemeint(z),T=ZG_TYP[art];let r=T.begradige(z,pts,G[art]);if(r.fehler){meldung=T.hinweis[r.fehler];return;}
     if(zwei&&art==='gerade'&&G.parabel)r=zgAnschmiegen(r,G.parabel,z);
     G[art]=r;wahl=art;meldung='';
-    const von=zgGleichmass(z,Math.max(.05,z.reduce((q,p,i)=>q+(i?zgWeit(p,z[i-1]):0),0)/60)),nach=T.legen(r,von);
-    if(nach)gleiten([{art,P:von,nach,kl:'gk lmein'+zweit(art)+' zgwird'}]);}
+    const von=zgGleichmass(z,Math.max(.05,z.reduce((q,p,i)=>q+(i?zgWeit(p,z[i-1]):0),0)/60)),l=T.legen(r,von),g=l&&(l.nach?l:{P:von,nach:l});
+    if(g)gleiten([{art,P:g.P,nach:g.nach,kl:'gk lmein'+zweit(art)+' zgwird'}]);}
 
   /* Festhalten am Ende genügt, absetzen ist nicht nötig (Lehrkraft 23.12.2026): Wird aus dem Zug eine Kurve, ist er damit zu Ende; sonst zeichnet man einfach weiter */
-  function halteZug(g){if(geste!==g)return true;if(!g.bewegt||ZG_TYP[gemeint(g.z)].begradige(g.z,pts).fehler)return false;geste=null;strich=null;begradige(g.z);zeig();return true;}
+  function halteZug(g){if(geste!==g)return true;if(!g.bewegt||ZG_TYP[gemeint(g.z)].begradige(g.z,pts,G[gemeint(g.z)]).fehler)return false;geste=null;strich=null;begradige(g.z);zeig();return true;}
 
   /* ein kurzer Tipp: eigenen Punkt wegnehmen, sonst eine nicht ausgewählte Kurve auswählen, sonst einen Punkt setzen */
   function tippe(e){const da=pts.map((p,i)=>{const q=zuSchirm(p);return [Math.hypot(q.x-e.clientX,q.y-e.clientY),i];}).filter(x=>x[0]<=ZG.punktNah).sort((a,b)=>a[0]-b[0])[0];
     if(da){pts.splice(da[1],1);meldung='';return;}
-    const q=zuMathe(e);if(Math.abs(q.x)>ZG.rand+.3||Math.abs(q.y)>ZG.rand+.3)return;
+    const q=zuMathe(e);if(!bei(q,.3))return;
     if(zwei){const nah=typen.filter(t=>t!==wahl&&G[t]).map(t=>[kurveWeit(t,q),t]).filter(x=>x[0]<=fang(e)).sort((a,b)=>a[0]-b[0])[0];
       if(nah){wahl=nah[1];meldung='';return;}}
-    const p={x:zgImGitter(zgRunde(q.x)),y:zgImGitter(zgRunde(q.y))},j=pts.findIndex(o=>o.x===p.x&&o.y===p.y);
+    const p=halbIm(q),j=pts.findIndex(o=>o.x===p.x&&o.y===p.y);
     if(j>=0)pts.splice(j,1);else if(pts.length<ZG.max)pts.push(p);meldung='';}
 
   /* wird gerade eine Kurve bewegt (an einem Ring oder als Ganzes), gilt wieder der Stand davor */
@@ -6518,17 +6528,17 @@ function zgForm(auf,m){
     else if(e.pointerType==='touch')hand.push({t:jetzt,pts:pts.slice(),G:Object.assign({},G),wahl});
     e.preventDefault();try{svg.setPointerCapture(e.pointerId);}catch(_){}
     halt();drueber=null;const q=zuMathe(e),f=anfassen(e),griff=f?f.griff:null,schieb=!!f&&griff===null,art=f?f.art:null,h=f&&!schieb?ZG_TYP[art].griffe(G[art])[griff]:null;
-    if(!f&&Math.max(Math.abs(q.x),Math.abs(q.y))>ZG.rand+.5)return zeig();      /* ein Zug beginnt auf der weißen Fläche */
-    geste={id:e.pointerId,pen,x:e.clientX,y:e.clientY,bewegt:false,griff,schieb,art,vorher:f&&G[art],versatz:h&&{x:h.x-q.x,y:h.y-q.y},z:[q]};
+    if(!f&&!bei(q,.5))return zeig();      /* ein Zug beginnt auf der weißen Fläche */
+    geste={id:e.pointerId,pen,x:e.clientX,y:e.clientY,bewegt:false,griff,schieb,art,seite:schieb?seiteBei(art,q):0,vorher:f&&G[art],versatz:h&&{x:h.x-q.x,y:h.y-q.y},z:[q]};
     if(griff===null&&!schieb){const g=geste;g.wache=stfRuhe(()=>halteZug(g));g.wache.an(e);}zeig();});
   /* schwebt der Zeiger über einem Ring oder einer Kurve, zeigt er vor dem Aufsetzen, was er in die Hand nähme */
-  function schwebe(e){if(e.pointerType==='touch'||geste||A.fertig)return;const f=e.type==='pointerleave'||gleit?null:anfassen(e),n=f&&f.griff===null?f.art:null;svg.style.cursor=f?'grab':'';if(n!==drueber){drueber=n;zeig();}}
+  function schwebe(e){if(e.pointerType==='touch'||geste||A.fertig)return;const f=e.type==='pointerleave'||gleit?null:anfassen(e),n=f&&f.griff===null?f.art:null,s=n?seiteBei(n,zuMathe(e)):0;svg.style.cursor=f?'grab':'';if(n!==drueber||s!==dSeite){drueber=n;dSeite=s;zeig();}}
   svg.addEventListener('pointerleave',schwebe);
   svg.addEventListener('pointermove',e=>{if(verpasst(e))return;const g=geste;if(!g)return schwebe(e);if(e.pointerId!==g.id)return;e.preventDefault();
     const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>g.z.push(zuMathe(x)));
     if(!g.bewegt){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<ZG.tipp)return;g.bewegt=true;meldung='';if(g.art)wahl=g.art;}
     if(g.wache){g.wache.regt(e);if(geste!==g)return;}
-    if(g.griff!==null){const q=zuMathe(e),p={x:zgImGitter(zgRunde(q.x+g.versatz.x)),y:zgImGitter(zgRunde(q.y+g.versatz.y))},n=ZG_TYP[g.art].zieh(g.vorher,g.griff,p,pts);
+    if(g.griff!==null){const q=zuMathe(e),p=halbIm({x:q.x+g.versatz.x,y:q.y+g.versatz.y}),n=ZG_TYP[g.art].zieh(g.vorher,g.griff,p,pts);
       if(!n)return;      /* diese Lage gibt es nicht: Die letzte gültige bleibt */
       G[g.art]=n;}
     else if(g.schieb){const n=ZG_TYP[g.art].schiebe(g.vorher,g.z[0],zuMathe(e),pts);if(!n)return;G[g.art]=n;}
@@ -6562,7 +6572,7 @@ function zgForm(auf,m){
     return '<circle class="sp zgsp zspaet" cx="'+K.x(P.x)+'" cy="'+K.y(P.y)+'" r="6.5"/><text class="gbs zgpn zspaet" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+6)+'" text-anchor="middle">'+svgI('P')+'</text>';}
   /* die Lösung kommt, wenn das Eigene verblasst ist; richtige Kurven gleiten auf die genaue Lage und werden grün */
   A.sperre=()=>{bild.classList.add('aus');
-    const name=zwei?zweiSchilder():'';if(!zwei)A.gl=ZG_TYP[typen[0]].schild(auf,!A.richtig,pts);
+    const name=zwei?zweiSchilder():'';if(!zwei)A.gl=ZG_TYP[typen[0]].schild(auf,!A.richtig,pts,A.richtig?null:G[typen[0]]);
     let marken='';const L=[];
     typen.forEach(art=>{const T=ZG_TYP[art];
       if(!richtig[art]){const l=T.loesung(K,auf);marken+=l.marken;loesK+=l.kurve;return;}
@@ -6731,9 +6741,172 @@ ZG_TYP.parabel={
     return g;}};
 
 /* =====================================================================
-   Probe „Stift im Koordinatensystem“: Startseite, Adressen, die Erklärung mit freiem Stift und die Aufgaben „Gerade ziehen“, „Parabel ziehen“ und „Parabel und Tangente“. Nur für diese Seite.
+   „Verlauf ziehen“, Potenzfunktionen f(x) = a·xⁿ (Probe „Stift im Koordinatensystem“). Braucht aus ziehen.js ZG_TYP, zgGleichmass, zgRunde, zgStrecke, zgWeit, zgIn, zgP, zgListe.
+   Gerechnet wird in Kästchen (prüfbar ohne Browser). poPotenz() bekommt die Lösung nicht: Begradigt wird nie zu ihr hin.
+   Kurve: {pos:{gerade, a, n}} (positiver Exponent, eine Linie durch (0 | 0)) oder {aeste:{links:{y, m}, rechts:{y, m}}} (Hyperbel; je Ast der Wert y bei x = −1 bzw. 1,
+   y(x) = y/|x|^m; solange erst ein Ast gezogen ist, fehlt der andere). a und y sind halbe Kästchen, nie 0, Betrag höchstens 4.
+   Lösung: {a, n}, n auch negativ. Geprüft werden nur der Verlauf und die Höhe bei x = ±1, nicht die Steilheit.
    ===================================================================== */
-const STP={nr:0,nrP:0,nrT:0,art:'gerade'};      /* nr, nrP, nrT: die nächste Gerade, Parabel, Tangente; art: welche Reihe gerade läuft */
+/* B: das Gitter; ex, ey: Maß eines Kästchens in der viewBox; seite: so weit muss ein Zug links und rechts der y-Achse laufen, um als eine Linie zu gelten; halb: ein einzelner Ast
+   kommt dem Ursprung nicht näher; anstieg: so viel weiter von der x-Achse darf ein Ast außen sein als innen, sonst ist es die Hälfte einer Linie durch (0 | 0) */
+const PO={B:{x0:-4,x1:4,y0:-5,y1:5},ex:37.5,ey:30,schritt:.05,kurz:1.5,seite:.5,zurueck:.6,ursprung:1.2,halb:.7,anstieg:1,eigen:.5,max:4,
+  werte:[.5,1,1.5,2,2.5,3,3.5,4],gerade:[2,4,6],ungerade:[3,5,7],m:[1,2]};
+const PO_HOCH=PO.ey/PO.ex;      /* ein Kästchen ist breiter als hoch: Abstände zählen mit diesem Maß für die Höhe, so sind sie auf dem Bildschirm in jeder Richtung gleich */
+
+/* ---------- Die Kurve ---------- */
+/* ihre Teile, je {seite, f, s (Steigung)}: eine Linie (seite 0) oder die vorhandenen Äste (−1 links, 1 rechts) */
+function poTeile(k){
+  if(k.pos){const {a,n}=k.pos;return [{seite:0,a,n,f:x=>a*x**n,s:x=>a*n*x**(n-1)}];}
+  return [['links',-1],['rechts',1]].filter(([w])=>k.aeste[w]).map(([w,seite])=>{const {y,m}=k.aeste[w];return {seite,y,m,f:x=>y/Math.abs(x)**m,s:x=>-seite*m*y/Math.abs(x)**(m+1)};});}
+/* je Teil seine Punkte im Gitter von links nach rechts, gleichmäßig in x und dazu gleichmäßig in y, damit auch die steilen Stücke glatt sind; die Enden liegen auf dem Rand */
+function poStuecke(k){const B=PO.B,n=60;
+  return poTeile(k).map(t=>{const X=[];
+    if(!t.seite){const rand=Math.min(B.x1,(B.y1/Math.abs(t.a))**(1/t.n));
+      for(let i=-n;i<=n;i++)X.push(rand*i/n);
+      for(let j=1;j<n;j++){const x=(B.y1*j/n/Math.abs(t.a))**(1/t.n);if(x<rand)X.push(x,-x);}}
+    else{const nah=(Math.abs(t.y)/B.y1)**(1/t.m),fern=B.x1,tief=Math.abs(t.y)/fern**t.m;
+      for(let i=0;i<=n;i++)X.push(t.seite*(nah+(fern-nah)*i/n),t.seite*(Math.abs(t.y)/(tief+(B.y1-tief)*i/n))**(1/t.m));}
+    X.sort((u,v)=>u-v);
+    return {seite:t.seite,P:X.filter((x,i)=>!i||x-X[i-1]>1e-6).map(x=>({x,y:t.f(x)}))};});}
+/* Abstand des Punkts p zur Kurve */
+function poWeit(p,k){const h=q=>({x:q.x,y:q.y*PO_HOCH}),o=h(p);let d=Infinity;
+  poStuecke(k).forEach(t=>{for(let i=1;i<t.P.length;i++)d=Math.min(d,zgStrecke(o,h(t.P[i-1]),h(t.P[i])));});return d;}
+/* die Höhe bei x = −1 (links) und x = 1 (rechts); fehlt der Ast, null */
+const poHoehen=k=>k.pos?{links:k.pos.gerade?k.pos.a:-k.pos.a,rechts:k.pos.a}:{links:k.aeste.links?k.aeste.links.y:null,rechts:k.aeste.rechts?k.aeste.rechts.y:null};
+/* die Ringe: bei einer Linie einer bei (1 | a), sonst je Ast einer bei x = −1 bzw. 1 */
+const poGriffe=k=>k.pos?[{x:1,y:k.pos.a}]:[-1,1].map(x=>({x,a:k.aeste[x<0?'links':'rechts']})).filter(g=>g.a).map(g=>({x:g.x,y:g.a.y}));
+/* die Höhe auf der Seite seite (−1 oder 1) auf v setzen, in halben Kästchen; 0 gibt es nicht (null). Über die x-Achse hinweg klappt der Graph um */
+function poSetze(k,seite,v){v=Math.max(-PO.max,Math.min(PO.max,zgRunde(v)));
+  if(!v)return null;
+  if(k.pos){const {gerade,n}=k.pos;return {pos:{gerade,a:seite<0&&!gerade?-v:v,n}};}
+  const w=seite<0?'links':'rechts';return {aeste:Object.assign({},k.aeste,{[w]:{y:v,m:k.aeste[w].m}})};}
+
+/* ---------- Begradigen ---------- */
+const poMittel=L=>L.reduce((q,p)=>q+p.y,0)/L.length;
+/* das Fünftel der Punkte, das am weitesten (aussen) bzw. am wenigsten weit (innen) von der y-Achse liegt */
+const poFuenftel=(L,aussen)=>L.slice().sort((p,q)=>(aussen?-1:1)*(Math.abs(p.x)-Math.abs(q.x))).slice(0,Math.ceil(L.length/5));
+/* die Kurve aus L, die den Punkten S am nächsten kommt. Abstand ungefähr senkrecht zur Kurve, |Δy|/√(1 + f′²), damit steile Äste nicht alles bestimmen */
+function poBeste(S,L){let best=null;
+  L.forEach(k=>{const [t]=poTeile(k);let q=0;
+    for(const p of S){const e=(p.y-t.f(p.x))/Math.hypot(1,t.s(p.x));q+=e*e;if(best&&q>=best.q)return;}
+    best={q,k};});
+  return best.k;}
+/* die Höhe, die ein eigener Punkt bei x = 1 oder −1 vorgibt, durch den der Zug S geht: der nächste, dessen Vorzeichen zu vz(x) passt, sonst null */
+function poEigen(S,punkte,vz){let best=null;
+  (punkte||[]).forEach(p=>{if(Math.abs(Math.abs(p.x)-1)>1e-9||!p.y||Math.abs(p.y)>PO.max||Math.sign(p.y)!==vz(p.x))return;
+    let d=Infinity;for(let i=1;i<S.length;i++)d=Math.min(d,zgStrecke(p,S[i-1],S[i]));
+    if(d<=PO.eigen+1e-9&&(!best||d<best.d))best={d,p};});
+  return best&&best.p;}
+/* Begradigen. strich: Punkte des Zugs, punkte: eigene Punkte, bisher: die Kurve, die schon da ist (für den zweiten Ast).
+   Zurück: {fehler:'kurz'|'zurueck'|'ursprung'|'halb'} oder die neue Kurve */
+function poPotenz(strich,punkte,bisher){
+  if(!strich||strich.length<2)return {fehler:'kurz'};
+  const S=zgGleichmass(strich,PO.schritt);
+  let lang=0,x0=Infinity,x1=-Infinity,vor=0,rueck=0;      /* vor, rueck: größter Rücklauf, wenn nach rechts bzw. nach links gezogen wurde */
+  S.forEach((q,i)=>{if(i)lang+=zgWeit(q,S[i-1]);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);vor=Math.max(vor,x1-q.x);rueck=Math.max(rueck,q.x-x0);});
+  const Q=S.filter(p=>zgIn(p,PO.B));      /* was über den Rand des Gitters hinausgeht, zählt nicht */
+  if(lang<PO.kurz||Q.length<2)return {fehler:'kurz'};
+  const L=Q.filter(p=>p.x<0),R=Q.filter(p=>p.x>0),ursprung=Math.min(...Q.map(p=>Math.hypot(p.x,p.y)));
+  if(Q.some(p=>p.x<=-PO.seite)&&Q.some(p=>p.x>=PO.seite)){      /* eine Linie über beide Seiten: positiver Exponent */
+    if(Math.min(vor,rueck)>PO.zurueck)return {fehler:'zurueck'};
+    if(ursprung>PO.ursprung)return {fehler:'ursprung'};
+    const links=poMittel(poFuenftel(L,true))<0?-1:1,rechts=poMittel(poFuenftel(R,true))<0?-1:1,gerade=links===rechts,
+      p=poEigen(S,punkte,x=>x<0?links:rechts),werte=p?[Math.abs(p.y)]:PO.werte,K=[];
+    (gerade?PO.gerade:PO.ungerade).forEach(n=>werte.forEach(v=>K.push({pos:{gerade,a:rechts*v,n}})));
+    return poBeste(Q,K);}
+  if(ursprung<PO.halb)return {fehler:'halb'};
+  const seite=R.length>=L.length?1:-1,H=seite>0?R:L;
+  if(H.length<2)return {fehler:'halb'};
+  /* ein Ast läuft nach außen auf die x-Achse zu; läuft der Zug von ihr weg, ist es die Hälfte einer Linie durch (0 | 0) */
+  if(Math.abs(poMittel(poFuenftel(H,true)))>Math.abs(poMittel(poFuenftel(H,false)))+PO.anstieg)return {fehler:'halb'};
+  const vz=poMittel(H)<0?-1:1,p=poEigen(S,punkte,x=>x*seite>0?vz:0),werte=p?[Math.abs(p.y)]:PO.werte,name=seite<0?'links':'rechts',K=[];
+  PO.m.forEach(m=>werte.forEach(v=>K.push({aeste:{[name]:{y:vz*v,m}}})));
+  return {aeste:Object.assign({},bisher&&bisher.aeste,poBeste(H,K).aeste)};}
+
+/* ---------- Prüfen ---------- */
+const poLiegtAuf=(p,auf)=>(auf.n>0||Math.abs(p.x)>1e-9)&&Math.abs(p.y-auf.a*p.x**auf.n)<1e-9;
+/* k: die Kurve (vollständig); auf: {a, n}; nochmal wie bei der Geraden. Zurück: {art:'richtig'|'genauer'|'falsch', hinweis, d (Abweichung der Höhe bei x = ±1)} */
+function poUrteil(k,punkte,auf,nochmal){
+  const gerade=auf.n%2===0,soll={links:gerade?auf.a:-auf.a,rechts:auf.a},ist=poHoehen(k),art=!!k.pos===auf.n>0,
+    neben=punkte.filter(p=>!poLiegtAuf(p,auf)),wer=neben.length>1?'Die Punkte '+zgListe(neben)+' liegen':'Der Punkt '+zgListe(neben)+' liegt';
+  const lf=Math.sign(ist.links)!==Math.sign(soll.links),rf=Math.sign(ist.rechts)!==Math.sign(soll.rechts),
+    d=Math.max(Math.abs(ist.links-soll.links),Math.abs(ist.rechts-soll.rechts));
+  if(art&&d<1e-9)return {art:'richtig',d,hinweis:neben.length?'Dein Graph stimmt. '+wer+' nicht darauf.':null};
+  const verlauf=art&&!lf&&!rf,x=Math.abs(ist.rechts-soll.rechts)>1e-9?1:-1;      /* x: wo die Höhe nicht stimmt, rechts geht vor */
+  if(verlauf&&!nochmal)return {art:'genauer',      /* der Verlauf ist das Eigentliche: Die Höhe darf man immer einmal nachstellen */
+    d,hinweis:'Der Verlauf stimmt. Setz x = '+zahl(x)+' ein und prüf die Höhe.'};
+  let h;
+  if(neben.length)h=wer+' nicht auf dem Graphen.';
+  else if(!art)h=auf.n>0?'Der Exponent ist positiv: Der Graph ist eine einzige Linie durch (0 | 0).':'Der Exponent ist negativ: Der Graph hat zwei Äste und berührt die Achsen nicht.';
+  else if(lf&&rf)h='Achte auf das Vorzeichen: Der Graph muss gespiegelt sein.';
+  else if(lf)h=gerade?'Der Exponent ist gerade: Links und rechts verläuft der Graph auf derselben Höhe.':'Der Exponent ist ungerade: Links und rechts liegt der Graph auf verschiedenen Seiten der x-Achse.';
+  else if(rf)h='Setz x = 1 ein: Rechts liegt der Graph auf der anderen Seite der x-Achse.';
+  else h='Der Verlauf stimmt. Der Graph geht aber durch '+zgP({x,y:x>0?soll.rechts:soll.links})+'.';
+  return {art:'falsch',d,hinweis:h};}
+
+/* ---------- Der Typ „potenz“ für die Form „ziehen“ (die Funktionen je Typ: siehe ziehen.js) ---------- */
+const PO_HINWEIS={leer:'Zieh den Graphen mit dem Finger oder Stift von links nach rechts. Ein Tipp setzt einen Punkt.',
+  da:k=>k.pos?'An der Linie oder am Ring die Höhe einstellen.':k.aeste.links&&k.aeste.rechts?'An den Ästen oder Ringen die Höhe einstellen.':'Jetzt noch der Ast auf der anderen Seite.',
+  kurz:'Zieh die Linie etwas länger.',zurueck:'Zieh in einem Zug von links nach rechts.',ursprung:'So verläuft keine Potenzfunktion. Schau, was bei x = 0 passiert.',
+  halb:'Zieh den Graphen in einem Zug über beide Seiten.'};
+const poPfad=(K,P)=>P.map((p,i)=>(i?'L':'M')+K.x(p.x)+' '+K.y(p.y)).join('');
+/* Länge entlang der Punkte P bis zu jedem Punkt, als Anteil von 0 bis 1 */
+function poAnteile(P){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i].x-P[i-1].x,(P[i].y-P[i-1].y)*PO_HOCH));
+  const g=L[L.length-1]||1;return L.map(v=>v/g);}
+/* die Punkte auf dem Linienzug P an den Anteilen T seiner Länge */
+function poVerteil(P,T){const L=poAnteile(P);return T.map(t=>{let i=1;while(i<P.length-1&&L[i]<t)i++;const q=Math.max(0,Math.min(1,(t-L[i-1])/(L[i]-L[i-1]||1)));
+  return {x:P[i-1].x+(P[i].x-P[i-1].x)*q,y:P[i-1].y+(P[i].y-P[i-1].y)*q};});}
+function poTerm(a,n){const v=Math.abs(a);return (a<0?'−':'')+(v===1?'':v===.5?bruch(1,2):zahl(v))+V('x')+'<sup>'+zahl(n)+'</sup>';}
+ZG_TYP.potenz={
+  hinweis:PO_HINWEIS,begradige:poPotenz,
+  gitter:()=>koord([PO.B.x0,PO.B.x1],[PO.B.y0,PO.B.y1],{ex:PO.ex,ey:PO.ey,lx:1,ly:1,label:'Koordinatensystem'}),
+  vollstaendig:k=>!!k.pos||!!(k.aeste.links&&k.aeste.rechts),
+  kopie:k=>JSON.parse(JSON.stringify(k)),
+  griffe:poGriffe,weit:poWeit,
+  /* am Ring nur senkrecht */
+  zieh:(k,i,p)=>poSetze(k,poGriffe(k)[i].x,p.y),
+  /* welcher Ast liegt unter dem Zeiger in q? −1, 1, oder 0: die ganze Kurve */
+  seite:(k,q)=>k.pos||!k.aeste.links||!k.aeste.rechts?0:q.x<0?-1:1,
+  /* an der Linie angefasst: Der Ast bzw. die Linie folgt nur senkrecht, die Höhe bei x = ±1 ändert sich um denselben Weg wie der Finger */
+  schiebe(k,von,bis){const seite=k.pos?(von.x<0?-1:1):!k.aeste.links?1:!k.aeste.rechts?-1:von.x<0?-1:1,
+      v=poHoehen(k)[seite<0?'links':'rechts'],y=zgRunde(bis.y-von.y);
+    return y?poSetze(k,seite,v+y):k;},
+  /* seite: nur dieser Ast ist in der Hand, der andere bleibt schmal */
+  svg:(K,k,kl,seite)=>poStuecke(k).map(t=>'<path class="'+(seite&&t.seite!==seite?kl.replace(' zghand',''):kl)+'" d="'+poPfad(K,t.P)+'"/>').join(''),
+  /* der Zug gleitet auf den Teil, der aus ihm entstanden ist; ein Ast, der schon da war, bleibt dabei stehen (null trennt die beiden) */
+  legen(k,von){const T=poStuecke(k),i=k.pos?0:T.findIndex(t=>t.seite===(von.reduce((q,p)=>q+p.x,0)<0?-1:1));
+    if(i<0)return null;
+    let Z=T[i].P;const a=von[0],b=von[von.length-1];
+    if(zgWeit(a,Z[0])+zgWeit(b,Z[Z.length-1])>zgWeit(a,Z[Z.length-1])+zgWeit(b,Z[0]))Z=Z.slice().reverse();
+    const steht=[].concat(...T.filter((t,j)=>j!==i).map(t=>t.P.concat(null)));
+    return {P:steht.concat(von),nach:steht.concat(poVerteil(Z,poAnteile(von)))};},
+  urteil(k,punkte,auf,nochmal){const u=poUrteil(k,punkte,auf,nochmal);if(u.hinweis)u.hinweis=u.hinweis.replace(/x(?= = |-Achse)/g,V('x'));return u;},liegtAuf:poLiegtAuf,
+  /* ist nur ein Ast falsch, bleibt der richtige grün: {gut, falsch}, je eine Kurve mit nur diesen Ästen; sonst null */
+  teile(k,auf){if(k.pos||auf.n>0)return null;const ist=poHoehen(k),g=this.genau(auf),soll=poHoehen(g),gut={},falsch={};
+    ['links','rechts'].forEach(w=>{if(ist[w]===soll[w])gut[w]=g.aeste[w];else falsch[w]=k.aeste[w];});return {gut:{aeste:gut},falsch:{aeste:falsch}};},
+  genau(auf){const {a,n}=auf,g=n%2===0;
+    return n>0?{pos:{gerade:g,a,n}}:{aeste:{links:{y:g?a:-a,m:-n},rechts:{y:a,m:-n}}};},
+  weg(von,zu){const T=Array.from({length:81},(_,i)=>i/80),reihe=k=>[].concat(...poStuecke(k).map(t=>poVerteil(t.P,T).concat(null)));return [reihe(von),reihe(zu)];},
+  /* die Punkte bei x = −1 und 1, bei positivem Exponenten dazu (0 | 0); dann der Graph, je Ast für sich */
+  loesung(K,auf){const k=this.genau(auf),h=poHoehen(k),punkt=(x,y,kl)=>'<circle class="sp '+kl+' zspaet" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/>';
+    return {marken:(auf.n>0?punkt(0,0,'loesb'):'')+punkt(-1,h.links,'loesg')+punkt(1,h.rechts,'loesg'),
+      kurve:poStuecke(k).map(t=>'<path class="gk ls neu spaet" pathLength="1" d="'+poPfad(K,t.P)+'"/>').join('')};},
+  /* eigen: die eigene Kurve, wenn sie falsch ist und blass im Bild bleibt */
+  schild(auf,spaet,punkte,eigen){const K=this.gitter(),k=this.genau(auf),h=poHoehen(k),frei=[],
+      spur=c=>[].concat(...poStuecke(c).map(t=>poVerteil(t.P,Array.from({length:121},(_,i)=>i/120))));
+    const g=glKurve(K,fn('f',poTerm(auf.a,auf.n)),x=>auf.a*x**auf.n,'lg',{spaet}),marken=[[-1,h.links],[1,h.rechts]].concat(auf.n>0?[[0,0]]:[]);
+    g.pkt=spur(k).map(p=>[K.x(p.x),K.y(p.y)]);      /* dicht genug auch an den steilen Stücken */
+    marken.concat(punkte.map(p=>[p.x,p.y])).forEach(([x,y])=>{frei.push([x,y]);for(let i=0;i<8;i++)frei.push([x+.3*Math.cos(i*Math.PI/4),y+.3*Math.sin(i*Math.PI/4)]);});
+    if(eigen)spur(eigen).forEach(p=>frei.push([p.x,p.y]));
+    for(let i=-3;i<=3;i++)if(i)for(const v of [-.2,0,.2])frei.push([i+v,-.45]);      /* die Zahlen an den Achsen */
+    for(let i=-4;i<=4;i++)if(i)for(const v of [-.3,-.45])frei.push([v,i]);
+    g.hart=frei.map(q=>[K.x(q[0]),K.y(q[1])]);
+    return g;}};
+
+/* =====================================================================
+   Probe „Stift im Koordinatensystem“: Startseite, Adressen, die Erklärung mit freiem Stift und die Aufgaben „Gerade ziehen“, „Parabel ziehen“, „Parabel und Tangente“ und „Verlauf ziehen“. Nur für diese Seite.
+   ===================================================================== */
+const STP={nr:0,nrP:0,nrT:0,nrV:0,art:'gerade'};      /* nr, nrP, nrT, nrV: die nächste Gerade, Parabel, Tangente, Potenzfunktion; art: welche Reihe gerade läuft */
 
 /* ---------- Die vier Aufgaben, der Reihe nach, danach von vorn ---------- */
 function stpAuf(s,b,frage){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',mbr=(s.z<0?'−':'')+bruch(Math.abs(s.z),s.n);
@@ -6761,8 +6934,20 @@ function stpTan(a,d,e,m,b,x,ab){const P=(u,v)=>'('+zahl(u)+' | '+zahl(v)+')',y=a
       zl('Steigung in '+V('P')+': '+f+'′('+V('x')+') = '+ab+', also '+CM(V('m')+' = '+f+'′('+zahl(x)+') = '+zahl(m))+'.',null,true),
       zl('Tangente durch '+V('P')+': '+s.n+' nach rechts, '+Math.abs(s.z)+' nach '+nach(s.z)+'.',null,true)]};}
 const STP_TANGENTEN=[()=>stpTan(.5,0,-2,2,-4,2,V('x')),()=>stpTan(-1,0,4,-2,5,1,'−2'+V('x')),()=>stpTan(1,-1,-3,2,-2,0,'2'+V('x')+' + 2')];
+/* ---------- Die vier Potenzfunktionen f(x) = a·xⁿ, n auch negativ: Gezeichnet wird nur der Verlauf ---------- */
+function stpPot(a,n){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',g=n%2===0,links=g?a:-a,term=poTerm(a,n),
+    als=v=>(v<0?'−':'')+(Math.abs(v)===.5?bruch(1,2):zahl(Math.abs(v))),seite=v=>v>0?'über':'unter',
+    lage=n>0?V('a')+' = '+als(a)+' ist '+(a>0?'positiv':'negativ')+': von '+(links>0?'oben':'unten')+' nach '+(a>0?'oben':'unten')+', durch (0 | 0).'
+      :term+' = '+(a<0?'−':'')+bruch(Math.abs(a),V('x')+(n===-1?'':'<sup>'+zahl(-n)+'</sup>'))+': '+
+        (g?'links und rechts '+seite(a)+' der '+V('x')+'-Achse.':'links '+seite(links)+', rechts '+seite(a)+' der '+V('x')+'-Achse.');
+  return {form:'ziehen',typ:'potenz',a,n,frage:'Zeichne den Verlauf des Graphen von <span class="ganz">'+fn('f',term)+'.</span>',
+    schritte:[zl('Exponent '+zahl(n)+(n<0?' ist negativ: zwei Äste, die Achsen werden nicht berührt.':g?' ist gerade: Links und rechts gleich.':' ist ungerade: Links und rechts verschieden.'),null,true),
+      zl(lage,null,true),
+      zl(V('f')+'(1) = '+als(a)+', also durch '+P(1,a)+' und '+P(-1,links)+'.',null,true)]};}
+const STP_VERLAUF=[()=>stpPot(1,3),()=>stpPot(-.5,4),()=>stpPot(2,-1),()=>stpPot(-1,-2)];
 /* je Reihe: ihre Aufgaben, ihr Zähler, ihr Titel */
-const STP_REIHEN={gerade:[STP_AUFGABEN,'nr','Gerade ziehen'],parabel:[STP_PARABELN,'nrP','Parabel ziehen'],tangente:[STP_TANGENTEN,'nrT','Parabel und Tangente']};
+const STP_REIHEN={gerade:[STP_AUFGABEN,'nr','Gerade ziehen'],parabel:[STP_PARABELN,'nrP','Parabel ziehen'],tangente:[STP_TANGENTEN,'nrT','Parabel und Tangente'],
+  verlauf:[STP_VERLAUF,'nrV','Verlauf ziehen']};
 
 /* ---------- Startseite ---------- */
 function stpStart(){S.ansicht='start';adresse('');
@@ -6770,7 +6955,8 @@ function stpStart(){S.ansicht='start';adresse('');
     '<main class="startm stprobe"><div class="zwei"><button class="mittel gr" data-stp="erklaerung"><b>Frei zeichnen</b><small>Erklärung: Punkt und Steigung</small></button>'+
     '<button class="mittel" data-stp="gerade"><b>Gerade ziehen</b><small>Aufgabe</small></button>'+
     '<button class="mittel" data-stp="parabel"><b>Parabel ziehen</b><small>Aufgabe</small></button>'+
-    '<button class="mittel" data-stp="tangente"><b>Parabel und Tangente</b><small>Aufgabe</small></button></div></main>');
+    '<button class="mittel" data-stp="tangente"><b>Parabel und Tangente</b><small>Aufgabe</small></button>'+
+    '<button class="mittel" data-stp="verlauf"><b>Verlauf ziehen</b><small>Aufgabe</small></button></div></main>');
   $('[data-stp="erklaerung"]').addEventListener('click',stpErkl);Object.keys(STP_REIHEN).forEach(art=>$('[data-stp="'+art+'"]').addEventListener('click',()=>stpAufgabe(art)));}
 
 /* ---------- Erklärung „Punkt und Steigung“ mit freiem Stift, ab der Seite „Wo endet der Weg?“ ---------- */
@@ -6783,7 +6969,7 @@ function stpErkl(){adresse('erklaerung');const e=zeigePs(),P=e._spieler,exm=$('.
   STP.stift=stift;STP.ebene=e;}
 ebeneEndeText=()=>'Zur Probe';      /* der letzte Knopf der Erklärung führt zurück zur Probe */
 
-/* ---------- Die drei Aufgabenreihen: der Aufgabenrahmen der Probe, ohne Hilfeknopf, Punkte und Bänder ---------- */
+/* ---------- Die vier Aufgabenreihen: der Aufgabenrahmen der Probe, ohne Hilfeknopf, Punkte und Bänder ---------- */
 function stpAufgabe(art){S.ansicht='aufgabe';STP.art=art;adresse(art);const flach=' zgflach';      /* flach: Kopf und Fuß schmaler, das Bild größer */
   setApp('<header class="kopf trk stkopf'+flach+'"><button class="kn" data-stp="probe">‹ Probe</button><span class="luft"></span>'+tonKnopf()+'</header>'+
     '<main class="buehne"></main><footer class="leiste'+flach+'"><div class="hilfen"></div><button class="haupt" disabled>Prüfen</button></footer>','tr');
@@ -6803,13 +6989,13 @@ function stpHaupt(){Sound.init();
   if(A.gl)zeigeGl(A.gl);
   zeigeRueck(r.ok?'gut':'schlecht',r.hinweis||(r.ok?'Richtig.':'Nicht richtig.'));}
 
-/* ---------- Adressen: #erklaerung, #gerade, #parabel und #tangente ---------- */
+/* ---------- Adressen: #erklaerung, #gerade, #parabel, #tangente und #verlauf ---------- */
 function stpNach(){const h=(location.hash||'').replace('#','');$$('.ebene').forEach(e=>e.remove());schliesse();
   if(STP_REIHEN.hasOwnProperty(h))return stpAufgabe(h);
   stpStart();if(h==='erklaerung')stpErkl();}
 vStart=stpStart;AKT.start=stpStart;nachAdresse=stpNach;      /* statt der Startseite und der Adressen von LF3 */
 addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(['','erklaerung',...Object.keys(STP_REIHEN)].includes(h))stpNach();});
-window.STP={STP,A,S,STP_AUFGABEN,STP_PARABELN,STP_TANGENTEN,zgGerade,zgUrteil,pgParabel,pgUrteil,zgArt,zgAnschmiegen,zgGemeinsam,zgUrteilZwei};      /* für die Prüfläufe */
+window.STP={STP,A,S,STP_AUFGABEN,STP_PARABELN,STP_TANGENTEN,STP_VERLAUF,zgGerade,zgUrteil,pgParabel,pgUrteil,zgArt,zgAnschmiegen,zgGemeinsam,zgUrteilZwei,poPotenz,poUrteil};      /* für die Prüfläufe */
 
 /* Prüfanzeige, nur mit ?anzeige hinter der Adresse: was der Stift beim letzten Strich gemeldet hat (nur in der Probe, kommt nicht in den Rahmen) */
 if(/[?&]anzeige/.test(location.search)){const z=el('<div style="position:fixed;left:8px;top:3px;z-index:99;font:12px/1.3 monospace;color:#fff;background:#0009;padding:2px 6px;border-radius:4px;pointer-events:none">Anzeige bereit</div>');
