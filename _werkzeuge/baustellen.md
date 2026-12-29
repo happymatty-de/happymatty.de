@@ -7,3 +7,4 @@ Muster: `- Bereich · Gegenstand · Zweig · Dateien und Ordner · seit TT.MM.JJ
 
 ## Laufend
 
+- HappyMatty Werkstatt · Lösungen knapp und ausführlich, alle Trainings und PowerCheck QF · main · alle `interaktiv/` und `quadratische-funktionen/powercheck/` · seit 29.12.2026 19:09
