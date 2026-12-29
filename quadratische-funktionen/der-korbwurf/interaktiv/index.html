@@ -1410,9 +1410,9 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .q5vt{font-family:var(--hand);font-size:18px;fill:#39424C}
 
 /* Erweiterte Koeffizientenmatrix wie auf den Blättern: runde Klammern, Trennstrich vor der rechten Seite */
-.q5mat{display:inline-flex;flex-direction:column;vertical-align:middle;margin:0 .3em;padding:.05em .35em;border-left:.1em solid currentColor;border-right:.1em solid currentColor;border-radius:.6em/50%;line-height:1.2}
-.q5mz{display:grid;grid-template-columns:repeat(3,minmax(1.5em,auto));justify-items:end;column-gap:.45em}
-.q5mz .q5mr{border-left:.07em solid currentColor;padding-left:.4em}
+.q5mat{display:inline-grid;grid-template-columns:repeat(3,minmax(1.5em,auto));column-gap:.45em;justify-items:end;vertical-align:middle;margin:0 .3em;padding:.05em .35em;border-left:.1em solid currentColor;border-right:.1em solid currentColor;border-radius:.6em/50%;line-height:1.2}
+.q5mz{display:contents}      /* ein gemeinsames Raster: Der Trennstrich steht in allen Zeilen an derselben Stelle */
+.q5mz .q5mr{justify-self:stretch;text-align:right;border-left:.07em solid currentColor;padding-left:.4em}
 .q5gop{color:var(--grau);font-size:.8em;margin:0 .15em;white-space:nowrap}
 .q5gls{display:inline-block;vertical-align:middle;text-align:left;font-size:.82em;line-height:1.3;margin-right:.8em}
 .opt .q5mat{font-size:.95em}
@@ -1684,6 +1684,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .tafelr main.exm .tf-bild.stbar svg.graph{max-height:74.4vh}      /* die Höhengrenzen deshalb mal 1,2 */
 .tafelr main.exm .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem)}
 .tafelr main.exm .stbar .glg{font-size:1.44rem}}
+
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
@@ -2194,7 +2195,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF5-Training „Der Korbwurf“ (Anwendungstraining „Modellierung“): Einstellung
    Titel, Kopfzeile, Aufgabentypen, Fälle und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v11.8';
+const VERSION='v11.9';
 const EINHEIT='der-korbwurf';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Der Korbwurf',KURZ='QF5';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -2252,8 +2253,9 @@ const UEBERBLICK=(()=>{
   const deuten1=a=>{const [r,p]=ENDE[a.art];return [r,FALLN[a.fall],p*20+Object.keys(FALLN).indexOf(a.fall),a.art==='bereich'?'Bereich':a.art==='doppelt'?'doppelt':a.art==='keine'?'keine':''];};
   const deuten2=a=>['Lösung als Lücken',FALLN[a.fall],Object.keys(FALLN).indexOf(a.fall)];
   const term1=a=>a.art==='param'?['Welchen Parameter liest du ab?',sit(a),20+platz(a)]:a.art==='punkt'?['Punkt einsetzen',sit(a),40+platz(a)]:['Welcher Term passt?',sit(a)+(a.art==='gaeste'?', Gäste':''),platz(a)];
-  const term2=a=>a.form==='bauen'?['Baue den Term',sit(a),platz(a)]:a.art==='gl'?['Gleichungen für <i>a</i> und <i>b</i> aufstellen',sit(a),20+platz(a)]:['Mit Gauß-Jordan lösen',sit(a),40+platz(a)];
-  const term3=a=>a.art==='punkte'?['Term aus drei Punkten',sit(a),platz(a)]:['Term ausmultiplizieren',sit(a),20+platz(a)];
+  const UMFN=['unten links eine 0','in Zeile II eine 1','in Zeile I eine 0','in Zeile I eine 1'];
+  const term2=a=>a.form==='bauen'?['Baue den Term',sit(a),platz(a)]:a.art==='setz'?['Punkt einsetzen und <i>c</i> nach rechts',sit(a),20+platz(a)]:['Eine Umformung im Gauß-Jordan',UMFN[a.schritt],40+a.schritt];
+  const term3=a=>a.art==='punkte'?['Term aus drei Punkten',sit(a),platz(a)]:a.art==='teile'?['Term ausmultiplizieren',sit(a),20+platz(a)]:a.art==='gl'?['Gleichungen für <i>a</i> und <i>b</i> aufstellen',sit(a),40+platz(a)]:['Mit Gauß-Jordan lösen',sit(a),60+platz(a)];
   const HER={zurueck:'Trupp 2 m zurück',hoeher:'Strahlrohr höher',plakat:'Plakat: mehr Gäste',miete:'Höhere Kosten',abgelenkt:'Abgelenkt',hahn:'Tank früher leer'};
   const sicht={'groessen-1':groessen1,'groessen-2':je('Welcher Satz gehört zu welcher Angabe?'),
     'ansatz-1':ansatz1,'ansatz-2':ansatz2,'ansatz-3':ansatz3,
@@ -2288,7 +2290,7 @@ const UEBERBLICK=(()=>{
   const ort=uebWerkOrt;uebWerkOrt=d=>{const x=U.liste[U.i];if(!x||!x.ab.w||d.ueb!=='neu')return ort(d);
     const l=x.ab.w.laeufe,n=d.ziel?null:l[(l.indexOf(x.v.lauf)+1)%l.length],j=U.liste.findIndex(y=>y.v&&(d.ziel?y.v.lauf.name&&y.v.lauf.id===d.ziel:y.v.lauf===n));
     if(j<0)return ort(d);uebZeige(j);};
-  return {neu:[],geaendert:[],namen:{},sicht,werk};
+  return {neu:[],geaendert:['term-2','term-3','modell-2'],namen:{},sicht,werk};
 })();
 window.addEventListener('message',e=>{if(e.data&&e.data.ueb==='zu')q5Ruhe();});      // „Fertig“ in einer geöffneten Aufgabe: zweites Tippen trifft keine Karte
 
@@ -2349,7 +2351,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,graphwahl:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -3878,7 +3880,7 @@ function gaussZeilen(D){const s=D.s,G=gauss(D),a=V('a'),b=V('b'),gl=(k1,k2,re)=>
   return {G,z:[zl(V('c')+' = '+s.F('0')+' = '+zahl(s.c)),zl('I: &nbsp;'+gl(G.p,G.q,G.r)),zl('II: &nbsp;'+gl(G.s,G.t,G.u)),
     zl(matrix(G.M0),'| '+opI(G.k,'I','II')),zl(matrix(G.M1),'| II : '+kl(G.t2)),zl(matrix(G.M2),'| '+opI(-G.q,'II','I')),zl(matrix(G.M3),'| I : '+kl(G.p)),zl(matrix(G.M4)),
     zl(a+' = '+zahl(G.a)+', &nbsp;'+b+' = '+zahl(G.b)),zl(s.FT)]};}
-/* Level 2, aus Punkten: Umformung wählen. Im Wechsel die Gleichungen aufstellen (mit Bild) oder das Gauß-Jordan-Verfahren Zeile für Zeile */
+/* Umformung wählen, die ganze Kette: die Gleichungen aufstellen (mit Bild) oder das Gauß-Jordan-Verfahren Zeile für Zeile. Bis 29.12.2026 auf Level 2, seitdem jede dritte Aufgabe auf Level 3 */
 function termKette(art0,sid,nr){const art=art0||pick(['gl','gj']),D=dreiFall(sid,nr),s=D.s,v=V(s.v),G=gauss(D),a=V('a'),b=V('b'),[x1,y1]=D.P1,[x2,y2]=D.P2,K=[];
   const gl=(k1,k2,re)=>zahl(k1)+a+' + '+zahl(k2)+b+' = '+zahl(re),pkte=pktT(...D.P0)+', '+pktT(...D.P1)+' und '+pktT(...D.P2);
   if(art==='gl'){
@@ -3893,11 +3895,45 @@ function termKette(art0,sid,nr){const art=art0||pick(['gl','gj']),D=dreiFall(sid
   const falscheOp=(ok,liste)=>shuffle([{html:ok,ok:true}].concat(liste));
   K.push({frage:'Welche Umformung macht aus der '+zahl(G.s)+' eine 0?',op:'| '+opI(G.k,'I','II'),neu:{h:matrix(G.M1)},opts:falscheOp(opI(G.k,'I','II'),[{html:opI(-G.k,'I','II'),hinweis:zahl(-G.k)+' · '+zahl(G.p)+' + '+zahl(G.s)+' = '+zahl(r4(2*G.s))+', nicht 0. Das Vorzeichen muss wechseln.'},{html:'II − I',hinweis:zahl(G.s)+' − '+zahl(G.p)+' = '+zahl(r4(G.s-G.p))+', nicht 0.'}])});
   K.push({frage:'In der zweiten Zeile soll vor '+b+' eine 1 stehen.',op:'| II : '+kl(G.t2),neu:{h:matrix(G.M2)},opts:falscheOp('II : '+kl(G.t2),[{html:'II · '+kl(G.t2),hinweis:'Malnehmen macht aus '+zahl(G.t2)+' keine 1: teilen.'},{html:'II − '+zahl(r4(G.t2-1)),hinweis:'Eine Zeile wird als Ganzes geteilt oder vervielfacht; von einer Zeile zieht man keine einzelne Zahl ab.'}])});
-  K.push({frage:'Welche Umformung macht aus der '+zahl(G.q)+' in Zeile I eine 0?',op:'| '+opI(-G.q,'II','I'),neu:{h:matrix(G.M3)},opts:falscheOp(opI(-G.q,'II','I'),[{html:opI(G.q,'II','I'),hinweis:zahl(G.q)+' · 1 + '+zahl(G.q)+' = '+zahl(2*G.q)+', nicht 0. Das Vorzeichen muss wechseln.'},{html:'I − II',hinweis:zahl(G.q)+' − 1 = '+zahl(r4(G.q-1))+', nicht 0.'}])});
+  K.push({frage:'Welche Umformung macht aus der '+zahl(G.q)+' in Zeile I eine 0?',op:'| '+opI(-G.q,'II','I'),neu:{h:matrix(G.M3)},opts:falscheOp(opI(-G.q,'II','I'),[{html:opI(G.q,'II','I'),hinweis:zahl(G.q)+' · 1 + '+zahl(G.q)+' = '+zahl(2*G.q)+', nicht 0. Das Vorzeichen muss wechseln.'},G.q===1?{html:'I − 2 · II',hinweis:'1 − 2 · 1 = −1, nicht 0.'}:{html:'I − II',hinweis:zahl(G.q)+' − 1 = '+zahl(r4(G.q-1))+', nicht 0.'}])});      // bei q = 1 wäre „I − II“ auch richtig
   K.push({frage:'In der ersten Zeile soll vor '+a+' eine 1 stehen.',op:'| I : '+kl(G.p),neu:{h:matrix(G.M4)},opts:falscheOp('I : '+kl(G.p),[{html:'I · '+kl(G.p),hinweis:'Malnehmen macht aus '+zahl(G.p)+' keine 1: teilen.'},{html:'I − '+zahl(r4(G.p-1)),hinweis:'Eine Zeile wird als Ganzes geteilt oder vervielfacht; von einer Zeile zieht man keine einzelne Zahl ab.'}])});
   K.push({frage:'Lies '+a+' und '+b+' ab. Wie lautet der Term?',neu:{h:s.FT},opts:shuffle([{html:s.T,ok:true},{html:polyV(G.b,G.a,s.c,v),hinweis:'Die erste Zeile gehört zu '+a+', die zweite zu '+b+': '+a+' = '+zahl(G.a)+', '+b+' = '+zahl(G.b)+'.'},{html:polyV(G.a,G.b,0,v),hinweis:V('c')+' = '+zahl(s.c)+' gehört dazu.'}])});
   return {form:'kette',frage:mitLage(s,'Der Graph geht durch '+pkte+'. Löse mit dem Gauß-Jordan-Verfahren.'),start:{h:'<span class="q5gls">I: &nbsp;'+gl(G.p,G.q,G.r)+'<br>II: &nbsp;'+gl(G.s,G.t,G.u)+'</span>'+matrix(G.M0)},kette:K,erkl:'punkte:loesen',denk:DENK.gj,art,sit:s.id,D,
     schritte:K.map(x=>zl(x.neu.h))};}
+/* Level 2, aus Punkten (seit 29.12.2026 statt Umformung wählen, im Wechsel): (a) c steht fest, einen Punkt einsetzen und c nach rechts bringen; nur Stellen bis 10.
+   Die Frage ist eine andere als „punkt“ auf Level 1: Dort bleibt c links stehen */
+const SETZ=[...new Map(Object.entries(DREI).flatMap(([id,L])=>L.flatMap(P=>P.filter(p=>p[0]<=10).map(p=>[id+'|'+p[0],[id,p]])))).values()];
+function termSetz(nr){const [sid,[x,y]]=SETZ[nr===undefined?zz(0,SETZ.length-1):nr],s=SIT[sid],v=V(s.v),a=V('a'),b=V('b'),q=r4(x*x),re=r4(y-s.c),cz=zahl(s.c);
+  const gl=(k1,k2,r)=>zahl(k1)+a+' + '+zahl(k2)+b+' = '+zahl(r),o=[{html:gl(q,x,re),ok:true},{html:gl(q,x,y),hinweis:cz+' steht noch links und muss nach rechts: '+zahl(y)+' − '+cz+' = '+zahl(re)+'.'},
+    {html:gl(r4(y*y),y,r4(x-s.c)),hinweis:'Stelle und Wert vertauscht: Für '+v+' wird '+zahl(x)+' eingesetzt, rechts steht der Wert '+zahl(y)+'.'}];
+  /* jede zweite Aufgabe: beide Fehler zugleich, dann stehen je zwei Antworten gegen zwei und die Überzahl verrät nichts */
+  if(x!==1)o.push(GEN.term._s++%2?{html:gl(x,x,y),hinweis:'Vor '+a+' steht '+v+Q+': '+zahl(x)+Q+' = '+zahl(q)+'. Und '+cz+' muss nach rechts: '+zahl(y)+' − '+cz+' = '+zahl(re)+'.'}
+    :{html:gl(x,x,re),hinweis:'Vor '+a+' steht '+v+Q+': '+zahl(x)+Q+' = '+zahl(q)+'.'});
+  const opts=o.filter((t,i)=>o.findIndex(u=>u.html===t.html)===i).map(t=>({html:'<span class="q5satz">'+t.html+'</span>',ok:t.ok,hinweis:t.hinweis}));      // q5satz: am Handy untereinander, die Gleichung bricht nicht um
+  return {form:'wahl',frage:mitLage(s,V('c')+' = '+cz+' steht schon fest. Setze '+pktT(x,y)+' ein und bringe '+cz+' nach rechts. Welche Gleichung für '+a+' und '+b+' entsteht?'),
+    term:s.F(v)+' = '+a+v+Q+' + '+b+v+' + '+cz,bild:sitBild(s,{ohneKurve:true,pkt:[[0,s.c],[x,y]].map(p=>[p[0],p[1],'q5mp'])}).svg,opts:shuffle(opts),erkl:'punkte:gleichung',denk:DENK.setz,art:'setz',sit:sid,sig:'ts|'+sid+'|'+x,x,y};}
+/* (b) eine einzelne Umformung aus Gauß-Jordan. Nur Fälle mit ganzzahligem Faktor oder Zehnteln und kurzen Zahlen in beiden Matrizen; kein Teilen durch ±1,
+   und bei der 1 in Zeile I nicht („I − II“ wäre dort auch richtig) */
+const UMF=(()=>{const kurz=x=>gleich(x*100,Math.round(x*100))&&Math.abs(x)<=1000,L=[];
+  Object.keys(DREI).forEach(id=>DREI[id].forEach((P,nr)=>{const G=gauss(dreiFall(id,nr)),M=[G.M0,G.M1,G.M2,G.M3,G.M4],f=[G.k,G.t2,G.q,G.p];
+    for(let j=0;j<4;j++)if(M[j].concat(M[j+1]).every(z=>z.every(kurz))&&gleich(f[j]*10,Math.round(f[j]*10))&&!(j&&Math.abs(f[j])===1))L.push([id,nr,j]);}));return L;})();
+function termUmf(i){const [sid,nr,j]=UMF[i===undefined?zz(0,UMF.length-1):i],D=dreiFall(sid,nr),G=gauss(D),M=[G.M0,G.M1,G.M2,G.M3,G.M4],a=V('a'),b=V('b');
+  const teil=(z,d,sp)=>[{html:z+' : '+kl(d),ok:true},{html:z+' · '+kl(d),hinweis:'Malnehmen macht aus '+zahl(d)+' keine 1: teilen.'},
+    {html:z+(d>1?' − '+zahl(r4(d-1)):' + '+zahl(r4(1-d))),hinweis:'Eine Zeile wird als Ganzes geteilt oder vervielfacht; von einer Zeile zieht man keine einzelne Zahl ab.'},
+    {html:z+' : '+kl(-d),hinweis:zahl(d)+' : '+kl(-d)+' = −1, nicht 1.'}];
+  /* bei „mache eine 0“ eine zweite Antwort mit Minus vorn, damit das Zeichen nicht die richtige verrät: eine falsche Zahl, die den Eintrag nicht zu 0 macht */
+  const falsch0=(f,k,passt)=>f.find(v=>{const e=passt(v);return v!==0&&v!==-1&&!gleich(v,k)&&!gleich(v,-k)&&!gleich(e,0)&&gleich(e*100,Math.round(e*100))&&gleich(v*100,Math.round(v*100));});
+  const [frage,opts]=[
+    ()=>['Welche Umformung macht aus der '+zahl(G.s)+' unten links eine 0?',[{html:opI(G.k,'I','II'),ok:true},
+      {html:opI(-G.k,'I','II'),hinweis:zahl(-G.k)+' · '+zahl(G.p)+' + '+zahl(G.s)+' = '+zahl(r4(2*G.s))+', nicht 0. Das Vorzeichen muss wechseln.'},{html:'II − I',hinweis:zahl(G.s)+' − '+zahl(G.p)+' = '+zahl(r4(G.s-G.p))+', nicht 0.'},
+      (f=>({html:opI(f,'I','II'),hinweis:zahl(f)+' · '+kl(G.p)+' + '+kl(G.s)+' = '+zahl(r4(f*G.p+G.s))+', nicht 0.'}))(falsch0([-Math.abs(G.s),-Math.abs(G.p),r4(-Math.abs(G.s)-Math.abs(G.p)),r4(-2*Math.abs(G.s))],G.k,v=>r4(v*G.p+G.s)))]],
+    ()=>['In der zweiten Zeile soll vor '+b+' eine 1 stehen. Welche Umformung?',teil('II',G.t2)],
+    ()=>['Welche Umformung macht aus der '+zahl(G.q)+' in Zeile I eine 0?',[{html:opI(-G.q,'II','I'),ok:true},
+      {html:opI(G.q,'II','I'),hinweis:zahl(G.q)+' · 1 + '+zahl(G.q)+' = '+zahl(r4(2*G.q))+', nicht 0. Das Vorzeichen muss wechseln.'},{html:'I − II',hinweis:zahl(G.q)+' − 1 = '+zahl(r4(G.q-1))+', nicht 0.'},
+      (f=>({html:opI(f,'II','I'),hinweis:zahl(f)+' · 1 + '+kl(G.q)+' = '+zahl(r4(f+G.q))+', nicht 0.'}))(falsch0([-Math.abs(M[2][1][2]),-Math.abs(G.p),r4(-Math.abs(G.q)-1),r4(-Math.abs(G.q)-2)],G.q,v=>r4(v+G.q)))]],
+    ()=>['In der ersten Zeile soll vor '+a+' eine 1 stehen. Welche Umformung?',teil('I',G.p)]][j]();
+  return {form:'wahl',frage:'<b>Gauß-Jordan</b> für '+a+' und '+b+'. '+frage,term:'<span>'+matrix(M[j])+'</span>',opts:shuffle(opts),nachher:'Danach: '+matrix(M[j+1]),erkl:'punkte:loesen',denk:DENK.gj,art:'umf',sit:sid,
+    sig:'tu|'+sid+'|'+nr+'|'+j,D,schritt:j};}
 /* Level 3: Term eintippen, F(x) = ☐x² + ☐x + ☐. Aus drei Punkten mit Stift und Gauß-Jordan; aus Teilen ausmultipliziert (der Term wird an seinen Zahlen gemessen) */
 const TEIL_W=[
   {id:'pool',lage:POOL_L,fn:'A',v:'x',frage:'Bestimme den Term für die Fläche des Rands.',abc:[4,20,0],z:()=>[zl(V('A')+'('+X+') = (6 + 2'+X+') · (4 + 2'+X+') − 24'),zl('= 24 + 12'+X+' + 8'+X+' + 4'+X+Q+' − 24'),zl('= 4'+X+Q+' + 20'+X)],
@@ -3942,32 +3978,31 @@ function modellWisch(nr){const n=nr===undefined?zz(0,MOD_W.length+MOD_L.length-1
   if(n>=MOD_W.length){const L=MOD_L[n-MOD_W.length];return {form:'wisch',frage:band_(LIGA_L+' Zahl der Spiele: '+V('n')+' · ('+V('n')+' − 1).')+'Gilt das Modell für diese Zahl?',term:V('n')+' = '+zahl(L[0]),nein:'gilt nicht',ja:'gilt',stimmt:L[1],hinweis:L[2],erkl:'modell',denk:DENK.modell,sit:'liga',z:L[0]};}
   const M=MOD_W[n],s=SIT[M[0]];
   return {form:'wisch',frage:mitLage(s,'Gilt das Modell an dieser Stelle?',GRENZE[s.id]),term:V(s.v)+' = '+zahl(M[1]),nein:'gilt nicht',ja:'gilt',stimmt:M[2],hinweis:M[3],erkl:'modell',denk:DENK.modell,sit:s.id,z:M[1]};}
-/* Level 2: Aussagen im Block. Vier Aussagen zu einem Modell mit Graph; die Aufgabe zählt nur, wenn alle vier stimmen */
+/* Level 2: Aussagen im Block. Drei Aussagen zu einem Modell mit Graph; die Aufgabe zählt nur, wenn alle drei stimmen (bis 29.12.2026 vier). Lange Sätze gekürzt */
 const AUS={
   anhalte:[['Doppeltes Tempo, doppelter Anhalteweg.',false,V('W')+'(50) = 40, aber '+V('W')+'(100) = 130: mehr als das Dreifache.'],[V('W')+'(0) = 0 bedeutet: Wer steht, braucht keinen Anhalteweg.',true],['Das Modell gilt nur für '+V('v')+' ≥ 0.',true],
-    ['Bei '+V('W')+'('+V('v')+') = 40 gelten beide Lösungen, 50 und −80.',false,'Ein negatives Tempo gibt es hier nicht: −80 entfällt.'],['Bei Tempo 30 ist der Anhalteweg halb so lang wie bei Tempo 60.',false,V('W')+'(30) = 18, '+V('W')+'(60) = 54: ein Drittel.'],
-    [V('W')+'(50) = 40: Das sind 15 m Reaktionsweg und 25 m Bremsweg.',true],['Der Bremsweg wächst schneller als der Reaktionsweg.',true]],
-  feuer:[[V('F')+'(0) = 1: Das Strahlrohr ist 1 m über dem Boden.',true],['Das Modell gilt für alle '+X+'.',false,'Es gilt nur vom Strahlrohr bis zum Boden: von 0 bis etwa 16,6.'],['Probe: Der Messpunkt (12 | 5,8) liegt auf dem Graphen, denn '+V('F')+'(12) = 5,8.',true],
-    ['Der Strahl ist bei '+X+' = 8 am höchsten: in der Mitte von 0 und 16, denn '+V('F')+'(0) = '+V('F')+'(16).',true],['Der Strahl ist nur an einer Stelle 7 m hoch.',false,'An zwei Stellen: bei 6 m (auf dem Weg nach oben) und bei 10 m (auf dem Weg nach unten).'],
-    ['Die Parabel ist eine Näherung: In echt bremst die Luft den Strahl.',true],['Die Lösung −0,6 von '+V('F')+'('+X+') = 0 heißt: Der Strahl trifft auch hinter dem Trupp auf.',false,'−0,6 liegt außerhalb des Modells: Der Strahl beginnt bei '+X+' = 0.']],
+    ['Bei '+V('W')+'('+V('v')+') = 40 gelten beide Lösungen, 50 und −80.',false,'Ein negatives Tempo gibt es hier nicht: −80 entfällt.'],    [V('W')+'(50) = 40: Das sind 15 m Reaktionsweg und 25 m Bremsweg.',true],['Der Bremsweg wächst schneller als der Reaktionsweg.',true]],
+  feuer:[[V('F')+'(0) = 1: Das Strahlrohr ist 1 m über dem Boden.',true],['Das Modell gilt für alle '+X+'.',false,'Es gilt nur vom Strahlrohr bis zum Boden: von 0 bis etwa 16,6.'],['Probe: (12 | 5,8) liegt auf dem Graphen, denn '+V('F')+'(12) = 5,8.',true],
+    ['Der Strahl ist bei '+X+' = 8 am höchsten.',true],['Der Strahl ist nur an einer Stelle 7 m hoch.',false,'An zwei Stellen: bei 6 m (auf dem Weg nach oben) und bei 10 m (auf dem Weg nach unten).'],
+    ['Die Luft bremst den Strahl: Die Parabel ist nur eine Näherung.',true],[V('F')+'(−0,6) ≈ 0 heißt: Der Strahl trifft auch hinter dem Trupp auf.',false,'−0,6 liegt außerhalb des Modells: Der Strahl beginnt bei '+X+' = 0.']],
   tank:[[V('F')+'(0) = 100: Am Anfang steht das Wasser 100 cm hoch.',true],['Nach der halben Zeit ist der Tank halb leer.',false,V('F')+'(10) = 25: Nach der halben Zeit stehen nur noch 25 cm.'],['Nach 30 Minuten steht das Wasser wieder 25 cm hoch.',false,'Nach 20 Minuten ist der Tank leer und bleibt leer.'],
     ['Das Modell gilt von '+V('t')+' = 0 bis '+V('t')+' = 20.',true],['Das Wasser sinkt am Anfang schneller als am Ende.',true],[V('F')+'(20) = 0: Nach 20 Minuten ist der Tank leer.',true],['In jeder Minute sinkt das Wasser um 5 cm.',false,'In den ersten 4 Minuten sinkt es um 36 cm, in den letzten 4 nur um 4 cm.']],
   ticket:[['Bei 10 € Eintritt kommt nach dem Modell niemand mehr.',true],['Je höher der Eintritt, desto höher der Gewinn.',false,'Über 5 € sinkt der Gewinn wieder: '+V('G')+'(5) = 450, '+V('G')+'(7) = 250.'],[V('G')+'(0) = −800: Ohne Eintritt bleiben nur die Kosten.',true],
     ['Das Modell gilt auch für 12 € Eintritt.',false,'Bei 12 € wären es −100 Gäste. Das Modell gilt nur von 0 € bis 10 €.'],['Bei 2 € und bei 8 € macht die Party weder Gewinn noch Verlust.',true],['„Je Euro mehr 50 Gäste weniger“ ist eine Annahme.',true],
     ['Bei 4 € und bei 6 € ist der Gewinn gleich groß.',true]],
-  korb:[['Vor dem Abwurf, für '+X+' &lt; 0, gilt das Modell nicht.',true],['(2 | 5) ist der höchste Punkt der Bahn, weil es der höchste gezeichnete Punkt ist.',false,'Der höchste Punkt liegt in der Mitte von zwei gleich hohen Stellen: bei '+X+' = 2,25.'],['Im Modell ist der Ball ein Punkt ohne Durchmesser.',true],
-    [V('F')+'(0) = 2,5: Der Ball verlässt Leas Hände in 2,5 m Höhe.',true],['Eine Probe an einem Punkt, mit dem der Term bestimmt wurde, prüft den Term.',false,'Diese Punkte erfüllt jeder richtig gerechnete Term von selbst. Erst ein neuer Punkt prüft alles.'],
-    ['Die Lösung −0,92 von '+V('F')+'('+X+') = 0 gehört zur Antwort.',false,'−0,92 liegt vor dem Abwurf und nicht im Definitionsbereich.'],[V('F')+'(4,3) ≈ 2,93 zeigt: Lea trifft den Ring in 3,05 m Höhe nicht.',false,'Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.']],
-  bruecke:[[V('S')+'(0) = 45: Am ersten Pylon ist das Seil 45 m lang.',true],['Das kürzeste Seil hängt in der Mitte, 200 m vom ersten Pylon entfernt.',true],['Das Modell gilt für alle '+X+'.',false,'Es gilt nur zwischen den Pylonen: von 0 bis 400.'],
+  korb:[['Vor dem Abwurf, für '+X+' &lt; 0, gilt das Modell nicht.',true],['Der höchste eingezeichnete Punkt (2 | 5) ist der Hochpunkt.',false,'Der höchste Punkt liegt in der Mitte von zwei gleich hohen Stellen: bei '+X+' = 2,25.'],['Im Modell ist der Ball ein Punkt ohne Durchmesser.',true],
+    [V('F')+'(0) = 2,5: Der Ball verlässt Leas Hände in 2,5 m Höhe.',true],['Eine Probe mit einem Punkt, aus dem der Term stammt, genügt.',false,'Diese Punkte erfüllt jeder richtig gerechnete Term von selbst. Erst ein neuer Punkt prüft alles.'],
+    ['Die Lösung −0,92 von '+V('F')+'('+X+') = 0 gehört zur Antwort.',false,'−0,92 liegt vor dem Abwurf und nicht im Definitionsbereich.'],[V('F')+'(4,3) ≈ 2,93: Lea trifft den Ring in 3,05 m Höhe nicht.',false,'Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.']],
+  bruecke:[[V('S')+'(0) = 45: Am ersten Pylon ist das Seil 45 m lang.',true],['Das kürzeste Seil hängt in der Mitte, bei '+X+' = 200.',true],['Das Modell gilt für alle '+X+'.',false,'Es gilt nur zwischen den Pylonen: von 0 bis 400.'],
     ['Die Seile bei '+X+' = 100 und bei '+X+' = 300 sind gleich lang.',true],['Bei '+X+' = 100 ist das Seil halb so lang wie am ersten Pylon.',false,V('S')+'(100) = 15: Das ist nur ein Drittel von 45 m.'],
     [V('S')+'('+X+') = 0 hat keine Lösung: Kein Seil hat die Länge 0 m.',true],['Je weiter weg vom ersten Pylon, desto kürzer das Seil.',false,'Nur bis zur Mitte bei 200 m. Danach werden die Seile wieder länger.']],
-  turm:[[V('h')+'(0) = 7,5: Beim Absprung ist die Springerin 7,5 m über dem Wasser.',true],['Nach 0,5 Sekunden ist die Springerin wieder so hoch wie beim Absprung.',true],['Beim Absprung ist die Springerin am höchsten.',false,'Sie springt erst nach oben. Am höchsten ist sie bei '+V('t')+' = 0,25, in der Mitte von 0 und 0,5.'],
-    ['Das Modell gilt von '+V('t')+' = 0 bis '+V('t')+' = 1,5.',true],['Die Lösung −1 von '+V('h')+'('+V('t')+') = 0 heißt: Die Springerin taucht zweimal ein.',false,'−1 liegt vor dem Absprung und nicht im Definitionsbereich.'],
-    [V('h')+'(1) = 5: Nach 1 Sekunde ist die Springerin 5 m über dem Wasser.',true],['In jeder halben Sekunde sinkt die Springerin um 2,5 m.',false,'Von '+V('t')+' = 0,5 bis '+V('t')+' = 1 sind es 2,5 m, von '+V('t')+' = 1 bis '+V('t')+' = 1,5 schon 5 m.']]
+  turm:[[V('h')+'(0) = 7,5: Die Springerin springt 7,5 m über dem Wasser ab.',true],['Nach 0,5 s ist die Springerin wieder auf Absprunghöhe.',true],['Beim Absprung ist die Springerin am höchsten.',false,'Sie springt erst nach oben. Am höchsten ist sie bei '+V('t')+' = 0,25, in der Mitte von 0 und 0,5.'],
+    ['Das Modell gilt von '+V('t')+' = 0 bis '+V('t')+' = 1,5.',true],[V('h')+'(−1) = 0 heißt: Die Springerin taucht zweimal ein.',false,'−1 liegt vor dem Absprung und nicht im Definitionsbereich.'],
+    [V('h')+'(1) = 5: Nach 1 s ist die Springerin 5 m über dem Wasser.',true],['In jeder halben Sekunde sinkt die Springerin um 2,5 m.',false,'Von '+V('t')+' = 0,5 bis '+V('t')+' = 1 sind es 2,5 m, von '+V('t')+' = 1 bis '+V('t')+' = 1,5 schon 5 m.']]
 };
 const AUS_PKT={feuer:[[0,1],[4,5.8],[12,5.8]],tank:[[0,100],[10,25],[20,0]],ticket:[[2,0],[5,450],[8,0]],korb:[[0,2.5],[2,5],[4,3.5]],anhalte:[[50,40],[100,130]],bruecke:[[0,45],[200,5],[400,45]],turm:[[0,7.5],[0.5,7.5],[1.5,0]]};
 function modellAussagen(sid){const id=sid||pick(Object.keys(AUS)),s=SIT[id];let W;
-  do{W=shuffle(AUS[id]).slice(0,4);}while(W.every(a=>a[1])||W.every(a=>!a[1]));      // nie viermal dasselbe
+  do{W=shuffle(AUS[id]).slice(0,3);}while(W.every(a=>a[1])||W.every(a=>!a[1]));      // nie dreimal dasselbe
   const B=sitBild(s,{pkt:AUS_PKT[id].map(p=>[p[0],p[1],'q5mp']),bis:id==='korb'?5.42:undefined,ko:id==='tank'?{X:[0,24]}:undefined});
   return {form:'aussagen',frage:mitLage(s,'Wahr oder falsch? Entscheide jede Aussage.','<span class="q5nw">'+s.FT+'</span>'),bild:B.svg,aus:W.map(a=>({html:a[0],wahr:a[1],grund:a[1]?'Die Aussage ist wahr.':a[2]})),erkl:'modell',denk:DENK.modell,sit:id,sig:'mo|'+id+'|'+W.map(a=>AUS[id].indexOf(a)).sort().join('')};}
 
@@ -3979,6 +4014,7 @@ const DENK={
   term:'Schreibe erst in Worten auf, wie die Größe entsteht. Dann setze die Teile ein.',
   punkte:V('c')+' ist der Wert an der Stelle 0. Jeder weitere Punkt liefert eine Gleichung für '+V('a')+' und '+V('b')+'.',
   gj:'Ziel: In jeder Zeile steht links genau eine 1, sonst Nullen.',
+  setz:'Für die Variable wird die Stelle eingesetzt, rechts steht der Wert. Dann kommt die Zahl ohne Buchstaben nach rechts.',
   modell:'Ein Modell gilt nur dort, wo es zur Sache passt: Wo beginnt der Vorgang, wo endet er?'
 };
 /* Zahl und Einheit bleiben in Fragen und Antworten zusammen (geschütztes Leerzeichen): „15 m“ bricht nicht um */
@@ -3993,10 +4029,11 @@ const GEN_ROH={
   ansatz:{q(){return ansatzWahl();},b(){return ansatzBau();},w(){return ansatzGanz();}},
   weg:{q(){return wegWahl();},b(){return wegBau();}},
   deuten:{q(){return deutenWahl();},b(){return deutenSatz();}},
-  term:{q(){return termWahl();},b(){return Math.random()<.5?termBau():termKette();},w(){return termEin();}},
+  term:{q(){return termWahl();},b(){return Math.random()<.5?termBau():(GEN.term._n++%2?termUmf():termSetz());},w(){return GEN.term._w++%3===1?termKette():termEin();}},
   modell:{q(){return modellWisch();},b(){return modellAussagen();}}
 };
 const GEN={};Object.keys(GEN_ROH).forEach(t=>{GEN[t]={};Object.keys(GEN_ROH[t]).forEach(k=>{GEN[t][k]=()=>fein(GEN_ROH[t][k]());});});
+GEN.term._n=0;GEN.term._w=0;GEN.term._s=0;      // Zähler für die Wechsel in „Term aufstellen“ (ziehFrisch setzt sie beim Suchen zurück)
 
 /* =====================================================================
    Fordere mich heraus (QF5, 26./27.11.2026): vier Herausforderungen für die Starken, Thema „Das Modell ändert sich“
@@ -4526,6 +4563,8 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   /* Schilder, die schon stehen: aus ihrem gemerkten Platz (_rel), nicht aus dem Bild der Seite: Mit „Bewegung reduzieren“ gleiten left und top kurz (.01 s),
      und das Schild davor stünde beim Messen noch an seinem alten Platz (24.11.2026, gefunden an der Zielparabel) */
   const R=[];for(let v=e.previousElementSibling;v;v=v.previousElementSibling)if(v.classList.contains('glg'))R.push(v._rel?{left:B.left+v._rel[0],top:B.top+v._rel[1],right:B.left+v._rel[0]+v._rel[2],bottom:B.top+v._rel[1]+v._rel[3]}:v.getBoundingClientRect());
+  /* SB: beschriftete Stellen und Punkte im Bild, möglichst frei (25.12.2026). Auf einem anderen Schild (auf) liegt es nie, eher auf dem eigenen Graphen */
+  const SB=$$('text.gbs,circle.gpkt',svg).map(t=>t.getBoundingClientRect());
   /* alle Plätze im Raster durchgehen: senkrecht in der Zeichenfläche, waagerecht bis an den Bildrand. Am besten ist, wer den Graphen nicht berührt, dicht an ihm
      liegt (Abstand g) und von Achsen und anderem frei ist; passt das Schild nirgends frei hin, gewinnt der Platz, der am wenigsten vom Graphen verdeckt */
   let best=null,bestS=null;const st=Math.max(4,h*.2);
@@ -4535,7 +4574,7 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   for(let by=y0+2;by+h<=y1-2;by+=st)for(let bx=B.left+1;bx+w<=B.right-1;bx+=st){
     let dk=1e9,n=0,dh=1e9;for(const p of P){const d=ab(bx,by,p);if(d<dk)dk=d;if(d===0)n++;}for(const p of H)dh=Math.min(dh,ab(bx,by,p));
     const auf=R.some(q=>bx<q.right+4&&bx+w>q.left-4&&by<q.bottom+4&&by+h>q.top-4);let nh=0;for(const p of HH)if(ab(bx,by,p)<g*.5)nh++;
-    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?600:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
+    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?4000:0)-(SB.some(q=>bx<q.right+3&&bx+w>q.left-3&&by<q.bottom+3&&by+h>q.top-3)?500:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
     if(!best||note>best[0])best=[note,bx,by];
     if(spec.streng&&!auf&&bx>=x0+1&&bx+w<=x1-1&&!ZA.some(q=>bx<q.right+2&&bx+w>q.left-2&&by<q.bottom+2&&by+h>q.top-2)&&(!bestS||note>bestS[0]))bestS=[note,bx,by];}
   if(bestS)best=bestS;
@@ -4935,7 +4974,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -4954,7 +4993,7 @@ function abgeben(ok,hinweis,art){
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
-  else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
+  else if(ok)zeigeRueck('gut',A.gutText||'Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
   else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}

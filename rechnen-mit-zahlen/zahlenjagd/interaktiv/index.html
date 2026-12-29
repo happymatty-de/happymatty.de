@@ -1648,6 +1648,11 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .tafelr .pfeld{--pzs:3.6rem}}
 /* „Paare nennen“: die Karten brauchen Platz, damit keine Rechnung umbricht */
 @media (min-width:761px){.tafelr .exm:has(.zjpaare):not(.ohne){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tafelr main.exm .zjpaare .tfpt{white-space:nowrap}}
+/* Zahlenkarten, Level 1 (29.12.2026): die Karte, die schon in der Rechnung liegt; sieht aus wie eine Karte, nicht wie ein Platz */
+.zjfest{display:inline-flex;align-items:center;justify-content:center;min-width:3.3rem;min-height:2.3rem;border:.13rem solid #B9C4D0;border-radius:.55rem;background:#fff;box-shadow:0 .14rem 0 #C9D0D8;vertical-align:middle;padding:0 .35rem;margin:0 .08em;line-height:1.1;white-space:nowrap}
+/* Der Weg, Level 2 (29.12.2026): die drei Fortsetzungen untereinander; nebeneinander wären sie neben dem Feld zu schmal */
+.opts.n3:has(.zjweiter){grid-template-columns:minmax(0,1fr)}
+
 
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
@@ -2088,7 +2093,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Teile, Fordere mich heraus. Training zuerst, in Teilen wie LF3.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 30.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v14.8';
+const VERSION='v14.9';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Zahlenmauer, Weg, Zahlenkarten) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2096,14 +2101,15 @@ const EINHEIT='zahlenjagd';      // Ordner der Themeneinheit auf happymatty.de: 
 const TITEL='Zahlenjagd',KURZ='ZJ';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung, auf der Seite steht keine
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Addition und Subtraktion';      // Kopfzeile der Startseite, wie _einheit.json
 /* Sechs Aufgabentypen: je einer für Teil 1 bis 3, drei für Teil 4 (Auftrag, Abschnitt 5). Level 1, 2, 3 (q, b, w); Punkte 1, 2, 5.
-   Weg und Zahlenkarten haben kein Level 3; ihr Schwerstes steht in „Fordere mich heraus“. Fehlerfrei: 7 + 7 + 7 + 7 + 5 + 5 = 38 Aufgaben. */
+   Level 1 und 2 rechnet man im Kopf (Lehrkraft 29.12.2026); beim Weg und bei den Zahlenkarten zählt Level 3 (die frühere Level-2-Aufgabe) 3 Punkte.
+   Fehlerfrei: 43 Aufgaben, je Typ 3 + 2 + 2, beim Weg auf Level 2 drei (Auswahl aus drei Antworten: Raten reicht nicht). */
 const TYPEN_ALLE=[
   {id:'ganz',titel:'Ganze Zahlen',level:['q','b','w'],aktiv:true,stufe:1},
   {id:'komma',titel:'Kommazahlen',level:['q','b','w'],aktiv:true,stufe:2},
   {id:'bruch',titel:'Brüche',level:['q','b','w'],aktiv:true,stufe:3},
   {id:'mauer',titel:'Zahlenmauer',level:['q','b','w'],aktiv:true,stufe:4},
-  {id:'weg',titel:'Der Weg über das Feld',level:['q','b'],aktiv:true,stufe:4},
-  {id:'karten',titel:'Zahlenkarten',level:['q','b'],aktiv:true,stufe:4}
+  {id:'weg',titel:'Der Weg über das Feld',level:['q','b','w'],aktiv:true,stufe:4,punkte:{w:3}},
+  {id:'karten',titel:'Zahlenkarten',level:['q','b','w'],aktiv:true,stufe:4,punkte:{w:3}}
 ];
 const TYPEN=TYPEN_ALLE.filter(t=>t.stufe<=STUFE);
 /* Keine Anwendung zum Anfassen (Auftrag, Abschnitt 5): Das Blatt hat keinen Sachkontext; an ihre Stelle treten die Spiele in Teil 4.
@@ -2139,7 +2145,7 @@ const UEB_ZART={pos:['beide positiv',0],plus:['positiv plus positiv',0],minus:['
 const uebUeber=(f,klammer)=>f.b<0?[f.op>0?'plus negative Zahl':'minus negative Zahl',f.op>0?3:4].map(x=>klammer?typeof x==='string'?x+', über die Null':x+.5:x):f.op<0?['positiv minus positiv, über die Null',2]:['negativ plus positiv, über die Null',2.5];
 const uebMauer=a=>{const n=r=>a.gegeben.filter(x=>x.startsWith(r+'-')).length,[u,m,o]=[0,1,2].map(n);return ['','gegeben: '+[u?u+' unten':'',m?m+' in der Mitte':'',o?'oben':''].filter(Boolean).join(', '),9-(3*u+m)];};
 const uebNenner=f=>f.hn===Math.max(f.n1,f.n2)?['ein Nenner passt schon',0]:['beide Brüche erweitern',1];
-const UEBERBLICK={neu:[],geaendert:[],sicht:{
+const UEBERBLICK={neu:['weg-3','karten-3'],geaendert:['bruch-2','mauer-2','weg-1','weg-2','karten-1','karten-2'],sicht:{
   'ganz-1':a=>uebVz(a.fall),
   'ganz-2':a=>uebVz(a.fall),
   'ganz-3':a=>a.art==='null'?['','Ergebnis null',9]:uebVz(a.fall,'',Math.sign(a.fall.a)!==Math.sign(a.fall.r)?'über die Null':'nicht über die Null'),
@@ -2147,12 +2153,15 @@ const UEBERBLICK={neu:[],geaendert:[],sicht:{
   'komma-2':a=>['Rechne Schritt für Schritt.',...a.art==='ueber'?uebUeber(a.fall,true):UEB_ZART[a.art]],
   'komma-3':a=>['',...a.art==='ueber'?uebUeber(a.fall):UEB_ZART[a.art]],
   'bruch-1':a=>a.form==='bauen'?['']:a.fall.n1===a.fall.n2?['',a.fall.op>0?'Plus':'Minus',a.fall.op>0?0:1]:['',...uebNenner(a.fall)],
-  'bruch-2':a=>a.form==='bauen'?['',...uebNenner(a.fall)]:['',...UEB_ZART[a.art],a.fall.rn!==a.fall.hn?'mit Kürzen':uebNenner(a.fall)[0]],
+  'bruch-2':a=>a.form==='bauen'?['',...uebNenner(a.fall)]:['',...UEB_ZART[a.art]],
   'bruch-3':a=>['',...UEB_ZART[a.art],a.fall.rn===a.fall.hn?'ohne Kürzen':'mit Kürzen'],
   'mauer-2':uebMauer,
   'mauer-3':uebMauer,
-  'karten-1':a=>['',a.fall.op>0?'Plus':'Minus',a.fall.op>0?0:1],
-  'karten-2':a=>['Lege zwei oder drei Karten so, dass die Zahl herauskommt.',a.fall.idx.length===2?'zwei Karten':'drei Karten',a.fall.idx.length,a.fall.ops.includes(-1)?'mit Minus':'nur Plus'],
+  'weg-1':a=>['','Zahl und Gegenzahl auf dem Weg',0],
+  'weg-2':a=>{const r=pfadSumme(a.fall.F,a.fall.an)+a.fall.F[2][2];return ['Welche zwei Zahlen dazwischen führen zu 0?',r<0?'Anfang und Ziel unter null':'Anfang und Ziel über null',r<0?1:0];},
+  'karten-1':a=>['',(a.fall.op>0?'Plus':'Minus')+', '+(a.fall.fest?'erste':'zweite')+' Karte fehlt',(a.fall.op>0?0:2)+(a.fall.fest?0:1)],
+  'karten-2':a=>['',a.fall.op>0?'Plus':'Minus',a.fall.op>0?0:1],
+  'karten-3':a=>['Lege zwei oder drei Karten so, dass die Zahl herauskommt.',a.fall.idx.length===2?'zwei Karten':'drei Karten',a.fall.idx.length,a.fall.ops.includes(-1)?'mit Minus':'nur Plus'],
   'heraus-4':a=>['Verbinde alle sechs Karten.',a.fall.max?'größtes Ergebnis':'kleinstes Ergebnis',a.fall.max?0:1]
 }};
 
@@ -2182,6 +2191,8 @@ const TEILEF=typeof TEILE!=='undefined'?TEILE:null;
 const ANGEBOTF=typeof ANGEBOT!=='undefined'&&!!ANGEBOT;
 const FADENF=typeof FADEN!=='undefined'&&!!FADEN;
 const MIXF=typeof MIX!=='undefined'&&!!MIX;
+/* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): stiftAn, wenn das Training den Baustein nennt. */
+const STIFTF=typeof stiftAn==='function'?stiftAn:null;
 function neuerStand(){TYPEN.forEach(t=>S.typ[t.id]={top:0,streak:0,sl:-1,halb:false,falsch:0,zuletzt:-1,faellig:null});Object.assign(S,{runden:{},sitL:null,reihum:{da:[],typ:{}},geloest:{}});S.werk={ok:[false,false,false],faellig:3,lauf:{},n:0};if(FALLE)fallStand();if(HERAUSF)herausStand();if(PCF)pcNeu();}
 neuerStand();
 const A={};                                        // die aktuelle Aufgabe
@@ -2211,7 +2222,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,graphwahl:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -2401,7 +2412,7 @@ function herausAufgabe(id){const H=S.heraus,h=HERAUSF.find(x=>x.id===id)||HERAUS
   Object.assign(A,{nr:++aufgabeNr,heraus:h,auf,form:auf.form,start:performance.now(),gewertet:false,fertig:false,hilfe:false,gezeigt:0,denk:false,versuche:0});
   const f=$('.leiste');if(f){f.classList.remove('fmhende');$$('.fmhfertig',f).forEach(x=>x.remove());}
   herausKopf();const m=$('.buehne');m.scrollTop=0;m.dataset.nr=A.nr;
-  FORM[auf.form](auf,m);zeigeHilfen();}
+  FORM[auf.form](auf,m);if(STIFTF)stiftAufgabe(m);zeigeHilfen();}
 /* Ein Tipp auf ein Zeichen: wechseln. Auf das laufende: nichts, solange die Aufgabe offen ist; ist sie geprüft, kommt sie mit neuen Zahlen */
 function herausWechsel(id){if(id===S.heraus.id&&!A.gewertet)return;if(herausWarte(()=>herausAufgabe(id)))return;herausAufgabe(id);}
 
@@ -2657,7 +2668,7 @@ function zeigeFaden(startTeil){
       $('.tf-was',e).innerHTML=wasHTML(i);$('.tf-frage',e).innerHTML=d.frage;$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
       $('.tf-zeilen',e).innerHTML=d.schritte.slice(0,d.n).map(zeile).join('');
       const b=$('.tf-bild',e);b.innerHTML=d.bild?d.bild():'';b.hidden=!d.bild;main.classList.toggle('ohne',!d.bild);main.classList.toggle('rechbild',!!d.rech);
-      if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);}
+      if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);if(STIFTF&&d.bild)STIFTF(b);}      // jede Karte baut ihr Bild neu: leer
     else if(t.art==='erkl'||t.art==='try'||t.art==='spiel'){fin.innerHTML='<p class="tf-was fdwas">'+wasHTML(i)+'</p><div class="fdk"></div>';
       const r=t.baue($('.fdk',fin),{melde:()=>knoepfe()});sp=r&&typeof r.weiter==='function'?r:null;if(sp&&sp.zeig)sp.zeig();if(sp&&rueck&&sp.geh)sp.geh(sp.n-1);}
     else if(FO.kachel){const tt=tv(t.teil);fin.innerHTML='<div class="fdhin fdueb"><h2>Üben in Teil '+tt.nr+'</h2><div class="fdhk">'+(tt.titel?teilKnopf(tt):'')+'</div></div>';}      // die Kachel führt in den Teil (AKT teil)
@@ -3231,7 +3242,7 @@ function bvzSatz(f){const s='Von '+bt(f.z1,f.n1)+' aus '+bt(Math.abs(f.z2),f.n2)
   return s+(f.a>0&&f.r<0?': Das geht unter null.':f.a<0&&f.r>0?': Das geht über null.':'.');}
 /* Ein Fall. o.art: 'gleich' gleiche Nenner · 'teilt' ein Nenner teilt den anderen · 'beide' beide erweitern · 'minusneg' minus ein negativer Bruch ·
    'negplus' negativer Bruch plus Bruch · 'plusneg' plus ein negativer Bruch · 'minus' Bruch minus Bruch · 'eins' 1 minus Bruch; ohne: positiv, verschiedene Nenner.
-   o.kuerz: Ergebnis kürzbar (true) oder nicht (false); o.pos: Ergebnis positiv. Die Brüche sind echt und gekürzt, das Ergebnis ist nie 0 und nie ganz. */
+   o.teilt: ein Nenner passt schon (auch bei den Arten mit Minus); o.kuerz: Ergebnis kürzbar (true) oder nicht (false); o.pos: Ergebnis positiv. Die Brüche sind echt und gekürzt, das Ergebnis ist nie 0 und nie ganz. */
 const BNENNER=[2,3,4,5,6,8,10,12];
 function bruchFall(o){o=o||{};const art=o.art;
   for(let i=0;i<8000;i++){
@@ -3247,7 +3258,7 @@ function bruchFall(o){o=o||{};const art=o.art;
     const hn=bkgV(n1,n2);if(hn>20)continue;
     if(art==='gleich'&&n1!==n2)continue;
     if(art!=='gleich'&&art!=='eins'&&n1===n2)continue;
-    if(art==='teilt'&&!(n1%n2===0||n2%n1===0))continue;
+    if((art==='teilt'||o.teilt)&&!(n1%n2===0||n2%n1===0))continue;
     if(art==='beide'&&(n1%n2===0||n2%n1===0))continue;
     const f=bfFall(z1,n1,op,z2,n2);
     if(f.R===0||f.rn===1||Math.abs(f.r)>2)continue;
@@ -3297,8 +3308,9 @@ function bruchGleichWahl(){const f=bruchFall({art:'gleich',minus:true,pos:true,k
   if(op<0&&z1+z2!==S)O.push(o(bruch(z1+z2,n1),false,'Minus: Es werden weniger '+NNAME[n1]+'.'));
   return {form:'wahl',frage:'Wie viel ist das?',term:bruchTerm(f),opts:shuffle(O),erkl:'nenner:zaehler',denk:DENK.gleich,fall:f,
     schritte:[zl(bruchTerm(f)+' = '+bruch(z1+(op>0?' + ':' − ')+z2,n1)+' = '+bruch(S,n1)+(f.rn!==f.hn?' = '+bruch(f.rz,f.rn):'')),zl('Der Nenner bleibt: Es sind '+NNAME[n1]+'.',null,true)]};}
-/* Level 2, Einsetzen: 3/4 − 1/2 = ☐/4 − ☐/4, die Zähler aus Kärtchen; dabei liegt der nicht erweiterte Zähler */
-function bruchEinsetzen(){const f=bruchFall({art:pick(['teilt','beide']),minus:true,pos:true}),{z1,n1,op,z2,n2,hn,k1,k2,A1}=f,A2=z2*k2;
+/* Level 2, Einsetzen: 3/4 − 1/2 = ☐/4 − ☐/4, die Zähler aus Kärtchen; dabei liegt der nicht erweiterte Zähler. Level 2 rechnet im Kopf (Lehrkraft 29.12.2026):
+   immer passt ein Nenner schon, nie wird gekürzt; „beide erweitern“ und Kürzen kommen in Level 3 */
+function bruchEinsetzen(){const f=bruchFall({art:'teilt',minus:true,pos:true,kuerz:false}),{z1,n1,op,z2,n2,hn,k1,k2,A1}=f,A2=z2*k2;
   const P=s=>bruch('<span class="ps" data-s="'+s+'"></span>',hn);
   const vals=[A1,A2,k1>1?z1:z2,k1>1&&k2>1?z2:null,k1>1?z1+k1:z2+k2,z1*k2,A1+A2].filter(v=>v!==null&&v>0);      // dazu: addiert statt malgenommen, mit der falschen Zahl erweitert
   const uniq=vals.filter((v,i)=>vals.indexOf(v)===i).slice(0,4),T=shuffle(uniq.map(v=>({html:String(v),v})));
@@ -3308,20 +3320,17 @@ function bruchEinsetzen(){const f=bruchFall({art:pick(['teilt','beide']),minus:t
     return 'Erweitern mit '+k+': '+z+' · '+k+' = '+A+'.';};
   return {form:'bauen',frage:'Erweitere auf den gemeinsamen Nenner. Welche Zähler passen?',vorlage:bruchTerm(f)+' = '+P(0)+rz(op)+P(1),teile:T,loes:[[iA,iB]],fehler:hin,
     erkl:'nenner:hn',denk:DENK.erw,rtitel:'Lösung',fall:f,schritte:bruchSchritte(f)};}
-/* Level 2, Rechnung bauen mit Vorzeichen: Klammer auflösen, gemeinsamer Nenner, erweitern, Zähler rechnen, kürzen */
+/* Level 2, Rechnung bauen mit Vorzeichen: Klammer auflösen, erweitern (der Schritt nennt den gemeinsamen Nenner; danach fragt Level 1), Zähler rechnen.
+   Immer passt ein Nenner schon, nie wird gekürzt (Lehrkraft 29.12.2026) */
 const BRUCH_KETTE=['negplus','minusneg','minus','plusneg'];let bruchKBeutel=[];
 function bruchKette(art){if(!art){if(!bruchKBeutel.length)bruchKBeutel=shuffle(BRUCH_KETTE);art=bruchKBeutel.shift();}
-  const f=bruchFall({art,kein:x=>x.n1===x.n2||x.n1===1}),{z1,n1,op,z2,n2,hn,k1,k2,A1,B2,R}=f,o=(html,ok,hinweis)=>({html,ok,hinweis}),K=[],uniq=L=>L.filter((x,i)=>L.findIndex(y=>y.html===x.html)===i);
+  const f=bruchFall({art,teilt:true,kuerz:false,kein:x=>x.n1===x.n2||x.n1===1}),{z1,n1,op,z2,n2,hn,A1,B2,R}=f,o=(html,ok,hinweis)=>({html,ok,hinweis}),K=[],uniq=L=>L.filter((x,i)=>L.findIndex(y=>y.html===x.html)===i);
   if(z2<0)K.push({frage:'Löse die Klammer auf.',neu:{h:'= '+bruchKurz(f)},opts:shuffle([o(bruchKurz(f),true),o(bf(z1,n1)+(op*z2>0?' − ':' + ')+bf(Math.abs(z2),n2),false,bregel(op,z2,n2))])});
-  const Bn=Math.max(n1,n2),viel=[];for(let m=Bn;m<=hn;m+=Bn)viel.push(m);
-  K.push({frage:'Welcher gemeinsame Nenner?',neu:{h:'<span class="zjhn">gemeinsamer Nenner '+hn+'</span>'},opts:shuffle(uniq([o(String(hn),true),
-    o(String(n1+n2),false,n1+' + '+n2+' ist kein gemeinsamer Nenner. Vielfache von '+Bn+': '+viel.join(', ')+'.'),...(n1*n2!==hn?[o(String(n1*n2),false,(n1*n2)+' passt auch, ist aber nicht der kleinste.')]:[])]))});
   const nur=bf(z1,hn)+(B2>0?' + ':' − ')+bf(Math.abs(z2),hn);
-  K.push({frage:'Erweitere.',neu:{h:'= '+bruchErw(f)},opts:shuffle(uniq([o(bruchErw(f),true),o(nur,false,'Beim Erweitern Zähler und Nenner mit derselben Zahl malnehmen.')]))});
+  K.push({frage:'Erweitere auf '+NNAME[hn]+'.',neu:{h:'= '+bruchErw(f)},opts:shuffle(uniq([o(bruchErw(f),true),o(nur,false,'Beim Erweitern Zähler und Nenner mit derselben Zahl malnehmen.')]))});
   const S=[o(bf(R,hn),true),o(bf(-R,hn),false,'Von '+zahl(A1)+' aus '+Math.abs(B2)+' '+richt(B2)+(Math.sign(A1)!==Math.sign(R)?(R<0?': Das geht unter null.':': Das geht über null.'):'.')),
     o(bf(A1+B2,2*hn),false,'Der Nenner bleibt: Es sind '+NNAME[hn]+'.')];
   K.push({frage:'Rechne die Zähler.',neu:{h:'= '+bf(R,hn)},opts:shuffle(uniq(S))});
-  if(f.rn!==hn){const g=hn/f.rn;K.push({frage:'Kürze.',neu:{h:'= '+bf(f.rz,f.rn)},opts:shuffle(uniq([o(bf(f.rz,f.rn),true),o(bf(f.rz,hn),false,'Zähler und Nenner durch dieselbe Zahl teilen: durch '+g+'.')]))});}
   return {form:'kette',frage:'Rechne Schritt für Schritt.',start:{h:bruchTerm(f)},kette:K,schritte:K.map(()=>({h:''})),erkl:'minusbruch',denk:DENK.bruch,fall:f,art};}
 /* Level 3, Bruch eintippen (Bruchtaste): gleichwertige Brüche zählen; ein ungekürztes richtiges Ergebnis bekommt den Hinweis, wie es gekürzt heißt */
 const BRUCH_ARTEN=['teilt','beide','minusneg','negplus','eins'];let bruchBeutel=[];
@@ -3336,7 +3345,7 @@ function bruchEingabe(art){if(!art){if(!bruchBeutel.length)bruchBeutel=shuffle(B
 
 /* =====================================================================
    Teil 4 · Zahlenjagd: Zahlenmauer, Der Weg über das Feld, Zahlenkarten (Auftrag, Abschnitt 7)
-   Ganze Zahlen und Halbe als Kommazahl, in der Mauer auf Level 3 Brüche (Viertel und Halbe, Blatt 3 c).
+   Ganze Zahlen und Halbe als Kommazahl, in der Mauer auf Level 3 Brüche (Viertel und Halbe, Blatt 3 c); Level 1 und 2 beim Weg und Level 2 der Mauer nur ganze Zahlen.
    ===================================================================== */
 const zz2=(a,b)=>zz(a*2,b*2)/2;                                            // eine Zahl in Halben zwischen a und b
 const kq=v=>{const z=Math.round(v*4);if(z%4===0)return zahl(z/4);const g=bggT(z,4);return bf(z/g,4/g);};      // Viertel als Bruch: −3/4, 1/2
@@ -3362,17 +3371,18 @@ const MAUER_MUSTER=(()=>{const L=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)fo
   if(l&&Object.values(l.wie).some(q=>q.op==='−'))L.push(g);}return L;})();
 /* eine Rechnung im Stein: a + (b) oder a − (b) */
 const mRech=(a,op,b,zg)=>zg(a)+(op==='+'?' + ':' − ')+kk2q(b,zg);
-function mauerFall(o){o=o||{};const q=!!o.viertel,zg=q?kq:zahl;
+/* o.viertel: Viertel als Brüche (Level 3); o.ganz: nur ganze Zahlen, unten −6 bis 6, jeder Stein höchstens 12 (Level 2, Lehrkraft 29.12.2026) */
+function mauerFall(o){o=o||{};const q=!!o.viertel,g=!!o.ganz,zg=q?kq:zahl;
   for(let i=0;i<4000;i++){
-    const b=q?[0,1,2].map(()=>zz(-7,7)/4):[0,1,2].map(()=>zz2(-6,6));
+    const b=q?[0,1,2].map(()=>zz(-7,7)/4):g?[0,1,2].map(()=>zz(-6,6)):[0,1,2].map(()=>zz2(-6,6));
     if(b.some(v=>v===0))continue;
     const W=mauerWerte(...b),alle=W.flat();
-    if(alle.filter(v=>v<0).length<2||alle.some(v=>Math.abs(v)>(q?2:15)))continue;
-    if(!q&&!b.some(v=>!Number.isInteger(v)))continue;                     // Halbe wie auf dem Blatt
+    if(alle.filter(v=>v<0).length<2||alle.some(v=>Math.abs(v)>(q?2:g?12:15)))continue;
+    if(!q&&!g&&!b.some(v=>!Number.isInteger(v)))continue;                 // Halbe wie auf dem Blatt
     if(q&&!b.some(v=>!Number.isInteger(v*2)))continue;                   // mindestens ein Viertel
     if(new Set(alle).size<5)continue;
     return {W,b,zg};}
-  return {W:mauerWerte(0.5,-5,4),b:[0.5,-5,4],zg};}
+  const e=g?[2,-5,4]:[0.5,-5,4];return {W:mauerWerte(...e),b:e,zg};}
 /* typische Fehler am Stein k, gemessen an den eigenen Nachbarn (U): Minus vor der negativen Zahl, Reihenfolge vertauscht, addiert statt subtrahiert, Vorzeichen */
 function mauerHinweis(wie,zg){return (k,v,U)=>{const q=wie[k];if(!q)return null;const a=U[q.a],b=U[q.b],ort=MAUER_ORT[k],r=mRech(a,q.op,b,zg);
   if(q.op==='+'){if(gleich(v,-(a+b)))return ort+': '+r+'. '+vzSatz(a,b);
@@ -3382,7 +3392,7 @@ function mauerHinweis(wie,zg){return (k,v,U)=>{const q=wie[k];if(!q)return null;
   if(gleich(v,b-a))return ort+': '+r+'. Der obere Stein kommt zuerst.';
   if(gleich(v,a+b))return ort+': Zurück wird subtrahiert: '+r+'.';
   return ort+': '+r+' = '+zg(r3(a-b))+'.';};}
-function mauerAufgabe(level){const f=mauerFall({viertel:level==='w'}),{W,zg}=f;
+function mauerAufgabe(level){const f=mauerFall({viertel:level==='w',ganz:level==='b'}),{W,zg}=f;
   const G=level==='q'?['0-0','0-1','0-2']:pick(MAUER_MUSTER),l=mauerLoeser(G);
   const schritte=l.ord.map(k=>{const q=l.wie[k];return zl(MAUER_ORT[k]+': '+mRech(mWert(W,q.a),q.op,mWert(W,q.b),zg)+' = '+zg(mWert(W,k)));});
   return {form:'mauer',frage:level==='q'?'Fülle die Mauer. Zwei Steine nebeneinander ergeben zusammen den Stein darüber.':'Fülle die Mauer. Wo kann man anfangen?',
@@ -3392,7 +3402,7 @@ function mauerAufgabe(level){const f=mauerFall({viertel:level==='w'}),{W,zg}=f;
 
 /* ---------- Der Weg über das Feld ----------
    Feld mit 3 × 3 Zahlen; Start links oben, Ziel rechts unten, nur nach rechts und nach unten; alle Zahlen auf dem Weg werden addiert, auch Start und Ziel.
-   Zahlen von −6 bis 6, ganze und Halbe, vier oder fünf negative. Sechs Wege mit je fünf Zahlen. */
+   Zahlen von −6 bis 6, vier oder fünf negative; ganze und Halbe nur auf Level 3, auf Level 1 und 2 ganze. Sechs Wege mit je fünf Zahlen. */
 let WEGE33_=null;const wege33=()=>WEGE33_||(WEGE33_=pfadAlle(3,3));      // pfadAlle steht in der Form pfad (Hilfen), die nach den Aufgaben geladen wird
 const wegText=(feld,weg)=>weg.map(([z,s],i)=>{const v=feld[z][s];return i?(v<0?' − ':' + ')+ab(v):zahl(v);}).join('');      // 1,5 − 2,5 − 0,5 + 4 + 2
 function wegFeld(o){o=o||{};
@@ -3408,7 +3418,8 @@ function wegFeld(o){o=o||{};
     if(o.null&&S.filter(x=>x===0).length!==1)continue;
     return F;}
   return [[1.5,-2.5,3],[-0.5,4,-3],[2,-4,2]];}
-/* Level 1: Ein Weg ist eingezeichnet; sein Ergebnis eintippen */
+/* Level 1: Ein Weg ist eingezeichnet; sein Ergebnis eintippen. Im Kopf (Lehrkraft 29.12.2026): ganze Zahlen von −6 bis 6 im ganzen Feld; auf dem Weg stehen
+   genau eine Zahl und ihre Gegenzahl, die übrigen drei sind höchstens 5 weit von der Null; das Ergebnis ist nie 0 und höchstens 9 weit von der Null */
 function wegFehler(F,weg){const s=pfadSumme(F,weg),L=[],[z0,s0]=weg[0],[z1,s1]=weg[weg.length-1];
   const add=(v,h,art)=>{v=r3(v);if(!gleich(v,s)&&!L.some(x=>gleich(x.v,v)))L.push({v,h,art});};
   add(s-F[z0][s0],'Start und Ziel zählen mit.','start');add(s-F[z1][s1],'Start und Ziel zählen mit.','ziel');add(s-F[z0][s0]-F[z1][s1],'Start und Ziel zählen mit.','beide');
@@ -3416,11 +3427,40 @@ function wegFehler(F,weg){const s=pfadSumme(F,weg),L=[],[z0,s0]=weg[0],[z1,s1]=w
   add(weg.reduce((x,[z,c])=>x+Math.abs(F[z][c]),0),'Die negativen Zahlen gehen nach links.','ohne');
   add(-s,'Das Ergebnis: '+wegText(F,weg)+'.','vz');
   return L;}
-function wegEingabe(){const F=wegFeld(),weg=pick(wege33()),s=pfadSumme(F,weg),L=wegFehler(F,weg);
+const ganzFeld=()=>[0,1,2].map(()=>[0,1,2].map(()=>pick([1,-1])*zz(1,6)));
+const negZahl=F=>F.flat().filter(v=>v<0).length;
+function wegFeldPaar(weg){
+  for(let i=0;i<5000;i++){
+    const F=ganzFeld(),p=zz(1,6),drei=[0,1,2].map(()=>pick([1,-1])*zz(1,5)),V=shuffle([p,-p,...drei]);
+    weg.forEach(([z,s],j)=>{F[z][s]=V[j];});
+    const rest=drei.reduce((x,v)=>x+v,0);
+    let paare=0;V.forEach((v,j)=>V.forEach((u,k)=>{if(k>j&&u===-v)paare++;}));
+    if(paare!==1||rest===0||Math.abs(rest)>9||negZahl(F)<4||negZahl(F)>5)continue;
+    return {F,p};}
+  const F=[[1,-6,2],[-4,3,-2],[5,-1,4]],V=[4,-4,1,-3,-2];weg.forEach(([z,s],j)=>{F[z][s]=V[j];});return {F,p:4};}
+function wegEingabe(){const weg=pick(wege33()),{F,p}=wegFeldPaar(weg),s=pfadSumme(F,weg),L=wegFehler(F,weg);
+  const hin=weg.find(([z,c])=>F[z][c]===p),her=weg.find(([z,c])=>F[z][c]===-p),rest=weg.filter(x=>x!==hin&&x!==her);
   return {form:'eingabe',frage:'Was ergibt der eingezeichnete Weg? Alle Zahlen zählen, auch Start und Ziel.',bild:pfadBild(F,{weg}),ein:'<span class="zjrech">'+FELD('e')+'</span>',
-    erkl:'weg',denk:'Erst alle Plus, dann alle Minus.',fall:{F,weg},fehler:L,schritte:[zl(wegText(F,weg)+' = '+zahl(s))],
+    erkl:'weg',denk:'Welche zwei Zahlen heben sich auf? Dann die übrigen.',fall:{F,weg,p},fehler:L,
+    schritte:[zl(zahl(p)+' und '+zahl(-p)+' heben sich auf.',null,true),zl(wegText(F,rest)+' = '+zahl(s))],
     pruefe:w=>{const v=num(w.e);if(gleich(v,s))return {ok:true};const e=L.find(x=>gleich(x.v,v));return {ok:false,hinweis:e?e.h:'Alle fünf Zahlen zählen: '+wegText(F,weg)+'.',falsch:['e']};}};}
-/* Level 2: Weg antippen: genau ein Weg ergibt 0, alle sechs Wege haben verschiedene Ergebnisse, der gesuchte Weg wechselt seine Form */
+/* Level 2 (neu am 29.12.2026): Die ersten zwei Felder des Wegs sind eingezeichnet, das Ziel ist markiert; zur Wahl stehen nur die zwei Zahlen dazwischen
+   (drei Wege), genau einer führt auf 0. Nur ganze Zahlen von −6 bis 6; Anfang und Ziel ergeben zusammen nie 0, die drei Wege ergeben drei verschiedene Zahlen */
+const wegRest=(feld,weg)=>weg.slice(2,4).map(([z,s])=>(feld[z][s]<0?'− ':'+ ')+ab(feld[z][s])).join(' ');      // die zwei Zahlen dazwischen: + 3 + 5
+const wegZiel=F=>(F[2][2]<0?'− ':'+ ')+ab(F[2][2]);
+function wegWeiterFall(){const rang=zz(0,2);      // die richtige Antwort ist gleich oft die kleinste, mittlere oder größte Summe
+  for(let i=0;i<5000;i++){
+    const F=ganzFeld(),z2=pick([[0,1],[1,0]]),an=[[0,0],z2],W=wege33().filter(w=>w[1][0]===z2[0]&&w[1][1]===z2[1]),S=W.map(w=>pfadSumme(F,w));
+    if(negZahl(F)<4||negZahl(F)>5||F[0][0]+F[z2[0]][z2[1]]+F[2][2]===0||S.filter(x=>x===0).length!==1||new Set(S).size!==3)continue;
+    if(S.filter(x=>x<0).length!==rang)continue;
+    return {F,an,W,Z:W[S.indexOf(0)]};}
+  const F=[[3,-5,2],[-4,4,-1],[-2,6,-1]],an=[[0,0],[0,1]],W=wege33().filter(w=>w[1][1]===1);return {F,an,W,Z:W.find(w=>pfadSumme(F,w)===0)};}
+function wegWeiter(){const {F,an,W,Z}=wegWeiterFall(),anfang=wegText(F,an),ziel=wegZiel(F),rand=pfadSumme(F,an)+F[2][2],nw=t=>'<span style="white-space:nowrap">'+t+'</span>';
+  return {form:'wahl',frage:'Der Weg beginnt mit '+nw(anfang)+' und endet mit '+nw(ziel)+'. Welche zwei Zahlen dazwischen führen zum Ergebnis 0?',bild:pfadBild(F,{weg:an,kl:{'2-2':'an'}}),optFest:true,
+    opts:shuffle(W.map(w=>({html:'<span class="zjweiter">'+wegRest(F,w)+'</span>',ok:w===Z,hinweis:w===Z?null:wegText(F,w)+' = '+zahl(pfadSumme(F,w))+'.',v:pfadSumme(F,w)}))),
+    erkl:'weg',denk:'Rechne erst Anfang und Ziel zusammen. Welche Zahl fehlt dann bis 0?',nachher:'Der ganze Weg: '+wegText(F,Z)+' = 0.',fall:{F,an,Z},
+    schritte:[zl('Anfang und Ziel: '+anfang+' '+ziel+' = '+zahl(rand)+'. Die zwei Zahlen dazwischen müssen '+(rand<0?'+':'−')+ab(rand)+' ergeben.',null,true),zl(wegText(F,Z)+' = 0')]};}
+/* Level 3 (bis 29.12.2026 Level 2): Weg antippen: genau ein Weg ergibt 0, alle sechs Wege haben verschiedene Ergebnisse, der gesuchte Weg wechselt seine Form */
 function wegPfad(){const P=pick(wege33()),F=wegFeld({null:P}),Z=wege33().find(w=>pfadSumme(F,w)===0)||P;
   return {form:'pfad',frage:'Tippe den Weg mit dem Ergebnis 0 an. Erlaubt: nach rechts und nach unten.',feld:F,loes:Z,erkl:'weg',denk:'Welche Zahlen heben sich auf?',fall:{F,P:Z},
     schritte:[zl('Gesuchter Weg: '+wegText(F,Z)+' = 0',null,true)],
@@ -3434,7 +3474,22 @@ const KARTEN_SAETZE=[[-8,-2.5,-0.5,1.5,3,6],[-6,-1.5,-0.5,2.5,4,7],[-7,-3.5,-0.5
 const kartenText=v=>v===-0.5?'−1/2':(v>0?'+':'−')+ab(v);
 const karteHTML=v=>v===-0.5?'−'+bruch(1,2):(v>0?'+':'−')+ab(v);
 const kartenRech=(W,O,html)=>W.map((v,i)=>(i?(O[i-1]>0?' + ':' − '):'')+'('+(html?karteHTML(v):kartenText(v))+')').join('');
-/* Level 1: Kärtchen legen wie im Test: zwei verschiedene Karten in ☐ − ☐ = z oder ☐ + ☐ = z; die Lösung ist eindeutig (beim Plus bis auf die Reihenfolge) */
+/* Level 1 (neu am 29.12.2026): eine der beiden Karten liegt schon in der Rechnung (fest: 0 die erste, 1 die zweite), nur eine fehlt; die liegende Karte ist nicht
+   mehr im Vorrat. Genau eine Karte passt */
+function kartenEine(fest){fest=fest?1:0;
+  let K,op,a,b,z;
+  for(let i=0;i<500;i++){K=pick(KARTEN_SAETZE);op=pick([1,-1]);a=zz(0,5);b=zz(0,5);z=r3(K[a]+op*K[b]);if(a!==b&&z!==0&&!gleich(z,K[[a,b][1-fest]]))break;}      // das Ergebnis gleicht nie der gesuchten Karte
+  const fi=[a,b][fest],mi=[a,b][1-fest],T=K.map((v,j)=>({html:karteHTML(v),v,j})).filter(t=>t.j!==fi),da='<span class="zjfest">'+karteHTML(K[fi])+'</span>',P='<span class="ps" data-s="0"></span>';
+  return {form:'bauen',frage:'Welche Karte fehlt?',vorlage:(fest?P:da)+(op>0?' + ':' − ')+(fest?da:P)+' = '+zahl(z),teile:T,loes:[[T.findIndex(t=>t.j===mi)]],
+    fehler:(i,j)=>{const x=fest?T[j].v:K[fi],y=fest?K[fi]:T[j].v,v=r3(x+op*y);
+      if(op<0&&gleich(y-x,z))return 'Die Reihenfolge zählt: Deine Rechnung ergibt '+zahl(v)+'.';
+      if(op<0&&y<0&&gleich(x+y,z))return 'Minus vor einer negativen Karte dreht um. Deine Rechnung ergibt '+zahl(v)+'.';
+      return 'Deine Rechnung ergibt '+zahl(v)+'.';},
+    erkl:'karten',denk:op>0?'Wie kommt man von '+kartenText(K[fi])+' nach '+zahl(z)+'? Genau diese Karte fehlt.'
+      :fest?(K[fi]<0?'− ('+kartenText(K[fi])+') heißt + '+kartenText(K[fi]).slice(1)+'. Welche Karte plus '+kartenText(K[fi]).slice(1)+' ergibt '+zahl(z)+'?':'Welche Karte minus '+kartenText(K[fi]).slice(1)+' ergibt '+zahl(z)+'?'):'Wie kommt man von '+kartenText(K[fi])+' nach '+zahl(z)+'? Das Minus davor dreht die Karte um.',
+    rtitel:'Lösung',fall:{K,op,z,a,b,fest},sig:['ke',K.join(' '),op,a,b,fest].join('|'),
+    schritte:[zl(kartenRech([K[a],K[b]],[op],true)+' = '+zahl(z))]};}
+/* Level 2 (bis 29.12.2026 Level 1): Kärtchen legen wie im Test: zwei verschiedene Karten in ☐ − ☐ = z oder ☐ + ☐ = z; die Lösung ist eindeutig (beim Plus bis auf die Reihenfolge) */
 function kartenPaar(o){o=o||{};
   for(let i=0;i<500;i++){const K=pick(KARTEN_SAETZE),op=o.op||pick([1,-1]),a=zz(0,5),b=zz(0,5);if(a===b)continue;
     const z=r3(K[a]+op*K[b]);if(z===0)continue;
@@ -3450,7 +3505,7 @@ function kartenLegen(){const f=kartenPaar(),{K,op,z,loes}=f,T=K.map(v=>({html:ka
       return 'Deine Rechnung ergibt '+zahl(v)+'.';},
     erkl:'karten',denk:op<0?'Welche zwei Karten haben den Abstand '+ab(z)+'?':'Welche zwei Karten ergeben zusammen '+zahl(z)+'?',rtitel:'Lösung',fall:f,sig:['kl',K.join(' '),op,z].join('|'),
     schritte:[zl(kartenRech([K[loes[0][0]],K[loes[0][1]]],[op],true)+' = '+zahl(z))]};}
-/* Level 2: Karten und Rechenzeichen legen: zwei oder drei Karten, jede Rechnung, die stimmt, zählt */
+/* Level 3 (bis 29.12.2026 Level 2): Karten und Rechenzeichen legen: zwei oder drei Karten, jede Rechnung, die stimmt, zählt */
 function kartenZeichen(){
   for(let i=0;i<500;i++){const K=pick(KARTEN_SAETZE),n=pick([2,3,3]),idx=shuffle([0,1,2,3,4,5]).slice(0,n),ops=idx.slice(1).map(()=>pick([1,-1])),W=idx.map(j=>K[j]),z=kartenWert(W,ops);
     if(z===0&&n===2||Math.abs(z)>20||K.some(v=>gleich(v,z)))continue;
@@ -3483,8 +3538,8 @@ const GEN={
     w(){return bruchEingabe();}},
   /* ---- Teil 4: Zahlenjagd ---- */
   mauer:{q(){return mauerAufgabe('q');},b(){return mauerAufgabe('b');},w(){return mauerAufgabe('w');}},
-  weg:{q(){return wegEingabe();},b(){return wegPfad();}},
-  karten:{q(){return kartenLegen();},b(){return kartenZeichen();}}
+  weg:{q(){return wegEingabe();},b(){return wegWeiter();},w(){return wegPfad();}},
+  karten:{_n:0,q(){return kartenEine(this._n++%2);},b(){return kartenLegen();},w(){return kartenZeichen();}}
 };
 
 /* =====================================================================
@@ -3695,7 +3750,7 @@ function neueAufgabe(wieder){
   Object.assign(A,{nr:++aufgabeNr,t,li,key,auf,form:auf.form,start:performance.now(),gewertet:false,fertig:false,hilfe:false,gezeigt:0,denk:false,versuche:0});
   S.letzter=t.id;
   const m=$('.buehne');m.scrollTop=0;m.dataset.nr=A.nr;
-  FORM[auf.form](auf,m);
+  FORM[auf.form](auf,m);if(STIFTF)stiftAufgabe(m);
   zeigeHilfen();zeigeEtappe();
   if(HINWEISF&&S.modus==='gesamt')hinweisZeige();      // einmal beim ersten Start: der Hinweis über der ersten Aufgabe (Baustein hinweis)
 }
@@ -3797,6 +3852,8 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   /* Schilder, die schon stehen: aus ihrem gemerkten Platz (_rel), nicht aus dem Bild der Seite: Mit „Bewegung reduzieren“ gleiten left und top kurz (.01 s),
      und das Schild davor stünde beim Messen noch an seinem alten Platz (24.11.2026, gefunden an der Zielparabel) */
   const R=[];for(let v=e.previousElementSibling;v;v=v.previousElementSibling)if(v.classList.contains('glg'))R.push(v._rel?{left:B.left+v._rel[0],top:B.top+v._rel[1],right:B.left+v._rel[0]+v._rel[2],bottom:B.top+v._rel[1]+v._rel[3]}:v.getBoundingClientRect());
+  /* SB: beschriftete Stellen und Punkte im Bild, möglichst frei (25.12.2026). Auf einem anderen Schild (auf) liegt es nie, eher auf dem eigenen Graphen */
+  const SB=$$('text.gbs,circle.gpkt',svg).map(t=>t.getBoundingClientRect());
   /* alle Plätze im Raster durchgehen: senkrecht in der Zeichenfläche, waagerecht bis an den Bildrand. Am besten ist, wer den Graphen nicht berührt, dicht an ihm
      liegt (Abstand g) und von Achsen und anderem frei ist; passt das Schild nirgends frei hin, gewinnt der Platz, der am wenigsten vom Graphen verdeckt */
   let best=null,bestS=null;const st=Math.max(4,h*.2);
@@ -3806,7 +3863,7 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   for(let by=y0+2;by+h<=y1-2;by+=st)for(let bx=B.left+1;bx+w<=B.right-1;bx+=st){
     let dk=1e9,n=0,dh=1e9;for(const p of P){const d=ab(bx,by,p);if(d<dk)dk=d;if(d===0)n++;}for(const p of H)dh=Math.min(dh,ab(bx,by,p));
     const auf=R.some(q=>bx<q.right+4&&bx+w>q.left-4&&by<q.bottom+4&&by+h>q.top-4);let nh=0;for(const p of HH)if(ab(bx,by,p)<g*.5)nh++;
-    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?600:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
+    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?4000:0)-(SB.some(q=>bx<q.right+3&&bx+w>q.left-3&&by<q.bottom+3&&by+h>q.top-3)?500:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
     if(!best||note>best[0])best=[note,bx,by];
     if(spec.streng&&!auf&&bx>=x0+1&&bx+w<=x1-1&&!ZA.some(q=>bx<q.right+2&&bx+w>q.left-2&&by<q.bottom+2&&by+h>q.top-2)&&(!bestS||note>bestS[0]))bestS=[note,bx,by];}
   if(bestS)best=bestS;
@@ -4312,7 +4369,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -4331,7 +4388,7 @@ function abgeben(ok,hinweis,art){
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
-  else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
+  else if(ok)zeigeRueck('gut',A.gutText||'Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
   else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
@@ -4376,7 +4433,7 @@ var RB=null;
 function merkeLetzte(){const m=$('.buehne');
   if(!m||S.rueckblick||!A.gewertet||A.heraus||A.ohneLetzte||!m.firstChild||m.dataset.nr!==String(A.nr)||(S.letzte&&S.letzte.nr===A.nr))return;      // aus dem Bereich „Fordere mich heraus“ gibt es keinen Rückblick
   $$('input',m).forEach(i=>i.setAttribute('value',i.value));              // Regler: die Kopie übernimmt nur das Attribut
-  const k=m.cloneNode(true);$$('.waso',k).forEach(x=>x.remove());
+  const k=m.cloneNode(true);$$('.waso',k).forEach(x=>x.remove());if(STIFTF)stiftKopie(m,k);      // die Zeichnung als Bild, ohne Stiftleiste
   $$('.wasl',k).forEach(x=>{const b=document.createElement('b');b.innerHTML=x.innerHTML;x.replaceWith(b);});
   $$('.was',k).forEach(w=>w.appendChild(el('<span class="wasm">Letzte Aufgabe</span>')));
   S.letzte={nr:A.nr,klasse:m.className,bild:k,t:A.t,auf:A.auf};}
@@ -4524,7 +4581,7 @@ function zeigeFinale(danach){
    ===================================================================== */
 const schmal=()=>window.innerWidth<=760;
 W.setH=function(text,an,fn){const h=$('.leiste .haupt');if(!h)return;h.hidden=text===null;if(text!==null)h.textContent=text;h.disabled=!an;W.fn=an&&fn?fn:null;};
-W.balken=function(){const L=W.L,b=$('.eb i');if(b)b.style.width=Math.round(Math.min(6,L.ph+(L.sub.fertig?1:0))/6*100)+'%';};
+W.balken=function(){if(STIFTF)stiftAnwendung();const L=W.L,b=$('.eb i');if(b)b.style.width=Math.round(Math.min(6,L.ph+(L.sub.fertig?1:0))/6*100)+'%';};
 /* Ein Hilfeknopf auch in der Anwendung (Lehrkraft 01.12.2026, wie in den Aufgaben): erst der Denkanstoß, dann die Lösung Schritt für Schritt; direkt zur Lösung
    geht es nicht. mit: Hat die Station Schritte (sonst nur der Denkanstoß)? */
 W.hilfeHTML=function(d,mit){const L=W.L;if(!d)return '';const N=mit&&d.schritte?d.schritte.length:0;return hilfeKnopf(d.denk?1:0,L.sub.denk?1:0,N,L.sub.gezeigt||0,!!L.sub.fertig,'whilfe');};
@@ -4716,7 +4773,7 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const la
     k.onclick=ev=>{ev.stopPropagation();if(k.dataset.stand==='noch')return nochmal();if(uhr.steht)uhr.weiter();else uhr.halt();knopf();};}
   const weg=()=>{nochmal=null;uhr.neu();warte.neu();};
   return {uhr,warte,
-    neu(i){weg();seite=i;const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();},
+    neu(i){weg();seite=i;if(STIFTF){const b=$('.wbx',wirt)||$('.bild',wirt);if(b)STIFTF(b,{neu:()=>seite,antwort:()=>!!$('.wstopp .opt.ok',wirt)});}const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();},
     zeit:(ms,f)=>uhr.zeit(ms,f),
     ablauf(k,an,ctx,gilt){an(Object.assign({ruhig:RUHIG,zeit:warte.ablauf(k,(ms,f)=>uhr.zeit(ms,()=>{if(gilt())f();})),tween:uhr.tween},ctx));},
     knopf(f,a){nochmal=f;anim=!!a;knopf();},
@@ -5067,7 +5124,7 @@ function schWeg(){const F=[[1.5,-2.5,3],[-0.5,4,-3],[2,-4,2]],W=[[0,0],[1,0],[2,
     {titel:'Kurz geschrieben',text:'Plus eine negative Zahl heißt: nach links, also minus.',htmlBild:true,bild:b({weg:W}),zeilen:[zl('1,5 + (−0,5) + 2 + (−4) + 2'),zl('= 1,5 − 0,5 + 2 − 4 + 2')]},
     {neu:1,titel:'Geschickt rechnen',text:'Erst alle Plus: 1,5 + 2 + 2 = 5,5. Dann alle Minus: 0,5 + 4 = 4,5.',htmlBild:true,bild:b({weg:W}),zeilen:[zl('= 1,5 − 0,5 + 2 − 4 + 2'),zl('= 5,5 − 4,5')],
       stopp:{frage:'Was ergibt der Weg?',opts:[{html:'10',hinweis:'Die Minus-Zahlen werden abgezogen, nicht dazugezählt.'},{html:'−1',hinweis:'Es ist mehr Plus als Minus.'},{html:'1',ok:true}]}},
-    {titel:'Das Ergebnis',text:'Der Weg ergibt 1. Ein anderer Weg ergibt etwas anderes.',htmlBild:true,bild:b({weg:W,linie:'loes'}),zeilen:[zl('= 5,5 − 4,5'),zl('= 1')]}];}
+    {titel:'Das Ergebnis',text:'Der Weg ergibt 1. Ein anderer Weg ergibt etwas anderes. Schneller: 2 + 2 und −4 heben sich auf. Übrig bleibt 1,5 − 0,5 = 1.',htmlBild:true,bild:b({weg:W,linie:'loes'}),zeilen:[zl('= 5,5 − 4,5'),zl('= 1')]}];}
 function zeigeWeg(o){return watch('Der Weg über das Feld',schWeg(),'zjs zjweg',o);}
 
 /* ---------- Erklärung 8: Zahlenkarten (Teil 4) ----------
@@ -5281,7 +5338,8 @@ function zeigeTafel(){
     $('.tf-frage',e).innerHTML=d.frage;$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
     $('.tf-zeilen',e).innerHTML=d.schritte.slice(0,d.n).map(zeile).join('');
     const b=$('.tf-bild',e);b.innerHTML=d.bild?d.bild():'';b.hidden=!d.bild;main.classList.toggle('ohne',!d.bild);main.classList.toggle('werkbild',!!t.werkbild);main.classList.toggle('rechbild',!!d.rech);
-    if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);knoepfe();e.scrollTop=0;};
+    if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);
+    if(STIFTF&&d.bild)STIFTF(b,{neu:()=>K[i]});knoepfe();e.scrollTop=0;};      // jede Karte neu und leer
   const aufloesen=()=>{const d=K[i];if(d.n>=d.schritte.length)return;d.n++;
     const z=el(zeile(d.schritte[d.n-1]));$('.tf-zeilen',e).appendChild(z);if(d.zeig)d.zeig(d.n,$('.tf-bild',e),true);zeigeGl(d.gl?d.gl(d.n):[],$('.tf-bild',e));knoepfe();
     z.scrollIntoView({block:'nearest',behavior:RUHIG?'auto':'smooth'});};
@@ -5310,7 +5368,9 @@ const AKT={
   menue:zeigeMenue,stand:zeigeStand,letzte:zeigeLetzte,
   ton:()=>{S.ton=!S.ton;$$('.kn.ton').forEach(b=>b.innerHTML=S.ton?TON_AN:TON_AUS);if(!S.ton)return;      // der Ton ist am Anfang aus; das Antippen schaltet ihn ein und lässt ihn sofort hören
     Sound.init();const c=Sound.ctx,los=()=>Sound.richtig();if(c&&c.state!=='running'&&c.resume)c.resume().then(los).catch(()=>{});else los();},
-  haupt:()=>{if(S.rueckblick)return endeLetzte();if(S.ansicht==='werk'){if(W.fn)W.fn();return;}if(A.haupt==='pruefen'){const r=A.pruefe();abgeben(r.ok,r.hinweis);}else weiter();},
+  haupt:()=>{if(S.rueckblick)return endeLetzte();if(S.ansicht==='werk'){if(W.fn)W.fn();return;}if(A.haupt==='pruefen'){const r=A.pruefe();
+    if(r.offen)return zeigeRueck('neutral',r.hinweis);      // noch einmal verbessern („ziehen“: knapp daneben): nichts gewertet, keine Lösung, „Prüfen“ bleibt
+    abgeben(r.ok,r.hinweis);}else weiter();},
   hilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else naechsterSchritt();},
   hhilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else loesung();},
   whilfe:()=>W.hilfe(),
@@ -5419,7 +5479,7 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',HERAUS_ADR].includes(h)||erklAdresse(h)||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe')nachAdresse();});
 window.ZJ={S,A,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,vStart,vEinzel,vErkl,teilStart,teilAufgaben,
-  ganzFall,ganzFehler,ganzStrahl,ganzWisch,ganzKette,ganzEingabe,kommaFall,kommaFehler,kommaStapel,kommaStrahl,kommaKette,kommaEingabe,bruchFall,bruchFehler,bruchEingabe,bruchKette,bruchEinsetzen,mauerAufgabe,wegEingabe,wegPfad,kartenLegen,kartenZeichen,HERAUSF,
+  ganzFall,ganzFehler,ganzStrahl,ganzWisch,ganzKette,ganzEingabe,kommaFall,kommaFehler,kommaStapel,kommaStrahl,kommaKette,kommaEingabe,bruchFall,bruchFehler,bruchEingabe,bruchKette,bruchEinsetzen,mauerAufgabe,wegWeiter,kartenEine,wegEingabe,wegPfad,kartenLegen,kartenZeichen,HERAUSF,
   get HGEN(){return typeof HGEN!=='undefined'?HGEN:null;},get herausStart(){return typeof herausStart!=='undefined'?herausStart:null;}};     // für die Prüfläufe
 
 
@@ -5572,11 +5632,18 @@ const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'
 /* Eine Fläche zum Schreiben (f: das Element .nzfl). daten: {ops, text, werk, pencil, farbe, farben}, von der kleinen Fläche und dem großen Blatt gemeinsam benutzt; leiste: die Knöpfe des
    großen Blatts (ohne sie: die Reihe in f). Zurück kommen passe() (Leinwand an die Größe anpassen), leere() (alles löschen), frisch() (neu zeichnen, nachdem das
    große Blatt zu ist), alt() (nach „Prüfen“) und mitGross() (Knopf fürs große Blatt). Ist f verblasst (.nzalt), nimmt sie nichts mehr an. */
-/* Objektradierer (Lehrkraft 23.12.2026: „wir haben jetzt immer Objektradierer“), übernommen aus probe_stift/stift.js (radiere, zgStrecke): Der Radiergummi (Breite w) fährt von a
-   nach b; zurück kommt, was er dabei nicht berührt. Ein berührter Strich geht ganz weg. */
+/* Objektradierer (Lehrkraft 23.12.2026: „wir haben jetzt immer Objektradierer“), auch für den freien Stift (Baustein stift). Der Radiergummi (Breite w) fährt von a
+   nach b; zurück kommt, was er dabei nicht berührt. Ein berührter Strich geht ganz weg. punkte(t) und breite(t): für Objekte mit eigenen Punkten, etwa eine Gerade,
+   die bis zum Rand zählt; ohne Angabe die Striche des Karos (t.p, 2,5 breit). */
 const nzStrecke=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/l)):0;return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);};
-function nzRadiere(ops,w,a,b){const quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;};
-  return ops.filter(t=>!t.p.some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(nzStrecke(p,a,b),nzStrecke(q,a,b),nzStrecke(a,p,q),nzStrecke(b,p,q))<=(w+2.5)/2;}));}
+function nzRadiere(ops,w,a,b,punkte,breite){const quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;};
+  return ops.filter(t=>{const d=(w+(breite?breite(t):2.5))/2;return !(punkte?punkte(t):t.p).some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(nzStrecke(p,a,b),nzStrecke(q,a,b),nzStrecke(a,p,q),nzStrecke(b,p,q))<=d;});});}
+/* Hat iPadOS nur das Aufsetzen des Pencils verschluckt, etwa direkt nach dem Tipp auf eine Taste, beginnt der Strich bei der ersten Bewegung (für den freien Stift und
+   „ziehen“; die Karofelder machen es in notizFlaeche genauso). beginn(e) läuft beim Aufsetzen auf f; zurück kommt verpasst(e) für den Anfang von pointermove:
+   true, wenn der Strich erst jetzt beginnt */
+function stfAufsetzen(f,beginn){const unten=new Set();
+  f.addEventListener('pointerdown',e=>{unten.add(e.pointerId);beginn(e);});['pointerup','pointercancel'].forEach(t=>f.addEventListener(t,e=>unten.delete(e.pointerId)));
+  return e=>{if(e.pointerType!=='pen'||!(e.buttons&1)||!(e.pressure>0)||unten.has(e.pointerId))return false;unten.add(e.pointerId);beginn(e);return true;};}
 /* Tasten der Leiste (Lehrkraft 23.12.2026, Pencil Pro am iPad Air): Nach dem Tipp auf eine Farbe kam 1 bis 2 s lang kein Strich an, mit dem Finger schon. Ursache
    (die Abhilfe hat die Lehrkraft am Gerät bestätigt): Der Tipp auf der Taste gehörte noch iPadOS (Kritzeln, Doppeltipp), und bis das ausgewertet ist, verschluckt es den nächsten Zug des
    Pencils ganz (WebKit-Fehler 217430 und 246313). Deshalb gehören Berührungen auch hier der Seite: touchstart, touchmove und touchend verhindert, der Klick kommt beim
@@ -5675,13 +5742,14 @@ function notizZug(g,o){let z=null;
   ['touchstart','touchmove'].forEach(t=>g.addEventListener(t,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));}      // nichts rollt mit
 /* ---------- das große Blatt ---------- */
 /* Was nicht zur Aufgabe gehört: Zeile mit dem Aufgabentyp, Rückmeldung, Ziffernfeld, Hinweise, alles von der Lösung */
-const NZ_OHNE='.was,.rueck,.tasten,.notiz,.keinezeile,.nzfl,.lt,.vor,.zeilen,.ezeilen,.leer,.wrech,.sr,.wzeilen,.wdrei,.wfuss,.wurteil,.wknoepfe,[hidden]';
+const NZ_OHNE='.was,.rueck,.tasten,.notiz,.keinezeile,.nzfl,.lt,.vor,.zeilen,.ezeilen,.leer,.wrech,.sr,.wzeilen,.wdrei,.wfuss,.wurteil,.wknoepfe,.stfl,.stleiste,.zgunten,[hidden]';
 /* Eingefrorene Kopie der Aufgabe auf der Bühne: Text links, Bild rechts. Die Karten bleiben als Hüllen um die Kopien (ihre Regeln gelten weiter), ohne eigenen
    Kasten. Ein Bild wird in seiner Größe auf der Seite kopiert und als Ganzes verkleinert, so bleibt alles darin an seiner Stelle. */
 function notizKopie(buehne){
   const auf=el('<div class="nzauf '+[...buehne.classList].filter(c=>c!=='buehne').join(' ')+'"><div class="nzatext" inert></div><div class="nzabild" inert></div></div>'),
     text=$('.nzatext',auf),bilder=$('.nzabild',auf),liste=[],huelle=k=>{const h=k.cloneNode(false);h.classList.remove('mitnotiz');h.removeAttribute('style');return h;};
-  const bild=(k,o)=>{const w=o.offsetWidth,h=o.offsetHeight;if(!w||!h)return;const c=o.cloneNode(true),box=el('<div class="nzbb"></div>'),H=huelle(k);
+  const bild=(k,o)=>{const w=o.offsetWidth;let h=o.offsetHeight;if(!w||!h)return;const c=o.cloneNode(true),box=el('<div class="nzbb"></div>'),H=huelle(k);
+    if(STIFTF)h-=stiftKopie(o,c,true);      /* ohne Zeichnung und Leiste des freien Stifts */
     [['width',w+'px'],['height',h+'px'],['max-width','none'],['max-height','none'],['min-height','0'],['margin','0'],['transform-origin','0 0']].forEach(([n,v])=>c.style.setProperty(n,v,'important'));
     H.appendChild(c);box.appendChild(H);bilder.appendChild(box);liste.push({box,c,w,h});};
   for(const k of buehne.children){if(!k.getClientRects().length)continue;const H=huelle(k);

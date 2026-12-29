@@ -1503,6 +1503,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .tafelr main.exm .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem)}
 .tafelr main.exm .stbar .glg{font-size:1.44rem}}
 
+
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
    Blau heißt nur noch: Hier tippe ich. */
@@ -1990,7 +1991,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v18.9';
+const VERSION='v18.10';
 const EINHEIT='die-pq-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:die-pq-formel:lernstand)
 const TITEL='Die <i>p</i>,<i>q</i>-Formel',KURZ='QF3';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Gleichungen lösen'; // Kopfzeile der Startseite, wie _einheit.json
@@ -1998,7 +1999,7 @@ const PQ=V('p')+','+V('q');
 const TYPEN=[
   {id:'norm',   titel:'Normieren',             level:['q','b','w'], aktiv:true, punkte:{w:3}},
   {id:'pq',     titel:'Die '+PQ+'-Formel',      level:['q','b','w'], aktiv:true},
-  {id:'anzahl', titel:'Wie viele Lösungen?',   level:['q','w'],     aktiv:true},
+  {id:'anzahl', titel:'Wie viele Lösungen?',   level:['q','b','w'], aktiv:true},
   {id:'weg',    titel:'Der schnellste Weg',    level:['q','b','w'], aktiv:true},
   {id:'binom',  titel:'Binomische Formeln',    level:['q','b'],     aktiv:true}
 ];
@@ -2026,16 +2027,20 @@ const UEB_FEHL=[[/Erst normieren/,'nicht normiert'],[/jedes Glied geteilt/,'nich
 const UEB_WEG={w1:[UEB_Q+' und Zahl',0],w2:['Klammer im Quadrat',1],w0:['keine Lösung',2],a1:['rechts steht null',0],a2:['<i>x</i> auf beiden Seiten',1],p1:['zwei Klammern',0],p2:['Zahl vor <i>x</i> in der Klammer',1],
   f1:['rechts steht null',0],f2:['<i>x</i> auf beiden Seiten',1],f3:['<i>x</i> mal Klammer',2],f4:['Zahl vor '+UEB_Q,3]};
 const UEB_WEGR={w:'Antwort: Wurzel ziehen',a:'Antwort: Ausklammern',p:'Antwort: Produkt gleich null',f:'Antwort: <i>p</i>,<i>q</i>-Formel'};
-const UEBERBLICK={neu:[],geaendert:[],sicht:{
+const UEB_KURZ={p:['<i>p</i> falsch abgelesen',0],q:['<i>q</i> falsch abgelesen',1],quad:['<i>p</i><sup>2</sup> statt (<i>p</i>/2)<sup>2</sup>',2],qvz:['Vorzeichen von <i>q</i> in der Formel',3],m:['Vorzeichen vor der Wurzel',4],d:['unter der Wurzel falsch gerechnet',5]};
+const uebSuche=a=>{const i=UEB_FEHL.findIndex(([m])=>m.test(uebText(a.hinweis)));return ['',i<0?'':UEB_FEHL[i][1],i];};
+const uebAnz=g=>[['keine Lösung','eine Lösung','zwei Lösungen'][g.n],2-g.n,g.q<0?'Plus unter der Wurzel':'Minus unter der Wurzel'];
+const UEBERBLICK={neu:['anzahl-2'],geaendert:['norm-2','norm-3','pq-1','pq-3','anzahl-1'],sicht:{
   'norm-1':a=>{const g=a.g;if(/^Wie lauten/.test(uebText(a.frage)))return ['','rechts steht null',0,uebMinus(g.a)];
     return g.a===1?['','vor '+UEB_Q+' steht schon 1',2]:['',...UEB_FORM[g.form],uebMinus(g.a)];},
   'norm-2':uebForm,
   'norm-3':uebForm,
-  'pq-1':a=>{if(a.form==='fehler'){const i=UEB_FEHL.findIndex(([m])=>m.test(uebText(a.hinweis)));return ['',i<0?'':UEB_FEHL[i][1],i];}
-    return a.g?['','Zahlen einsetzen',0,uebNorm(a.g)]:['','Formel mit <i>p</i> und <i>q</i>',0];},
+  'pq-1':a=>{if(a.form==='fehler')return ['',...UEB_KURZ[a.art]];
+    return a.g?['','Zahlen einsetzen',0]:['','Formel mit <i>p</i> und <i>q</i>',0];},
   'pq-2':uebUmst,
-  'pq-3':uebUmst,
-  'anzahl-1':uebN,
+  'pq-3':a=>a.form==='fehler'?uebSuche(a):uebUmst(a),
+  'anzahl-1':a=>['',...uebAnz(a.g)],
+  'anzahl-2':a=>['',...uebAnz(a.g)],
   'anzahl-3':uebUmst,
   'weg-1':a=>[UEB_WEGR[a.f.ok],...UEB_WEG[a.f.art]],
   'weg-3':a=>[UEB_WEGR[a.f.ok],...UEB_WEG[a.f.art],a.f.ok==='f'?['keine Lösung','eine Lösung','zwei Lösungen'][a.f.L.length]:''],
@@ -2113,7 +2118,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,graphwahl:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -3231,6 +3236,24 @@ const FEHLER={
     return {term,zeilen:z,i:0,rz:0,richtig:R,weg:true,hinweis:'Nie durch '+X+' teilen: Dabei geht die Lösung '+X+' = 0 verloren. Umstellen und '+zahl(k)+X+' ausklammern.'};}
 };
 
+/* Fehler finden, Level 1 (Lehrkraft 29.12.2026): drei kurze Zeilen zu einer schon normierten Gleichung: p und q · in die Formel eingesetzt · ausgerechnet bis
+   x₁,₂ = m ± √D. Jede Zeile ist gleich oft die falsche; danach geht es folgerichtig weiter. p gerade, |p| ≤ 10, |q| ≤ 24, unter der Wurzel immer mehr als 0 */
+const PQKURZ=[['p','q'],['quad','qvz'],['m','d']];
+function pqKurz(i,art0){const art=art0||pick(PQKURZ[i]),kz=z=>z<0?'('+zahl(z)+')':zahl(z);
+  const z1=(p,q)=>zl(pqText(p,q));
+  const z2=(p,q,quad)=>zl(idx(X,'1,2')+' = −'+bruch(CP(kz(p)),'2')+' ± '+wurzel((quad?CP(kz(p))+Q:klg(bruch(CP(kz(p)),'2'))+Q)+' − '+CQ(kz(q))));
+  const z3=(m,D)=>zl(idx(X,'1,2')+' = '+zahl(m)+' ± '+wurzel(zahl(D)));
+  for(;;){const p=pick([-10,-8,-6,-4,-2,2,4,6,8,10]),q=zz(-24,24),m=-p/2,qu=p*p/4,D=qu-q;
+    if(q===0||D<=0)continue;
+    const R=[z1(p,q),z2(p,q),z3(m,D)];let z,h;
+    if(art==='p'||art==='q'){const p2=art==='p'?-p:p,q2=art==='q'?-q:q,D2=p2*p2/4-q2;if(D2<=0)continue;z=[z1(p2,q2),z2(p2,q2),z3(-p2/2,D2)];
+      h=art==='p'?V('p')+' ist die Zahl vor '+X+', mit Vorzeichen: '+V('p')+' = '+zahl(p)+'.':V('q')+' ist die Zahl ohne '+X+', mit Vorzeichen: '+V('q')+' = '+zahl(q)+'.';}
+    else if(art==='quad'){z=[R[0],z2(p,q,true),z3(m,p*p-q)];h='Unter der Wurzel steht ('+V('p')+'/2)'+Q+': erst durch 2 teilen, dann quadrieren. '+kl(p/2)+Q+' = '+zahl(qu)+', nicht '+zahl(p*p)+'.';}
+    else if(art==='qvz'){if(qu+q<=0)continue;z=[R[0],z2(p,-q),z3(m,qu+q)];h='Für '+V('q')+' setzt du die Zahl ohne '+X+' mit ihrem Vorzeichen ein: '+V('q')+' = '+zahl(q)+'. Das Minus davor steht schon in der Formel.';}
+    else if(art==='m'){z=[R[0],R[1],z3(-m,D)];h='Vorne steht −'+V('p')+'/2: Mit '+V('p')+' = '+zahl(p)+' ist das '+zahl(m)+', nicht '+zahl(-m)+'.';}
+    else{if(qu+q<=0)continue;z=[R[0],R[1],z3(m,qu+q)];h='Unter der Wurzel: '+innen(qu,q)+' = '+zahl(D)+'.';}
+    return {term:gl0(polyV(1,p,q)),zeilen:z,i,rz:i,richtig:R,hinweis:h,art,p,q};}}
+
 /* ---------- Prüfen einer Lösungsmenge (Write) ---------- */
 function pruefeMenge(L,ein,keine,kand,leerHinweis){
   const E=sortiert(ein),S=sortiert(L),gl=(a,b)=>a.length===b.length&&a.every((z,i)=>gleich(z,b[i]));
@@ -3334,7 +3357,7 @@ const BINARTEN=['v1','v1','tim','zwei','vz','kx','d3','d3','fak','r1','r1','r3',
 
 const GEN={
   /* ---- 3.1 Normieren ---- */
-  norm:{_n:0,
+  norm:{_n:0,_w:0,
     q(){const pqFrage=this._n++%5<3;
       if(pqFrage){const {p,q}=normiert(pick(['zwei','zwei','keine'])),a=faktorWahl(p,q,{liste:[2,3,4,5,-1,-2,-3,0.5]}),g=gleichung(p,q,a,'null');
         const kand=[{html:pqText(p,q),ok:true}];
@@ -3355,7 +3378,7 @@ const GEN={
       if(o.length<4&&a>0&&a!==0.5)o.push({html:plus(-a),hinweis:'Normieren heißt teilen: Vor '+X+Q+' soll 1 stehen, ohne Faktor.'});
       return {form:'wahl',frage:'Wodurch teilst du beim Normieren?',term:g.html,denk:DENK.norm,erkl:'info1:norm',g,opts:shuffle(ohneDoppelte(o).slice(0,4))};},
     /* Build: Umformung wählen, Schritt für Schritt bis p und q (neu in QF3). Beim Normieren wird jedes Glied sichtbar geteilt */
-    b(){const form=pick(['rc','rc','rbc','null','klammer','fk']);const {p,q}=normiert('zwei',{pmax:10,qmax:30});
+    b(formen){const form=pick(formen||['rc','rc','rbc','null']);const {p,q}=normiert('zwei',{pmax:10,qmax:30});
       const a=form==='klammer'?1:faktorWahl(p,q,{liste:form==='null'?[2,3,4,5,-2,-3,0.5]:[2,3,-1,-2,-3,4,5]});const g=gleichung(p,q,a,form);
       const K=[],x=X,start=form==='null'?{h:g.html,koef:[g.A,g.B,g.C]}:{h:g.html};
       if(form==='klammer'||form==='fk'){const r=form==='klammer'?-q:-g.C;
@@ -3375,7 +3398,9 @@ const GEN={
       K.push({frage:'Wie lauten '+PL+' und '+QL+'?',neu:{h:pqText(p,q)},op:PQS,pq:true,opts:po});
       K.forEach(s=>{s.opts=shuffle(s.opts);});
       return {form:'kette',sig:'b|'+[form,p,q,a].join('|'),frage:'Bereite die Gleichung für die '+PQ+'-Formel vor. Wähle Schritt für Schritt.',start,kette:K,schritte:K,denk:DENK.norm,erkl:'info1:um',g};},
-    w(){const form=pick(['rbc','rc','klammer','binom','fk','rbc']);const {p,q}=normiert(pick(['zwei','zwei','keine','eine']),{pmax:12,qmax:36});
+    /* jede vierte Aufgabe auf Level 3: die Umformung wählen mit den zwei langen Wegen (x mal Klammer), bis 29.12.2026 auf Level 2 */
+    w(){if(this._w++%4===1)return this.b(['klammer','fk']);
+      const form=pick(['rbc','rc','klammer','binom','fk','rbc']);const {p,q}=normiert(pick(['zwei','zwei','keine','eine']),{pmax:12,qmax:36});
       const a=form==='klammer'||form==='binom'?1:faktorWahl(p,q,{liste:form==='rc'?[-1,-2,2,3,0.5]:[2,3,4,5,-2,-3,-1]});const g=gleichung(p,q,a,form);
       const kand=[];const add=(pp,qq,h)=>{if(!(gleich(pp,p)&&gleich(qq,q))&&!kand.some(k=>gleich(k[0],pp)&&gleich(k[1],qq)))kand.push([pp,qq,h]);};
       if(a!==1)add(g.B,g.C,'Erst normieren: '+durch(a)+'. Vor '+X+Q+' muss 1 stehen.');
@@ -3392,11 +3417,16 @@ const GEN={
           return {ok:false,hinweis:F.length===1?(F[0]==='p'?V('q')+' stimmt, '+V('p')+' nicht.':V('p')+' stimmt, '+V('q')+' nicht.'):'Nicht richtig. Erst umstellen, bis rechts 0 steht, dann normieren.',falsch:F};}};}
   },
   /* ---- 3.2 p,q-Formel ---- */
-  pq:{_n:0,
+  pq:{_n:0,_w:0,
     q(){const k=this._n++%3;
       if(k===0)return GEN.pq.puzzle();
       if(k===1)return GEN.pq.zahlpuzzle();
-      const F=FEHLER.pq(),wer=pick(NAMEN);
+      return GEN.pq.kurz();},
+    /* Quick: Fehler finden in drei kurzen Zeilen (Lehrkraft 29.12.2026) */
+    kurz(){const F=pqKurz(pick([0,1,2])),wer=pick(NAMEN);
+      return {form:'fehler',sig:'f3|'+[F.p,F.q,F.i,F.art].join('|'),frage:'Eine Zeile ist falsch. Tippe sie an.',term:F.term,wer,F,art:F.art,erkl:'info1:ein',denk:'Prüfe jede Zeile: Folgt sie aus dem, was darüber steht? Achte auf die Vorzeichen und auf das Quadrat.',hinweis:F.hinweis};},
+    /* die lange Fehlersuche (Normieren, Umstellen, ganze Rechnung), bis 29.12.2026 auf Level 1, seitdem jede vierte Aufgabe auf Level 3 */
+    suche(){const F=FEHLER.pq(),wer=pick(NAMEN);
       return {form:'fehler',frage:'Eine Zeile ist falsch. Tippe sie an.',term:F.term,wer,F,erkl:'info1:um',denk:'Prüfe jede Zeile: Folgt sie aus der Zeile darüber? Achte auf das Normieren und auf die Vorzeichen.',hinweis:F.hinweis};},
     /* Quick: Formel-Puzzle mit Buchstaben (neu in QF3) */
     puzzle(){const T=[{html:'−'+bruch(PL,'2'),slot:0},{html:klg(bruch(PL,'2'))+Q,slot:1},{html:'− '+QL,slot:2}];
@@ -3406,16 +3436,15 @@ const GEN={
         vorlage:idx(X,'1,2')+' = <span class="ps" data-s="0"></span> ± '+wurzel('<span class="ps" data-s="1"></span> <span class="ps" data-s="2"></span>'),
         teile:shuffle(T.concat(F)),schritte:T,denk:'Vorne steht die Mitte zwischen den Lösungen, mit Minus. Unter der Wurzel kommt erst '+PL+', dann '+QL+'.',erkl:'info1:formel'};},
     /* Quick: Formel-Puzzle mit Zahlen: Mitte, (p/2)² und q im Kopf, q mit Vorzeichen wie in der Musterlösung */
-    zahlpuzzle(){const norm=Math.random()<.5,{p,q}=normiert(pick(['zwei','zwei','eine','keine']),{pmax:10,qmax:30,ganzeMitte:true});
-      const a=norm?faktorWahl(p,q,{liste:[2,3,-1,-2]}):1,g=gleichung(p,q,a,'null'),r=pqWerte(p,q);
+    zahlpuzzle(){const {p,q}=normiert(pick(['zwei','zwei','eine','keine']),{pmax:10,qmax:30,ganzeMitte:true});      // seit 29.12.2026 nur schon normierte Gleichungen
+      const g=gleichung(p,q,1,'null'),r=pqWerte(p,q);
       const T=[{html:zahl(r.m),slot:0},{html:zahl(r.qu),slot:1},{html:kl(q),slot:2}];
       const F=[{html:zahl(-r.m),hinweis:'Vorne steht −'+V('p')+'/2 = −('+zahl(p)+') : 2 = '+zahl(r.m)+'.'},{html:zahl(-r.qu),hinweis:kl(p/2)+Q+' = '+zahl(r.qu)+': Ein Quadrat ist nie negativ.'},
         {html:kl(-q),hinweis:'Für '+V('q')+' setzt du die Zahl ohne '+X+' ein, mit ihrem Vorzeichen: '+V('q')+' = '+zahl(q)+'. Das Minus davor steht schon in der Formel.'},{html:zahl(p*p),hinweis:'Unter der Wurzel steht ('+V('p')+'/2)'+Q+' = '+zahl(r.qu)+', nicht '+V('p')+Q+'.'}];
-      if(a!==1)F.push({html:zahl(r4(-g.B/2)),hinweis:'Erst normieren: '+durch(a)+'. Dann ist '+V('p')+' = '+zahl(p)+'.'});
       const teile=T.concat(shuffle(F).filter(t=>!T.some(z=>z.html===t.html)).filter((t,i,a2)=>a2.findIndex(z=>z.html===t.html)===i).slice(0,3));
       return {form:'puzzle',frage:'Setze die Zahlen in die Formel: Tippe von links nach rechts.',term:g.html,g,
         vorlage:idx(X,'1,2')+' = <span class="ps" data-s="0"></span> ± '+wurzel('<span class="ps" data-s="1"></span> − <span class="ps" data-s="2"></span>'),
-        teile:shuffle(teile),schritte:T,denk:(a!==1?'Erst normieren: '+durch(a)+'. ':'')+'Vorne steht −'+V('p')+'/2, unter der Wurzel ('+V('p')+'/2)'+Q+' − '+V('q')+'.',erkl:a===1?'info1:ein':'info1:um',rechnung:g.zeilen};},
+        teile:shuffle(teile),schritte:T,denk:'Vorne steht −'+V('p')+'/2, unter der Wurzel ('+V('p')+'/2)'+Q+' − '+V('q')+'.',erkl:'info1:ein',rechnung:g.zeilen};},
     /* Build: p und q in die Formel legen (neu in QF3) */
     b(){const norm=Math.random()<.6;let p,q;do{({p,q}=normiert(pick(['zwei','zwei','zwei','eine','keine']),{pmax:12,qmax:36}));}while(p===q);
       const a=norm?faktorWahl(p,q,{liste:[2,3,4,-1,-2,-3,0.5]}):1,fo=Math.random()<.2?'rc':'null',g=gleichung(p,q,a,fo);
@@ -3429,7 +3458,8 @@ const GEN={
       const rech=[zl(idx(X,'1,2')+' = −'+bruch(CP(ps),'2')+' ± '+wurzel(klg(bruch(CP(ps),'2'))+Q+' − '+CQ(qs)))].concat(pqZeilen(p,q).slice(1));
       return {form:'einsetzen',frage:'Setze '+PL+' und '+QL+' in die Formel ein: erst '+PL+', dann '+QL+'.',term:g.html,g,p,q,chips:shuffle(chips),rech,
         schritte:[{h:'p'},{h:'q'}],denk:(a!==1?'Erst normieren: '+durch(a)+'. ':'')+V('p')+' ist die Zahl vor '+X+', '+V('q')+' die Zahl ohne '+X+', jeweils mit Vorzeichen.',erkl:a===1&&fo==='null'?'info1:ein':'info1:um'};},
-    w(){const art=pick(['zwei','zwei','zwei','zwei','eine','keine']),{p,q}=normiert(art,{pmax:12,qmax:40});
+    w(){if(this._w++%4===1)return GEN.pq.suche();
+      const art=pick(['zwei','zwei','zwei','zwei','eine','keine']),{p,q}=normiert(art,{pmax:12,qmax:40});
       const a=Math.random()<.67?faktorWahl(p,q,{liste:[2,3,4,5,-1,-2,-3,0.5,-0.5]}):1,form=Math.random()<.25?pick(['rc','rbc']):'null';
       const g=gleichung(p,q,a,form),kand=pqFehlerKand(g);
       return {form:'menge',frage:'Löse die Gleichung mit der '+V('p')+','+V('q')+'-Formel.',term:g.html,denk:DENK.pq,erkl:'info1:um',schritte:g.zeilen,g,L:g.L,
@@ -3437,14 +3467,18 @@ const GEN={
   },
   /* ---- 3.3 Wie viele Lösungen? ---- */
   anzahl:{_letzt:'',
-    q(){let art;do{art=pick(['zwei','eine','keine']);}while(art===this._letzt&&Math.random()<.6);this._letzt=art;
-      const {p,q}=normiert(art,{pmax:10,qmax:30,ganzeMitte:true}),a=Math.random()<.3?faktorWahl(p,q,{liste:[2,3,-1,-2]}):1,g=gleichung(p,q,a,'null'),r=pqWerte(p,q);
-      const W=['keine','eine','zwei'],ok=String(r.n);
-      const rechnung=(a!==1?'Normiert: '+gl0(polyV(1,p,q))+'. ':'')+'Wert unter der Wurzel: ('+V('p')+'/2)'+Q+' − '+V('q')+' = '+innen(r.qu,q)+' = '+zahl(r.D)+'.';
-      const grund=rechnung+' '+(r.n===2?'Größer als 0: zwei Lösungen.':r.n===1?'Gleich 0: eine Lösung.':'Kleiner als 0: keine Lösung.');
-      const hw=id=>grund;
-      return {form:'stapel',frage:'Wie viele Lösungen hat die Gleichung?',term:g.html,erkl:'info2',denk:DENK.anzahl,g,
-        stapel:[{id:'2',html:'zwei Lösungen'},{id:'1',html:'eine Lösung'},{id:'0',html:'keine Lösung'}],ok,hinweis:{'2':grund,'1':grund,'0':grund},grund};},
+    art(){let art;do{art=pick(['zwei','eine','keine']);}while(art===this._letzt&&Math.random()<.6);this._letzt=art;return art;},
+    stapeln(r,rechnung){const grund=rechnung+' '+(r.n===2?'Größer als 0: zwei Lösungen.':r.n===1?'Gleich 0: eine Lösung.':'Kleiner als 0: keine Lösung.');
+      return {stapel:[{id:'2',html:'zwei Lösungen'},{id:'1',html:'eine Lösung'},{id:'0',html:'keine Lösung'}],ok:String(r.n),hinweis:{'2':grund,'1':grund,'0':grund},grund};},
+    /* Level 1 (Lehrkraft 29.12.2026): Die Rechnung steht schon da, nur noch unter die Wurzel schauen (Muster: QF4 „Gerade und Parabel“, Level 1) */
+    q(){const {p,q}=normiert(this.art(),{pmax:10,qmax:30,ganzeMitte:true}),r=pqWerte(p,q),u=innen(r.qu,q);
+      return Object.assign({form:'stapel',frage:'So sieht die Rechnung aus. Wie viele Lösungen hat die Gleichung?',term:'<span>'+idx(X,'1,2')+' = '+zahl(r.m)+' ± '+wurzel(u)+'</span>',erkl:'info2',
+        denk:'Schau unter die Wurzel: Ist die Zahl dort größer als 0, gleich 0 oder kleiner als 0?',g:{a:1,p,q,n:r.n}},this.stapeln(r,'Unter der Wurzel: '+u+' = '+zahl(r.D)+'.'));},
+    /* Level 2: die schon normierte Gleichung; Normieren kommt in Level 3 dazu */
+    b(){const {p,q}=normiert(this.art(),{pmax:8,qmax:20,ganzeMitte:true}),r=pqWerte(p,q);
+      return Object.assign({form:'stapel',frage:'Wie viele Lösungen hat die Gleichung?',term:gl0(polyV(1,p,q)),erkl:'info2',
+        denk:'Lies '+PL+' und '+QL+' ab und rechne nur den Wert unter der Wurzel aus: ('+V('p')+'/2)'+Q+' − '+V('q')+'.',g:{a:1,p,q,n:r.n}},
+        this.stapeln(r,'Wert unter der Wurzel: ('+V('p')+'/2)'+Q+' − '+V('q')+' = '+innen(r.qu,q)+' = '+zahl(r.D)+'.'));},
     w(){const art=pick(['zwei','eine','keine','keine','zwei']),{p,q}=normiert(art,{pmax:10,qmax:30});
       const a=Math.random()<.75?faktorWahl(p,q,{liste:[2,3,4,5,-1,-2,-3,0.5]}):1,g=gleichung(p,q,a,Math.random()<.25?'rc':'null'),r=pqWerte(p,q),nn=String(r.n);
       const um='<span class="umsch" data-w="anz"><button type="button" data-v="2">zwei</button><button type="button" data-v="1">eine</button><button type="button" data-v="0">keine</button></span>';
@@ -4049,6 +4083,8 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   /* Schilder, die schon stehen: aus ihrem gemerkten Platz (_rel), nicht aus dem Bild der Seite: Mit „Bewegung reduzieren“ gleiten left und top kurz (.01 s),
      und das Schild davor stünde beim Messen noch an seinem alten Platz (24.11.2026, gefunden an der Zielparabel) */
   const R=[];for(let v=e.previousElementSibling;v;v=v.previousElementSibling)if(v.classList.contains('glg'))R.push(v._rel?{left:B.left+v._rel[0],top:B.top+v._rel[1],right:B.left+v._rel[0]+v._rel[2],bottom:B.top+v._rel[1]+v._rel[3]}:v.getBoundingClientRect());
+  /* SB: beschriftete Stellen und Punkte im Bild, möglichst frei (25.12.2026). Auf einem anderen Schild (auf) liegt es nie, eher auf dem eigenen Graphen */
+  const SB=$$('text.gbs,circle.gpkt',svg).map(t=>t.getBoundingClientRect());
   /* alle Plätze im Raster durchgehen: senkrecht in der Zeichenfläche, waagerecht bis an den Bildrand. Am besten ist, wer den Graphen nicht berührt, dicht an ihm
      liegt (Abstand g) und von Achsen und anderem frei ist; passt das Schild nirgends frei hin, gewinnt der Platz, der am wenigsten vom Graphen verdeckt */
   let best=null,bestS=null;const st=Math.max(4,h*.2);
@@ -4058,7 +4094,7 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   for(let by=y0+2;by+h<=y1-2;by+=st)for(let bx=B.left+1;bx+w<=B.right-1;bx+=st){
     let dk=1e9,n=0,dh=1e9;for(const p of P){const d=ab(bx,by,p);if(d<dk)dk=d;if(d===0)n++;}for(const p of H)dh=Math.min(dh,ab(bx,by,p));
     const auf=R.some(q=>bx<q.right+4&&bx+w>q.left-4&&by<q.bottom+4&&by+h>q.top-4);let nh=0;for(const p of HH)if(ab(bx,by,p)<g*.5)nh++;
-    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?600:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
+    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?4000:0)-(SB.some(q=>bx<q.right+3&&bx+w>q.left-3&&by<q.bottom+3&&by+h>q.top-3)?500:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
     if(!best||note>best[0])best=[note,bx,by];
     if(spec.streng&&!auf&&bx>=x0+1&&bx+w<=x1-1&&!ZA.some(q=>bx<q.right+2&&bx+w>q.left-2&&by<q.bottom+2&&by+h>q.top-2)&&(!bestS||note>bestS[0]))bestS=[note,bx,by];}
   if(bestS)best=bestS;
@@ -4570,7 +4606,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -4589,7 +4625,7 @@ function abgeben(ok,hinweis,art){
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
-  else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
+  else if(ok)zeigeRueck('gut',A.gutText||'Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
   else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}

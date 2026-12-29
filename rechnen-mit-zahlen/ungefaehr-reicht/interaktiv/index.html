@@ -1380,6 +1380,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 @media (min-width:761px){.tafelr .exm:not(.ohne){grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}}
 
 
+
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
    Blau heißt nur noch: Hier tippe ich. */
@@ -1794,7 +1795,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Aufbau wie Zahlenjagd (Teile, Angebot der Erklärung, Tafel-Runde als Faden, Gesamttraining als Mix), aber nur drei Teile mit je einem Aufgabentyp und
    nur die Formen wahl, wisch, eingabe. Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v8.8';
+const VERSION='v8.9';
 const EINHEIT='ungefaehr-reicht';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:ungefaehr-reicht:lernstand)
 const TITEL='Ungefähr reicht!',KURZ='UR';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Überschlagen und Schätzen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -1827,8 +1828,8 @@ const OHNE_FINALE=false;
    Kommt eine Aufgabe dazu oder ändert sich eine, hier nachziehen und unter neu oder geaendert eintragen (etwa 'tipp-2'); nach der Durchsicht wieder leeren. */
 const UEB_ART={plus:['Plus',0],minus:['Minus',1],mal:['Mal',2],mal0:['Mal, ein Faktor kleiner als 1',3],geteilt:['Geteilt',4]};
 const uebOp=f=>f.op==='+'?['Plus',0]:f.op==='-'?['Minus',1]:f.op==='*'?Math.abs(f.a)<1||Math.abs(f.b)<1?['Mal, ein Faktor kleiner als 1',3]:f.a<0||f.b<0?['Mal, ein Faktor negativ',3.5]:['Mal',2]:['Geteilt',4];
-const uebLaden=B=>B.P.some(p=>/Schraub|Dübel|Bohrer|Pinsel|Schleif|Zollstock|Handschuhe|Wasserwaage|Feile|Säge|Farbe|Hammer|Nägel/.test(p.n))?['Baumarkt',1]:['Supermarkt',0];
-const UEBERBLICK={neu:[],geaendert:[],sicht:{
+const uebLaden=B=>B.P.some(p=>/Schraub|Dübel|Bohrer|Pinsel|Schleif|Zollstock|Handschuhe|Wasserwaage|Feile|Säge|Farbe|Hammer|Nägel|Klebeband|Kabelbinder|Silikon/.test(p.n))?['Baumarkt',1]:['Supermarkt',0];
+const UEBERBLICK={neu:[],geaendert:['kasse-1','kasse-2'],sicht:{
   'ueber-1':a=>{const f=a.fall;if(f.op)return ['',...uebOp(f)];const i=f.x<1?2:f.x%1?1:0;return ['',['ganze Zahl','Kommazahl','Zahl kleiner als 1'][i],i];},
   'ueber-2':a=>['',...uebOp(a.fall)],
   'ueber-3':a=>['',...uebOp(a.fall)],
@@ -1866,6 +1867,8 @@ const TEILEF=typeof TEILE!=='undefined'?TEILE:null;
 const ANGEBOTF=typeof ANGEBOT!=='undefined'&&!!ANGEBOT;
 const FADENF=typeof FADEN!=='undefined'&&!!FADEN;
 const MIXF=typeof MIX!=='undefined'&&!!MIX;
+/* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): stiftAn, wenn das Training den Baustein nennt. */
+const STIFTF=typeof stiftAn==='function'?stiftAn:null;
 function neuerStand(){TYPEN.forEach(t=>S.typ[t.id]={top:0,streak:0,sl:-1,halb:false,falsch:0,zuletzt:-1,faellig:null});Object.assign(S,{runden:{},sitL:null,reihum:{da:[],typ:{}},geloest:{}});S.werk={ok:[false,false,false],faellig:3,lauf:{},n:0};if(FALLE)fallStand();if(HERAUSF)herausStand();if(PCF)pcNeu();}
 neuerStand();
 const A={};                                        // die aktuelle Aufgabe
@@ -1895,7 +1898,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,graphwahl:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -2044,7 +2047,7 @@ function herausAufgabe(id){const H=S.heraus,h=HERAUSF.find(x=>x.id===id)||HERAUS
   Object.assign(A,{nr:++aufgabeNr,heraus:h,auf,form:auf.form,start:performance.now(),gewertet:false,fertig:false,hilfe:false,gezeigt:0,denk:false,versuche:0});
   const f=$('.leiste');if(f){f.classList.remove('fmhende');$$('.fmhfertig',f).forEach(x=>x.remove());}
   herausKopf();const m=$('.buehne');m.scrollTop=0;m.dataset.nr=A.nr;
-  FORM[auf.form](auf,m);zeigeHilfen();}
+  FORM[auf.form](auf,m);if(STIFTF)stiftAufgabe(m);zeigeHilfen();}
 /* Ein Tipp auf ein Zeichen: wechseln. Auf das laufende: nichts, solange die Aufgabe offen ist; ist sie geprüft, kommt sie mit neuen Zahlen */
 function herausWechsel(id){if(id===S.heraus.id&&!A.gewertet)return;if(herausWarte(()=>herausAufgabe(id)))return;herausAufgabe(id);}
 
@@ -2300,7 +2303,7 @@ function zeigeFaden(startTeil){
       $('.tf-was',e).innerHTML=wasHTML(i);$('.tf-frage',e).innerHTML=d.frage;$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
       $('.tf-zeilen',e).innerHTML=d.schritte.slice(0,d.n).map(zeile).join('');
       const b=$('.tf-bild',e);b.innerHTML=d.bild?d.bild():'';b.hidden=!d.bild;main.classList.toggle('ohne',!d.bild);main.classList.toggle('rechbild',!!d.rech);
-      if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);}
+      if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);if(STIFTF&&d.bild)STIFTF(b);}      // jede Karte baut ihr Bild neu: leer
     else if(t.art==='erkl'||t.art==='try'||t.art==='spiel'){fin.innerHTML='<p class="tf-was fdwas">'+wasHTML(i)+'</p><div class="fdk"></div>';
       const r=t.baue($('.fdk',fin),{melde:()=>knoepfe()});sp=r&&typeof r.weiter==='function'?r:null;if(sp&&sp.zeig)sp.zeig();if(sp&&rueck&&sp.geh)sp.geh(sp.n-1);}
     else if(FO.kachel){const tt=tv(t.teil);fin.innerHTML='<div class="fdhin fdueb"><h2>Üben in Teil '+tt.nr+'</h2><div class="fdhk">'+(tt.titel?teilKnopf(tt):'')+'</div></div>';}      // die Kachel führt in den Teil (AKT teil)
@@ -2857,33 +2860,38 @@ const rundKette=(P,f)=>P.map(p=>(p.m>1?p.m+' · ':'')+f(p.c)).join(' + ');
 const rundSumme=(P,f)=>P.reduce((s,p)=>s+p.m*f(p.c),0);
 const auf=c=>Math.ceil(c/100),ab=c=>Math.floor(c/100);
 
-/* Level 1, Wahl mit Kassenzettel: Reicht das Geld? Klar entscheidbar: aufgerundet reicht es (reicht) oder schon abgerundet ist es zu viel (reicht nicht) */
+/* Level 1, Wahl mit Kassenzettel: Reicht das Geld? Klar entscheidbar: aufgerundet reicht es (reicht) oder schon abgerundet ist es zu viel (reicht nicht).
+   o.k: Zahl der Artikel (sonst 4 bis 7, Tafel-Runde), o.geld: die möglichen Geldbeträge (sonst 15 bis 30 €). Level 1 rechnet im Kopf: drei Artikel, 10, 15 oder 20 € (Lehrkraft 29.12.2026) */
 const GELD=[10,15,20,25,30,40,50];
-function reichtFall(soll,laden){const ja=soll!==undefined?soll:Math.random()<0.5,S=pick([15,20,20,25,30]);
-  for(let i=0;i<3000;i++){const B=einkauf(zz(4,7),laden),up=rundSumme(B.P,auf),dn=rundSumme(B.P,ab);
+function reichtFall(soll,laden,o){o=o||{};const ja=soll!==undefined?soll:Math.random()<0.5,S=pick(o.geld||[15,20,20,25,30]);
+  for(let i=0;i<3000;i++){const B=einkauf(o.k||zz(4,7),laden),up=rundSumme(B.P,auf),dn=rundSumme(B.P,ab);
     if(ja?!(up<=S&&S-up<=3):!(dn>S&&dn-S<=3))continue;return {B,S,ja,up,dn,X:summeC(B.P)};}
   return null;}
 function reichtSaetze(f){const {B,S,ja,up,dn}=f;
   return ja?{weg:'Alle Preise aufgerundet: '+rundKette(B.P,auf)+' = '+up+' €.',schluss:'Aufgerundet sind es '+up+' €, genau also weniger. '+S+' € reichen sicher.'}:
     {weg:'Alle Preise abgerundet: '+rundKette(B.P,ab)+' = '+dn+' €.',schluss:'Schon abgerundet sind es '+dn+' €, mehr als '+S+' €. Das Geld reicht nicht.'};}
-function reichtWahl(){const f=reichtFall(),{B,S,ja,X}=f,s=reichtSaetze(f);
+function reichtWahl(){const f=reichtFall(undefined,undefined,{k:3,geld:[10,15,20]}),{B,S,ja,X}=f,s=reichtSaetze(f);
   return {form:'wahl',frage:'Im Geldbeutel sind '+S+' €. Reicht das Geld?',bild:bonHTML(B),opts:[o3('reicht',ja,ja?null:s.weg+' '+s.schluss),o3('reicht nicht',!ja,ja?s.weg+' '+s.schluss:null)],
     erkl:'kasse',denk:DENK.reicht,fall:f,schritte:[zl(s.weg),zl(s.schluss,null,true),zl('Genau: '+euro(X/100)+'.',null,true)]};}
-/* Level 2a, Wahl mit Rechnung: Ungefähr wie viel kostet alles? Zur Auswahl: Mengen vergessen, Mengen addiert statt malgenommen */
-function mengeFall(){for(let i=0;i<300;i++){const B=bestellung(zz(3,4)),E=rundSumme(B.P,rundEuro),V1=B.P.reduce((s,p)=>s+rundEuro(p.c),0),
+/* Level 2a, Wahl mit Rechnung: Ungefähr wie viel kostet alles? Zur Auswahl: Mengen vergessen, Mengen addiert statt malgenommen. Im Kopf (Lehrkraft 29.12.2026):
+   zwei Zeilen, beide mit Menge 2 oder 3, höchstens eine mit 4 */
+const bestellungZwei=()=>{const M=shuffle([pick([2,3]),pick([2,3,4])]);return {kopf:'Bestellung Tisch '+zz(2,12),P:shuffle(LOKAL).slice(0,2).map(([n,c],i)=>({n,c:cents(c,true),m:M[i]}))};};
+function mengeFall(){for(let i=0;i<800;i++){const B=bestellungZwei(),E=rundSumme(B.P,rundEuro),V1=B.P.reduce((s,p)=>s+rundEuro(p.c),0),
     V2=B.P.reduce((s,p)=>s+(p.m>1?p.m+rundEuro(p.c):rundEuro(p.c)),0);
-    const m=B.P.find(p=>p.m>1),V3=E+m.m*rundEuro(m.c);      // eine Zeile doppelt gezählt: größer als der Überschlag, damit die richtige nicht immer die größte ist
-    if(Math.abs(E-V1)<5||Math.abs(E-V2)<5||Math.abs(V1-V2)<3||Math.abs(V3-V1)<3||Math.abs(V3-V2)<3)continue;if(zuWeit(B.P,E))continue;return {B,E,V1,V2,V3,X:summeC(B.P)};}
+    const W=B.P.filter(p=>p.m>1),m=W[0],V3=E+m.m*rundEuro(m.c),V4=W[1]?E+W[1].m*rundEuro(W[1].c):NaN;      // eine Zeile doppelt gezählt: größer als der Überschlag; mit beiden Zeilen kann die richtige Antwort auch die kleinste sein
+    if(Math.abs(E-V1)<5||Math.abs(E-V2)<5||Math.abs(V3-E)<5||Math.abs(V1-V2)<3||Math.abs(V3-V1)<3||Math.abs(V3-V2)<3)continue;if(!(V4-E>=5&&Math.abs(V4-V3)>=3))continue;if(zuWeit(B.P,E))continue;return {B,E,V1,V2,V3,V4,X:summeC(B.P)};}
   return null;}
-function mengeWahl(){const f=mengeFall(),{B,E,V1,V2,V3,X}=f,m=B.P.find(p=>p.m>1),z='Mit Mengen: '+rundKette(B.P,rundEuro)+' = '+E+' €.';
-  const O=[o3('etwa\u00A0'+eur(E),true),o3('etwa\u00A0'+eur(V3),false,m.m+' × '+m.n+' ist doppelt gezählt. Jede Zeile nur einmal: '+z),o3('etwa\u00A0'+eur(V1),false,m.m+' × '+m.n+' kostet etwa '+m.m+' · '+rundEuro(m.c)+' €, nicht '+rundEuro(m.c)+' €. '+z),
-    o3('etwa\u00A0'+eur(V2),false,m.m+' × '+m.n+' heißt '+m.m+' · '+rundEuro(m.c)+', nicht '+m.m+' + '+rundEuro(m.c)+'. '+z)];
-  return {form:'wahl',frage:'Wie viel kostet alles zusammen ungefähr? Runde jeden Preis auf ganze Euro.',bild:bonHTML(B),opts:shuffle([O[0]].concat(shuffle(O.slice(1)).slice(0,2))),erkl:'kasse:lokal',denk:DENK.menge,fall:f,
+function mengeWahl(){const f=mengeFall(),{B,E,V1,V2,V3,V4,X}=f,[m,m2]=B.P.filter(p=>p.m>1),z='Mit Mengen: '+rundKette(B.P,rundEuro)+' = '+E+' €.';
+  const zu=(v,q)=>o3('etwa\u00A0'+eur(v),false,q.m+' × '+q.n+' ist doppelt gezählt. Jede Zeile nur einmal: '+z),O=[o3('etwa\u00A0'+eur(E),true)],gross=shuffle([zu(V3,m),zu(V4,m2)]),klein=shuffle([o3('etwa\u00A0'+eur(V1),false,m.m+' × '+m.n+' kostet etwa '+m.m+' · '+rundEuro(m.c)+' €, nicht '+rundEuro(m.c)+' €. '+z),
+    o3('etwa\u00A0'+eur(V2),false,m.m+' × '+m.n+' heißt '+m.m+' · '+rundEuro(m.c)+', nicht '+m.m+' + '+rundEuro(m.c)+'. '+z)]),oben=pick([0,1,2]);      // gleich oft kleinste, mittlere und größte Antwort
+  return {form:'wahl',frage:'Wie viel kostet alles zusammen ungefähr? Runde jeden Preis auf ganze Euro.',bild:bonHTML(B),opts:shuffle(O.concat(gross.slice(0,oben),klein.slice(0,2-oben))),erkl:'kasse:lokal',denk:DENK.menge,fall:f,
     schritte:[zl(rundKette(B.P,rundEuro)+' = '+E),zl('Jeder Preis auf ganze Euro gerundet, mal die Menge.',null,true),zl('Genau: '+euro(X/100)+'.',null,true)]};}
 /* Level 2b, Wahl: Doppelt gescannt. Die Kasse zeigt die Summe mit einem Produkt doppelt; welches? Eindeutig: Der Unterschied zum Überschlag passt deutlich
-   besser zum doppelten Produkt als zu jedem anderen zur Auswahl. o.n Produkte, o.opts Antworten (Fordere mich heraus: mehr und enger) */
-function scanFall(o){o=o||{};const n=o.n||5,k=o.opts||3,abst=o.abst||3;
-  for(let i=0;i<800;i++){const B=einkauf(n),P=B.P,j=zz(0,n-1),dup=P[j],X=summeC(P),Z=X+dup.c,R=P.reduce((s,p)=>s+rundEuro(p.c),0),D=rundEuro(Z)-R;
+   besser zum doppelten Produkt als zu jedem anderen zur Auswahl. o.n Produkte, o.opts Antworten; Level 2: drei Produkte, alle drei zur Wahl (Lehrkraft 29.12.2026;
+   Fordere mich heraus: mehr und enger) */
+/* Bei drei Produkten (Level 2) wird zuerst gezogen, ob das doppelte das billigste, mittlere oder teuerste ist (rang 0, 1, 2): sonst wäre es an der Größe zu erraten */
+function scanFall(o){o=o||{};const n=o.n||5,k=o.opts||3,abst=o.abst||3,rang=n===3?zz(0,2):null;
+  for(let i=0;i<(rang===null?800:20000);i++){const B=einkauf(n),P=B.P,j=zz(0,n-1),dup=P[j];if(rang!==null&&P.filter(p=>p.c<dup.c).length!==rang)continue;const X=summeC(P),Z=X+dup.c,R=P.reduce((s,p)=>s+rundEuro(p.c),0),D=rundEuro(Z)-R;
     const andere=shuffle(P.filter((p,q)=>q!==j&&Math.abs(rundEuro(p.c)-rundEuro(dup.c))>=abst)).slice(0,k-1);
     if(andere.length<k-1)continue;if(D!==rundEuro(dup.c)||P.some((p,q)=>q!==j&&Math.abs(D-rundEuro(p.c))<2))continue;      // eindeutig auf dem ganzen Zettel, nicht nur unter den Antworten
     if(new Set(andere.map(p=>rundEuro(p.c))).size<andere.length)continue;
@@ -2919,7 +2927,7 @@ function teilenAufgabe(o){o=o||{};const f=teilenFall(o),{B,n,T,tr,G,J,V1,X}=f;
 const GEN={
   ueber:{_n:0,q(){return this._n++%2===0?rundenWahl():ueberWahl();},b(){return wievielWahl();},w(){return ueberEingabe();}},
   tipp:{q(){return tippWisch();},b(){return tippWahl();},w(){return kommaAufgabe(false);}},
-  kasse:{_m:0,q(){return reichtWahl();},b(){return this._m++%2===0?mengeWahl():scanWahl();},w(){return teilenAufgabe();}}
+  kasse:{_m:0,q(){return reichtWahl();},b(){return this._m++%2===0?mengeWahl():scanWahl({n:3});},w(){return teilenAufgabe();}}
 };
 
 /* =====================================================================
@@ -3043,7 +3051,7 @@ function neueAufgabe(wieder){
   Object.assign(A,{nr:++aufgabeNr,t,li,key,auf,form:auf.form,start:performance.now(),gewertet:false,fertig:false,hilfe:false,gezeigt:0,denk:false,versuche:0});
   S.letzter=t.id;
   const m=$('.buehne');m.scrollTop=0;m.dataset.nr=A.nr;
-  FORM[auf.form](auf,m);
+  FORM[auf.form](auf,m);if(STIFTF)stiftAufgabe(m);
   zeigeHilfen();zeigeEtappe();
   if(HINWEISF&&S.modus==='gesamt')hinweisZeige();      // einmal beim ersten Start: der Hinweis über der ersten Aufgabe (Baustein hinweis)
 }
@@ -3145,6 +3153,8 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   /* Schilder, die schon stehen: aus ihrem gemerkten Platz (_rel), nicht aus dem Bild der Seite: Mit „Bewegung reduzieren“ gleiten left und top kurz (.01 s),
      und das Schild davor stünde beim Messen noch an seinem alten Platz (24.11.2026, gefunden an der Zielparabel) */
   const R=[];for(let v=e.previousElementSibling;v;v=v.previousElementSibling)if(v.classList.contains('glg'))R.push(v._rel?{left:B.left+v._rel[0],top:B.top+v._rel[1],right:B.left+v._rel[0]+v._rel[2],bottom:B.top+v._rel[1]+v._rel[3]}:v.getBoundingClientRect());
+  /* SB: beschriftete Stellen und Punkte im Bild, möglichst frei (25.12.2026). Auf einem anderen Schild (auf) liegt es nie, eher auf dem eigenen Graphen */
+  const SB=$$('text.gbs,circle.gpkt',svg).map(t=>t.getBoundingClientRect());
   /* alle Plätze im Raster durchgehen: senkrecht in der Zeichenfläche, waagerecht bis an den Bildrand. Am besten ist, wer den Graphen nicht berührt, dicht an ihm
      liegt (Abstand g) und von Achsen und anderem frei ist; passt das Schild nirgends frei hin, gewinnt der Platz, der am wenigsten vom Graphen verdeckt */
   let best=null,bestS=null;const st=Math.max(4,h*.2);
@@ -3154,7 +3164,7 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   for(let by=y0+2;by+h<=y1-2;by+=st)for(let bx=B.left+1;bx+w<=B.right-1;bx+=st){
     let dk=1e9,n=0,dh=1e9;for(const p of P){const d=ab(bx,by,p);if(d<dk)dk=d;if(d===0)n++;}for(const p of H)dh=Math.min(dh,ab(bx,by,p));
     const auf=R.some(q=>bx<q.right+4&&bx+w>q.left-4&&by<q.bottom+4&&by+h>q.top-4);let nh=0;for(const p of HH)if(ab(bx,by,p)<g*.5)nh++;
-    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?600:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
+    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?4000:0)-(SB.some(q=>bx<q.right+3&&bx+w>q.left-3&&by<q.bottom+3&&by+h>q.top-3)?500:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
     if(!best||note>best[0])best=[note,bx,by];
     if(spec.streng&&!auf&&bx>=x0+1&&bx+w<=x1-1&&!ZA.some(q=>bx<q.right+2&&bx+w>q.left-2&&by<q.bottom+2&&by+h>q.top-2)&&(!bestS||note>bestS[0]))bestS=[note,bx,by];}
   if(bestS)best=bestS;
@@ -3324,7 +3334,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -3343,7 +3353,7 @@ function abgeben(ok,hinweis,art){
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
-  else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
+  else if(ok)zeigeRueck('gut',A.gutText||'Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
   else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
@@ -3388,7 +3398,7 @@ var RB=null;
 function merkeLetzte(){const m=$('.buehne');
   if(!m||S.rueckblick||!A.gewertet||A.heraus||A.ohneLetzte||!m.firstChild||m.dataset.nr!==String(A.nr)||(S.letzte&&S.letzte.nr===A.nr))return;      // aus dem Bereich „Fordere mich heraus“ gibt es keinen Rückblick
   $$('input',m).forEach(i=>i.setAttribute('value',i.value));              // Regler: die Kopie übernimmt nur das Attribut
-  const k=m.cloneNode(true);$$('.waso',k).forEach(x=>x.remove());
+  const k=m.cloneNode(true);$$('.waso',k).forEach(x=>x.remove());if(STIFTF)stiftKopie(m,k);      // die Zeichnung als Bild, ohne Stiftleiste
   $$('.wasl',k).forEach(x=>{const b=document.createElement('b');b.innerHTML=x.innerHTML;x.replaceWith(b);});
   $$('.was',k).forEach(w=>w.appendChild(el('<span class="wasm">Letzte Aufgabe</span>')));
   S.letzte={nr:A.nr,klasse:m.className,bild:k,t:A.t,auf:A.auf};}
@@ -3536,7 +3546,7 @@ function zeigeFinale(danach){
    ===================================================================== */
 const schmal=()=>window.innerWidth<=760;
 W.setH=function(text,an,fn){const h=$('.leiste .haupt');if(!h)return;h.hidden=text===null;if(text!==null)h.textContent=text;h.disabled=!an;W.fn=an&&fn?fn:null;};
-W.balken=function(){const L=W.L,b=$('.eb i');if(b)b.style.width=Math.round(Math.min(6,L.ph+(L.sub.fertig?1:0))/6*100)+'%';};
+W.balken=function(){if(STIFTF)stiftAnwendung();const L=W.L,b=$('.eb i');if(b)b.style.width=Math.round(Math.min(6,L.ph+(L.sub.fertig?1:0))/6*100)+'%';};
 /* Ein Hilfeknopf auch in der Anwendung (Lehrkraft 01.12.2026, wie in den Aufgaben): erst der Denkanstoß, dann die Lösung Schritt für Schritt; direkt zur Lösung
    geht es nicht. mit: Hat die Station Schritte (sonst nur der Denkanstoß)? */
 W.hilfeHTML=function(d,mit){const L=W.L;if(!d)return '';const N=mit&&d.schritte?d.schritte.length:0;return hilfeKnopf(d.denk?1:0,L.sub.denk?1:0,N,L.sub.gezeigt||0,!!L.sub.fertig,'whilfe');};
@@ -3728,7 +3738,7 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const la
     k.onclick=ev=>{ev.stopPropagation();if(k.dataset.stand==='noch')return nochmal();if(uhr.steht)uhr.weiter();else uhr.halt();knopf();};}
   const weg=()=>{nochmal=null;uhr.neu();warte.neu();};
   return {uhr,warte,
-    neu(i){weg();seite=i;const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();},
+    neu(i){weg();seite=i;if(STIFTF){const b=$('.wbx',wirt)||$('.bild',wirt);if(b)STIFTF(b,{neu:()=>seite,antwort:()=>!!$('.wstopp .opt.ok',wirt)});}const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();},
     zeit:(ms,f)=>uhr.zeit(ms,f),
     ablauf(k,an,ctx,gilt){an(Object.assign({ruhig:RUHIG,zeit:warte.ablauf(k,(ms,f)=>uhr.zeit(ms,()=>{if(gilt())f();})),tween:uhr.tween},ctx));},
     knopf(f,a){nochmal=f;anim=!!a;knopf();},
@@ -3979,7 +3989,8 @@ function zeigeTafel(){
     $('.tf-frage',e).innerHTML=d.frage;$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
     $('.tf-zeilen',e).innerHTML=d.schritte.slice(0,d.n).map(zeile).join('');
     const b=$('.tf-bild',e);b.innerHTML=d.bild?d.bild():'';b.hidden=!d.bild;main.classList.toggle('ohne',!d.bild);main.classList.toggle('werkbild',!!t.werkbild);main.classList.toggle('rechbild',!!d.rech);
-    if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);knoepfe();e.scrollTop=0;};
+    if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);
+    if(STIFTF&&d.bild)STIFTF(b,{neu:()=>K[i]});knoepfe();e.scrollTop=0;};      // jede Karte neu und leer
   const aufloesen=()=>{const d=K[i];if(d.n>=d.schritte.length)return;d.n++;
     const z=el(zeile(d.schritte[d.n-1]));$('.tf-zeilen',e).appendChild(z);if(d.zeig)d.zeig(d.n,$('.tf-bild',e),true);zeigeGl(d.gl?d.gl(d.n):[],$('.tf-bild',e));knoepfe();
     z.scrollIntoView({block:'nearest',behavior:RUHIG?'auto':'smooth'});};
@@ -4008,7 +4019,9 @@ const AKT={
   menue:zeigeMenue,stand:zeigeStand,letzte:zeigeLetzte,
   ton:()=>{S.ton=!S.ton;$$('.kn.ton').forEach(b=>b.innerHTML=S.ton?TON_AN:TON_AUS);if(!S.ton)return;      // der Ton ist am Anfang aus; das Antippen schaltet ihn ein und lässt ihn sofort hören
     Sound.init();const c=Sound.ctx,los=()=>Sound.richtig();if(c&&c.state!=='running'&&c.resume)c.resume().then(los).catch(()=>{});else los();},
-  haupt:()=>{if(S.rueckblick)return endeLetzte();if(S.ansicht==='werk'){if(W.fn)W.fn();return;}if(A.haupt==='pruefen'){const r=A.pruefe();abgeben(r.ok,r.hinweis);}else weiter();},
+  haupt:()=>{if(S.rueckblick)return endeLetzte();if(S.ansicht==='werk'){if(W.fn)W.fn();return;}if(A.haupt==='pruefen'){const r=A.pruefe();
+    if(r.offen)return zeigeRueck('neutral',r.hinweis);      // noch einmal verbessern („ziehen“: knapp daneben): nichts gewertet, keine Lösung, „Prüfen“ bleibt
+    abgeben(r.ok,r.hinweis);}else weiter();},
   hilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else naechsterSchritt();},
   hhilfe:()=>{const D=denkZahl(A.auf);if((+A.denk||0)<D){A.denk=(+A.denk||0)+1;const d=$('.denk');if(d){d.hidden=false;d.innerHTML=denkHTML(A.auf,A.denk);}zeigeHilfen();}else loesung();},
   whilfe:()=>W.hilfe(),
@@ -4244,11 +4257,18 @@ const NZ_HTML='<div class="nzfl">'+NZ_BLATT+'<div class="nzreihe">'+NZ_KNOEPFE+'
 /* Eine Fläche zum Schreiben (f: das Element .nzfl). daten: {ops, text, werk, pencil, farbe, farben}, von der kleinen Fläche und dem großen Blatt gemeinsam benutzt; leiste: die Knöpfe des
    großen Blatts (ohne sie: die Reihe in f). Zurück kommen passe() (Leinwand an die Größe anpassen), leere() (alles löschen), frisch() (neu zeichnen, nachdem das
    große Blatt zu ist), alt() (nach „Prüfen“) und mitGross() (Knopf fürs große Blatt). Ist f verblasst (.nzalt), nimmt sie nichts mehr an. */
-/* Objektradierer (Lehrkraft 23.12.2026: „wir haben jetzt immer Objektradierer“), übernommen aus probe_stift/stift.js (radiere, zgStrecke): Der Radiergummi (Breite w) fährt von a
-   nach b; zurück kommt, was er dabei nicht berührt. Ein berührter Strich geht ganz weg. */
+/* Objektradierer (Lehrkraft 23.12.2026: „wir haben jetzt immer Objektradierer“), auch für den freien Stift (Baustein stift). Der Radiergummi (Breite w) fährt von a
+   nach b; zurück kommt, was er dabei nicht berührt. Ein berührter Strich geht ganz weg. punkte(t) und breite(t): für Objekte mit eigenen Punkten, etwa eine Gerade,
+   die bis zum Rand zählt; ohne Angabe die Striche des Karos (t.p, 2,5 breit). */
 const nzStrecke=(p,a,b)=>{const x=b.x-a.x,y=b.y-a.y,l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/l)):0;return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);};
-function nzRadiere(ops,w,a,b){const quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;};
-  return ops.filter(t=>!t.p.some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(nzStrecke(p,a,b),nzStrecke(q,a,b),nzStrecke(a,p,q),nzStrecke(b,p,q))<=(w+2.5)/2;}));}
+function nzRadiere(ops,w,a,b,punkte,breite){const quer=(p,q,u,v)=>{const l=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);return l(p,q,u)*l(p,q,v)<0&&l(u,v,p)*l(u,v,q)<0;};
+  return ops.filter(t=>{const d=(w+(breite?breite(t):2.5))/2;return !(punkte?punkte(t):t.p).some((q,i,P)=>{const p=P[Math.max(0,i-1)];return quer(p,q,a,b)||Math.min(nzStrecke(p,a,b),nzStrecke(q,a,b),nzStrecke(a,p,q),nzStrecke(b,p,q))<=d;});});}
+/* Hat iPadOS nur das Aufsetzen des Pencils verschluckt, etwa direkt nach dem Tipp auf eine Taste, beginnt der Strich bei der ersten Bewegung (für den freien Stift und
+   „ziehen“; die Karofelder machen es in notizFlaeche genauso). beginn(e) läuft beim Aufsetzen auf f; zurück kommt verpasst(e) für den Anfang von pointermove:
+   true, wenn der Strich erst jetzt beginnt */
+function stfAufsetzen(f,beginn){const unten=new Set();
+  f.addEventListener('pointerdown',e=>{unten.add(e.pointerId);beginn(e);});['pointerup','pointercancel'].forEach(t=>f.addEventListener(t,e=>unten.delete(e.pointerId)));
+  return e=>{if(e.pointerType!=='pen'||!(e.buttons&1)||!(e.pressure>0)||unten.has(e.pointerId))return false;unten.add(e.pointerId);beginn(e);return true;};}
 /* Tasten der Leiste (Lehrkraft 23.12.2026, Pencil Pro am iPad Air): Nach dem Tipp auf eine Farbe kam 1 bis 2 s lang kein Strich an, mit dem Finger schon. Ursache
    (die Abhilfe hat die Lehrkraft am Gerät bestätigt): Der Tipp auf der Taste gehörte noch iPadOS (Kritzeln, Doppeltipp), und bis das ausgewertet ist, verschluckt es den nächsten Zug des
    Pencils ganz (WebKit-Fehler 217430 und 246313). Deshalb gehören Berührungen auch hier der Seite: touchstart, touchmove und touchend verhindert, der Klick kommt beim
@@ -4347,13 +4367,14 @@ function notizZug(g,o){let z=null;
   ['touchstart','touchmove'].forEach(t=>g.addEventListener(t,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));}      // nichts rollt mit
 /* ---------- das große Blatt ---------- */
 /* Was nicht zur Aufgabe gehört: Zeile mit dem Aufgabentyp, Rückmeldung, Ziffernfeld, Hinweise, alles von der Lösung */
-const NZ_OHNE='.was,.rueck,.tasten,.notiz,.keinezeile,.nzfl,.lt,.vor,.zeilen,.ezeilen,.leer,.wrech,.sr,.wzeilen,.wdrei,.wfuss,.wurteil,.wknoepfe,[hidden]';
+const NZ_OHNE='.was,.rueck,.tasten,.notiz,.keinezeile,.nzfl,.lt,.vor,.zeilen,.ezeilen,.leer,.wrech,.sr,.wzeilen,.wdrei,.wfuss,.wurteil,.wknoepfe,.stfl,.stleiste,.zgunten,[hidden]';
 /* Eingefrorene Kopie der Aufgabe auf der Bühne: Text links, Bild rechts. Die Karten bleiben als Hüllen um die Kopien (ihre Regeln gelten weiter), ohne eigenen
    Kasten. Ein Bild wird in seiner Größe auf der Seite kopiert und als Ganzes verkleinert, so bleibt alles darin an seiner Stelle. */
 function notizKopie(buehne){
   const auf=el('<div class="nzauf '+[...buehne.classList].filter(c=>c!=='buehne').join(' ')+'"><div class="nzatext" inert></div><div class="nzabild" inert></div></div>'),
     text=$('.nzatext',auf),bilder=$('.nzabild',auf),liste=[],huelle=k=>{const h=k.cloneNode(false);h.classList.remove('mitnotiz');h.removeAttribute('style');return h;};
-  const bild=(k,o)=>{const w=o.offsetWidth,h=o.offsetHeight;if(!w||!h)return;const c=o.cloneNode(true),box=el('<div class="nzbb"></div>'),H=huelle(k);
+  const bild=(k,o)=>{const w=o.offsetWidth;let h=o.offsetHeight;if(!w||!h)return;const c=o.cloneNode(true),box=el('<div class="nzbb"></div>'),H=huelle(k);
+    if(STIFTF)h-=stiftKopie(o,c,true);      /* ohne Zeichnung und Leiste des freien Stifts */
     [['width',w+'px'],['height',h+'px'],['max-width','none'],['max-height','none'],['min-height','0'],['margin','0'],['transform-origin','0 0']].forEach(([n,v])=>c.style.setProperty(n,v,'important'));
     H.appendChild(c);box.appendChild(H);bilder.appendChild(box);liste.push({box,c,w,h});};
   for(const k of buehne.children){if(!k.getClientRects().length)continue;const H=huelle(k);

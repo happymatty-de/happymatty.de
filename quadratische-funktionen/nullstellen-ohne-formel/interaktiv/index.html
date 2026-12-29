@@ -1335,6 +1335,7 @@ s.fhweg{color:#9AA4AF;text-decoration-thickness:.08em}
 .tafelr main.exm .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem)}
 .tafelr main.exm .stbar .glg{font-size:1.44rem}}
 
+
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
    Blau heißt nur noch: Hier tippe ich. */
@@ -1799,7 +1800,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v20.9';
+const VERSION='v20.10';
 const EINHEIT='nullstellen-ohne-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:nullstellen-ohne-formel:lernstand)
 const TITEL='Nullstellen ohne Formel',KURZ='QF2';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Hoch- &amp; Tiefpunkt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -1835,7 +1836,7 @@ const UEB_WEG={w:['Antwort: Wurzel ziehen',{q:[UEB_Q+' und Zahl',0],aq:['Zahl vo
   p:['Antwort: Produkt gleich null',{zwei:['zwei Klammern',0],x:['<i>x</i> mal Klammer',1],a:['Zahl vor den Klammern',2]}]};
 const UEB_FEHL=[[/Es fehlt eine Lösung/,'eine Lösung vergessen'],[/Wurzel ziehen heißt/,'halbiert statt Wurzel gezogen'],[/ mal /,'falsch geteilt'],[/auf beiden Seiten/,'Vorzeichen beim Umstellen'],[/hat keine Lösung/,'Wurzel aus negativer Zahl'],[/heißt:/,'Fehler bei der Klammer']];
 const UEB_GEM={p:'<i>g</i> als Produkt',a:'<i>g</i> zum Ausklammern',w:'<i>g</i> zum Wurzelziehen'};
-const UEBERBLICK={neu:[],geaendert:[],sicht:{
+const UEBERBLICK={neu:[],geaendert:['mitte-1','mitte-2'],sicht:{
   'weg-1':a=>{const f=a.f,w=f.w;if(f.ok==='a')return ['Antwort: Ausklammern',w.g>1?'Zahl und <i>x</i> ausklammern':'nur <i>x</i> ausklammern',w.g>1?0:1];
     const [r,K]=UEB_WEG[f.ok];return [r,...K[w.art]];},
   'wurzel-1':a=>{const i=UEB_FEHL.findIndex(([m])=>m.test(uebText(a.hinweis)));return ['',i<0?'':UEB_FEHL[i][1],i];},
@@ -1847,7 +1848,7 @@ const UEBERBLICK={neu:[],geaendert:[],sicht:{
   'aus-2':uebAusk,
   'aus-3':a=>{const w=a.w;return ['',w.m>1?'in der Klammer noch teilen':w.g>1?'Zahl und <i>x</i> ausklammern':'nur <i>x</i> ausklammern',w.m>1?2:w.g>1?0:1,w.A<0?'Minus vor '+UEB_Q:'ohne Minus'];},
   'mitte-1':a=>['',a.g.art2==='T'?'Tiefpunkt':'Hochpunkt',a.g.art2==='T'?0:1,Math.abs(a.g.a)===1?'ohne Faktor':'mit Faktor'],
-  'mitte-2':uebMitte,
+  'mitte-2':a=>['',a.g.p===0||a.g.q===0?'<i>x</i> mal Klammer':'zwei Klammern',a.g.p===0||a.g.q===0?1:0,Math.abs(a.g.a)===1?'ohne Faktor':'mit Faktor'],
   'mitte-3':uebMitte,
   'anzahl-1':a=>{const f=a.f,t=uebText(f.grund),r={2:'Antwort: zwei Nullstellen',1:'Antwort: eine Nullstelle',0:'Antwort: keine Nullstelle'}[f.n];
     const [name,i]=f.n===1?(/Ursprung/.test(t)?['nur '+UEB_Q+' mit Zahl davor',0]:['Klammer im Quadrat',1])
@@ -1924,7 +1925,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,graphwahl:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -2983,6 +2984,10 @@ function mitteFall(art){
       while(q>7||(p===0)||Math.abs(a*((q-p)/2)**2)>32||(Math.abs(a)===0.5&&(q-p)===2));
     const g={art,nf:true,a,p,q,L:[p,q],term:(a===1?'':a===-1?'−':zahl(a)+' · ')+lf(p)+' · '+lf(q)};g.m=(p+q)/2;g.y=r4(a*(g.m-p)*(g.m-q));
     g.null=[zl('Nullstellen: '+zahl(p)+' und '+zahl(q),null,true)];return mitteFertig(g,'f');}
+  if(art==='nf0'){      // Nullstellenform mit dem Faktor x, wie x · (x − 4) („Hoch- oder Tiefpunkt“, Level 2, seit 29.12.2026)
+    const a=pick([1,-1,2,-2,0.5,-0.5,1,-1]),r=pick([-8,-6,-4,-2,2,4,6,8]),p=Math.min(0,r),q=Math.max(0,r);
+    const g={art:'nf',nf:true,a,p,q,L:[p,q],term:(a===1?'':a===-1?'−':zahl(a)+' · ')+X+' · '+lf(r)};g.m=r/2;g.y=r4(a*(g.m-p)*(g.m-q));
+    g.null=[zl('Nullstellen: '+zahl(p)+' und '+zahl(q),null,true)];return mitteFertig(g,'f');}
   if(art==='aus'){let a,sx;do{a=pick([1,-1,2,-2,1,-1]);sx=pick([-8,-6,-4,-2,2,4,6,8]);}while(Math.abs(a*sx*sx/4)>32);
     const A=a,B=-a*sx;
     const Fh=(a===1?'':a===-1?'−':zahl(a))+X,inner='('+X+(sx>0?' − ':' + ')+Math.abs(sx)+')';
@@ -3197,38 +3202,33 @@ const GEN={
   },
   /* ---- 2.4 Hoch- oder Tiefpunkt über die Mitte ---- */
   mitte:{
-    q(){const g=mitteFall('nf'),{m,y,art2,wort}=g,anders=art2==='T'?'Hochpunkt':'Tiefpunkt',ka=art2==='T'?'H':'T',kand=[];
-      kand.push({html:anders+' '+punkt(ka,m,y),hinweis:(g.a>0?'Die Zahl vor den Klammern ist positiv: nach oben geöffnet, also ein Tiefpunkt.':'Die Zahl vor den Klammern ist negativ: nach unten geöffnet, also ein Hochpunkt.')});
-      kand.push({html:wort+' '+punkt(art2,m,0),hinweis:'Die Mitte '+zahl(m)+' ist nur der '+X+'-Wert. Den '+V('y')+'-Wert bekommst du durch Einsetzen: '+einsetzen('f',g,m)+'.'});
-      if(m!==0)kand.push({html:wort+' '+punkt(art2,-m,y),hinweis:'Vorzeichen: Die Nullstellen sind '+zahl(g.p)+' und '+zahl(g.q)+'. Ihre Mitte ist '+zahl(m)+'.'});
-      if(Math.abs(g.a)!==1)kand.push({html:wort+' '+punkt(art2,m,r4(y/g.a)),hinweis:'Die Zahl vor den Klammern gehört dazu: '+einsetzen('f',g,m)+'.'});
-      kand.push({html:wort+' '+punkt(art2,m,-y),hinweis:'Vorzeichen beim Einsetzen: '+einsetzen('f',g,m)+'.'});
-      const f=shuffle(kand).filter((k,i,a)=>a.findIndex(z=>z.html===k.html)===i).slice(0,3);
-      return {form:'wahl',frage:'Welcher Punkt ist der Hoch- oder Tiefpunkt?',term:fx(g.term),denk:DENK.mitte,erkl:'info2',g,opts:shuffle([{html:wort+' '+punkt(art2,m,y),ok:true}].concat(f))};},
-    b(){const g=mitteFall(pick(['nf','nf','aus'])),{m,y,art2}=g,[p,q]=g.L;
-      const um='<span class="umsch" data-w="art"><button type="button" data-v="H">Hochpunkt</button><button type="button" data-v="T">Tiefpunkt</button></span>';
-      return {form:'eingabe',einKl:'satz',frage:'Bestimme den Hoch- oder Tiefpunkt: Fülle die Lücken.',term:fx(g.term),erkl:'info2',g,denk:DENK.mitte,
-        rtitel:'Rechnung',rleer:'',loes:{felder:{n1:p,n2:q,m,px:m,py:y},um:{art:art2}},buchst:{h:'H',t:'T'},folgt:{m:['n1','n2'],px:['m'],py:['px']},
-        ein:'<span class="sz">Nullstellen '+FELD('n1')+' und '+FELD('n2')+'.</span><span class="sz">Mitte: '+X+' = '+FELD('m')+'.</span>'+
-          '<span class="sz">Also '+um+'<span class="pkt">('+FELD('px')+'|'+FELD('py')+').</span></span>',
-        schritte:g.zeilen,
-        pruefe:w=>{const n1=num(w.n1),n2=num(w.n2),mm=num(w.m),px=num(w.px),py=num(w.py),F=[];
+    /* Level 1 (Lehrkraft 29.12.2026): nur wo er liegt, ohne y-Wert. Die Mitte ist ganzzahlig und nicht 0. Zwei x-Werte mal zwei Wörter: die Mitte m und
+       ein falscher Wert z (Mitte mit falschem Vorzeichen, eine Nullstelle oder die Summe), je als Hoch- und als Tiefpunkt. So verrät die Überzahl nichts */
+    q(){let g;do{g=mitteFall('nf');}while(g.m===0);const {m,art2,wort}=g,anders=art2==='T'?'Hochpunkt':'Tiefpunkt',[p,q]=g.L;
+      const bei=(w,x)=>w+' bei '+X+' = '+zahl(x),oeff=g.a>0?'Die Zahl vor den Klammern ist positiv: nach oben geöffnet, also ein Tiefpunkt.':'Die Zahl vor den Klammern ist negativ: nach unten geöffnet, also ein Hochpunkt.';
+      const z=pick([-m,p,q,p+q].filter(v=>v!==m));
+      const zh=z===p||z===q?zahl(z)+' ist eine Nullstelle. Der Hoch- oder Tiefpunkt liegt in der Mitte zwischen beiden.'
+        :z===p+q?'Das ist die Summe der Nullstellen. Die Mitte ist die Hälfte davon: ('+zahl(p)+' + '+kl(q)+') : 2 = '+zahl(m)+'.'
+        :'Vorzeichen: Die Nullstellen sind '+zahl(p)+' und '+zahl(q)+'. Ihre Mitte ist '+zahl(m)+'.';
+      const opts=[{html:bei(wort,m),ok:true},{html:bei(anders,m),hinweis:oeff},{html:bei(wort,z),hinweis:zh},{html:bei(anders,z),hinweis:zh+' '+oeff}];
+      return {form:'wahl',frage:'Wo liegt der Hoch- oder Tiefpunkt?',term:fx(g.term),erkl:'info2',g,denk:'Der '+X+'-Wert ist die Mitte der Nullstellen. Und: Ist der Graph nach oben oder nach unten geöffnet?',opts:shuffle(opts)};},
+    /* Level 2 (Lehrkraft 29.12.2026): nur Nullstellenform (auch x · (x − 4)), Nullstellen und Mitte; der y-Wert kommt erst in Level 3 */
+    b(){const g=mitteFall(Math.random()<1/3?'nf0':'nf'),{m}=g,[p,q]=g.L;
+      return {form:'eingabe',einKl:'satz',frage:'Wo liegt der Hoch- oder Tiefpunkt? Fülle die Lücken.',term:fx(g.term),erkl:'info2',g,
+        denk:'Erst die Nullstellen. Ihre Mitte ist der '+X+'-Wert des Hoch- oder Tiefpunkts.',
+        rtitel:'Rechnung',rleer:'',loes:{felder:{n1:p,n2:q,m}},folgt:{m:['n1','n2']},
+        ein:'<span class="sz">Nullstellen '+FELD('n1')+' und '+FELD('n2')+'.</span><span class="sz">Mitte: '+X+' = '+FELD('m')+'.</span><span class="sz">Dort liegt der Hoch- oder Tiefpunkt.</span>',
+        schritte:g.null.concat([zl('Mitte: '+X+' = ('+zahl(p)+' + '+kl(q)+') : 2 = '+zahl(m),null,true)]),
+        pruefe:w=>{const n1=num(w.n1),n2=num(w.n2),mm=num(w.m),F=[],G=[];
           const nOk=(gleich(n1,p)&&gleich(n2,q))||(gleich(n1,q)&&gleich(n2,p)),s1=gleich(n1,p)||gleich(n1,q),s2=gleich(n2,p)||gleich(n2,q);
-          if(!nOk){if(!s1)F.push('n1');if(!s2||s1)F.push('n2');}      // jede Nullstelle für sich: stimmt die erste, ist nur die zweite falsch (Urteil an jedem Feld, 22.11.2026)
-          if(w.art!==art2)F.push('art');
-          /* Folgefehler (Lehrkraft 23.11.2026, wie QF1 „Am Term ablesen“): Die Mitte wird an den eigenen Nullstellen gemessen ((n1 + n2) : 2), das x des Punkts an der
-             eigenen Mitte, das y an f(eigenes x). Passt eine Folgerung zu eigenen falschen Angaben: (✓) (folge); passt sie nicht dazu: ✗, auch wenn sie zufällig stimmt. */
-          const G=[],FF=[],eM=(n1+n2)/2,schluss=(k,ok,eigen)=>{if(eigen){if(!ok)G.push(k);}else{F.push(k);FF.push(k);}};
-          schluss('m',gleich(mm,m),gleich(mm,eM));schluss('px',gleich(px,m),gleich(px,mm));schluss('py',gleich(py,y),gleich(py,g.f(px)));
+          if(!nOk){if(!s1)F.push('n1');if(!s2||s1)F.push('n2');}      // jede Nullstelle für sich (Urteil an jedem Feld, 22.11.2026)
+          /* Folgefehler (Lehrkraft 23.11.2026): Die Mitte wird an den eigenen Nullstellen gemessen */
+          const eM=(n1+n2)/2,eigen=gleich(mm,eM);if(!eigen)F.push('m');else if(!gleich(mm,m))G.push('m');
           if(!F.length)return {ok:true};let h;
-          if(!nOk)h=(g.nf&&(gleich(n1,-p)||gleich(n2,-q)||gleich(n1,-q)||gleich(n2,-p)))?'Vorzeichen: '+lf(p)+' wird null für '+X+' = '+zahl(p)+'.':g.art==='aus'&&!(gleich(n1,0)||gleich(n2,0))?'Klammere '+X+' aus: Eine Nullstelle ist 0.':'Bestimme zuerst die Nullstellen: Wann wird '+V('f')+'('+X+') = 0?';
-          else if(F.includes('m'))h='Die Mitte zwischen '+zahl(p)+' und '+zahl(q)+': ('+zahl(p)+' + '+kl(q)+') : 2 = '+zahl(m)+'.';
-          else if(F.includes('px'))h='Der '+X+'-Wert des Punkts ist die Mitte.';
-          else if(F.includes('py'))h=gleich(py,0)?'Den '+V('y')+'-Wert bekommst du durch Einsetzen: '+einsetzen('f',g,m)+'.':'Setze die Mitte ein: '+einsetzen('f',g,m)+'.';
-          else h=art2==='T'?'Nach oben geöffnet: Tiefpunkt.':'Nach unten geöffnet: Hochpunkt.';
-          const pk=x=>(w.art==='H'?'Hochpunkt':'Tiefpunkt')+' '+punkt(w.art==='H'?'H':'T',x,r4(g.f(x)));
-          if(FF.includes('m')&&!nOk)h+=' Deine Folgerung ist falsch: Zu deinen Angaben passt: Mitte '+X+' = '+zahl(r4(eM))+'.';
-          else if(FF.includes('px')&&!gleich(mm,m)||FF.includes('py')&&!gleich(px,m))h+=' Deine Folgerung ist falsch: Zu deinen Angaben passt: '+pk(FF.includes('px')?mm:px)+'.';
+          const vz=[p,q].find(z=>z!==0&&(gleich(n1,-z)||gleich(n2,-z))&&!gleich(-z,p)&&!gleich(-z,q));      // ein Vorzeichen aus der Klammer übernommen
+          if(!nOk)h=vz!==undefined?'Vorzeichen: '+lf(vz)+' wird null für '+X+' = '+zahl(vz)+'.':(p===0||q===0)&&!gleich(n1,0)&&!gleich(n2,0)?'Auch der Faktor '+X+' wird null: Eine Nullstelle ist 0.':'Bestimme zuerst die Nullstellen: Wann wird '+V('f')+'('+X+') = 0?';
+          else h='Die Mitte zwischen '+zahl(p)+' und '+zahl(q)+': ('+zahl(p)+' + '+kl(q)+') : 2 = '+zahl(m)+'.';
+          if(!eigen&&!nOk)h+=' Deine Folgerung ist falsch: Zu deinen Angaben passt: Mitte '+X+' = '+zahl(r4(eM))+'.';
           return {ok:false,hinweis:h,falsch:F,folge:G};}};},
     w(){const g=mitteFall(pick(['nf','aus','wq','aus'])),{m,y,art2}=g;
       const um='<span class="umsch" data-w="art"><button type="button" data-v="H">Hochpunkt</button><button type="button" data-v="T">Tiefpunkt</button></span>';
@@ -3899,6 +3899,8 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   /* Schilder, die schon stehen: aus ihrem gemerkten Platz (_rel), nicht aus dem Bild der Seite: Mit „Bewegung reduzieren“ gleiten left und top kurz (.01 s),
      und das Schild davor stünde beim Messen noch an seinem alten Platz (24.11.2026, gefunden an der Zielparabel) */
   const R=[];for(let v=e.previousElementSibling;v;v=v.previousElementSibling)if(v.classList.contains('glg'))R.push(v._rel?{left:B.left+v._rel[0],top:B.top+v._rel[1],right:B.left+v._rel[0]+v._rel[2],bottom:B.top+v._rel[1]+v._rel[3]}:v.getBoundingClientRect());
+  /* SB: beschriftete Stellen und Punkte im Bild, möglichst frei (25.12.2026). Auf einem anderen Schild (auf) liegt es nie, eher auf dem eigenen Graphen */
+  const SB=$$('text.gbs,circle.gpkt',svg).map(t=>t.getBoundingClientRect());
   /* alle Plätze im Raster durchgehen: senkrecht in der Zeichenfläche, waagerecht bis an den Bildrand. Am besten ist, wer den Graphen nicht berührt, dicht an ihm
      liegt (Abstand g) und von Achsen und anderem frei ist; passt das Schild nirgends frei hin, gewinnt der Platz, der am wenigsten vom Graphen verdeckt */
   let best=null,bestS=null;const st=Math.max(4,h*.2);
@@ -3908,7 +3910,7 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   for(let by=y0+2;by+h<=y1-2;by+=st)for(let bx=B.left+1;bx+w<=B.right-1;bx+=st){
     let dk=1e9,n=0,dh=1e9;for(const p of P){const d=ab(bx,by,p);if(d<dk)dk=d;if(d===0)n++;}for(const p of H)dh=Math.min(dh,ab(bx,by,p));
     const auf=R.some(q=>bx<q.right+4&&bx+w>q.left-4&&by<q.bottom+4&&by+h>q.top-4);let nh=0;for(const p of HH)if(ab(bx,by,p)<g*.5)nh++;
-    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?600:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
+    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?4000:0)-(SB.some(q=>bx<q.right+3&&bx+w>q.left-3&&by<q.bottom+3&&by+h>q.top-3)?500:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
     if(!best||note>best[0])best=[note,bx,by];
     if(spec.streng&&!auf&&bx>=x0+1&&bx+w<=x1-1&&!ZA.some(q=>bx<q.right+2&&bx+w>q.left-2&&by<q.bottom+2&&by+h>q.top-2)&&(!bestS||note>bestS[0]))bestS=[note,bx,by];}
   if(bestS)best=bestS;
@@ -4298,7 +4300,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -4317,7 +4319,7 @@ function abgeben(ok,hinweis,art){
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
-  else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
+  else if(ok)zeigeRueck('gut',A.gutText||'Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
   else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}

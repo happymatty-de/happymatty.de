@@ -1626,6 +1626,9 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 
 @media (min-width:761px){.infusion .wbild.stbar .rkszene{flex-basis:8.4rem;max-width:8.4rem}.infusion .wbild.stbar .rkgraph{max-width:16rem}}      /* Anwendung mit der Leiste des freien Stifts darunter: Beutel und Graph kleiner, damit die Karte nicht mehr rollt als vorher */
 
+/* Level 2 „Wie groß ist b?“ (29.12.2026): die Rechnung für m steht als Term da, mit Brüchen, und darf am Handy umbrechen */
+.term>.mrech{display:block;white-space:normal;font-size:1.45rem;line-height:2.4}
+
 /* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): .stfl genau über dem Graphen (zwei Leinwände, Radierring, zwei Griffe),
    darunter die Leiste; das Bild trägt .stbar, solange beide zu sehen sind */
 .stbild{position:relative}
@@ -1679,6 +1682,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .tafelr main.exm .tf-bild.stbar svg.graph{max-height:74.4vh}      /* die Höhengrenzen deshalb mal 1,2 */
 .tafelr main.exm .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem)}
 .tafelr main.exm .stbar .glg{font-size:1.44rem}}
+
 
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
@@ -2118,7 +2122,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.22';
+const VERSION='v27.23';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2159,7 +2163,7 @@ const OHNE_GESAMT=STUFE<6;      // das Gesamttraining erscheint mit Stufe 6 (Bau
    Kommt eine Aufgabe dazu oder ändert sich eine, hier nachziehen und unter neu oder geaendert eintragen (etwa 'ps-2'); nach der Durchsicht wieder leeren. */
 const uebSt=(s,r)=>[r||'',(s.z>0?'steigt':'fällt')+', <i>m</i> '+(s.n===1?'ganze Zahl':'als Bruch'),(s.z>0?0:2)+(s.n===1?0:1)];
 const uebSeite=(P,s)=>[(P.x>0?'<i>P</i> rechts der <i>y</i>-Achse':'<i>P</i> links der <i>y</i>-Achse')+', '+(s.z>0?'steigt':'fällt'),(P.x>0?0:2)+(s.z>0?0:1)];
-const UEBERBLICK={neu:[],geaendert:[],sicht:{
+const UEBERBLICK={neu:[],geaendert:['st-2','gl-2','gl-3'],sicht:{
   'ps-1':a=>[a.form==='wahl'?'Welcher Ansatz passt?':'Lauf mit der Steigung zur <i>y</i>-Achse und tippe den Punkt dort an.',...uebSeite(a.P||a.fall.P,a.s||a.fall.s)],
   'ps-2':a=>['Bestimme <i>b</i> und die Gleichung.',...uebSeite(a.fall.P,a.fall.s)],
   'ps-3':a=>a.art==='par'?['Parallel zu einer Geraden: Bestimme <i>m</i> und <i>b</i>.',a.fall.s.z>0?'steigt':'fällt',a.fall.s.z>0?0:1]
@@ -2167,8 +2171,8 @@ const UEBERBLICK={neu:[],geaendert:[],sicht:{
   'st-1':a=>{const s=a.fall.s,i=s.z>0?0:s.z<0?1:2;return ['',['steigt','fällt','waagerecht'][i],i,a.fall.p2.x>a.fall.p1.x?'zweiter Punkt rechts':'zweiter Punkt links'];},
   'st-2':a=>uebSt(a.fall.s,'Berechne die Steigung der Geraden durch zwei Punkte.'),
   'st-3':a=>{const r='Berechne die Steigung der Geraden durch zwei Punkte.';return a.art==='null'?[r,'waagerechte Gerade',4]:a.art==='senk'?[r,'senkrechte Gerade',5]:uebSt(a.fall.s,r);},
-  'gl-2':a=>uebSt(a.fall.s,'Berechne erst <i>m</i>, dann <i>b</i>.'),
-  'gl-3':a=>uebSt(a.fall.s,'Bestimme die Gleichung der Geraden durch zwei Punkte.'),
+  'gl-2':a=>uebSt(a.fall.s,'Die Steigung steht da: Wie groß ist <i>b</i>?'),
+  'gl-3':a=>uebSt(a.fall.s,/Berechne erst/.test(a.frage)?'Berechne erst <i>m</i>, dann <i>b</i>.':'Bestimme die Gleichung der Geraden durch zwei Punkte.'),
   'heraus-1':a=>{const w=a.lagen.some(l=>l.m==='null'),u=a.lagen.some(l=>l.bv==='null'),i=(w?1:0)+(u?2:0);return ['',['keine Null dabei','eine Gerade waagerecht','eine Gerade durch den Ursprung','waagerecht und durch den Ursprung'][i],i];},
   'heraus-2':a=>uebSt(a.fall.s,'Welche <i>y</i>-Koordinate fehlt?'),
   'heraus-3':a=>uebSt(a.fall.s,'Welche <i>y</i>-Koordinate hat der zweite Punkt?'),
@@ -2233,7 +2237,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,graphwahl:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -3560,6 +3564,7 @@ const DENK={
   stbild:ML+' = Höhe durch Länge: von '+PN(1)+' nach '+PN(2)+' zählen.',
   mm:'Minus minus heißt plus: 2 − (−2) = 2 + 2.',
   gl:'Erst '+ML+' aus den beiden Punkten, dann einen Punkt einsetzen und nach '+BL+' auflösen.',
+  nurb:'Setze einen der beiden Punkte ein: '+V('y')+'-Wert = '+ML+' · '+X+'-Wert + '+BL+'.',
   weg:'Ohne '+ML+' kein '+BL+': Erst die Steigung, dann einsetzen.'
 };
 
@@ -3719,10 +3724,12 @@ function stBild(){let f,o;for(let i=0;i<300;i++){f=stFall({art:'std',r:5,mmax:3}
   return {form:'wahl',frage:'Wie groß ist die Steigung der Geraden durch '+PN(1)+' und '+PN(2)+'?',bild,erkl:'st:dreieck',denk:DENK.stbild,opts:shuffle(O.slice(0,4)),fall:f,
     gl:()=>{const svg=$('.buehne .bild svg');if(svg&&!$('.drneu',svg)){const tmp=document.createElement('div');tmp.innerHTML=zweiSVG(p1,p2,{linie:true,dreieck:true});const neu=$('svg',tmp);neu.classList.add('drneu');svg.replaceWith(neu);}
       return Number.isInteger(b)?glGerade(fn('f',term(s,b)),{m,b},'lg',{frei:[[p1.x,p1.y],[p2.x,p2.y],[p2.x,p1.y]]}):null;}};}
-/* Level 2, Umformung wählen: Einsetzen, oben und unten ausrechnen, Ergebnis; immer mit einer negativen Koordinate, die abgezogen wird (Minus minus) */
-function stKetteFall(){for(let i=0;i<1000;i++){const f=stFall({art:'std',r:8,einNeg:true,verschieden:true,einfach:true}),{p1,p2,dx,dy}=f;
-    const mmz=p1.y<0?p2.y+p1.y:dy,mmn=p1.x<0?p2.x+p1.x:dx;if(mmn===0)continue;
-    const s=stg(dy,dx);if(gleich(dy/dx,dx/dy)||gleich(mmz/mmn,dy/dx))continue;return f;}return stFall({art:'std',neg:true});}
+/* Level 2, Umformung wählen: Einsetzen, oben und unten ausrechnen, Ergebnis; immer mit einer negativen Koordinate, die abgezogen wird (Minus minus).
+   Im Kopf (29.12.2026): m ganz mit |m| 2 bis 4, Koordinaten von −6 bis 6, unten nach dem Ausrechnen mindestens 2 (Schritt „Kürze“ bleibt) */
+function stKetteFall(){for(let i=0;i<4000;i++){const f=stFall({art:'std',r:6,einNeg:true,verschieden:true,ganz:true}),{p1,p2,dx,dy}=f;
+    const m=dy/dx;if(Math.abs(m)<2||Math.abs(m)>4||Math.abs(dx)<2)continue;
+    const mmz=p1.y<0?p2.y+p1.y:dy,mmn=p1.x<0?p2.x+p1.x:dx;if(mmn===0||mmz===dx&&mmn===dy)continue;
+    if(gleich(mmz/mmn,m))continue;return f;}return {p1:{x:-1,y:2},p2:{x:1,y:6},dx:2,dy:4,s:stg(2,1)};}
 function stKette(){const f=stKetteFall(),{p1,p2,dx,dy}=f,s=stg(dy,dx),o=(html,ok,hinweis)=>({html,ok,hinweis});
   const neg=p1.y<0?'y':'x',mmz=neg==='y'?p2.y+p1.y:dy,mmn=neg==='x'?p2.x+p1.x:dx;
   const mmH='Minus minus heißt plus: '+(neg==='y'?zahl(p2.y)+' − '+kl(p1.y)+' = '+zahl(dy):zahl(p2.x)+' − '+kl(p1.x)+' = '+zahl(dx))+'.';
@@ -3733,7 +3740,7 @@ function stKette(){const f=stKetteFall(),{p1,p2,dx,dy}=f,s=stg(dy,dx),o=(html,ok
     {frage:'Rechne oben und unten aus.',neu:{h:'= '+bruch(zahl(dy),zahl(dx))},opts:shuffle([o(bruch(zahl(dy),zahl(dx)),true),o(bruch(zahl(mmz),zahl(mmn)),false,mmH),
       o(bruch(zahl(dx),zahl(dy)),false,'Oben die Differenz der y-Werte, unten die der x-Werte.')])},
     {frage:'Kürze und schreib '+ML+' auf.',neu:{h:'= '+CM(mText(s))},opts:shuffle([o(ML+' = '+CM(mText(s)),true),o(ML+' = '+CM(mWert(1/s.w)),false,'Beim Kürzen bleibt oben, was oben steht.'),
-      o(ML+' = '+CM(mText(stg(-s.z,s.n))),false,'Das Vorzeichen bleibt: '+bruch(zahl(dy),zahl(dx))+' = '+mText(s)+'.')])}];
+      o(ML+' = '+CM(mText(stg(-s.z,s.n))),false,(dx<0&&dy<0?'Minus durch Minus ergibt Plus: ':'Das Vorzeichen bleibt: ')+bruch(zahl(dy),zahl(dx))+' = '+mText(s)+'.')])}];
   return {form:'kette',frage:'Berechne die Steigung der Geraden durch '+pkt(1,p1)+' und '+pkt(2,p2)+'.',start:{h:FORMEL},kette:K,schritte:K.map(()=>({h:''})),erkl:'mm',denk:DENK.mm,fall:f};}
 /* Level 3, Eingabe: m eintippen, auch als Bruch (ungekürzt zählt); gleiche y-Werte: m = 0; gleiche x-Werte: Knopf „keine Funktion“ */
 function stEingabe(art){art=art||pick(['std','std','bruch','bruch','neg','null','senk']);
@@ -3766,7 +3773,7 @@ function glFehler(f){const {s,b,p1,p2}=f,L=[];
   [p1,p2].forEach(p=>{const q=s.w*p.x;if(p.x<0&&s.w<0)add(p.y+q,'Minus mal Minus ergibt Plus: '+mal(s,p.x)+' = '+zahl(q)+'.','mm');
     else add(p.y+q,'Auf beiden Seiten '+(q>0?zahl(q)+' abziehen':zahl(-q)+' addieren')+'.','vz');add(q-p.y,'Falsch herum: '+BL+' = '+zahl(p.y)+' − '+kl(q)+', nicht umgekehrt.','herum');});
   return L;}
-function glSchritte(f){const {s,b,p1,p2,dx,dy}=f,q=s.w*p1.x,r=[zl(FORMEL+' = '+einges(p1,p2)+' = '+bruch(zahl(dy),zahl(dx))+(s.n===dx&&s.z===dy?'':' = '+CM(mText(s))))];
+function glSchritte(f){const {s,b,p1,p2,dx,dy}=f,q=s.w*p1.x,r=[zl(FORMEL+' = '+einges(p1,p2)+' = '+bruch(zahl(dy),zahl(dx))+(s.n===dx&&s.z===dy&&dx!==1?'':' = '+CM(mText(s))))];
   r.push(zl(fn('f',mxF(s)+' + '+BL)),zl(pkt(1,p1)+' ⇒ '+einP(s,p1,'f',C1)),zl(F_+zahl(q)+' + '+BL+' = '+zahl(p1.y),opB(q)),zl(F_+CB(V('b')+' = '+zahl(b))),zl(mbFn(s,b)));
   r.push(zl('Probe mit '+PN(2)+': '+V('f')+'('+zahl(p2.x)+') = '+mal(s,p2.x)+(b<0?' − ':' + ')+zahl(Math.abs(b))+' = '+zahl(p2.y)+' ✓',null,true));
   return r;}
@@ -3791,7 +3798,14 @@ function glWeg(){const f=glFall({m:[-3,-2,-1,2,3],xr:3,ymax:5,blo:-5,bhi:5}),{s,
     {id:'yw',html:'Auflösen: '+CB(V('b')+' = '+zahl(p1.y)),hinweis:BL+' ist nicht der y-Wert von '+PN(1)+'.'}];
   return {form:'weg',frage:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Leg den Weg zur Gleichung.',karten:shuffle(karten),wege:[['m','ein','b','gl']],erkl:'gl',denk:DENK.weg,fall:f,
     schritte:[zl(karten.find(k=>k.id==='m').html),zl(einP(s,p1)),zl(F_+zahl(q)+' + '+BL+' = '+zahl(p1.y),opB(q)),zl(F_+CB(V('b')+' = '+zahl(b))),zl(mbFn(s,b))]};}
-/* Level 2 und 3, Eingabe: m und b; Level 2 geführt in zwei Stücken, erst m, dann b; Folgefehler mit Haken in Klammern */
+/* Level 2: Die Steigung ist schon berechnet, gesucht nur b; im Kopf (29.12.2026): m ganz (±1, ±2, ±3), x von −3 bis 3, y höchstens 9 */
+function glNurBFall(){for(let i=0;i<500;i++){const f=glFall({m:[-3,-2,-1,1,2,3],xr:3,ymax:9});if([f.p1.x,f.p2.x,f.dx,f.dy].includes(f.b))continue;return f;}return glFall({m:[2],xr:3,ymax:9});}
+function glNurB(){const f=glNurBFall(),{b,p1,p2}=f,F=glFehler(f),S=glSchritte(f);
+  return {form:'eingabe',einKl:'pq',frage:'Die Gerade geht durch '+pkt(1,p1)+' und '+pkt(2,p2)+'. Die Steigung ist schon berechnet. Wie groß ist '+BL+'?',term:'<span class="mrech">'+S[0].h+'</span>',
+    erkl:'gl',denk:DENK.nurb,schritte:S.slice(1),art:'nurb',fall:f,fehler:F,ein:'<span class="pqf">'+BL+' = '+FELD('b')+'</span>',
+    pruefe:w=>{const bb=num(w.b);if(gleich(bb,b))return {ok:true};const e=F.find(z=>gleich(z.v,bb));
+      return {ok:false,falsch:['b'],hinweis:e?e.h:'Setze einen Punkt ein, etwa '+V('f')+'('+zahl(p1.x)+') = '+zahl(p1.y)+', und löse nach '+BL+' auf.'};}};}
+/* Level 3 (und als Einstieg dort: Level 2 bis 29.12.2026), Eingabe: m und b; level 2 geführt in zwei Stücken, erst m, dann b; Folgefehler mit Haken in Klammern */
 function glEingabe(level){const f=level===2?glFall({m:[-3,-2,-1,1,2,3],xr:3,ymax:12}):pick([true,false])?glFall({bruch:true,xr:2,ymax:12}):glFall({m:[-4,-3,-2,2,3,4],xr:4,ymax:15,blo:-9,bhi:9});
   const ein=level===2?'<span class="pqf">1. '+ML+' = '+FELD('m')+'</span><span class="pqf">2. '+BL+' = '+FELD('b')+'</span>':'<span class="pqf">'+ML+' = '+FELD('m')+'</span><span class="pqf">'+BL+' = '+FELD('b')+'</span>';
   return {form:'eingabe',einKl:'pq',bruch:true,frage:level===2?'Die Gerade geht durch '+pkt(1,f.p1)+' und '+pkt(2,f.p2)+'. Berechne erst '+ML+', dann '+BL+'.':'Bestimme die Gleichung der Geraden durch '+pkt(1,f.p1)+' und '+pkt(2,f.p2)+'.',
@@ -3809,10 +3823,10 @@ const GEN={
     b(){return stKette();},
     w(){return stEingabe();}},
   /* ---- Teil 3: Gleichung aus zwei Punkten ---- */
-  gl:{
+  gl:{_w:0,
     q(){return glWeg();},
-    b(){return glEingabe(2);},
-    w(){return glEingabe(3);}}
+    b(){return glNurB();},
+    w(){return this._w++%3===0?glEingabe(2):glEingabe(3);}}      // die erste Aufgabe dort und danach jede dritte: erst m, dann b, geführt
 };
 
 /* =====================================================================
@@ -4142,6 +4156,8 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   /* Schilder, die schon stehen: aus ihrem gemerkten Platz (_rel), nicht aus dem Bild der Seite: Mit „Bewegung reduzieren“ gleiten left und top kurz (.01 s),
      und das Schild davor stünde beim Messen noch an seinem alten Platz (24.11.2026, gefunden an der Zielparabel) */
   const R=[];for(let v=e.previousElementSibling;v;v=v.previousElementSibling)if(v.classList.contains('glg'))R.push(v._rel?{left:B.left+v._rel[0],top:B.top+v._rel[1],right:B.left+v._rel[0]+v._rel[2],bottom:B.top+v._rel[1]+v._rel[3]}:v.getBoundingClientRect());
+  /* SB: beschriftete Stellen und Punkte im Bild, möglichst frei (25.12.2026). Auf einem anderen Schild (auf) liegt es nie, eher auf dem eigenen Graphen */
+  const SB=$$('text.gbs,circle.gpkt',svg).map(t=>t.getBoundingClientRect());
   /* alle Plätze im Raster durchgehen: senkrecht in der Zeichenfläche, waagerecht bis an den Bildrand. Am besten ist, wer den Graphen nicht berührt, dicht an ihm
      liegt (Abstand g) und von Achsen und anderem frei ist; passt das Schild nirgends frei hin, gewinnt der Platz, der am wenigsten vom Graphen verdeckt */
   let best=null,bestS=null;const st=Math.max(4,h*.2);
@@ -4151,7 +4167,7 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   for(let by=y0+2;by+h<=y1-2;by+=st)for(let bx=B.left+1;bx+w<=B.right-1;bx+=st){
     let dk=1e9,n=0,dh=1e9;for(const p of P){const d=ab(bx,by,p);if(d<dk)dk=d;if(d===0)n++;}for(const p of H)dh=Math.min(dh,ab(bx,by,p));
     const auf=R.some(q=>bx<q.right+4&&bx+w>q.left-4&&by<q.bottom+4&&by+h>q.top-4);let nh=0;for(const p of HH)if(ab(bx,by,p)<g*.5)nh++;
-    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?600:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
+    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?4000:0)-(SB.some(q=>bx<q.right+3&&bx+w>q.left-3&&by<q.bottom+3&&by+h>q.top-3)?500:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
     if(!best||note>best[0])best=[note,bx,by];
     if(spec.streng&&!auf&&bx>=x0+1&&bx+w<=x1-1&&!ZA.some(q=>bx<q.right+2&&bx+w>q.left-2&&by<q.bottom+2&&by+h>q.top-2)&&(!bestS||note>bestS[0]))bestS=[note,bx,by];}
   if(bestS)best=bestS;
@@ -4512,7 +4528,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -4531,7 +4547,7 @@ function abgeben(ok,hinweis,art){
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
-  else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
+  else if(ok)zeigeRueck('gut',A.gutText||'Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
   else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
@@ -6006,7 +6022,7 @@ function nachAdresse(){const h=(location.hash||'').replace('#',''),x=erklAdresse
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',WERKSTOR.id,HERAUS_ADR].includes(h)||erklAdresse(h)||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe'&&S.ansicht!=='werk')nachAdresse();});
 window.LF3={S,A,W,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,startWerk,vStart,vEinzel,vErkl,teilStart,teilAufgaben,ANW,
-  psFall,psFehler,psLaufFall,psLauf,psAnsatz,psKette,psEingabe,stFall,stFehler,stStapel,stPuzzle,stBild,stKette,stEingabe,glFall,glFehler,glWeg,glEingabe,glPruefe,HERAUSF,HGEN,
+  psFall,psFehler,psLaufFall,psLauf,psAnsatz,psKette,psEingabe,stFall,stFehler,stStapel,stPuzzle,stBild,stKette,stEingabe,glFall,glFehler,glWeg,glNurB,glEingabe,glPruefe,HERAUSF,HGEN,
   INF,INFA,WDAT,infFehlerMB,infPruefeMB,infFehlerZ,TFI,herausStart,herausAufgabe};     // für die Prüfläufe
 
 

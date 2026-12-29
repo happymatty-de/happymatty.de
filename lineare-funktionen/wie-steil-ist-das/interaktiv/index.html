@@ -1559,6 +1559,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .buehne.zgb>.karte>.zzbild.aus{flex:0 0 var(--zgh,auto)}      /* nach „Prüfen“ springt die Größe nicht */
 .buehne.zgb>.karte>.zzbild>svg.graph{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none}}
 
+
 /* ---------- Urteil an jeder Eingabe nach „Prüfen“ (Lehrkraft 22.11.2026) ----------
    Grün mit ✓ oder rot mit ✗ an der Ecke, Rand durchgezogen, helle Füllung: Das Zeichen trägt die Aussage mit, nicht nur die Farbe.
    Blau heißt nur noch: Hier tippe ich. */
@@ -1997,7 +1998,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Planung: planung/LF1_Training_Auftrag.md (09.12.2026).
    ===================================================================== */
-const VERSION='v3.9';
+const VERSION='v3.10';
 const STUFE=6;      // alles gebaut (Bau in Stufen wie LF3: 1 bis 3 die Teile, 4 die Zapfsäule, 5 Fordere mich heraus, 6 Gesamttraining)
 const EINHEIT='wie-steil-ist-das';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:wie-steil-ist-das:lernstand)
 const TITEL='Wie steil ist das?',KURZ='LF1';
@@ -2038,10 +2039,10 @@ const uebLage=(t,r)=>{const T=String(t),i=UEB_LAGE.findLastIndex(([w])=>T.includ
 const uebM=(s,r,z)=>[r||'',(s.z>0?'steigt':'fällt')+', <i>m</i> '+(s.n===1?'ganze Zahl':'als Bruch'),(s.z>0?0:2)+(s.n===1?0:1),z||''];
 const uebDrei=f=>f.L===f.s.n?'kleinstes Dreieck':'größeres Dreieck';
 const uebZahl=(a,z)=>{const s=a.fall.s,art=Math.abs(s.w)===1?3:/\d,\d/.test(a.term)?2:s.n>1?1:0;return ['',['<i>m</i> ganze Zahl','<i>m</i> als Bruch','<i>m</i> als Dezimalzahl','<i>x</i> oder −<i>x</i>'][art],art,z||(s.z>0?'steigt':'fällt')];};
-const UEBERBLICK={neu:[],geaendert:[],sicht:{
-  'ab-1':a=>a.fall.R?['']:uebM(a.fall.s,'',uebDrei(a.fall)),
+const UEBERBLICK={neu:[],geaendert:['ab-1','ab-3','pr-2'],sicht:{
+  'ab-1':a=>a.fall.R?['',a.fall.art==='hoch'?'alle gleich hoch':'alle gleich lang',a.fall.art==='hoch'?0:1]:uebM(a.fall.s,'',uebDrei(a.fall)),
   'ab-2':a=>uebM(a.fall.s,'',uebDrei(a.fall)),
-  'ab-3':a=>uebM(a.fall.s),
+  'ab-3':a=>a.fall.R?['','Rampen: Höhe durch Länge rechnen',9]:uebM(a.fall.s),
   'ze-1':a=>a.form==='wisch'?uebZahl(a,a.stimmt?'liegt drauf':'liegt nicht drauf'):uebZahl(a),
   'ze-2':a=>uebZahl(a),
   'ze-3':a=>uebZahl(a),
@@ -2113,7 +2114,7 @@ function empfohlen(){              // höchstens zwei Marken zugleich: die mit d
    Jede Form nennt, wie leicht sie zu erraten ist; ihre Chancen werden über die Antworten in Folge multipliziert. Formen ohne Eintrag (Eingabe, Punkte setzen, Zuordnen …)
    lassen sich praktisch nicht erraten. Beispiel: drei Wischkarten 1/8 = 12,5 %, es braucht eine vierte (6,25 %) und fünfte (3,1 %). */
 const RATEN_GRENZE=.05;
-const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
+const RATEN={wahl:a=>((a.opts||[]).filter(o=>o.ok).length||1)/(a.opts||[1,1]).length,wahl2:a=>(a.fragen||[]).reduce((p,q)=>p/q.opts.length,1),stapel:a=>1/(a.stapel||[1,1,1]).length,wisch:()=>.5,graphwahl:()=>.5,mehr:a=>1/(Math.pow(2,(a.opts||[1,1]).length)-1),
   aussagen:a=>Math.pow(.5,(a.aus||[1,1,1,1]).length),fehler:a=>1/((a.zeilen||a.rech||[1,1,1]).length),kette:()=>1/9,
   schalter:a=>(a.kaesten||[]).reduce((p,k)=>p*(k.um||[]).reduce((q,u)=>q/(u.opts||[1,1]).length,1),1)};
 function rateChance(a){const f=a&&RATEN[a.form];const p=f?f(a):.01;return Number.isFinite(p)&&p>0?Math.min(1,p):.01;}
@@ -3353,6 +3354,7 @@ function ursprungSVG(m,o){o=o||{};const K=o.K||geradeK();let ku='<path class="gk
 const DENK={
   ablesen:'Steigung = Höhe durch Länge. Die Länge geht nach rechts, die Höhe nach oben oder unten.',
   steiler:'Nicht die Höhe allein entscheidet: Rechne für jede Rampe Höhe durch Länge.',
+  gleich:'Was ist bei allen drei Rampen gleich? Vergleiche dann nur das andere.',
   dreieck:ML+' als Bruch lesen: Der Nenner sagt, wie weit nach rechts, der Zähler, wie weit nach oben (bei Minus nach unten).',
   punkt:'Setze den x-Wert des Punkts in '+V('f')+'('+X+') ein. Kommt sein y-Wert heraus?',
   zeichnen:'Start im Ursprung (0 | 0). Dann '+ML+' als Bruch lesen: Nenner nach rechts, Zähler nach oben (bei Minus nach unten).',
@@ -3389,7 +3391,20 @@ function abWahl(){const f=abFall({nichtGleich:true}),{s,L,H}=f,O=[{html:CM(mText
   abFehler(f).forEach(e=>{if(O.length<4)O.push({html:CM(mWert(e.v)),v:e.v,ok:false,hinweis:e.h});});
   return {form:'wahl',frage:'Wie groß ist die Steigung '+ML+' der Geraden?',bild:ursprungSVG(s.w,{dreieck:{L,H},zahlen:true}),erkl:'ab:koord',denk:DENK.ablesen,opts:shuffle(O),fall:f,
     nachher:'Also '+fn('f',mxF(s))+'.',gl:abGl(s)};}
-/* Level 1 (b), Welche ist steiler? Drei Rampen mit Höhe und Länge; die höchste und die längste sind nie die steilste (Blatt, A1) */
+/* Level 1 (b), Welche ist steiler? Drei Rampen, alle gleich hoch (zwei Drittel der Fälle: die kürzeste ist am steilsten) oder alle gleich lang (ein Drittel: die höchste).
+   Ohne Rechnen (Level 1 geht im Kopf, 29.12.2026). Höchstens 25 % steil; die nächstbeste ist mindestens ein Viertel anders. Die richtige steht gleich oft bei A, B, C. */
+const GLEICH_H=[0.3,0.4,0.5,0.6,0.8,1,1.2,1.5,2],GLEICH_L=[2,2.5,3,4,5,6,8,10,12,15,20,25,30],RQ=[0.04,0.25];
+function steilGleich(art){art=art||(Math.random()<2/3?'hoch':'lang');let R=null;
+  for(let i=0;i<500&&!R;i++){const fest=pick(art==='hoch'?GLEICH_H:GLEICH_L.filter(l=>l>=4)),andere=art==='hoch'?GLEICH_L:GLEICH_H;
+    const passt=andere.filter(v=>{const q=art==='hoch'?fest/v:v/fest;return q>=RQ[0]-1e-9&&q<=RQ[1]+1e-9;}),w=shuffle(passt).slice(0,3);if(w.length<3)continue;
+    const s=w.slice().sort((a,b)=>a-b),beste=art==='hoch'?s[0]:s[2],zweite=s[1];if(Math.max(beste,zweite)/Math.min(beste,zweite)<1.25-1e-9)continue;
+    R=w.map(v=>art==='hoch'?{h:fest,l:v}:{h:v,l:fest});}
+  if(!R){art='hoch';R=shuffle([{h:1,l:5},{h:1,l:8},{h:1,l:12}]);}
+  R.forEach(x=>{x.q=x.h/x.l;});
+  const iq=R.reduce((a,x,j)=>x.q>R[a].q?j:a,0),hin=art==='hoch'?'Alle drei sind gleich hoch: Auf der kürzesten Strecke geht es am steilsten hinauf.':'Alle drei sind gleich lang: Die höchste ist am steilsten.';
+  const O=R.map((x,j)=>({html:'<b>'+NAMEN_R[j]+'</b>: '+zahl(x.h)+'\u00a0m hoch auf '+zahl(x.l)+'\u00a0m Länge',ok:j===iq,hinweis:j===iq?undefined:hin}));
+  return {form:'wahl',frage:'Drei Rampen. Welche ist am steilsten?',erkl:'ab',denk:DENK.gleich,opts:O,optFest:false,fall:{R,iq,art},lang:true};}
+/* Level 3 (jede vierte Aufgabe), die Rechnung dazu: Höhe und Länge verschieden; die höchste und die längste sind nie die steilste (Blatt, A1) */
 const RAMPEN_R=[0.04,0.05,0.06,0.08,0.1,0.12,0.15,0.2,0.25],RAMPEN_L=[2,2.5,3,4,5,6,8,10,12,15,20,25,30];
 function steilFall(){for(let i=0;i<5000;i++){const r=shuffle(RAMPEN_R).slice(0,3),R=r.map(q=>{const ls=RAMPEN_L.filter(l=>Math.abs(r6(q*l)*100-Math.round(r6(q*l)*100))<1e-6);return {q,l:pick(ls)};});
     R.forEach(x=>{x.h=r6(x.q*x.l);});const iq=R.reduce((a,x,j)=>x.q>R[a].q?j:a,0),ih=R.reduce((a,x,j)=>x.h>R[a].h?j:a,0),il=R.reduce((a,x,j)=>x.l>R[a].l?j:a,0);
@@ -3398,7 +3413,7 @@ function steilFall(){for(let i=0;i<5000;i++){const r=shuffle(RAMPEN_R).slice(0,3
   return {R:[{q:.1,l:20,h:2},{q:.25,l:4,h:1},{q:.05,l:30,h:1.5}],iq:1,ih:0,il:2};}
 const NAMEN_R=['A','B','C'];
 function steilWahl(){const f=steilFall(),{R,iq,ih,il}=f,alle='Höhe durch Länge: '+R.map((x,j)=>NAMEN_R[j]+' '+zahl(x.q)).join(', ')+'. Am steilsten ist '+NAMEN_R[iq]+'.';
-  const O=R.map((x,j)=>({html:'<b>'+NAMEN_R[j]+'</b>: '+zahl(x.h)+' m hoch auf '+zahl(x.l)+' m Länge',ok:j===iq,
+  const O=R.map((x,j)=>({html:'<b>'+NAMEN_R[j]+'</b>: '+zahl(x.h)+'\u00a0m hoch auf '+zahl(x.l)+'\u00a0m Länge',ok:j===iq,
     hinweis:j===iq?undefined:(j===ih?'Die höchste Rampe ist nicht automatisch die steilste. ':j===il?'Die längste Rampe ist nicht automatisch die steilste. ':'')+alle}));
   return {form:'wahl',frage:'Drei Rampen. Welche ist am steilsten?',erkl:'ab',denk:DENK.steiler,opts:O,optFest:false,fall:f,lang:true,
     nachher:alle};}
@@ -3518,11 +3533,14 @@ const PR_LAGEN=[
   {satz:(h,l)=>'Ein Stück einer Skipiste fällt auf '+zahl(l)+' m Länge um '+zahl(h)+' m ab.',hoch:(p,lt)=>'Ein Stück einer Skipiste hat '+p+' % Gefälle und ist '+lt+' lang. Wie viele Meter geht es hinab?',ps:[15,20,25,30,35,40],ls:[100,150,200,300,400]},
   {satz:(h,l)=>'Eine Passstraße steigt auf '+zahl(l)+' m Länge um '+zahl(h)+' m.',hoch:(p,lt)=>'Eine Passstraße hat '+p+' % Steigung und ist '+lt+' lang. Wie viele Meter geht es hinauf?',ps:[6,7,8,9,10,12],ls:[500,800,1000,1500,2000]},
   {satz:(h,l)=>'Die Auffahrt zur Laderampe eines Supermarkts ist '+zahl(l)+' m lang und '+zahl(h)+' m hoch.',hoch:(p,lt)=>'Die Auffahrt zur Laderampe eines Supermarkts hat '+p+' % Steigung und ist '+lt+' lang. Wie hoch ist sie?',ps:[5,8,10,12],ls:[5,6,8,10,12,15]}];
-function prFall(o){o=o||{};for(let i=0;i<500;i++){const lage=pick(PR_LAGEN),p=pick(lage.ps),l=pick(lage.ls),h=r6(p*l/100);
-    if(Math.abs(h*100-Math.round(h*100))>1e-6)continue;if(h===l||gleich(h,p))continue;return {lage,p,l,h,m:r6(p/100)};}
+/* o.laengen: nur diese Längen (je Lage die aus ihrer Liste; Lagen ohne eine davon fallen weg), o.stellen: höchstens so viele Nachkommastellen der Höhe */
+function prFall(o){o=o||{};const stellen=o.stellen===undefined?2:o.stellen,LS=g=>o.laengen?g.ls.filter(l=>o.laengen.includes(l)):g.ls,LG=PR_LAGEN.filter(g=>LS(g).length);
+  for(let i=0;i<500;i++){const lage=pick(LG),p=pick(lage.ps),l=pick(LS(lage)),h=r6(p*l/100),f=Math.pow(10,stellen);
+    if(Math.abs(h*f-Math.round(h*f))>1e-6)continue;if(h===l||gleich(h,p)||l===p)continue;return {lage,p,l,h,m:r6(p/100)};}
   return {lage:PR_LAGEN[0],p:5,l:200,h:10,m:.05};}
-/* Level 2, Rechnung bauen: aus Höhe und Länge die Steigung in Prozent */
-function prKette(){const f=prFall(),{p,l,h,m}=f,o=(html,ok,hinweis)=>({html,ok,hinweis});
+/* Level 2, Rechnung bauen: aus Höhe und Länge die Steigung in Prozent. Nur glatte Längen, Höhe höchstens eine Nachkommastelle: im Kopf (29.12.2026) */
+const PR_KOPF=[10,20,50,100,200];
+function prKette(){const f=prFall({laengen:PR_KOPF,stellen:1}),{p,l,h,m}=f,o=(html,ok,hinweis)=>({html,ok,hinweis});
   const K=[
     {frage:'Setze ein.',neu:{h:'= '+bruch(zahl(h),zahl(l))},opts:shuffle([o(bruch(zahl(h),zahl(l)),true),o(bruch(zahl(l),zahl(h)),false,'Kehrwert: oben die Höhe, unten die Länge.'),
       o(zahl(h)+' · '+zahl(l),false,'Höhe durch Länge, nicht mal.')])},
@@ -3557,10 +3575,10 @@ function prEingabe(art){art=art||pick(['hoehe','hoehe','proz','proz','km']);
 
 const GEN={
   /* ---- Teil 1: Steigung ablesen ---- */
-  ab:{_n:0,
-    q(){return this._n++%2===0?abWahl():steilWahl();},
+  ab:{_n:0,_w:0,
+    q(){return this._n++%2===0?abWahl():steilGleich();},
     b(){return abKette();},
-    w(){return abEingabe();}},
+    w(){return this._w++%4===1?steilWahl():abEingabe();}},      // jede vierte Aufgabe die Rampen mit Rechnen, zuerst als zweite: so kommen sie schon im ersten Durchgang
   /* ---- Teil 2: Ursprungsgeraden zeichnen ---- */
   ze:{_n:0,
     q(){return this._n++%2===0?zeDreieck():zePunkt();},
@@ -3903,6 +3921,8 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   /* Schilder, die schon stehen: aus ihrem gemerkten Platz (_rel), nicht aus dem Bild der Seite: Mit „Bewegung reduzieren“ gleiten left und top kurz (.01 s),
      und das Schild davor stünde beim Messen noch an seinem alten Platz (24.11.2026, gefunden an der Zielparabel) */
   const R=[];for(let v=e.previousElementSibling;v;v=v.previousElementSibling)if(v.classList.contains('glg'))R.push(v._rel?{left:B.left+v._rel[0],top:B.top+v._rel[1],right:B.left+v._rel[0]+v._rel[2],bottom:B.top+v._rel[1]+v._rel[3]}:v.getBoundingClientRect());
+  /* SB: beschriftete Stellen und Punkte im Bild, möglichst frei (25.12.2026). Auf einem anderen Schild (auf) liegt es nie, eher auf dem eigenen Graphen */
+  const SB=$$('text.gbs,circle.gpkt',svg).map(t=>t.getBoundingClientRect());
   /* alle Plätze im Raster durchgehen: senkrecht in der Zeichenfläche, waagerecht bis an den Bildrand. Am besten ist, wer den Graphen nicht berührt, dicht an ihm
      liegt (Abstand g) und von Achsen und anderem frei ist; passt das Schild nirgends frei hin, gewinnt der Platz, der am wenigsten vom Graphen verdeckt */
   let best=null,bestS=null;const st=Math.max(4,h*.2);
@@ -3912,7 +3932,7 @@ function setzeGl(e){const spec=e._gl,bild=e.parentNode,svg=bild&&$('svg',bild),M
   for(let by=y0+2;by+h<=y1-2;by+=st)for(let bx=B.left+1;bx+w<=B.right-1;bx+=st){
     let dk=1e9,n=0,dh=1e9;for(const p of P){const d=ab(bx,by,p);if(d<dk)dk=d;if(d===0)n++;}for(const p of H)dh=Math.min(dh,ab(bx,by,p));
     const auf=R.some(q=>bx<q.right+4&&bx+w>q.left-4&&by<q.bottom+4&&by+h>q.top-4);let nh=0;for(const p of HH)if(ab(bx,by,p)<g*.5)nh++;
-    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?600:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
+    const note=(dk<g*.5?-1000-n*10:0)-(nh?700+nh*10:0)-(auf?4000:0)-(SB.some(q=>bx<q.right+3&&bx+w>q.left-3&&by<q.bottom+3&&by+h>q.top-3)?500:0)-Math.abs(dk-g)*2-(HH.length?Math.min(250,Math.max(0,dk-1.2*h)*10):0)+Math.min(dh,2*h)-(by-y0)*.06-(Math.max(0,x0-bx)+Math.max(0,bx+w-x1))*4;      /* über den Rand der Zeichenfläche nur, wenn es sonst nicht passt. Mit einem zweiten Graphen im Bild (hart): nicht auf ihm; weiter als gut eine Schildhöhe vom eigenen Graphen weg ist dann teurer als Rand oder Achse, sonst stünde das Schild neben dem anderen Graphen */
     if(!best||note>best[0])best=[note,bx,by];
     if(spec.streng&&!auf&&bx>=x0+1&&bx+w<=x1-1&&!ZA.some(q=>bx<q.right+2&&bx+w>q.left-2&&by<q.bottom+2&&by+h>q.top-2)&&(!bestS||note>bestS[0]))bestS=[note,bx,by];}
   if(bestS)best=bestS;
@@ -4079,7 +4099,7 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
   const halbIm=q=>({x:Math.max(B.x0,Math.min(B.x1,zgRunde(q.x))),y:Math.max(B.y0,Math.min(B.y1,zgRunde(q.y)))});      /* der nächste Halbkästchenpunkt im Gitter */
   STF.penda=false;      /* neue Aufgabe: Stift oder Finger, wer anfängt */
   let hand=[];      /* Stand vor den Fingergesten der letzten Zeit: Setzt der Pencil auf, war es die Hand */
-  let pts=[],G={},wahl=null,strich=null,geste=null,drueber=null,dSeite=0,gleit=null,meldung='',nochmal=false,offen=false,loes='',loesK='',richtig={},seit=0,zuletzt='';
+  let pts=[],G={},wahl=null,strich=null,geste=null,drueber=null,dSeite=0,gleit=null,meldung='',nochmal=false,offen=false,grob=null,loes='',loesK='',richtig={},seit=0,zuletzt='';
   /* G: die Kurven je Typ; wahl: die ausgewählte; drueber: die Kurve, die der Zeiger jetzt anfassen würde (Maus, schwebender Pencil); seit: seit wann die gemeinsamen
      Punkte zu sehen sind; offen: Die Aufforderung, genauer zu zeichnen, steht noch da */
   typen.forEach(t=>G[t]=null);
@@ -4200,7 +4220,7 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     if(u.art==='genauer'){nochmal=true;offen=true;zeig();return u;}
     /* der Satz der Aufgabe zum Fehler geht vor (auf.hinweis bekommt die eigene Kurve: {m, b}, {senk} oder {a, d, e}) */
     if(u.art==='falsch'&&!zwei&&auf.hinweis){const h=auf.hinweis(ZG_TYP[typen[0]].werte(G[typen[0]]));if(h)u.hinweis=h;}
-    u.ok=u.art==='richtig';richtig=zwei?u.ok:{[typen[0]]:u.ok};
+    u.ok=u.art==='richtig';grob=u.ok&&u.grob||null;richtig=zwei?u.ok:{[typen[0]]:u.ok};
     pts.forEach(p=>p.k=typen.some(t=>ZG_TYP[t].liegtAuf(p,auf))?'ok':'falsch');
     return u;}
   /* Schilder zu zwei Kurven: keines auf der anderen Kurve, auf P, auf einem Dreieck oder auf den Zahlen; dazu der Name „P“ */
@@ -4218,11 +4238,12 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     return {gl,name:'<circle class="sp zgsp zspaet" cx="'+K.x(P.x)+'" cy="'+K.y(P.y)+'" r="6.5"/><text class="gbs zgpn zspaet" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+6)+'" text-anchor="middle"><tspan font-style="italic">P</tspan></text>'};}
   /* die Lösung kommt, wenn das Eigene verblasst ist; richtige Kurven gleiten auf die genaue Lage und werden grün */
   function sperre(so){so=so||{};halt();geste=null;strich=null;bild.classList.add('aus');loes='';loesK='';
-    const alles=typen.every(t=>richtig[t]),Z=zwei?zweiSchilder():null,gl=zwei?Z.gl:ZG_TYP[typen[0]].schild(auf,!alles,pts,alles?null:G[typen[0]]);
+    const alles=typen.every(t=>richtig[t]),Z=zwei?zweiSchilder():null,gl=zwei?Z.gl:ZG_TYP[typen[0]].schild(auf,!alles,pts,grob?ZG_TYP[typen[0]].grobe(G[typen[0]],grob):alles?null:G[typen[0]],!!grob);
     let marken='';const L=[];
     typen.forEach(art=>{const T=ZG_TYP[art];
       if(!richtig[art]){if(!so.zusatz){const l=T.loesung(K,auf);marken+=l.marken;loesK+=l.kurve;}return;}
-      const eigen=G[art];G[art]=T.genau(auf);const [von,nach]=T.weg(eigen,G[art]);L.push({art,P:von,nach,kl:'gk lg zgwird'});});
+      const eigen=G[art];if(grob)loesK+=T.svg(K,T.grobe(eigen,grob),'gk lmein');      /* grob richtig (Potenzfunktion): Das Eigene bleibt blau stehen, die grüne Kurve löst sich daraus (Lehrkraft 29.12.2026) */
+      G[art]=T.genau(auf);const [von,nach]=T.weg(eigen,G[art]);L.push({art,P:von,nach,kl:'gk lg zgwird'});});
     if(so.zusatz){const z=so.zusatz(alles);marken+=z.marken;loesK+=z.kurve;}
     loes=(marken?'<g class="zgloes">'+marken+'</g>':'')+(zwei?Z.name:'');
     gleiten(L);return gl;}
@@ -4387,7 +4408,7 @@ const FORM={
       '<section class="karte rechnung"><div class="rueck" hidden></div><h3 class="lt">So geht’s</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
     const links=$('.karte',m),F=zgFeld($('.bild',links),links.lastElementChild,auf,{aendert:an=>setHaupt('pruefen',an)});
     if(window.innerWidth>760){const rk=$('.karte.rechnung',m);rk.insertBefore($('.denk',m),rk.firstChild);}      // der Denkanstoß steht rechts: Links nähme er dem Bild den Platz
-    A.pruefe=()=>{const u=F.pruefe();if(u.art==='genauer')return {ok:false,offen:true,hinweis:u.hinweis};A.richtig=u.ok;return {ok:u.ok,hinweis:u.hinweis};};
+    A.pruefe=()=>{const u=F.pruefe();if(u.art==='genauer')return {ok:false,offen:true,hinweis:u.hinweis};A.richtig=u.ok;if(u.grob)A.gutText=u.hinweis;return {ok:u.ok,hinweis:u.hinweis};};      // gutText: der Satz bei „grob richtig“
     A.sperre=()=>{const b=$('.zzbild',links);b.style.setProperty('--zgh',b.offsetHeight+'px');links.lastElementChild.hidden=true;A.gl=F.sperre();};      // die Zeile unter dem Bild hat ausgedient; das Bild bleibt, wie es war, auch wenn rechts die Lösung länger wird
     A.hilfeSchritt=n=>F.hilfe(n);
     A.zg=F.stand;      // für die Prüfläufe
@@ -4464,7 +4485,7 @@ function loesung(){const n=A.auf.schritte.length;if(A.fertig)return;hilfeGenutzt
 /* ---------- Auswertung ---------- */
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -4483,7 +4504,7 @@ function abgeben(ok,hinweis,art){
   /* nach „Lösung“ und „Nächster Schritt“ nur „Lösung angesehen.“ bzw. „Mit Hilfe gelöst.“ (Lehrkraft 23.11.2026: „das die Aufgabe dann wieder kommt wird er auch merken.“) */
   if(art==='loesung')zeigeRueck('neutral','Lösung angesehen.');
   else if(ok&&erst&&A.hilfe)zeigeRueck('neutral','Mit Hilfe gelöst.');
-  else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
+  else if(ok)zeigeRueck('gut',A.gutText||'Richtig.',A.auf.nachher||'');      // „Jetzt stimmt es.“ gibt es nicht mehr: Keine Form arbeitet nach einem Fehler weiter (Umformung wählen, Formel-Puzzle, Einsetzen seit 23.11.2026)
   else zeigeRueck('schlecht',hinweis||'Nicht richtig.',emp,A.auf.denk&&!A.denk&&!((zeigt||A.form==='kette')&&A.auf.schritte)&&!einmal&&!zeigt?A.auf.denk:'');     // die Regel der Aufgabe gleich dazu, wenn der Denkanstoß nicht schon offen ist; nicht, wo ohnehin gleich die Schritte der Lösung stehen („zu viel Text“, Lehrkraft 22.11.2026), und nicht, wo „Prüfen“ die Denkanstöße öffnet (seit 01.12.2026, unten)
   if(ok||art==='loesung'||einmal||zeigt){A.fertig=true;if(A.sperre)A.sperre();
     if(A.auf.schritte&&!einmal){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
@@ -5723,7 +5744,7 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',WERKSTOR.id,HERAUS_ADR].includes(h)||erklAdresse(h)||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe'&&S.ansicht!=='werk')nachAdresse();});
 window.LF1={S,A,W,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,startWerk,vStart,vEinzel,vErkl,teilStart,teilAufgaben,ANW,
-  abFall,abFehler,abWahl,steilWahl,steilFall,abKette,abEingabe,zeFall,zeDreieck,zePunkt,zeZeichnen,zeWert,zeWertFehler,zeHinweis,prWahl,prFall,prKette,prEingabe,prEingabeFehler,HERAUSF,HGEN,
+  abFall,abFehler,abWahl,steilGleich,steilWahl,steilFall,abKette,abEingabe,zeFall,zeDreieck,zePunkt,zeZeichnen,zeWert,zeWertFehler,zeHinweis,prWahl,prFall,prKette,prEingabe,prEingabeFehler,HERAUSF,HGEN,
   ZAP,ZAPA,WDAT,zapFehlerM,zapPruefeM,zapFehlerZ,TFI,herausStart,herausAufgabe};     // für die Prüfläufe
 
 
