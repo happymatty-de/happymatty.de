@@ -65,7 +65,10 @@ Ein Link, der einmal an Schüler ging, muss über Jahre funktionieren.
   jede Adresse ein Ordner mit `index.html`. Nur Kleinbuchstaben, Wörter mit Bindestrich, ä → ae,
   ö → oe, ü → ue, ß → ss, keine Sonderzeichen („Mal, geteilt – und das Minus?“ →
   `mal-geteilt-und-das-minus`). Nicht in die Adresse: Kennungen (`LF1`), Versionen, Klassen,
-  Bildungsgänge, Schuljahre; Ausnahme sind die Einstiegsseiten der Bildungsgänge (`/bf2`).
+  Bildungsgänge, Schuljahre; Ausnahmen sind die Einstiegsseiten der Bildungsgänge (`/bf2`) und die Kurzadressen.
+- **Kurzadressen** (`/lf2`, `/zahlenjagd`) stehen im QR-Code der Arbeitsblätter und leiten zur
+  Themeneinheit weiter; `bauen.py` legt sie aus `kurzadresse` an. Sie sind gedruckt im Umlauf und
+  werden deshalb nie geändert, gelöscht oder neu vergeben.
 
 ## Ablauf bei Änderungen
 
@@ -127,6 +130,7 @@ Im Ordner der Themeneinheit, z. B. `rechnen-mit-zahlen/zahlenjagd/_einheit.json`
   "bildungsgaenge": ["BF1"],
   "bereiche": [],
   "platz": 2,
+  "kurzadresse": "zahlenjagd",
   "aufgabenblatt": { "vorhanden": true, "freigegeben": true, "quelle": "Zahlenjagd_Aufgabenblatt_v2.pdf", "stand": "10.11.2026" },
   "musterloesung": { "vorhanden": true, "freigegeben": true, "quelle": "Zahlenjagd_Loesung_v2.pdf", "stand": "10.11.2026" },
   "interaktiv": { "vorhanden": false, "freigegeben": false },
@@ -157,6 +161,7 @@ Im Ordner der Themeneinheit, z. B. `rechnen-mit-zahlen/zahlenjagd/_einheit.json`
 | `bildungsgaenge` | Bildungsgänge, die die Einheit bearbeiten (Kennzeichen, Einstiegsseiten, Zählung) |
 | `bereiche` | weitere Bereiche, vorgesehen `"Grundlagen"`; sonst `[]` |
 | `platz` | Platz in der Reihe (1, 2, 3 …) |
+| `kurzadresse` | Ziel des QR-Codes: die Kennung klein (`lf2`), ohne Kennung ein kurzes Wort; höchstens 10 Zeichen, dauerhaft. Bei jeder neuen Einheit eintragen |
 | `zuerst` | `"interaktiv"`, wenn das Training vor dem Aufgabenblatt online geht, sonst weglassen. Pflicht in diesem Fall, ohne Rückfrage; einmal gesetzt, ändert ihn niemand mehr |
 | `aufgabenblatt`, `musterloesung`, `interaktiv` | je ein Dokument (Pflicht) |
 | `probetest` | `test`, `loesung`, `notentabelle`; weglassen, wenn es keinen gibt |

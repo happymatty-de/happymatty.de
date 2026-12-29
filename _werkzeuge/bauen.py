@@ -16,7 +16,8 @@ Dateien und Ordner mit _ am Anfang liefert GitHub Pages nicht aus.
 Gebaut werden: Startseite, die Seiten /themen (Themenbereiche) und /trainings (Interaktive
 Trainings), die Seite /ueberblick (Links auf den Aufgabenüberblick jedes Trainings, nirgends verlinkt),
 Einstiegsseiten der Bildungsgänge, Themenseiten, die Übersicht jeder Themeneinheit,
-die Seiten /<thema>/probeklassenarbeit, /<thema>/klassenarbeit und /<thema>/wiederholungsklassenarbeit.
+die Seiten /<thema>/probeklassenarbeit, /<thema>/klassenarbeit und /<thema>/wiederholungsklassenarbeit,
+dazu die Kurzadressen für die QR-Codes der Arbeitsblätter (/lf2 leitet zur Themeneinheit weiter).
 Nicht gebaut und nicht angefasst werden interaktive Seiten, Datenschutzerklärung, Impressum und
 Weiterleitungen; bei ihnen erneuert das Skript nur die Kennungen ?v=… im Kopf (siehe unten).
 PDFs werden nie neu erzeugt; fehlt einem freigegebenen PDF der Titel, trägt das Skript ihn ein.
@@ -276,7 +277,7 @@ class Einheit:
         self.eintraege = []
         self.ok = d is not None and schluessel(ort, d, (
             'titel', 'kennung', 'teilthema', 'beschreibung', 'bildungsgaenge', 'bereiche', 'platz',
-            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'probetests', 'kurztest', 'zuerst', 'ohne_aufgabenblatt'))
+            'aufgabenblatt', 'musterloesung', 'interaktiv'), ('probetest', 'probetests', 'kurztest', 'zuerst', 'ohne_aufgabenblatt', 'kurzadresse'))
         if not self.ok:
             unlesbar.add(ordner)
             return
@@ -295,6 +296,13 @@ class Einheit:
                 melde(ort, f'unbekannter Bereich „{b}“ (vorgesehen: {", ".join(BEREICHE)}; '
                            f'neue Bereiche legt nur Claude Code an)')
         self.platz = wert(ort, d, 'platz', 'zahl') or 0
+        # Kurzadresse für den QR-Code auf dem Blatt (Patrick 29.12.2026): happymatty.de/lf2. Höchstens
+        # 10 Zeichen, sonst wird der Code feiner und in 12 mm nicht mehr sicher lesbar. Gedruckt gilt für immer.
+        self.kurzadresse = wert(ort, d, 'kurzadresse', 'text') if 'kurzadresse' in d else None
+        k = self.kurzadresse
+        if k and (not ORDNERNAME.match(k) or len(k) > 10):
+            melde(ort, f'„kurzadresse“: höchstens 10 Zeichen, nur Kleinbuchstaben, Ziffern, Bindestriche, nicht „{k}“')
+            self.kurzadresse = None
         # Was zuerst gebaut wurde, steht auf der Übersicht oben (Patrick 03.12.2026). „zuerst“ hält fest,
         # womit die Einheit online ging, und ändert sich danach nie mehr: ohne Eintrag (oder „aufgabenblatt“)
         # Aufgabenblatt, Musterlösung, Interaktiv; mit „interaktiv“ Interaktiv, Aufgabenblatt, Musterlösung
@@ -533,11 +541,42 @@ class Thema:
 
 # ------------------------------------------------------------------ Repository durchgehen
 
+weiterleitungen = []     # Ordner auf der obersten Ebene, die nur weiterleiten
+
+
+def pruefe_kurzadressen(themen):
+    """Jede Kurzadresse gibt es einmal; keine verschwindet, denn sie steht gedruckt auf Blättern."""
+    kurz = {}
+    for e in (e for t in themen for e in t.einheiten if e.kurzadresse):
+        k, ort = e.kurzadresse, rel(e.ordner / '_einheit.json')
+        if k in RESERVIERT or (WURZEL / k / '_thema.json').is_file():
+            melde(ort, f'„kurzadresse“ {k} ist schon vergeben (Seite oder Thema)')
+        if k in kurz:
+            melde(ort, f'„kurzadresse“ {k} hat schon {kurz[k]}')
+        kurz[k] = rel(e.ordner)
+    for k in weiterleitungen:
+        if k not in kurz:
+            melde(k + '/', 'Kurzadresse ohne Eintrag in einer _einheit.json; gedruckte Adressen bleiben für immer')
+
+
+def baue_kurzadresse(e):
+    ziel = f'/{rel(e.ordner)}/'
+    return ('<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f'<title>happymatty/{esc(e.titel)}</title>\n{SYMBOL}'
+            f'<link rel="canonical" href="https://happymatty.de{ziel}">\n<meta name="robots" content="noindex">\n'
+            f'<script>location.replace("{ziel}")</script>\n<meta http-equiv="refresh" content="0; url={ziel}">\n'
+            f'</head>\n<body>\n<p><a href="{ziel}">{esc(e.titel)}</a></p>\n</body>\n</html>\n')
+
+
 def einlesen():
     themen = []
     for ordner in sorted(p for p in WURZEL.iterdir() if p.is_dir()):
         name = ordner.name
         if name.startswith(('.', '_')) or name in RESERVIERT:
+            continue
+        if not (ordner / '_thema.json').is_file() and weiterleitung(ordner):
+            weiterleitungen.append(name)      # Kurzadresse; geprüft in pruefe_kurzadressen
             continue
         if not (ordner / '_thema.json').is_file():
             melde(name + '/', 'Ordner ohne _thema.json; ein neues Thema legt nur Claude Code an')
@@ -981,6 +1020,8 @@ def alle_seiten(themen):
         seiten[t.ordner / 'index.html'] = baue_thema(t)
         for e in t.einheiten:
             seiten[e.ordner / 'index.html'] = baue_einheit(e)
+            if e.kurzadresse:
+                seiten[WURZEL / e.kurzadresse / 'index.html'] = baue_kurzadresse(e)
         for art in ARBEITEN:
             if t.arbeit_da(art):
                 seiten[t.ordner / art / 'index.html'] = baue_arbeit(t, art)
@@ -1052,6 +1093,7 @@ def main():
     themen = einlesen()
     erwartet = pruefe_dateien(themen)
     pruefe_ordnerinhalt(themen)
+    pruefe_kurzadressen(themen)
     if fehler:
         print(f'Abgebrochen, nichts geschrieben. {len(fehler)} Fehler:')
         for f in fehler:
