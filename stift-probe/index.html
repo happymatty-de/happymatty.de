@@ -1928,7 +1928,8 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 
 /* Terme und Punkte im Auftrag brechen nicht in sich um */
 .zgb .frage .ganz,.zgb .rueck .ganz{white-space:nowrap}
-.glg.eigen{padding:.05em .1em;color:var(--cs)}      /* der Term an der eigenen Kurve: schmal, damit er auch zwischen Kurve und Achse passt */
+.glg.eigen{padding:.05em .1em;color:var(--cs)}
+.glg.efalsch{color:#C57774}      /* der Term an der eigenen Kurve: schmal, damit er auch zwischen Kurve und Achse passt */
 .zgb .rueck .absatz{display:block;margin-top:.45em}
 .zgb .rueck .satz,.zgb .rueck .dein{display:block}
 @media (max-height:790px){.zgb .rueck .satz{display:inline}}
@@ -6857,16 +6858,41 @@ function poFein(k,auf){const soll=Math.abs(auf.n),
       return poAbstand(eins(e),eins(s?{y:e.y,m:soll}:Object.assign({},e,{n:soll})))>=PO.fein.sicht;};
   const L=k.pos?[[k.pos,0]]:[[k.aeste.links,-1],[k.aeste.rechts,1]],F=L.filter(([e,s])=>anders(e,s)).map(([e,s])=>({seite:s,n:e.n||e.m}));
   return F.length?F:null;}
-/* der Term der eigenen Kurve: {wer, term, seite (0: die ganze Kurve)}. Zwei Äste ergeben nur dann einen gemeinsamen, wenn beide denselben Exponenten haben und er so gerade oder
-   ungerade ist wie der gesuchte; sonst (nur ein Ast weicht ab, oder gezeichnet wie 1/|x|) steht der Term eines Asts da */
-function poEigenTerm(F,auf){const n=Math.abs(auf.n),gleich=(auf.n>0||F.length>1&&F[0].n===F[1].n)&&(F[0].n-n)%2===0,f=gleich?F[0]:F[F.length-1],links=!gleich&&f.seite<0;
-  return {wer:gleich?'Dein Graph':links?'Dein linker Ast':'Dein rechter Ast',seite:gleich?0:f.seite,term:poTerm(auf.a*(links&&(f.n-n)%2?-1:1),auf.n>0?f.n:-f.n)};}
-const poDein=(F,auf)=>{const e=poEigenTerm(F,auf);return '<span class="dein">'+e.wer+': '+e.term+'.</span>';};
 /* der Satz zum Unterschied */
-function poFeinText(F,auf){const mehr=F.map(f=>f.n<Math.abs(auf.n)),wer=F.length>1?'Der Graph':F[0].seite<0?'Der linke Ast':'Der rechte Ast',
+function poFeinText(F,auf,k){const mehr=F.map(f=>f.n<Math.abs(auf.n)),wer=F.length>1?'Der Graph':F[0].seite<0?'Der linke Ast':'Der rechte Ast',
     satz=auf.n>0?(mehr[0]?'In der Mitte ist der Graph flacher und außen steiler als deiner.':'In der Mitte ist der Graph steiler und außen flacher als deiner.')
       :F.length>1&&mehr[0]!==mehr[1]?'Beide Äste nähern sich der x-Achse gleich schnell.':wer+' nähert sich der x-Achse '+(mehr[0]?'schneller':'langsamer')+' als deiner.';
-  return 'Richtig, der Verlauf stimmt grob.<span class="absatz">Leichte Korrektur: <span class="satz">'+satz+'</span></span>'+poDein(F,auf);}      /* Wortlaut und Gliederung (Absatz, neue Zeile): Lehrkraft 29.12.2026 */
+  return 'Richtig, der Verlauf stimmt grob.<span class="absatz">Leichte Korrektur: <span class="satz">'+satz+'</span></span>'+poDein(poGrob(k,F));}      /* Wortlaut und Gliederung (Absatz, neue Zeile): Lehrkraft 29.12.2026 */
+
+/* der Teil der eigenen Kurve, der nach „grob richtig“ stehen bleibt */
+function poGrob(k,F){return k.pos?k:{aeste:Object.assign({},...F.map(f=>{const w=f.seite<0?'links':'rechts';return {[w]:k.aeste[w]};}))};}
+
+/* ---------- Die eigene Kurve beim Namen nennen (Lehrkraft 29.12.2026) ---------- */
+/* Welche Funktionen hat der Schüler gezeichnet? [{seite (0: die ganze Kurve), a, n}]. Zwei Äste sind eine, wenn a und Exponent gleich sind; sonst jeder für sich */
+function poEigene(k){if(k.pos)return [{seite:0,a:k.pos.a,n:k.pos.n}];
+  const L=[['links',-1],['rechts',1]].filter(([w])=>k.aeste[w]).map(([w,seite])=>{const e=k.aeste[w];return {seite,a:seite<0&&e.m%2?-e.y:e.y,n:-e.m};});
+  return L.length>1&&L[0].a===L[1].a&&L[0].n===L[1].n?[Object.assign({},L[0],{seite:0})]:L;}
+/* die letzte Zeile im Kasten: „Dein Graph: x⁴.“, „Dein rechter Ast: x⁻¹.“ oder „Dein Graph: links 2x⁻², rechts −x⁻².“ k: der Teil der eigenen Kurve, um den es geht */
+function poDein(k){const L=poEigene(k),t=L.map(e=>poTerm(e.a,e.n));
+  return '<span class="dein">'+(t.length>1?'Dein Graph: links '+t[0]+', rechts '+t[1]:(!L[0].seite?'Dein Graph: ':L[0].seite<0?'Dein linker Ast: ':'Dein rechter Ast: ')+t[0])+'.</span>';}
+/* Was an einer falschen Kurve falsch ist: nur diese Äste; stimmt ein Ast, fehlt er */
+function poFalschTeil(k,auf){if(k.pos||auf.n>0)return k;const ist=poHoehen(k),g=auf.n%2===0,soll={links:g?auf.a:-auf.a,rechts:auf.a},aeste={};
+  ['links','rechts'].forEach(w=>{if(ist[w]!==soll[w])aeste[w]=k.aeste[w];});return {aeste};}
+/* ergeben beide Äste eine Funktion, wird sie genannt, auch wenn nur ein Ast falsch ist (x⁻² gezeichnet statt x⁻¹) */
+const poFalschDein=(k,auf)=>poDein(poEigene(k).length===1?k:poFalschTeil(k,auf));
+/* wie der gesuchte Graph verläuft */
+function poVerlauf(auf){const {a,n}=auf,g=n%2===0,r=a>0,l=g?r:!r;
+  return n>0?'Der Graph kommt von '+(l?'oben':'unten')+' und geht nach '+(r?'oben':'unten')+'.':g?'Beide Äste liegen '+(r?'über':'unter')+' der x-Achse.':'Der linke Ast liegt '+(l?'über':'unter')+', der rechte '+(r?'über':'unter')+' der x-Achse.';}
+/* Falsch gezeichnet: erst, was der Schüler gezeichnet hat, dann warum und wie es richtig verläuft. Keine Probe durch Einsetzen: Es geht um den Verlauf (Lehrkraft 29.12.2026) */
+function poFalschText(k,auf,lf,rf,art,soll,ist){const {a,n}=auf,g=n%2===0,ohne=poTerm(Math.abs(a),n),satz=(was,wie)=>was+'<span class="absatz">'+wie+'</span>'+poFalschDein(k,auf);
+  if(!art)return n>0?satz('Dein Graph besteht aus zwei Ästen.','Der Exponent '+zahl(n)+' ist positiv: Der Graph ist eine einzige Linie durch (0 | 0).')
+    :satz('Dein Graph ist eine durchgehende Linie.','Der Exponent '+zahl(n)+' ist negativ: Der Graph hat zwei Äste und berührt die Achsen nicht.');
+  if(lf&&rf)return a>0?satz('Dein Graph ist an der x-Achse gespiegelt.','Vor '+ohne+' steht kein Minus: '+poVerlauf(auf)):satz('Dein Graph ist nicht gespiegelt.','Das Minus vor '+ohne+' spiegelt ihn an der x-Achse: '+poVerlauf(auf));
+  if(lf||rf)return satz(n<0?(g?'Dein '+(lf?'linker':'rechter')+' Ast liegt '+(a>0?'unter':'über')+' der x-Achse.':'Deine Äste liegen beide '+(ist.rechts>0?'über':'unter')+' der x-Achse.')
+    :'Dein Graph verläuft wie bei einem '+(g?'ungeraden':'geraden')+' Exponenten.','Der Exponent '+zahl(n)+' ist '+(g?'gerade':'ungerade')+(a<0?' und vor '+ohne+' steht ein Minus':'')+': '+poVerlauf(auf));
+  const W=['links','rechts'].filter(w=>Math.abs(ist[w]-soll[w])>1e-9),mehr=W.map(w=>Math.abs(ist[w])>Math.abs(soll[w])),b=Math.abs(a),w=W[W.length-1],einer=!k.pos&&W.length<2;
+  return satz('Der Verlauf stimmt, aber '+(mehr[0]!==mehr[mehr.length-1]?'die Höhe nicht.':(einer?'dein '+(w==='links'?'linker':'rechter')+' Ast':'dein Graph')+' ist '+(mehr[0]?(b<1?'zu wenig gestaucht':b>1?'zu stark gestreckt':'gestreckt'):b>1?'zu wenig gestreckt':b<1?'zu stark gestaucht':'gestaucht')+'.'),
+    (a===1?'Ohne Faktor':'Mit dem Faktor '+(a<0?'−':'')+(Math.abs(a)===.5?bruch(1,2):zahl(Math.abs(a))))+' geht der Graph durch '+(einer||mehr[0]===mehr[mehr.length-1]?zgP({x:w==='links'?-1:1,y:soll[w]}):zgP({x:-1,y:soll.links})+' und '+zgP({x:1,y:soll.rechts}))+'.');}
 
 /* ---------- Prüfen ---------- */
 const poLiegtAuf=(p,auf)=>(auf.n>0||Math.abs(p.x)>1e-9)&&Math.abs(p.y-auf.a*p.x**auf.n)<1e-9;
@@ -6877,18 +6903,11 @@ function poUrteil(k,punkte,auf,nochmal){
     neben=punkte.filter(p=>!poLiegtAuf(p,auf)),wer=neben.length>1?'Die Punkte '+zgListe(neben)+' liegen':'Der Punkt '+zgListe(neben)+' liegt';
   const lf=Math.sign(ist.links)!==Math.sign(soll.links),rf=Math.sign(ist.rechts)!==Math.sign(soll.rechts),
     d=Math.max(Math.abs(ist.links-soll.links),Math.abs(ist.rechts-soll.rechts));
-  if(art&&d<1e-9){const grob=poFein(k,auf);return {art:'richtig',d,grob,hinweis:neben.length?(grob?'Richtig, der Verlauf stimmt grob. '+wer+' nicht auf dem Graphen.'+poDein(grob,auf):'Dein Graph stimmt. '+wer+' nicht darauf.'):grob?poFeinText(grob,auf):null};}
+  if(art&&d<1e-9){const grob=poFein(k,auf);return {art:'richtig',d,grob,hinweis:neben.length?(grob?'Richtig, der Verlauf stimmt grob. '+wer+' nicht auf dem Graphen.'+poDein(poGrob(k,grob)):'Dein Graph stimmt. '+wer+' nicht darauf.'):grob?poFeinText(grob,auf,k):null};}
   const verlauf=art&&!lf&&!rf,x=Math.abs(ist.rechts-soll.rechts)>1e-9?1:-1;      /* x: wo die Höhe nicht stimmt, rechts geht vor */
   if(verlauf&&!nochmal)return {art:'genauer',      /* der Verlauf ist das Eigentliche: Die Höhe darf man immer einmal nachstellen */
-    d,hinweis:'Der Verlauf stimmt. Setze x = '+zahl(x)+' ein und prüfe die Höhe.'};
-  let h;
-  if(neben.length)h=wer+' nicht auf dem Graphen.';
-  else if(!art)h=auf.n>0?'Der Exponent ist positiv: Der Graph ist eine einzige Linie durch (0 | 0).':'Der Exponent ist negativ: Der Graph hat zwei Äste und berührt die Achsen nicht.';
-  else if(lf&&rf)h=auf.a>0?'Setze x = 1 ein: Rechts liegt der Graph über der x-Achse.':'Achte auf das Minus: Der Graph ist an der x-Achse gespiegelt.';
-  else if(lf)h=gerade?'Der Exponent ist gerade: Links und rechts liegt der Graph auf derselben Seite der x-Achse.':'Der Exponent ist ungerade: Links und rechts liegt der Graph auf verschiedenen Seiten der x-Achse.';
-  else if(rf)h='Setze x = 1 ein: Rechts liegt der Graph auf der anderen Seite der x-Achse.';
-  else h='Der Verlauf stimmt. Der Graph geht aber durch '+zgP({x,y:x>0?soll.rechts:soll.links})+'.';
-  return {art:'falsch',d,hinweis:h};}
+    d,hinweis:'Der Verlauf stimmt, nur die Höhe noch nicht: '+(k.pos?'Dein Graph':x>0?'Dein rechter Ast':'Dein linker Ast')+' geht durch '+zgP({x,y:x>0?ist.rechts:ist.links})+'.'};
+  return {art:'falsch',d,hinweis:verlauf&&neben.length?wer+' nicht auf dem Graphen.'+poFalschDein(k,auf):poFalschText(k,auf,lf,rf,art,soll,ist)};}
 
 /* ---------- Der Typ „potenz“ für die Form „ziehen“ (die Funktionen je Typ: siehe ziehen.js) ---------- */
 const PO_HINWEIS={leer:'Zieh den Graphen mit dem Finger oder Stift von links nach rechts. Ein Tipp setzt einen Punkt.',
@@ -6931,7 +6950,7 @@ ZG_TYP.potenz={
   teile(k,auf){if(k.pos||auf.n>0)return null;const ist=poHoehen(k),g=this.genau(auf),soll=poHoehen(g),gut={},falsch={};
     ['links','rechts'].forEach(w=>{if(ist[w]===soll[w])gut[w]=g.aeste[w];else falsch[w]=k.aeste[w];});return {gut:{aeste:gut},falsch:{aeste:falsch}};},
   /* der Teil der eigenen Kurve, der nach „grob richtig“ stehen bleibt */
-  grobe:(k,F)=>k.pos?k:{aeste:Object.assign({},...F.map(f=>{const w=f.seite<0?'links':'rechts';return {[w]:k.aeste[w]};}))},
+  grobe:poGrob,
   genau(auf){const {a,n}=auf,g=n%2===0;
     return n>0?{pos:{gerade:g,a,n}}:{aeste:{links:{y:g?a:-a,m:-n},rechts:{y:a,m:-n}}};},
   weg(von,zu){const T=Array.from({length:81},(_,i)=>i/80),reihe=k=>[].concat(...poStuecke(k).map(t=>poVerteil(t.P,T).concat(null)));return [reihe(von),reihe(zu)];},
@@ -6939,8 +6958,8 @@ ZG_TYP.potenz={
   loesung(K,auf){const k=this.genau(auf),h=poHoehen(k),punkt=(x,y,kl)=>'<circle class="sp '+kl+' zspaet" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/>';
     return {marken:(auf.n>0?punkt(0,0,'loesb'):'')+punkt(-1,h.links,'loesg')+punkt(1,h.rechts,'loesg'),
       kurve:poStuecke(k).map(t=>'<path class="gk ls neu spaet" pathLength="1" d="'+poPfad(K,t.P)+'"/>').join('')};},
-  /* eigen: die eigene Kurve, wenn sie im Bild bleibt (falsch und blass oder grob richtig und blau). Grob richtig trägt sie ihren Term, klein und in ihrer Farbe wie die grüne
-     (Lehrkraft 29.12.2026) */
+  /* eigen: die eigene Kurve, wenn sie im Bild bleibt (falsch und blass rot oder grob richtig und blau). Sie trägt ihren Term, klein und in ihrer Farbe wie die grüne; zwei Äste, die
+     nicht zu einer Funktion gehören, tragen je einen (Lehrkraft 29.12.2026) */
   schild(auf,spaet,punkte,eigen,grob){const K=this.gitter(),k=this.genau(auf),h=poHoehen(k),frei=[],
       spur=c=>[].concat(...poStuecke(c).map(t=>poVerteil(t.P,Array.from({length:121},(_,i)=>i/120))));
     const g=glKurve(K,fn('f',poTerm(auf.a,auf.n)),x=>auf.a*x**auf.n,'lg',{spaet}),marken=[[-1,h.links],[1,h.rechts]].concat(auf.n>0?[[0,0]]:[]);
@@ -6950,11 +6969,10 @@ ZG_TYP.potenz={
     for(let i=-4;i<=4;i++)if(i)for(const v of [-.3,-.45])frei.push([v,i]);
     const px=L=>L.map(q=>[K.x(q[0]),K.y(q[1])]),E=eigen?spur(eigen):[],kurve=C=>C.map(p=>[p.x,p.y]);
     g.hart=px(frei.concat(kurve(E)));
-    if(!eigen||!grob)return g;
-    const achsen=[].concat(...Array.from({length:81},(_,i)=>[[i/10-4,0],[0,i/8-5]]));
-    const e=poEigenTerm(poFein(eigen.pos?eigen:Object.assign(this.genau(auf),{aeste:Object.assign({},k.aeste,eigen.aeste)}),auf),auf),
-      N=E.filter(p=>!e.seite||p.x*e.seite>0),W=N.map(p=>poWeit(p,k)),m=Math.max(...W);      /* dort, wo sie sich deutlich von der grünen löst */
-    return [g,Object.assign({},g,{kl:'eigen',spaet:false,html:e.term,sel:'.gk.lmein',pkt:px(kurve(N.filter((p,i)=>W[i]>=.6*m))),hind:[],hart:px(frei.concat(kurve(spur(k)),kurve(E),achsen))})];}};      /* hind leer: lieber dicht an der eigenen Kurve als weit weg von den Achsen */
+    if(!eigen)return g;
+    const achsen=[].concat(...Array.from({length:81},(_,i)=>[[i/10-4,0],[0,i/8-5]])),hart=px(frei.concat(kurve(spur(k)),kurve(E),achsen)),falsch=!grob,teil=falsch?poFalschTeil(eigen,auf):eigen,F=spur(teil);
+    return [g].concat(poEigene(teil).map(e=>{const N=F.filter(p=>!e.seite||p.x*e.seite>0),W=N.map(p=>poWeit(p,k)),m=Math.max(...W);      /* pkt: wo sie sich deutlich von der grünen löst */
+      return Object.assign({},g,{kl:'eigen'+(falsch?' efalsch':''),spaet:false,html:poTerm(e.a,e.n),pkt:px(kurve(N.filter((p,i)=>W[i]>=.6*m))),hind:[],hart});}));}};      /* hind leer: lieber dicht an der eigenen Kurve als weit weg von den Achsen */
 
 /* =====================================================================
    Probe „Stift im Koordinatensystem“: Startseite, Adressen, die Erklärung mit freiem Stift und die Aufgaben „Gerade ziehen“, „Parabel ziehen“, „Parabel und Tangente“ und „Verlauf ziehen“. Nur für diese Seite.
