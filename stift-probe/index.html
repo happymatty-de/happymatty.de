@@ -1832,12 +1832,11 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .stkopf .nzstift{display:none}
 
 /* Startseite */
-/* fünf Kacheln: „Frei zeichnen“ über die volle Breite, darunter zu zweit (in einer Reihe wäre „Parabel und Tangente“ breiter als seine Kachel), am Handy untereinander */
+/* sechs Kacheln zu zweit (zu dritt in einer Reihe wäre „Parabel und Tangente“ breiter als seine Kachel), am Handy untereinander */
 .stprobe .zwei{flex:none;height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:8rem}
-.stprobe .zwei>.mittel:first-child{grid-column:1/-1}
 .stprobe .mittel{text-align:center}
 .stprobe .mittel b{white-space:nowrap}
-@media (max-width:760px){.stprobe .zwei{grid-template-columns:1fr;grid-auto-rows:6rem}}
+@media (max-width:760px){.stprobe .zwei{grid-template-columns:1fr;grid-auto-rows:5rem}}
 
 /* Freier Stift (stift.js): Rahmen um das Bild mit zwei Lagen zum Zeichnen, darunter die Leiste */
 .stblock{width:100%;max-width:30rem;justify-self:center;min-width:0;display:flex;flex-direction:column;gap:.45rem}
@@ -1943,14 +1942,33 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .leiste.zgflach{padding-top:.3rem;padding-bottom:.45rem}
 .leiste.zgflach .haupt{min-height:2.5rem}}
 
-/* Verlauf: die Funktion oben frei wählen und darunter lesen, was erkannt wurde (nur in der Probe, 29.12.2026) */
+/* Steigungsdreieck (dreieck.js): Eigenes in Orange wie beim orangen Werkzeug des freien Stifts, falsch rot; das Ergebnis der Lösung doppelt unterstrichen */
+.zggriff.drgriff{stroke:var(--orange)}
+.dr.drfalsch{stroke:var(--rot)}
+.drf.drfalsch{fill:rgba(178,74,69,.16)}
+.drkommt{animation:zkommt .3s ease-out backwards}
+.zgb .rechnung .zl.drerg>span{border-bottom:.19em double currentColor}
+
+/* Verlauf und Steigungsdreieck: die Aufgabe oben frei wählen (nur in der Probe, 29.12.2026) */
 .stpwahl{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem}
 .stpwahl button{min-width:2.9rem;min-height:2.3rem;padding:.1rem .5rem;border:1.5px solid #C9D3DE;border-radius:.6rem;background:#fff;font:inherit;font-size:1rem;color:inherit;cursor:pointer}
 .stpwahl button[aria-pressed=true]{border-color:var(--blau);background:#E0EDF8}
+/* Steigungsdreieck am Handy: die acht Geraden in zwei gleichen Reihen unter „‹ Probe“, „Lösung“ neben „Prüfen“, die längste Zeile unter dem Bild in drei Zeilen neben
+   „Alles löschen“. So bleibt beim Zeichnen alles ohne Rollen im Fenster */
+@media (max-width:760px){
+.stkopf:has(.stpwahl-dreieck){flex-wrap:wrap;row-gap:.25rem}
+.stkopf:has(.stpwahl-dreieck)>[data-stp=probe]{margin-right:auto}
+.stpwahl-dreieck{order:1;flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stpwahl-dreieck button{min-width:0;padding:.1rem .2rem}
+.leiste:has(.drloes){flex-direction:row;flex-wrap:nowrap}
+.leiste:has(.drloes) .hilfen{flex:none}
+.leiste:has(.drloes) .haupt{flex:1;width:auto;min-width:0}
+.zgt-dreieck .zgunten .zghinw{min-height:4.1em}
+.zgt-dreieck .zbild{max-width:min(22rem,calc(100dvh - 27.5rem))!important}}
 
 /* Probe, Lehrkraft 29.12.2026 (Skill interaktiv, Seitengestaltung 2): Lösung in Druckschrift und in unserem Grün, abgedunkelt; Überschrift in Indie Flower und Strich links in Akzentgrün.
    Kommt mit dem Umbau der Lösungen in alle Trainings, dann hier entfernen */
-.zgb .rechnung .zeilen,.zgb .rechnung .zl .op{color:#145204}
+.zgb .rechnung .zeilen,.zgb .rechnung .zl .op{color:#175B05}
 .zgb .rechnung .zl.text{font-family:var(--satz)}
 .zgb .rechnung .zl.text i{font-style:italic}
 .zgb .rechnung .zeilen{--mg:1.15rem;font-size:var(--mg)}      /* so groß wie der Auftrag: In der Druckschrift wirkt die bisherige Größe laut */
@@ -6985,11 +7003,220 @@ ZG_TYP.potenz={
       return Object.assign({},g,{kl:'eigen'+(falsch?' efalsch':''),spaet:false,html:poTerm(e.a,e.n),pkt:px(kurve(N.filter((p,i)=>W[i]>=.6*m))),hind:[],hart});}));}};      /* hind leer: lieber dicht an der eigenen Kurve als weit weg von den Achsen */
 
 /* =====================================================================
-   Probe „Stift im Koordinatensystem“: Startseite, Adressen, die Erklärung mit freiem Stift und die Aufgaben „Gerade ziehen“, „Parabel ziehen“, „Parabel und Tangente“ und „Verlauf ziehen“. Nur für diese Seite.
+   Form „dreieck“: an eine gegebene Gerade ein Steigungsdreieck einzeichnen (AUFTRAG_3_Dreieck.md; Probe, später Form des Rahmens für LF1 und LF2).
+   auf: {form:'dreieck', s (Steigung, stg), b, frage, schritte}. Braucht aus ziehen.js die Helfer im Rechenteil und ZG, aus stift.js STF, stfAufsetzen und stfRuhe.
+   Erkannt wird wie mit dem orangen Werkzeug des freien Stifts (winkel(), anschluss() in stift.js), nur in Kästchen: ein schräger Zug von Punkt zu Punkt, ein Winkel in einem Zug
+   oder zwei Schenkel nacheinander; dazu das ganz gezeichnete Dreieck. drDreieck() bekommt die Gerade nicht: Eingerastet wird nie zu ihr hin.
+   Figur: {p:[A, E]} ein Schenkel · {p:[A, C, B]} das Dreieck, C mit dem rechten Winkel, A und B die Enden der dritten Seite.
+   Alles Rechnen steht oben und kennt nur Zahlen in Kästchen (prüfbar ohne Browser, pruefen/geometrie_dreieck.js).
    ===================================================================== */
-const STP={nr:0,nrP:0,nrT:0,nrV:0,art:'gerade'};      /* nr, nrP, nrT, nrV: die nächste Gerade, Parabel, Tangente, Potenzfunktion; art: welche Reihe gerade läuft */
+const DR={schenkel:.45,zu:.3,an:.5,fast:.3};      /* schenkel: ab so viel Kästchen quer gibt es den zweiten Schenkel; zu: Endet der Zug näher an seinem Anfang als dieser Teil seiner Länge, ist die dritte Seite
+   mitgezeichnet; an: so nah (Kästchen) muss der zweite Schenkel an ein Ende des ersten; fast: so weit neben der Geraden (senkrecht) gilt ein Ende beim ersten Mal noch als „fast“ */
 
-/* ---------- Die vier Aufgaben, der Reihe nach, danach von vorn ---------- */
+/* ---------- Erkennen ---------- */
+const drHalb=p=>({x:zgImGitter(zgRunde(p.x)),y:zgImGitter(zgRunde(p.y))});      /* der nächste Halbkästchenpunkt im Gitter */
+const drFlach=f=>f.p[0].y===f.p[1].y;      /* der erste Schenkel ist waagerecht */
+const drFertig=f=>!!f&&f.p.length===3;
+/* die Ecke zu den Enden A und B; flach: Der Schenkel bei A ist waagerecht */
+const drAus=(A,B,flach)=>({p:[A,flach?{x:B.x,y:A.y}:{x:A.x,y:B.y},B]});
+/* Länge des Zugs ohne das Zittern: Gezählt wird erst, wer sich eine Viertel Kästchenbreite bewegt hat */
+function drLaenge(Z){let von=Z[0],l=0;Z.forEach(p=>{const d=zgWeit(p,von);if(d>=.25){l+=d;von=p;}});return l+zgWeit(von,Z[Z.length-1]);}
+/* das ganz gezeichnete Dreieck: Seine Ecken sind drei Ecken des Rahmens um den Zug. Der vierten kommt er nirgends nahe; ihr gegenüber liegt der rechte Winkel */
+function drGanz(S){const q=(k,t)=>{const W=S.map(p=>p[k]).sort((a,b)=>a-b);return W[Math.round(t*(W.length-1))];};
+  const x0=q('x',.01),x1=q('x',.99),y0=q('y',.01),y1=q('y',.99),E=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}];
+  let fern=0,weit=-1;E.forEach((e,i)=>{let d=Infinity;S.forEach(p=>d=Math.min(d,zgWeit(p,e)));if(d>weit){weit=d;fern=i;}});
+  const C=drHalb(E[(fern+2)%4]),N=[1,3].map(k=>drHalb(E[(fern+k)%4])),A=N.find(p=>p.y===C.y),B=N.find(p=>p.x===C.x);
+  return A&&B&&A.x!==C.x&&B.y!==C.y?{p:[A,C,B]}:null;}
+/* ein Zug → Figur oder null (zu kurz) */
+function drZug(Z){
+  if(!Z||Z.length<2)return null;
+  const v=Z[0],n=Z[Z.length-1],S=zgGleichmass(Z,.05),breit=k=>{const W=S.map(p=>p[k]);return Math.max(...W)-Math.min(...W);};
+  if(zgWeit(v,n)<DR.zu*drLaenge(Z)&&breit('x')>=DR.schenkel&&breit('y')>=DR.schenkel)return drGanz(S);
+  const A=drHalb(v),B=drHalb(n),x=n.x-v.x,y=n.y-v.y,l=Math.hypot(x,y),quer=Math.abs(x)>=DR.schenkel&&A.x!==B.x,hoch=Math.abs(y)>=DR.schenkel&&A.y!==B.y;
+  if(!quer&&!hoch)return null;
+  if(!quer||!hoch)return {p:[A,quer?{x:B.x,y:A.y}:{x:A.x,y:B.y}]};
+  /* wo die Ecke liegt, sagt der Zug: auf der Seite, nach der er sich wölbt; gerade gezogen erst waagerecht */
+  const seite=p=>(x*(p.y-v.y)-y*(p.x-v.x))/l;let weit=0;S.forEach(p=>{const d=seite(p);if(Math.abs(d)>Math.abs(weit))weit=d;});
+  return drAus(A,B,!(Math.abs(weit)>.1*l&&weit*seite({x:n.x,y:v.y})<0));}
+/* zwei Schenkel nacheinander: Kommt der neue an ein Ende des ersten und steht senkrecht dazu, sind sie zusammen das Dreieck; die Ecke ist der Schnitt der beiden. Sonst null */
+function drAnschluss(alt,neu){
+  if(drFlach(alt)===drFlach(neu)||!alt.p.some(a=>neu.p.some(b=>zgWeit(a,b)<=DR.an+1e-9)))return null;
+  const W=drFlach(alt)?alt:neu,H=W===alt?neu:alt,C={x:H.p[0].x,y:W.p[0].y},fern=t=>t.p.slice().sort((a,b)=>zgWeit(b,C)-zgWeit(a,C))[0],
+    A={x:fern(W).x,y:C.y},B={x:C.x,y:fern(H).y};
+  return Math.abs(A.x-C.x)<.5-1e-9||Math.abs(B.y-C.y)<.5-1e-9?null:{p:[A,C,B]};}
+/* der neue Zug und die bisherige Figur. Zurück: {p} oder {fehler:'kurz'}. Ein neuer Zug ersetzt, außer er ist der zweite Schenkel */
+function drDreieck(strich,bisher){const f=drZug(strich);if(!f)return {fehler:'kurz'};
+  return f.p.length===2&&bisher&&bisher.p.length===2&&drAnschluss(bisher,f)||f;}
+/* der Ring i (0: Ende A, 1: Ende B) nach p: nur dieses Ende, die Ecke geht mit. null: Das Dreieck fiele zu einem Strich zusammen */
+function drZieh(f,i,p){if(!drFertig(f))return null;const A=i?f.p[0]:p,B=i?p:f.p[2];
+  return Math.abs(A.x-B.x)<1e-9||Math.abs(A.y-B.y)<1e-9?null:drAus(A,B,drFlach(f));}
+
+/* ---------- Urteilen ---------- */
+/* f: das fertige Dreieck, y = m·x + c die Gerade; nochmal: „Fast“ kam in dieser Aufgabe schon. Zurück: {art:'richtig'|'genauer'|'falsch', hinweis} */
+function drUrteil(f,m,c,nochmal){
+  const [A,C,B]=f.p,auf=P=>zgLiegtAuf(P,m,c),ab=P=>Math.abs(P.y-(m*P.x+c))/Math.hypot(1,m),a=auf(A),b=auf(B),
+    ganz=P=>Number.isInteger(P.x)&&Number.isInteger(P.y),falsch=h=>({art:'falsch',hinweis:h});
+  if(a&&b)return {art:'richtig',hinweis:ganz(A)&&ganz(B)?'Richtig.':'Richtig. Mit Ecken auf Gitterpunkten kannst du es leichter ablesen.'};
+  if(!nochmal&&ab(A)<=DR.fast+1e-9&&ab(B)<=DR.fast+1e-9)
+    return {art:'genauer',hinweis:a||b?'Fast. Eine Ecke liegt noch nicht genau auf der Geraden.':'Fast. Beide Ecken liegen noch nicht genau auf der Geraden.'};
+  /* C teilt mit jedem Ende y oder x: Liegt C auf der (schrägen) Geraden, liegt keines der Enden darauf */
+  if(auf(C))return falsch('Bei dir liegt der rechte Winkel auf der Geraden. Dort gehören die beiden anderen Ecken hin.');
+  const me=(B.y-A.y)/(B.x-A.x),[li,re]=A.x<B.x?[A,B]:[B,A],hoehe=re.y-li.y;
+  if(me*m<-1e-9)return falsch(me>0?'Dein Dreieck gehört zu einer steigenden Geraden, diese fällt.':'Dein Dreieck gehört zu einer fallenden Geraden, diese steigt.');
+  if(Math.abs(Math.abs(m)-1)>1e-9&&Math.abs(me-1/m)<1e-9)
+    return falsch('Du hast Länge und Höhe vertauscht: Dein Dreieck geht '+zahl(re.x-li.x)+' nach rechts und '+zahl(Math.abs(hoehe))+' nach '+(hoehe>0?'oben':'unten')+'.');
+  if(Math.abs(me-m)<1e-9&&!a&&!b)return falsch('Dein Dreieck ist richtig geformt, liegt aber nicht an der Geraden.');
+  if(a!==b)return falsch('Deine Ecke '+zgP(a?B:A)+' liegt nicht auf der Geraden.');
+  return falsch('Die Ecken '+zgP(li)+' und '+zgP(re)+' liegen nicht auf der Geraden.');}
+/* das Lösungsdreieck: von (0 | b) n nach rechts, dann z hoch oder runter */
+const drLoesung=(s,b)=>({p:[{x:0,y:b},{x:s.n,y:b},{x:s.n,y:b+s.z}]});
+
+/* ---------- Platz für die Zahlen und den Namen ---------- */
+const drKasten=(x,y,b,h)=>({x0:x-b/2,x1:x+b/2,y0:y-h/2,y1:y+h/2});
+const drTrifft=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
+const drBreite=t=>[...t].reduce((q,z)=>q+(z===','?.14:.28),.06);      /* Breite einer Zahl in Kästchen (15 px fett) */
+const drAufGerade=(k,m,c)=>{const u=m*k.x0+c,v=m*k.x1+c;return Math.max(u,v)>k.y0-.07&&Math.min(u,v)<k.y1+.07;};
+const drAmPunkt=(k,p,r)=>Math.hypot(Math.max(k.x0-p.x,0,p.x-k.x1),Math.max(k.y0-p.y,0,p.y-k.y1))<r;
+const drAufStrecke=(k,a,b)=>drTrifft(k,{x0:Math.min(a.x,b.x)-.06,x1:Math.max(a.x,b.x)+.06,y0:Math.min(a.y,b.y)-.06,y1:Math.max(a.y,b.y)+.06});
+/* die Zahlen an den Achsen und ihre Namen, als Kästen */
+function drAchsenZahlen(){const L=[drKasten(4.93,-.52,.25,.36),drKasten(.4,5.22,.25,.4)];
+  for(let n=-4;n<=4;n++)if(n){const b=n<0?.45:.24;L.push(drKasten(n,-.42,b,.34),drKasten(-.27-b/2,n,b,.34));}return L;}
+/* die Reihe der Achsenzahlen unter der x-Achse und links der y-Achse: Auch in einer Lücke läse sich eine Zahl dort wie eine Achsenzahl */
+const DR_REIHEN=[{x0:-5,x1:5,y0:-.62,y1:-.22},{x0:-.68,x1:-.2,y0:-5,y1:5}];
+/* Länge und Höhe an die Schenkel: außen am Dreieck, nicht auf der Geraden, den Achsenzahlen oder Punkten; geht es außen nirgends, innen.
+   meiden: {punkte, strecken (ein zweites Dreieck: lieber nicht darauf)}. Zurück je {text, x, y (Mitte), kasten, frei (nichts Wichtiges verdeckt)} */
+function drZahlen(f,m,c,meiden){
+  const [A,C,B]=f.p,[W,H]=drFlach(f)?[[A,C],[C,B]]:[[C,B],[A,C]],ecken=[A,C,B],      /* W: der waagerechte Schenkel, H: der senkrechte */
+    rest=(S,k)=>ecken.find(p=>!S.includes(p))[k]-S[0][k],[li,re]=A.x<B.x?[A,B]:[B,A],Z=drAchsenZahlen(),P=(meiden&&meiden.punkte||[]).concat(A,B),fremd=meiden&&meiden.strecken||[],schon=[];
+  const HOCH=.42,TEILE=[.5,.32,.68,.18,.82,.04,.96],ABST=[.1,.22,.4,.6,.8];
+  const setze=(S,text,waag)=>{const b=drBreite(text),aussen=-Math.sign(rest(S,waag?'y':'x'))||1;let best=null;
+    TEILE.forEach(t=>ABST.forEach(d=>[aussen,-aussen].forEach(o=>{
+      const x=waag?S[0].x+(S[1].x-S[0].x)*t:S[0].x+o*(d+b/2),y=waag?S[0].y+o*(d+HOCH/2):S[0].y+(S[1].y-S[0].y)*t,k=drKasten(x,y,b,HOCH);
+      const hart=drAufGerade(k,m,c)||Z.some(q=>drTrifft(k,q))||P.some(p=>drAmPunkt(k,p,.3))||schon.some(q=>drTrifft(k,q))||[W,H].some(q=>drAufStrecke(k,q[0],q[1]))||
+        k.x0<-5.55||k.x1>5.55||k.y0<-5.55||k.y1>5.55;
+      const note=(hart?1000:0)+(o===aussen?0:30)+d*25+Math.abs(t-.5)*10+fremd.filter(q=>drAufStrecke(k,q[0],q[1])).length*8+(k.x0<0&&k.x1>0||k.y0<0&&k.y1>0?4:0)+(DR_REIHEN.some(q=>drTrifft(k,q))?20:0);      /* zuletzt: lieber nicht auf einer Achse und nicht in der Reihe ihrer Zahlen */
+      if(!best||note<best.note)best={note,x,y,kasten:k,frei:!hart,aussen:o===aussen,text};})));
+    schon.push(best.kasten);return best;};
+  return [setze(W,zahl(re.x-li.x),true),setze(H,zahl(re.y-li.y),false)];}
+/* wohin der Name der Geraden: an eines ihrer Enden, neben die Linie */
+function drName(m,c){const s=zgClip({x:0,y:c},{x:1,y:m+c}),an=t=>({x:s[0].x+(s[1].x-s[0].x)*t,y:s[0].y+(s[1].y-s[0].y)*t}),spur=[];
+  for(let i=0;i<=80;i++){const p=an(i/80);spur.push([p.x,p.y]);}
+  return [.91,.09].map(t=>zgNamePlatz(an(t),spur)).sort((a,b)=>(b.note===undefined?-9:b.note)-(a.note===undefined?-9:a.note))[0];}
+
+/* ---------- Die Form ---------- */
+const DR_TEXT={leer:'Zieh von einem Punkt der Geraden waagerecht und senkrecht zu einem anderen.',eins:'Jetzt noch die zweite Seite.',da:'An den Ringen kannst du es noch ändern.',kurz:'Zieh die Linie etwas länger.'};
+/* die Zeilen der Lösung. f: das Dreieck, von dem sie handeln (bei „richtig“ das eigene); zwei: mit den zwei Gitterpunkten davor */
+function drSchritte(s,b,f,zwei){const [A,,B]=f.p,[li,re]=A.x<B.x?[A,B]:[B,A],l=re.x-li.x,h=re.y-li.y,r=stg(Math.round(2*h),Math.round(2*l)),
+    gekuerzt=Number.isInteger(h)&&Number.isInteger(l)&&l>1&&r.n===l,ganz=t=>'<span class="ganz">'+t+'</span>',satz=t=>zl(t,null,true),erg=zl(fn('f',term(s,b)));
+  erg.kl='drerg';
+  return (zwei?[satz('Zwei Gitterpunkte der Geraden: '+ganz(zgP(li))+' und '+ganz(zgP(re)))]:[]).concat(
+    satz('Länge: '+zahl(l)+' nach rechts'),satz('Höhe: '+zahl(Math.abs(h))+' nach '+(h>0?'oben':'unten')),
+    satz(V('m')+' = '+bruch('Höhe','Länge')+' = '+bruch(zahl(h),zahl(l))+(gekuerzt?'':' = '+mText(r))),erg);}
+
+function drForm(auf,m){
+  const K=geradeK(),s=auf.s,c=auf.b,mw=s.w;m.className='buehne zgb zgt-dreieck';
+  const bei=(q,r)=>Math.abs(q.x)<=ZG.rand+r&&Math.abs(q.y)<=ZG.rand+r;      /* im Gitter oder höchstens r daneben */
+  STF.penda=false;      /* neue Aufgabe: Stift oder Finger, wer anfängt */
+  let pts=[],F=null,geste=null,meldung='',nochmal=false,stand='',zahlen=null,hand=[];      /* F: die Figur; stand nach dem Ende: 'richtig', 'falsch' oder 'loesung' */
+  m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="bild setz zbild zgbild">'+K.svg('<g class="dr-k"></g>','<g class="dr-m"></g>')+'</div>'+
+    '<div class="zgunten"><p class="notiz zghinw"></p><button type="button" class="hk zgweg">Alles löschen</button></div></section>'+
+    '<section class="karte rechnung"><div class="rueck" hidden></div><h3 class="lt">So geht’s</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
+  const bild=$('.zgbild',m),svg=$('svg',m),gk=$('.dr-k',svg),gm=$('.dr-m',svg),hinw=$('.zghinw',m),weg=$('.zgweg',m),
+    hilfen=$('.leiste .hilfen');hilfen.innerHTML='<button type="button" class="hk drloes">Lösung</button>';const bl=$('.drloes',hilfen);
+
+  const zuMathe=e=>{const M=svg.getScreenCTM();return {x:K.X[0]+((e.clientX-M.e)/M.a-K.R)/K.ex,y:K.Y[1]-((e.clientY-M.f)/M.d-K.R)/K.ey};};
+  const zuSchirm=p=>{const M=svg.getScreenCTM();return {x:M.a*K.x(p.x)+M.e,y:M.d*K.y(p.y)+M.f};};
+  const d=(P,zu)=>P.map((p,i)=>(i?'L':'M')+K.x(p.x)+' '+K.y(p.y)).join('')+(zu?'Z':'');
+  const flaeche=(f,kl)=>drFertig(f)?'<path class="drf '+kl+'" d="'+d(f.p,true)+'"/>':'';
+  const seiten=(f,kl)=>'<path class="dr '+kl+'" d="'+d(f.p)+'"/>';
+  const kreis=(p,kl,r)=>'<circle class="'+kl+'" cx="'+K.x(p.x)+'" cy="'+K.y(p.y)+'" r="'+r+'"/>';
+  const linie=(()=>{const e=zgClip({x:0,y:c},{x:1,y:mw+c});return '<line class="gk lg" x1="'+K.x(e[0].x)+'" y1="'+K.y(e[0].y)+'" x2="'+K.x(e[1].x)+'" y2="'+K.y(e[1].y)+'"/>';})();
+  const N=drName(mw,c),name='<text class="gbs gn gname" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+5)+'" text-anchor="middle">'+svgI('f')+'</text>';
+
+  function zeig(){const L=drLoesung(s,c),falsch=stand==='falsch',loes=falsch||stand==='loesung',spaet=falsch?' zspaet':'';      /* die Lösung kommt, wenn das Eigene verblasst ist */
+    let k='',mk='';
+    if(loes){k+=flaeche(L,spaet);mk+=seiten(L,spaet);}
+    if(F){k+=flaeche(F,falsch?'drfalsch zblass':'');mk+=seiten(F,falsch?'drfalsch zblass':'');}
+    gk.innerHTML=k+linie;
+    mk+=name;
+    pts.forEach(p=>mk+=kreis(p,'sp eins',7.5));
+    if(loes)mk+=kreis(L.p[0],'sp loesg'+spaet,6.5)+kreis(L.p[2],'sp loesg'+spaet,6.5);
+    if(stand==='richtig')mk+=kreis(F.p[0],'sp loesg',6.5)+kreis(F.p[2],'sp loesg',6.5);
+    if(!stand&&drFertig(F))mk+=kreis(F.p[0],'zggriff drgriff',9)+kreis(F.p[2],'zggriff drgriff',9);
+    if(zahlen)zahlen.forEach(z=>mk+='<text class="drz '+(stand==='richtig'?'drkommt':spaet)+'" x="'+K.x(z.x)+'" y="'+(K.y(z.y)+5.5).toFixed(1)+'" text-anchor="middle">'+z.text+'</text>');
+    gm.innerHTML=mk;
+    hinw.textContent=A.fertig?'':meldung||(!F?DR_TEXT.leer:drFertig(F)?DR_TEXT.da:DR_TEXT.eins);
+    weg.disabled=A.fertig||!(F||pts.length);bl.disabled=A.fertig;
+    if(!A.fertig)setHaupt('pruefen',drFertig(F));}
+
+  /* Was nimmt der Zeiger in die Hand? 0 oder 1: der Ring an diesem Ende, sonst null (dort wird gezeichnet) */
+  function ring(e){if(!drFertig(F))return null;const nah=[0,1].map(i=>{const o=zuSchirm(F.p[i*2]);return [Math.hypot(o.x-e.clientX,o.y-e.clientY),i];}).sort((a,b)=>a[0]-b[0])[0];
+    return nah[0]<=(e.pointerType==='touch'?22:18)?nah[1]:null;}
+  /* ein kurzer Tipp: eigenen Punkt wegnehmen, sonst einen setzen */
+  function tippe(e){const da=pts.map((p,i)=>{const q=zuSchirm(p);return [Math.hypot(q.x-e.clientX,q.y-e.clientY),i];}).filter(x=>x[0]<=ZG.punktNah).sort((a,b)=>a[0]-b[0])[0];
+    if(da){pts.splice(da[1],1);meldung='';return;}
+    const q=zuMathe(e);if(!bei(q,.3))return;
+    const p=drHalb(q),j=pts.findIndex(o=>o.x===p.x&&o.y===p.y);
+    if(j>=0)pts.splice(j,1);else if(pts.length<ZG.max)pts.push(p);meldung='';}
+
+  const verpasst=stfAufsetzen(svg,e=>{if(A.fertig||(e.button||0)>0)return;const pen=e.pointerType==='pen',jetzt=Date.now();
+    if(e.pointerType==='touch'&&STF.penda)return;      /* wer mit dem Stift anfängt, bleibt beim Stift (stift.js) */
+    if(geste){if(!pen||geste.pen)return;F=geste.vorher;geste=null;}      /* je Zug ein Zeiger; der Pencil geht vor */
+    if(pen){STF.penda=true;const h=hand.find(x=>jetzt-x.t<5000);if(h){pts=h.pts;F=h.F;}hand=[];}
+    else if(e.pointerType==='touch')hand.push({t:jetzt,pts:pts.slice(),F});
+    e.preventDefault();try{svg.setPointerCapture(e.pointerId);}catch(_){}
+    const q=zuMathe(e),griff=ring(e);
+    if(griff===null&&!bei(q,.5))return zeig();      /* ein Zug beginnt auf der weißen Fläche */
+    const h=griff===null?null:F.p[griff*2];
+    geste={id:e.pointerId,pen,x:e.clientX,y:e.clientY,bewegt:false,griff,vorher:F,versatz:h&&{x:h.x-q.x,y:h.y-q.y},z:[q],wache:stfRuhe(()=>false)};
+    geste.wache.an(e);zeig();});
+  svg.addEventListener('pointermove',e=>{if(verpasst(e))return;const g=geste;
+    if(!g){if(e.pointerType!=='touch')svg.style.cursor=!A.fertig&&ring(e)!==null?'grab':'';return;}
+    if(e.pointerId!==g.id)return;e.preventDefault();
+    const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(x=>g.z.push(zuMathe(x)));g.wache.regt(e);
+    if(!g.bewegt){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<ZG.tipp)return;g.bewegt=true;meldung='';}
+    if(g.griff!==null){const q=zuMathe(e),n=drZieh(g.vorher,g.griff,drHalb({x:q.x+g.versatz.x,y:q.y+g.versatz.y}));if(!n)return;F=n;}      /* diese Lage gibt es nicht: Die letzte gültige bleibt */
+    else{const n=drDreieck(g.z,g.vorher);F=n.fehler?g.vorher:n;}      /* die Schenkel stehen schon beim Ziehen da, wie beim orangen Werkzeug */
+    zeig();});
+  svg.addEventListener('pointerup',e=>{const g=geste;if(!g||e.pointerId!==g.id)return;g.wache.aus();geste=null;
+    if(!g.bewegt)tippe(e);
+    else if(g.griff===null){const n=drDreieck(g.z,g.vorher);if(n.fehler){F=g.vorher;meldung=DR_TEXT.kurz;}else{F=n;meldung='';}}
+    zeig();});
+  svg.addEventListener('pointercancel',e=>{const g=geste;if(!g||e.pointerId!==g.id)return;geste=null;if(!g.wache.aus(100))F=g.vorher;zeig();});      /* ruhte der Zeiger, gilt, was zu sehen ist */
+  /* iPadOS: kein Scrollen und kein Scribble auf dem Bild, solange gezeichnet werden kann */
+  ['touchstart','touchmove','touchend'].forEach(t=>bild.addEventListener(t,e=>{if(!A.fertig&&e.cancelable)e.preventDefault();},{passive:false}));
+  nzTasten($('.zgunten',m));nzTasten(bl);      /* wie beim freien Stift */
+  weg.addEventListener('click',()=>{STF.penda=false;hand=[];pts=[];F=null;geste=null;meldung='';zeig();});
+
+  /* das Ende: die Zahlen an das richtige Dreieck, die Gleichung an die Gerade (sie meidet Dreiecke, Zahlen und Punkte) */
+  function beende(wie){stand=wie;geste=null;bild.classList.add('aus');
+    const L=drLoesung(s,c),eigen=wie==='richtig',T=eigen?F:L,strecken=f=>f.p.slice(1).map((p,i)=>[f.p[i],p]);
+    zahlen=drZahlen(T,mw,c,{punkte:pts,strecken:wie==='falsch'?strecken(F):[]});
+    auf.schritte=drSchritte(s,c,T,!eigen);$('.rechnung h3',m).textContent=eigen?'Dein Dreieck':'So geht’s';
+    const hart=[];[T].concat(wie==='falsch'?[F]:[]).forEach(f=>strecken(f).forEach(([p,q])=>{for(let i=0;i<=12;i++)hart.push([p.x+(q.x-p.x)*i/12,p.y+(q.y-p.y)*i/12]);}));
+    zahlen.forEach(z=>{const k=z.kasten;for(let i=0;i<=3;i++)for(let j=0;j<=3;j++)hart.push([k.x0+(k.x1-k.x0)*i/3,k.y0+(k.y1-k.y0)*j/3]);});
+    pts.concat(T.p[0],T.p[2]).forEach(p=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)hart.push([p.x+i*.22,p.y+j*.22]);});
+    A.gl=glGerade(fn('f',term(s,c)),{m:mw,b:c},'lg',{spaet:!eigen&&wie!=='loesung',frei:hart});
+    A.gl.hart=hart.map(q=>[K.x(q[0]),K.y(q[1])]);}
+
+  A.pruefe=()=>{geste=null;const u=drUrteil(F,mw,c,nochmal),hinweis=u.hinweis.replace(/\([^()]*\|[^()]*\)/g,'<span class="ganz">$&</span>');
+    if(u.art==='genauer'){nochmal=true;zeig();return {ok:false,offen:true,hinweis};}
+    A.richtig=u.art==='richtig';beende(u.art);return {ok:A.richtig,hinweis};};
+  A.sperre=zeig;
+  /* „Lösung“: das Eigene weg, das Lösungsdreieck da, ohne Wertung */
+  bl.addEventListener('click',()=>{if(A.fertig)return;A.fertig=true;F=null;A.richtig=false;beende('loesung');$('.rueck',m).hidden=true;zeig();
+    A.gezeigt=auf.schritte.length;zeigeSchritte();setHaupt('weiter',true);zeigeGl(A.gl);});
+  A.zg=()=>({pts:pts.map(q=>Object.assign({},q)),dreieck:F&&F.p.map(q=>({x:q.x,y:q.y})),stand,nochmal,meldung,zahlen:zahlen&&zahlen.map(z=>({text:z.text,frei:z.frei,aussen:z.aussen}))});      /* für die Prüfläufe */
+  zeig();
+}
+FORM.dreieck=drForm;
+
+/* =====================================================================
+   Probe „Stift im Koordinatensystem“: Startseite, Adressen, die Erklärung mit freiem Stift und die Aufgaben „Gerade ziehen“, „Steigungsdreieck“, „Parabel ziehen“, „Parabel und Tangente“ und „Verlauf ziehen“. Nur für diese Seite.
+   ===================================================================== */
+const STP={nr:0,nrP:0,nrT:0,nrV:0,nrD:0,art:'gerade'};      /* nr, nrP, nrT, nrV, nrD: die nächste Gerade, Parabel, Tangente, Potenzfunktion, das nächste Dreieck; art: welche Reihe gerade läuft */
+
+/* ---------- Die vier Aufgaben „Gerade ziehen“, der Reihe nach, danach von vorn ---------- */
 function stpAuf(s,b,frage){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',mbr=(s.z<0?'−':'')+bruch(Math.abs(s.z),s.n);
   return {form:'ziehen',s,b,frage:frage||'Zeichne den Graphen von <span class="ganz">'+fn('f',term(s,b))+'.</span>',
     schritte:[zl(CB(V('b')+' = '+zahl(b))+': Punkt '+P(0,b)+' auf der y-Achse.',null,true),
@@ -7027,14 +7254,20 @@ function stpPot(a,n){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',g=n%2===0,link
       zl(V('f')+'(1) = '+als(a)+', also durch '+P(1,a)+' und '+P(-1,links)+'.',null,true)]};}
 /* Paare zum Ausprobieren von „grob“ und „genau“ (Lehrkraft 29.12.2026: gemeinsam prüfen); oben im Kopf frei wählbar */
 const STP_FKT=[[1,2],[1,4],[1,6],[1,3],[1,5],[1,-1],[1,-2],[1,-4],[-.5,4],[2,-1],[-1,-2]],STP_VERLAUF=STP_FKT.map(([a,n])=>()=>stpPot(a,n));
+/* Die Geraden [z, n, b] für das Steigungsdreieck: m = z/n; oben im Kopf frei wählbar */
+const STP_GERADEN=[[3,4,0],[-1,2,0],[-3,1,0],[2,3,0],[1,4,0],[1,2,1],[-2,1,3],[-4,3,2]],
+  STP_DREIECKE=STP_GERADEN.map(([z,n,b])=>()=>({form:'dreieck',s:stg(z,n),b,frage:'Zeichne ein Steigungsdreieck an die Gerade.',schritte:[]}));
 /* je Reihe: ihre Aufgaben, ihr Zähler, ihr Titel */
 const STP_REIHEN={gerade:[STP_AUFGABEN,'nr','Gerade ziehen'],parabel:[STP_PARABELN,'nrP','Parabel ziehen'],tangente:[STP_TANGENTEN,'nrT','Parabel und Tangente'],
-  verlauf:[STP_VERLAUF,'nrV','Verlauf ziehen']};
+  verlauf:[STP_VERLAUF,'nrV','Verlauf ziehen'],dreieck:[STP_DREIECKE,'nrD','Steigungsdreieck']};
+/* Reihen mit freier Wahl im Kopf: je Aufgabe die Beschriftung ihres Knopfs (erst beim Zeigen, der Term braucht die Bausteine) */
+const STP_WAHL={verlauf:()=>STP_FKT.map(([a,n])=>poTerm(a,n)),dreieck:()=>STP_GERADEN.map(([z,n,b])=>term(stg(z,n),b))};
 
 /* ---------- Startseite ---------- */
 function stpStart(){S.ansicht='start';adresse('');
   setApp('<header class="kopf"><span class="luft"></span>'+tonKnopf()+'</header><div class="skopf"><h1>Stift-Probe</h1></div>'+
     '<main class="startm stprobe"><div class="zwei"><button class="mittel gr" data-stp="erklaerung"><b>Frei zeichnen</b><small>Erklärung: Punkt und Steigung</small></button>'+
+    '<button class="mittel" data-stp="dreieck"><b>Steigungsdreieck</b><small>Aufgabe</small></button>'+
     '<button class="mittel" data-stp="gerade"><b>Gerade ziehen</b><small>Aufgabe</small></button>'+
     '<button class="mittel" data-stp="parabel"><b>Parabel ziehen</b><small>Aufgabe</small></button>'+
     '<button class="mittel" data-stp="tangente"><b>Parabel und Tangente</b><small>Aufgabe</small></button>'+
@@ -7051,18 +7284,19 @@ function stpErkl(){adresse('erklaerung');const e=zeigePs(),P=e._spieler,exm=$('.
   STP.stift=stift;STP.ebene=e;}
 ebeneEndeText=()=>'Zur Probe';      /* der letzte Knopf der Erklärung führt zurück zur Probe */
 
-/* ---------- Die vier Aufgabenreihen: der Aufgabenrahmen der Probe, ohne Hilfeknopf, Punkte und Bänder ---------- */
+/* ---------- Die Aufgabenreihen: der Aufgabenrahmen der Probe, ohne Hilfeknopf, Punkte und Bänder ---------- */
 function stpAufgabe(art){S.ansicht='aufgabe';STP.art=art;adresse(art);const flach=' zgflach';      /* flach: Kopf und Fuß schmaler, das Bild größer */
-  setApp('<header class="kopf trk stkopf'+flach+'"><button class="kn" data-stp="probe">‹ Probe</button>'+(art==='verlauf'?'<nav class="stpwahl" aria-label="Funktion wählen">'+STP_FKT.map(([a,n],i)=>'<button type="button" data-f="'+i+'">'+poTerm(a,n)+'</button>').join('')+'</nav>':'<span class="luft"></span>')+tonKnopf()+'</header>'+
+  const wahl=STP_WAHL[art]?'<nav class="stpwahl stpwahl-'+art+'" aria-label="'+(art==='verlauf'?'Funktion':'Gerade')+' wählen">'+STP_WAHL[art]().map((t,i)=>'<button type="button" data-f="'+i+'">'+t+'</button>').join('')+'</nav>':'<span class="luft"></span>';
+  setApp('<header class="kopf trk stkopf'+flach+'"><button class="kn" data-stp="probe">‹ Probe</button>'+wahl+tonKnopf()+'</header>'+
     '<main class="buehne"></main><footer class="leiste'+flach+'"><div class="hilfen"></div><button class="haupt" disabled>Prüfen</button></footer>','tr');
   $('[data-stp="probe"]').addEventListener('click',stpStart);
   $('.leiste .haupt').addEventListener('click',stpHaupt);
-  $$('.stpwahl button').forEach(b=>b.addEventListener('click',()=>{STP.nrV=+b.dataset.f;stpNeu();}));
+  $$('.stpwahl button').forEach(b=>b.addEventListener('click',()=>{STP[STP_REIHEN[STP.art][1]]=+b.dataset.f;stpNeu();}));
   stpNeu();}
 function stpNeu(){const [L,nr,titel]=STP_REIHEN[STP.art],auf=L[STP[nr]%L.length]();
   Object.keys(A).forEach(k=>delete A[k]);
   Object.assign(A,{nr:++aufgabeNr,auf,form:auf.form,t:{titel},gewertet:false,fertig:false,gezeigt:0,ohneLetzte:true,kopf:()=>'',weiterText:'Nächste Aufgabe'});
-  $$('.stpwahl button').forEach((b,i)=>b.setAttribute('aria-pressed',i===STP.nrV%STP_FKT.length));
+  $$('.stpwahl button').forEach((b,i)=>b.setAttribute('aria-pressed',i===STP[nr]%L.length));
   const m=$('.buehne');m.scrollTop=0;m.dataset.nr=A.nr;FORM[auf.form](auf,m);}
 function stpHaupt(){Sound.init();
   if(A.fertig){const [L,nr]=STP_REIHEN[STP.art];STP[nr]=(STP[nr]+1)%L.length;return stpNeu();}
@@ -7073,13 +7307,13 @@ function stpHaupt(){Sound.init();
   if(A.gl)zeigeGl(A.gl);
   zeigeRueck(r.ok?'gut':'schlecht',r.hinweis||(r.ok?'Richtig.':'Nicht richtig.'),'');}
 
-/* ---------- Adressen: #erklaerung, #gerade, #parabel, #tangente und #verlauf ---------- */
+/* ---------- Adressen: #erklaerung, #dreieck, #gerade, #parabel, #tangente und #verlauf ---------- */
 function stpNach(){const h=(location.hash||'').replace('#','');$$('.ebene').forEach(e=>e.remove());schliesse();
   if(STP_REIHEN.hasOwnProperty(h))return stpAufgabe(h);
   stpStart();if(h==='erklaerung')stpErkl();}
 vStart=stpStart;AKT.start=stpStart;nachAdresse=stpNach;      /* statt der Startseite und der Adressen von LF3 */
 addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');if(['','erklaerung',...Object.keys(STP_REIHEN)].includes(h))stpNach();});
-window.STP={STP,A,S,STP_AUFGABEN,STP_PARABELN,STP_TANGENTEN,STP_VERLAUF,zgGerade,zgUrteil,pgParabel,pgUrteil,zgArt,zgAnschmiegen,zgGemeinsam,zgUrteilZwei,poPotenz,poUrteil};      /* für die Prüfläufe */
+window.STP={STP,A,S,STP_AUFGABEN,STP_PARABELN,STP_TANGENTEN,STP_VERLAUF,zgGerade,zgUrteil,pgParabel,pgUrteil,zgArt,zgAnschmiegen,zgGemeinsam,zgUrteilZwei,poPotenz,poUrteil,STP_DREIECKE,STP_GERADEN,drDreieck,drUrteil};      /* für die Prüfläufe */
 
 /* Prüfanzeige, nur mit ?anzeige hinter der Adresse: was der Stift beim letzten Strich gemeldet hat (nur in der Probe, kommt nicht in den Rahmen) */
 if(/[?&]anzeige/.test(location.search)){const z=el('<div style="position:fixed;left:8px;top:3px;z-index:99;font:12px/1.3 monospace;color:#fff;background:#0009;padding:2px 6px;border-radius:4px;pointer-events:none">Anzeige bereit</div>');
