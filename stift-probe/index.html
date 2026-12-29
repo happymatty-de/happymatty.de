@@ -6757,8 +6757,10 @@ ZG_TYP.parabel={
 /* B: das Gitter; ex, ey: Maß eines Kästchens in der viewBox; seite: so weit muss ein Zug links und rechts der y-Achse laufen, um als eine Linie zu gelten; halb: ein einzelner Ast
    kommt dem Ursprung nicht näher; anstieg: so viel weiter von der x-Achse darf ein Ast außen sein als innen, sonst ist es die Hälfte einer Linie durch (0 | 0) */
 const PO={B:{x0:-4,x1:4,y0:-5,y1:5},ex:37.5,ey:30,schritt:.05,kurz:1.5,seite:.5,zurueck:.6,ursprung:1.2,halb:.7,anstieg:1,eigen:.5,max:4,
-  werte:[.5,1,1.5,2,2.5,3,3.5,4],gerade:[2,4,6],ungerade:[3,5,7],m:[1,2,4],
-  fein:{faktor:1.5,mehr:.03,sicht:.2}};      /* grob oder genau (Lehrkraft 29.12.2026), siehe poFein */
+  /* flach: nur beim Begradigen einer Linie, damit eine stark gestauchte Kurve gestaucht bleibt; am Ring geht es in halben Kästchen weiter. jeder, grobe: jeder dritte Punkt des Zugs
+     gegen eine Kurve aus wenigen Stücken, das reicht zum Vergleichen und geht schnell */
+  werte:[.5,1,1.5,2,2.5,3,3.5,4],flach:[.1,.25],jeder:3,grobe:24,gerade:[2,4,6],ungerade:[3,5,7],m:[1,2,4],
+  fein:{sicht:.15}};      /* grob oder genau (Lehrkraft 29.12.2026), siehe poFein */
 const PO_HOCH=PO.ey/PO.ex;      /* ein Kästchen ist breiter als hoch: Abstände zählen mit diesem Maß für die Höhe, so sind sie auf dem Bildschirm in jeder Richtung gleich */
 
 /* ---------- Die Kurve ---------- */
@@ -6767,7 +6769,7 @@ function poTeile(k){
   if(k.pos){const {a,n}=k.pos;return [{seite:0,a,n,f:x=>a*x**n,s:x=>a*n*x**(n-1)}];}
   return [['links',-1],['rechts',1]].filter(([w])=>k.aeste[w]).map(([w,seite])=>{const {y,m}=k.aeste[w];return {seite,y,m,f:x=>y/Math.abs(x)**m,s:x=>-seite*m*y/Math.abs(x)**(m+1)};});}
 /* je Teil seine Punkte im Gitter von links nach rechts, gleichmäßig in x und dazu gleichmäßig in y, damit auch die steilen Stücke glatt sind; die Enden liegen auf dem Rand */
-function poStuecke(k){const B=PO.B,n=60;
+function poStuecke(k,fein){const B=PO.B,n=fein||60;
   return poTeile(k).map(t=>{const X=[];
     if(!t.seite){const rand=Math.min(B.x1,(B.y1/Math.abs(t.a))**(1/t.n));
       for(let i=-n;i<=n;i++)X.push(rand*i/n);
@@ -6793,15 +6795,18 @@ function poSetze(k,seite,v){v=Math.max(-PO.max,Math.min(PO.max,zgRunde(v)));
 const poMittel=L=>L.reduce((q,p)=>q+p.y,0)/L.length;
 /* das Fünftel der Punkte, das am weitesten (aussen) bzw. am wenigsten weit (innen) von der y-Achse liegt */
 const poFuenftel=(L,aussen)=>L.slice().sort((p,q)=>(aussen?-1:1)*(Math.abs(p.x)-Math.abs(q.x))).slice(0,Math.ceil(L.length/5));
-/* die Kurve aus L, die den Punkten S am nächsten kommt. Abstand ungefähr senkrecht zur Kurve, |Δy|/√(1 + f′²), damit steile Äste nicht alles bestimmen.
-   Dazu merkt sie sich in auch, welche Exponenten (Beträge) zum Zug fast ebenso gut passen: Eine unruhige Hand soll keinen falschen Hinweis bekommen (poFein) */
-function poBeste(S,L){const je={};
-  L.forEach(k=>{const [t]=poTeile(k),n=t.n||t.m,b=je[n];let q=0;
-    for(const p of S){const e=(p.y-t.f(p.x))/Math.hypot(1,t.s(p.x));q+=e*e;if(b&&q>=b.q)return;}
-    je[n]={n,k,q,r:Math.sqrt(q/S.length)};});
-  const A=Object.values(je).sort((a,b)=>a.q-b.q),grenze=Math.max(A[0].r*PO.fein.faktor,A[0].r+PO.fein.mehr),k=A[0].k,auch=A.filter(a=>a.r<=grenze).map(a=>a.n).sort((a,b)=>a-b);
-  (k.pos||k.aeste.links||k.aeste.rechts).auch=auch;
-  return k;}
+/* die Kurve aus L, die den Punkten S am nächsten kommt: der Abstand jedes Punkts zur Kurve, wie man ihn sieht. (Bis 29.12.2026 stand hier die Näherung |Δy|/√(1 + f′²); weit weg
+   von einer steilen Kurve ist sie viel zu klein, und eine gestauchte Parabel wurde zu 0,5x⁶.) */
+const PO_NETZ={};      /* die Vergleichskurven als Folge x, y (einmal je Kurve gerechnet) */
+function poNetz(k){const [t]=poTeile(k),name=[t.seite,t.a||t.y,t.n||-t.m].join();
+  return PO_NETZ[name]||(PO_NETZ[name]=[].concat(...poStuecke(k,PO.grobe)[0].P.map(p=>[p.x,p.y*PO_HOCH])));}
+function poBeste(S,L){const P=S.filter((p,i)=>i%PO.jeder===0||i===S.length-1);let best=null;
+  L.forEach(k=>{const C=poNetz(k);let q=0;
+    for(const p of P){const x=p.x,y=p.y*PO_HOCH;let d=1e9;      /* d: kleinstes Quadrat des Abstands zu einem Stück der Kurve */
+      for(let i=2;i<C.length;i+=2){const a=C[i-2],b=C[i-1],u=C[i]-a,v=C[i+1]-b,r=((x-a)*u+(y-b)*v)/(u*u+v*v||1),t=r<0?0:r>1?1:r,e=x-a-t*u,f=y-b-t*v,w=e*e+f*f;if(w<d)d=w;}
+      q+=d;if(best&&q>=best.q)return;}
+    best={k,q};});
+  return best.k;}
 /* die Höhe, die ein eigener Punkt bei x = 1 oder −1 vorgibt, durch den der Zug S geht: der nächste, dessen Vorzeichen zu vz(x) passt, sonst null */
 function poEigen(S,punkte,vz){let best=null;
   (punkte||[]).forEach(p=>{if(Math.abs(Math.abs(p.x)-1)>1e-9||!p.y||Math.abs(p.y)>PO.max||Math.sign(p.y)!==vz(p.x))return;
@@ -6822,7 +6827,7 @@ function poPotenz(strich,punkte,bisher){
     if(Math.min(vor,rueck)>PO.zurueck)return {fehler:'zurueck'};
     if(ursprung>PO.ursprung)return {fehler:'ursprung'};
     const links=poMittel(poFuenftel(L,true))<0?-1:1,rechts=poMittel(poFuenftel(R,true))<0?-1:1,gerade=links===rechts,
-      p=poEigen(S,punkte,x=>x<0?links:rechts),werte=p?[Math.abs(p.y)]:PO.werte,K=[];
+      p=poEigen(S,punkte,x=>x<0?links:rechts),werte=p?[Math.abs(p.y)]:PO.flach.concat(PO.werte),K=[];
     (gerade?PO.gerade:PO.ungerade).forEach(n=>werte.forEach(v=>K.push({pos:{gerade,a:rechts*v,n}})));
     return poBeste(Q,K);}
   if(ursprung<PO.halb)return {fehler:'halb'};
@@ -6840,11 +6845,11 @@ function poAbstand(k,l){const [A,B]=[k,l].map(c=>[].concat(...poStuecke(c).map(t
     weit=(p,Q)=>{let m=Infinity;for(let i=1;i<Q.length;i++)m=Math.min(m,zgStrecke(p,Q[i-1],Q[i]));return m;},
     groesst=(P,Q)=>Math.max(...P.filter((p,i)=>i%6===0||i===P.length-1).map(p=>weit(p,Q)));
   return Math.max(groesst(A,B),groesst(B,A));}
-/* k: eine Kurve, die nach poUrteil richtig ist (Verlauf und Höhe stimmen). Verläuft sie sichtbar anders als die Lösung, weil sie zu einem anderen Exponenten gehört?
-   Zurück: null (genau) oder [{seite (0: die ganze Linie), n (Betrag des Exponenten der eigenen Kurve)}]. Im Zweifel genau: Passt der Zug fast ebenso gut zum gesuchten
-   Exponenten, liegen beide Kurven überall dichter als PO.fein.sicht beieinander oder sind beide Exponenten mindestens 4 (x⁴ und x⁶), gibt es keinen Hinweis */
+/* k: eine Kurve, die nach poUrteil richtig ist (Verlauf und Höhe stimmen). Liegt sie sichtbar anders als die Lösung, weil sie zu einem anderen Exponenten gehört?
+   Zurück: null (genau) oder [{seite (0: die ganze Linie), n (Betrag des Exponenten der eigenen Kurve)}]. Es zählt, was der Schüler vor „Prüfen“ sieht: Weicht seine blaue Kurve
+   irgendwo mindestens PO.fein.sicht Kästchen ab, bleibt sie stehen; nie verschwindet sie, ohne dass ein Satz es erklärt (Lehrkraft 29.12.2026) */
 function poFein(k,auf){const soll=Math.abs(auf.n),
-    anders=(e,s)=>{const n=e.n||e.m;if(n===soll||(e.auch||[]).includes(soll)||(auf.n>0&&Math.min(n,soll)>=4))return false;
+    anders=(e,s)=>{const n=e.n||e.m;if(n===soll)return false;
       const eins=t=>s?{aeste:{[s<0?'links':'rechts']:t}}:{pos:t};
       return poAbstand(eins(e),eins(s?{y:e.y,m:soll}:Object.assign({},e,{n:soll})))>=PO.fein.sicht;};
   const L=k.pos?[[k.pos,0]]:[[k.aeste.links,-1],[k.aeste.rechts,1]],F=L.filter(([e,s])=>anders(e,s)).map(([e,s])=>({seite:s,n:e.n||e.m}));
@@ -6982,7 +6987,7 @@ function stpPot(a,n){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',g=n%2===0,link
 /* Paare zum Ausprobieren von „grob“ und „genau“ (Lehrkraft 29.12.2026: gemeinsam prüfen); oben im Kopf frei wählbar */
 const STP_FKT=[[1,2],[1,4],[1,6],[1,3],[1,5],[1,-1],[1,-2],[1,-4],[-.5,4],[2,-1],[-1,-2]],STP_VERLAUF=STP_FKT.map(([a,n])=>()=>stpPot(a,n));
 /* nur hier: was die Seite in der Zeichnung erkannt hat, zum gemeinsamen Beurteilen */
-function stpErkannt(k,auf){const x=(n)=>V('x')+'<sup>'+zahl(n)+'</sup>',eins=(t,vz)=>{const n=t.n||t.m,auch=(t.auch||[]).filter(m=>m!==n);return x(vz*n)+(auch.length?' (passt fast ebenso zu '+auch.map(m=>x(vz*m)).join(' und ')+')':'');};
+function stpErkannt(k,auf){const x=(n)=>V('x')+'<sup>'+zahl(n)+'</sup>',eins=(t,vz)=>x(vz*(t.n||t.m));
   if(k.pos)return 'Erkannt: '+eins(k.pos,1)+'.';
   const l=eins(k.aeste.links,-1),r=eins(k.aeste.rechts,-1);return 'Erkannt: '+(l===r?l:'links '+l+', rechts '+r)+'.';}
 /* je Reihe: ihre Aufgaben, ihr Zähler, ihr Titel */
