@@ -6867,13 +6867,13 @@ function poUrteil(k,punkte,auf,nochmal){
   if(art&&d<1e-9){const grob=poFein(k,auf);return {art:'richtig',d,grob,hinweis:neben.length?(grob?'Richtig, der Verlauf stimmt grob. '+wer+' nicht auf dem Graphen.':'Dein Graph stimmt. '+wer+' nicht darauf.'):grob?poFeinText(grob,auf):null};}
   const verlauf=art&&!lf&&!rf,x=Math.abs(ist.rechts-soll.rechts)>1e-9?1:-1;      /* x: wo die Höhe nicht stimmt, rechts geht vor */
   if(verlauf&&!nochmal)return {art:'genauer',      /* der Verlauf ist das Eigentliche: Die Höhe darf man immer einmal nachstellen */
-    d,hinweis:'Der Verlauf stimmt. Setz x = '+zahl(x)+' ein und prüf die Höhe.'};
+    d,hinweis:'Der Verlauf stimmt. Setze x = '+zahl(x)+' ein und prüfe die Höhe.'};
   let h;
   if(neben.length)h=wer+' nicht auf dem Graphen.';
   else if(!art)h=auf.n>0?'Der Exponent ist positiv: Der Graph ist eine einzige Linie durch (0 | 0).':'Der Exponent ist negativ: Der Graph hat zwei Äste und berührt die Achsen nicht.';
-  else if(lf&&rf)h='Achte auf das Vorzeichen: Der Graph muss gespiegelt sein.';
-  else if(lf)h=gerade?'Der Exponent ist gerade: Links und rechts verläuft der Graph auf derselben Höhe.':'Der Exponent ist ungerade: Links und rechts liegt der Graph auf verschiedenen Seiten der x-Achse.';
-  else if(rf)h='Setz x = 1 ein: Rechts liegt der Graph auf der anderen Seite der x-Achse.';
+  else if(lf&&rf)h=auf.a>0?'Setze x = 1 ein: Rechts liegt der Graph über der x-Achse.':'Achte auf das Minus: Der Graph ist an der x-Achse gespiegelt.';
+  else if(lf)h=gerade?'Der Exponent ist gerade: Links und rechts liegt der Graph auf derselben Seite der x-Achse.':'Der Exponent ist ungerade: Links und rechts liegt der Graph auf verschiedenen Seiten der x-Achse.';
+  else if(rf)h='Setze x = 1 ein: Rechts liegt der Graph auf der anderen Seite der x-Achse.';
   else h='Der Verlauf stimmt. Der Graph geht aber durch '+zgP({x,y:x>0?soll.rechts:soll.links})+'.';
   return {art:'falsch',d,hinweis:h};}
 
@@ -6881,7 +6881,7 @@ function poUrteil(k,punkte,auf,nochmal){
 const PO_HINWEIS={leer:'Zieh den Graphen mit dem Finger oder Stift von links nach rechts. Ein Tipp setzt einen Punkt.',
   da:k=>k.pos?'An der Linie oder am Ring die Höhe einstellen.':k.aeste.links&&k.aeste.rechts?'An den Ästen oder Ringen die Höhe einstellen.':'Jetzt noch der Ast auf der anderen Seite.',
   kurz:'Zieh die Linie etwas länger.',zurueck:'Zieh in einem Zug von links nach rechts.',ursprung:'So verläuft keine Potenzfunktion. Schau, was bei x = 0 passiert.',
-  halb:'Zieh den Graphen in einem Zug über beide Seiten.'};
+  halb:'Zeichne beide Seiten. Schau auch, was bei x = 0 passiert.'};
 const poPfad=(K,P)=>P.map((p,i)=>(i?'L':'M')+K.x(p.x)+' '+K.y(p.y)).join('');
 /* Länge entlang der Punkte P bis zu jedem Punkt, als Anteil von 0 bis 1 */
 function poAnteile(P){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i].x-P[i-1].x,(P[i].y-P[i-1].y)*PO_HOCH));
