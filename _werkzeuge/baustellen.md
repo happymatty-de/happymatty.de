@@ -7,3 +7,4 @@ Muster: `- Bereich · Gegenstand · Zweig · Dateien und Ordner · seit TT.MM.JJ
 
 ## Laufend
 
+- HappyMatty Werkstatt · Verlauf zeichnen im Training zu den Potenzfunktionen (PO1) · main · trainingsrahmen/ (Backup), potenzfunktionen/der-exponent-entscheidet/interaktiv/index.html · seit 29.12.2026 13:41
