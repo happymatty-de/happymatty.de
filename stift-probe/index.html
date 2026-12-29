@@ -6850,8 +6850,8 @@ function poFein(k,auf){const soll=Math.abs(auf.n),
   const L=k.pos?[[k.pos,0]]:[[k.aeste.links,-1],[k.aeste.rechts,1]],F=L.filter(([e,s])=>anders(e,s)).map(([e,s])=>({seite:s,n:e.n||e.m}));
   return F.length?F:null;}
 /* der Satz zum Unterschied */
-function poFeinText(F,auf){const mehr=F.map(f=>f.n<Math.abs(auf.n)),a='Richtig, der Verlauf stimmt. ';
-  if(auf.n>0)return a+(mehr[0]?'In der Mitte ist der Graph flacher, außen steiler als deiner.':'In der Mitte ist der Graph steiler, außen flacher als deiner.');
+function poFeinText(F,auf){const mehr=F.map(f=>f.n<Math.abs(auf.n)),a='Richtig, der Verlauf stimmt grob.<br>Leichte Korrektur: ';      /* Wortlaut: Lehrkraft 29.12.2026 */
+  if(auf.n>0)return a+(mehr[0]?'In der Mitte ist der Graph flacher und außen steiler als deiner.':'In der Mitte ist der Graph steiler und außen flacher als deiner.');
   if(F.length>1&&mehr[0]!==mehr[1])return a+'Beide Äste nähern sich der x-Achse gleich schnell.';
   return a+(F.length>1?'Der Graph':F[0].seite<0?'Der linke Ast':'Der rechte Ast')+' nähert sich der x-Achse '+(mehr[0]?'schneller':'langsamer')+' als deiner.';}
 
@@ -6864,7 +6864,7 @@ function poUrteil(k,punkte,auf,nochmal){
     neben=punkte.filter(p=>!poLiegtAuf(p,auf)),wer=neben.length>1?'Die Punkte '+zgListe(neben)+' liegen':'Der Punkt '+zgListe(neben)+' liegt';
   const lf=Math.sign(ist.links)!==Math.sign(soll.links),rf=Math.sign(ist.rechts)!==Math.sign(soll.rechts),
     d=Math.max(Math.abs(ist.links-soll.links),Math.abs(ist.rechts-soll.rechts));
-  if(art&&d<1e-9){const grob=poFein(k,auf);return {art:'richtig',d,grob,hinweis:neben.length?(grob?'Richtig, der Verlauf stimmt. ':'Dein Graph stimmt. ')+wer+' nicht darauf.':grob?poFeinText(grob,auf):null};}
+  if(art&&d<1e-9){const grob=poFein(k,auf);return {art:'richtig',d,grob,hinweis:neben.length?(grob?'Richtig, der Verlauf stimmt grob. '+wer+' nicht auf dem Graphen.':'Dein Graph stimmt. '+wer+' nicht darauf.'):grob?poFeinText(grob,auf):null};}
   const verlauf=art&&!lf&&!rf,x=Math.abs(ist.rechts-soll.rechts)>1e-9?1:-1;      /* x: wo die Höhe nicht stimmt, rechts geht vor */
   if(verlauf&&!nochmal)return {art:'genauer',      /* der Verlauf ist das Eigentliche: Die Höhe darf man immer einmal nachstellen */
     d,hinweis:'Der Verlauf stimmt. Setz x = '+zahl(x)+' ein und prüf die Höhe.'};
@@ -6972,7 +6972,7 @@ const STP_TANGENTEN=[()=>stpTan(.5,0,-2,2,-4,2,V('x')),()=>stpTan(-1,0,4,-2,5,1,
 /* ---------- Die Potenzfunktionen f(x) = a·xⁿ, n auch negativ: Gezeichnet wird nur der Verlauf ---------- */
 function stpPot(a,n){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',g=n%2===0,links=g?a:-a,term=poTerm(a,n),
     als=v=>(v<0?'−':'')+(Math.abs(v)===.5?bruch(1,2):zahl(Math.abs(v))),seite=v=>v>0?'über':'unter',
-    lage=n>0?V('a')+' = '+als(a)+' ist '+(a>0?'positiv':'negativ')+': von '+(links>0?'oben':'unten')+' nach '+(a>0?'oben':'unten')+', durch (0 | 0).'
+    lage=n>0?V('a')+' = '+als(a)+' ist '+(a>0?'positiv':'negativ')+': Der Graph kommt von '+(links>0?'oben':'unten')+', geht nach '+(a>0?'oben':'unten')+' und verläuft durch (0 | 0).'
       :term+' = '+(a<0?'−':'')+bruch(Math.abs(a),V('x')+(n===-1?'':'<sup>'+zahl(-n)+'</sup>'))+': '+
         (g?'links und rechts '+seite(a)+' der '+V('x')+'-Achse.':'links '+seite(links)+', rechts '+seite(a)+' der '+V('x')+'-Achse.');
   return {form:'ziehen',typ:'potenz',a,n,frage:'Zeichne den Verlauf des Graphen von <span class="ganz">'+fn('f',term)+'.</span>',
