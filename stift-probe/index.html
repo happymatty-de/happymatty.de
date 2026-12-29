@@ -1947,6 +1947,12 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .stpwahl{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem}
 .stpwahl button{min-width:2.9rem;min-height:2.3rem;padding:.1rem .5rem;border:1.5px solid #C9D3DE;border-radius:.6rem;background:#fff;font:inherit;font-size:1rem;color:inherit;cursor:pointer}
 .stpwahl button[aria-pressed=true]{border-color:var(--blau);background:#E0EDF8}
+
+/* Probe (Lehrkraft 29.12.2026): Die Lösung samt Überschrift steht in der Druckschrift, sie liest sich besser als Indie Flower. Noch orange; über die Farbe wird gesprochen */
+.zgb .rechnung .zl.text,.zgb .rechnung h3.lt{font-family:var(--satz)}
+.zgb .rechnung .zl.text i{font-style:italic}
+.zgb .rechnung .zeilen{--mg:1.15rem;font-size:var(--mg)}      /* so groß wie der Auftrag: In der Druckschrift wirkt die bisherige Größe laut */
+.zgb .rechnung .zl.text{font-size:var(--mg);line-height:1.35}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -6880,19 +6886,17 @@ function poFalschTeil(k,auf){if(k.pos||auf.n>0)return k;const ist=poHoehen(k),g=
   ['links','rechts'].forEach(w=>{if(ist[w]!==soll[w])aeste[w]=k.aeste[w];});return {aeste};}
 /* ergeben beide Äste eine Funktion, wird sie genannt, auch wenn nur ein Ast falsch ist (x⁻² gezeichnet statt x⁻¹) */
 const poFalschDein=(k,auf)=>poDein(poEigene(k).length===1?k:poFalschTeil(k,auf));
-/* wie der gesuchte Graph verläuft */
-function poVerlauf(auf){const {a,n}=auf,g=n%2===0,r=a>0,l=g?r:!r;
-  return n>0?'Der Graph kommt von '+(l?'oben':'unten')+' und geht nach '+(r?'oben':'unten')+'.':g?'Beide Äste liegen '+(r?'über':'unter')+' der x-Achse.':'Der linke Ast liegt '+(l?'über':'unter')+', der rechte '+(r?'über':'unter')+' der x-Achse.';}
-/* Falsch gezeichnet: erst, was der Schüler gezeichnet hat, dann warum und wie es richtig verläuft. Keine Probe durch Einsetzen: Es geht um den Verlauf (Lehrkraft 29.12.2026) */
-function poFalschText(k,auf,lf,rf,art,soll,ist){const {a,n}=auf,g=n%2===0,ohne=poTerm(Math.abs(a),n),satz=(was,wie)=>was+'<span class="absatz">'+wie+'</span>'+poFalschDein(k,auf);
-  if(!art)return n>0?satz('Dein Graph besteht aus zwei Ästen.','Der Exponent '+zahl(n)+' ist positiv: Der Graph ist eine einzige Linie durch (0 | 0).')
-    :satz('Dein Graph ist eine durchgehende Linie.','Der Exponent '+zahl(n)+' ist negativ: Der Graph hat zwei Äste und berührt die Achsen nicht.');
-  if(lf&&rf)return a>0?satz('Dein Graph ist an der x-Achse gespiegelt.','Vor '+ohne+' steht kein Minus: '+poVerlauf(auf)):satz('Dein Graph ist nicht gespiegelt.','Das Minus vor '+ohne+' spiegelt ihn an der x-Achse: '+poVerlauf(auf));
-  if(lf||rf)return satz(n<0?(g?'Dein '+(lf?'linker':'rechter')+' Ast liegt '+(a>0?'unter':'über')+' der x-Achse.':'Deine Äste liegen beide '+(ist.rechts>0?'über':'unter')+' der x-Achse.')
-    :'Dein Graph verläuft wie bei einem '+(g?'ungeraden':'geraden')+' Exponenten.','Der Exponent '+zahl(n)+' ist '+(g?'gerade':'ungerade')+(a<0?' und vor '+ohne+' steht ein Minus':'')+': '+poVerlauf(auf));
+/* wie die gezeichnete Linie verläuft */
+const poLauf=ist=>'Dein Graph kommt von '+(ist.links>0?'oben':'unten')+' und geht nach '+(ist.rechts>0?'oben':'unten')+'.';
+/* Falsch gezeichnet: was an der Zeichnung nicht stimmt und wann es so wäre, dazu „Dein Graph“. Wie es richtig verläuft, steht nur in der Lösung daneben (Lehrkraft 29.12.2026) */
+function poFalschText(k,auf,lf,rf,art,soll,ist){const {a,n}=auf,ohne=poTerm(Math.abs(a),n),satz=(was,wann)=>was+' <span class="satz">'+wann+'</span>'+poFalschDein(k,auf),nur=w=>'So ist es nur '+w+'.';
+  if(!art)return n>0?satz('Dein Graph besteht aus zwei Ästen.',nur('bei negativen Exponenten')):satz('Dein Graph ist eine durchgehende Linie.',nur('bei positiven Exponenten'));
+  if(lf&&rf)return a>0?satz('Dein Graph ist an der x-Achse gespiegelt.',nur('mit einem Minus vor '+ohne)):satz('Dein Graph ist nicht an der x-Achse gespiegelt.',nur('ohne das Minus vor '+ohne));
+  if(lf||rf)return satz(n>0?poLauf(ist):n%2?'Deine Äste liegen beide '+(ist.rechts>0?'über':'unter')+' der x-Achse.':'Deine Äste liegen auf verschiedenen Seiten der x-Achse.',nur('bei '+(n%2?'geraden':'ungeraden')+' Exponenten'));
   const W=['links','rechts'].filter(w=>Math.abs(ist[w]-soll[w])>1e-9),mehr=W.map(w=>Math.abs(ist[w])>Math.abs(soll[w])),b=Math.abs(a),w=W[W.length-1],einer=!k.pos&&W.length<2;
-  return satz('Der Verlauf stimmt, aber '+(mehr[0]!==mehr[mehr.length-1]?'die Höhe nicht.':(einer?'dein '+(w==='links'?'linker':'rechter')+' Ast':'dein Graph')+' ist '+(mehr[0]?(b<1?'zu wenig gestaucht':b>1?'zu stark gestreckt':'gestreckt'):b>1?'zu wenig gestreckt':b<1?'zu stark gestaucht':'gestaucht')+'.'),
-    (a===1?'Ohne Faktor':'Mit dem Faktor '+(a<0?'−':'')+(Math.abs(a)===.5?bruch(1,2):zahl(Math.abs(a))))+' geht der Graph durch '+(einer||mehr[0]===mehr[mehr.length-1]?zgP({x:w==='links'?-1:1,y:soll[w]}):zgP({x:-1,y:soll.links})+' und '+zgP({x:1,y:soll.rechts}))+'.');}
+  if(mehr[0]!==mehr[mehr.length-1])return satz('Der Verlauf stimmt, aber die Höhe nicht.','Deine Äste gehen durch '+zgP({x:-1,y:ist.links})+' und '+zgP({x:1,y:ist.rechts})+'.');
+  return satz('Der Verlauf stimmt, aber '+(einer?'dein '+(w==='links'?'linker':'rechter')+' Ast':'dein Graph')+' ist '+(mehr[0]?(b<1?'zu wenig gestaucht':b>1?'zu stark gestreckt':'gestreckt'):b>1?'zu wenig gestreckt':b<1?'zu stark gestaucht':'gestaucht')+'.',
+    'Er geht durch '+zgP({x:w==='links'?-1:1,y:ist[w]})+'.');}
 
 /* ---------- Prüfen ---------- */
 const poLiegtAuf=(p,auf)=>(auf.n>0||Math.abs(p.x)>1e-9)&&Math.abs(p.y-auf.a*p.x**auf.n)<1e-9;
