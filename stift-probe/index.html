@@ -212,9 +212,6 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .was .wasol:active{color:var(--blau-d);text-decoration:underline}
 /* Aufgabenkopf: links Aufgabentyp und Level, rechts der Weg zur letzten Aufgabe */
 .was{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
-.was .wasr{background:none;border:0;border-radius:.3rem;padding:.4rem .3rem;margin:-.4rem -.3rem;color:var(--blau);white-space:nowrap;flex:none}
-.was .wasr:hover{text-decoration:underline}
-.was .wasr:active{color:var(--blau-d);text-decoration:underline}
 .was .wasm{flex:none;font-size:.8rem;font-weight:700;color:#fff;background:var(--dgrau);border-radius:.25rem;padding:.06rem .45rem .12rem;white-space:nowrap;line-height:1.25}
 /* Rückblick: das Bild der letzten Aufgabe ist eingefroren; nur der Aufgabentyp bleibt antippbar */
 .buehne.rueckblick>*{pointer-events:none}
@@ -1930,7 +1927,7 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .zgt-zwei .zgunten .zgweg,.zgt-potenz .zgunten .zgweg{align-self:flex-end}}
 
 /* Terme und Punkte im Auftrag brechen nicht in sich um */
-.zgb .frage .ganz{white-space:nowrap}
+.zgb .frage .ganz,.zgb .rueck .ganz{white-space:nowrap}
 /* Parabel ziehen: Auftrag in einer Zeile und das Bild so groß wie möglich (iPad-Fenster 1180 × 735). Breitere linke Karte, schmalere Ränder, schmalerer Kopf und Fuß */
 @media (min-width:761px){
 .buehne.zgb{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}
@@ -1940,6 +1937,12 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .kopf.zgflach{min-height:0;padding-top:.2rem;padding-bottom:.2rem}
 .leiste.zgflach{padding-top:.3rem;padding-bottom:.45rem}
 .leiste.zgflach .haupt{min-height:2.5rem}}
+
+/* Verlauf: die Funktion oben frei wählen und darunter lesen, was erkannt wurde (nur in der Probe, 29.12.2026) */
+.stpwahl{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem}
+.stpwahl button{min-width:2.9rem;min-height:2.3rem;padding:.1rem .5rem;border:1.5px solid #C9D3DE;border-radius:.6rem;background:#fff;font:inherit;font-size:1rem;color:inherit;cursor:pointer}
+.stpwahl button[aria-pressed=true]{border-color:var(--blau);background:#E0EDF8}
+.stperk{color:#6E6E6E}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -2116,7 +2119,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v27.19';
+const VERSION='v27.20';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -2363,7 +2366,7 @@ function fenster(pts,o){o=o||{};let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]).conc
    Was zählt: ein Versuch wie überall, „Prüfen“ zeigt Urteil und Lösung. Geknackt ist eine Herausforderung, wenn beim Prüfen alles stimmt und vorher nicht „Lösung“
    getippt wurde; ihr Zeichen füllt sich und bleibt gefüllt, auch wenn ein späterer Versuch misslingt. Hilfen: Denkanstoß (kostet nichts), Lösung, Erklärung
    (öffnet die Übersicht aller Erklärungen als Ebene); kein „Nächster Schritt“. Der Bereich wirkt nicht auf Erfolgsbänder, Etappen, Punkte, Kronen, „empfohlen“
-   und Finale; es gibt keine Meldung unten rechts und kein „‹ Letzte Aufgabe“.
+   und Finale; es gibt keine Meldung unten rechts und kein „Zurück“ zur letzten Aufgabe.
    Stand in S.heraus: ok (Kennung → geknackt), offen (Kennung → angefangene Aufgabe), id (die laufende),
    vonGesamt (aus einer Aufgabe des Gesamttrainings über „Stand“ geöffnet: Der Rückweg führt dann dorthin zurück). */
 const HERAUS_ADR='fordere-mich-heraus',HERAUS_ZAHL=['','Eine','Zwei','Drei','Vier','Fünf','Sechs'];
@@ -2576,7 +2579,7 @@ function teilWechselFrage(id){const t=teilVonTyp(id),T=TYP[id];if(!t||!T)return 
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))return ov.remove();if(e.target.closest('[data-los]')){ov.remove();teilAufgabenTyp(id,true);}});
   document.body.appendChild(ov);$('.haupt',ov).focus();return true;}
 /* Über der Aufgabe: „Teil 1 · Punkt und Steigung · Level 1“; der Teil ist antippbar (Fenster zum Teil) */
-const teilWas=()=>{const t=teilVon(S.einzel.teil);return '<p class="was"><span><button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">Teil '+t.nr+' · '+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';};
+const teilWas=()=>{const t=teilVon(S.einzel.teil);return '<p class="was"><span><button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">Teil '+t.nr+' · '+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+'</p>';};
 /* Fenster zum Teil: Erklärung, Ausprobieren, Weiter üben (jeder Tipp bekommt eine Antwort) */
 function teilFenster(){const t=teilVon(S.einzel.teil);if(!t||$('.efrage'))return;clearTimeout(A.auto);
   const x=teilTypVon(t,S.einzel.id),T=TYP[x.typ],mehr=teilMehr(t),emp=empfohlen();
@@ -3750,7 +3753,7 @@ const weich=h=>h.replace(/Normalparabel/g,'Normal\u00ADparabel').replace(/Scheit
 // Davor steht der Ort, „Gesamttraining ·“ oder „Einzeltraining ·“: Der Knopf oben links nennt nur den Rückweg, nicht den Ort. Auch der Ort ist blau und antippbar (AKT.ort):
 // „Einzeltraining“ führt zur Übersicht des Einzeltrainings, „Gesamttraining“ öffnet nur den Hinweis, dass man schon dort ist (Lehrkraft 21.11.2026)
 const ortHTML=()=>TEILEF&&imTeil()?'':'<span class="waso"><button class="wasol" data-akt="ort">'+(S.modus==='einzel'?'Einzeltraining':'Gesamttraining')+'</button> · </span>';
-const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():TEILEF&&imTeil()?teilWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+(S.letzte?'<button class="wasr" data-akt="letzte">‹ Letzte Aufgabe</button>':'')+'</p>';
+const wasZeile=()=>A.heraus?herausWas():A.kopf?A.kopf():PCF?pcWas():TEILEF&&imTeil()?teilWas():'<p class="was"><span>'+ortHTML()+'<button class="wasl" data-akt="einzeltyp" data-typ="'+A.t.id+'">'+A.t.titel+'</button> · Level '+LEVELNR[A.key]+'</span>'+'</p>';
 const kopfTeil=auf=>{const t=auf.term?'<p class="term">'+auf.term+'</p>':'';return wasZeile()+(auf.termOben?t:'')+'<p class="frage">'+auf.frage+'</p>'+(auf.termOben?'':t)+'<div class="denk" hidden></div>';};      // termOben: der Term steht über der Frage („f(x) = 2x + 1. In welchem Punkt …“; LF2, Fordere mich heraus)
 const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt">'+titel+'</h3><div class="vor"></div><div class="zeilen"></div><p class="leer">'+(leer||'')+'</p></section>';
 function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
@@ -4137,12 +4140,15 @@ function hilfeKnopf(D,d,N,g,fertig,akt){if(!D&&!N)return '';
   const geist=gl?' data-breit="'+gl+'" style="--hb:'+(gn?(.65*gn-.2+.5).toFixed(2)+'rem':'0px')+'"':'';
   return '<button class="hk hilfe '+kl+(ben?' benutzt':'')+(aus?' aus':'')+'"'+(aus?' aria-disabled="true"':' data-akt="'+akt+'"')+geist+'><span class="hin">'+lab+(pkt?'<span class="hpk" aria-hidden="true">'+pkt+'</span>':'')+'</span></button>';}
 const denkZahl=a=>a&&a.denk?(a.denk2?2:1):0;
+/* „Zurück“ (Lehrkraft 22.12.2026: „generell unten links“) ist der erste Knopf der Leiste, wie in Erklärungen und Tafel-Runde; ohne gewertete Aufgabe davor und im Rückblick selbst grau,
+   damit nichts verrutscht. Nicht in „Fordere mich heraus“ und in Abläufen, die keine letzte Aufgabe merken (A.ohneLetzte). */
+const zurueckKnopf=aus=>'<button class="hk zurl" data-akt="letzte" title="Letzte Aufgabe ansehen" aria-label="Zurück zur letzten Aufgabe"'+(S.letzte&&!aus?'':' disabled')+'>Zurück</button>';
 function zeigeHilfen(){const h=$('.hilfen');if(!h)return;const a=A.auf;if(!a){h.innerHTML='';return;}let s='';
   if(A.heraus){h.innerHTML=herausHilfen();return;}      // Fordere mich heraus: Denkanstoß, Lösung, Erklärung; kein „Nächster Schritt“ (Baustein heraus)
   const n=(a.schritte||[]).length,offen=n&&A.gezeigt<n&&!A.fertig;
   if(!(a.denkZu&&A.gewertet&&!A.denk))s+=hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n,A.gezeigt||0,A.fertig||!offen&&n>0&&A.gezeigt>=n,'hilfe');
   if(a.erkl)s+='<button class="hk erkl" data-akt="erklaerung">Erklärung</button>';
-  h.innerHTML=s;}
+  h.innerHTML=(A.ohneLetzte?'':zurueckKnopf())+s;}
 function hilfeGenutzt(){A.hilfe=true;}
 function naechsterSchritt(){const n=A.auf.schritte.length;if(A.fertig||A.gezeigt>=n)return;hilfeGenutzt();
   if(A.form==='ordnen'){A.setze(A.gezeigt);if(A.gezeigt>=n)return abgeben(false,null,'loesung');}
@@ -4211,14 +4217,14 @@ function runterPruefe(){const eb=$$('.ebene'),wirt=eb.length?$('.exm',eb[eb.leng
 setInterval(runterPruefe,400);
 /* ---------- Rückblick: die letzte gewertete Aufgabe noch einmal ansehen (Lehrkraft 21.11.2026) ----------
    Verlässt man eine gewertete Aufgabe, bleibt ein Bild ihrer Bühne stehen: eine Kopie, eingefroren, nichts antippbar, nichts zählt.
-   „‹ Letzte Aufgabe“ (rechts in der Zeile mit dem Aufgabentyp) zeigt es. Die laufende Aufgabe wird solange aus der Seite genommen
+   „Zurück“ (unten links, zurueckKnopf) zeigt es. Die laufende Aufgabe wird solange aus der Seite genommen
    und danach unverändert wieder eingehängt: Eingaben und Bedienung bleiben. Es gibt genau eine Aufgabe zurück, keinen Verlauf.
    Im Rückblick bleiben drei Wege offen (Lehrkraft 21.11.2026): der Aufgabentyp führt in sein Einzeltraining, dazu Denkanstoß und Erklärung dieser Aufgabe. */
 var RB=null;
 function merkeLetzte(){const m=$('.buehne');
   if(!m||S.rueckblick||!A.gewertet||A.heraus||A.ohneLetzte||!m.firstChild||m.dataset.nr!==String(A.nr)||(S.letzte&&S.letzte.nr===A.nr))return;      // aus dem Bereich „Fordere mich heraus“ gibt es keinen Rückblick
   $$('input',m).forEach(i=>i.setAttribute('value',i.value));              // Regler: die Kopie übernimmt nur das Attribut
-  const k=m.cloneNode(true);$$('.wasr,.waso',k).forEach(x=>x.remove());
+  const k=m.cloneNode(true);$$('.waso',k).forEach(x=>x.remove());
   $$('.wasl',k).forEach(x=>{const b=document.createElement('b');b.innerHTML=x.innerHTML;x.replaceWith(b);});
   $$('.was',k).forEach(w=>w.appendChild(el('<span class="wasm">Letzte Aufgabe</span>')));
   S.letzte={nr:A.nr,klasse:m.className,bild:k,t:A.t,auf:A.auf};}
@@ -4231,7 +4237,7 @@ function zeigeLetzte(){if(!S.letzte||S.rueckblick||S.ansicht!=='aufgabe')return;
   if(b){const x=el('<button class="wasl" data-akt="einzeltyp" data-typ="'+L.t.id+'"></button>');x.innerHTML=b.innerHTML;b.replaceWith(x);x.insertAdjacentHTML('beforebegin',ortHTML());}
   if(hi){const D=denkZahl(L.auf),N=(L.auf.schritte||[]).length;      /* Rückblick wie nach „Prüfen“: Denkanstöße offen, der Hilfeknopf im Endstand, ohne Wirkung (Lehrkraft 01.12.2026, 22:37: „wenn man die Aufgabe zurückgeht, … dann ist das halt immer noch so“) */
     if(d&&D){d.hidden=false;d.innerHTML=denkHTML(L.auf,D);}
-    hi.innerHTML=hilfeKnopf(D,D,N,N,true,'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');}
+    hi.innerHTML=zurueckKnopf(true)+hilfeKnopf(D,D,N,N,true,'')+(L.auf.erkl?'<button class="hk erkl" data-akt="lerkl">Erklärung</button>':'');}
   h.hidden=false;h.disabled=false;h.textContent='Weiter';S.rueckblick=true;}
 function endeLetzte(){if(!S.rueckblick)return;S.rueckblick=false;const m=$('.buehne'),h=$('.leiste .haupt');
   if(m&&RB){m.textContent='';m.className=RB.klasse;m.appendChild(RB.frag);m.scrollTop=RB.scroll;
@@ -6442,7 +6448,7 @@ function zgForm(auf,m){
   const halbIm=q=>({x:Math.max(B.x0,Math.min(B.x1,zgRunde(q.x))),y:Math.max(B.y0,Math.min(B.y1,zgRunde(q.y)))});      /* der nächste Halbkästchenpunkt im Gitter */
   STF.penda=false;      /* neue Aufgabe: Stift oder Finger, wer anfängt */
   let hand=[];      /* Stand vor den Fingergesten der letzten Zeit: Setzt der Pencil auf, war es die Hand */
-  let pts=[],G={},wahl=null,strich=null,geste=null,drueber=null,dSeite=0,gleit=null,meldung='',nochmal=false,loes='',loesK='',richtig={},seit=0;      /* G: die Kurven je Typ; wahl: die ausgewählte; drueber: die Kurve, die der Zeiger jetzt anfassen würde (Maus, schwebender Pencil); seit: seit wann die gemeinsamen Punkte zu sehen sind */
+  let pts=[],G={},wahl=null,strich=null,geste=null,drueber=null,dSeite=0,gleit=null,meldung='',nochmal=false,grob=null,loes='',loesK='',richtig={},seit=0;      /* G: die Kurven je Typ; wahl: die ausgewählte; drueber: die Kurve, die der Zeiger jetzt anfassen würde (Maus, schwebender Pencil); seit: seit wann die gemeinsamen Punkte zu sehen sind */
   typen.forEach(t=>G[t]=null);
   m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="bild setz zbild zgbild">'+K.svg('<g class="zg-k"></g>','<g class="zg-m"></g>')+'</div>'+
     '<div class="zgunten"><p class="notiz zghinw"></p><button type="button" class="hk zgweg">Alles löschen</button></div></section>'+
@@ -6554,7 +6560,7 @@ function zgForm(auf,m){
 
   A.pruefe=()=>{halt();geste=null;strich=null;const u=zwei?zgUrteilZwei(G,pts,auf,nochmal):ZG_TYP[typen[0]].urteil(G[typen[0]],pts,auf,nochmal);
     if(u.art==='genauer'){nochmal=true;zeig();return {ok:false,offen:true,hinweis:u.hinweis};}
-    const ok=u.art==='richtig';A.richtig=ok;richtig=zwei?u.ok:{[typen[0]]:ok};
+    const ok=u.art==='richtig';A.richtig=ok;grob=ok&&u.grob||null;richtig=zwei?u.ok:{[typen[0]]:ok};
     pts.forEach(p=>p.k=typen.some(t=>ZG_TYP[t].liegtAuf(p,auf))?'ok':'falsch');
     return {ok,hinweis:u.hinweis};};
   /* Schilder zu zwei Kurven: keines auf der anderen Kurve, auf P, auf einem Dreieck oder auf den Zahlen; dazu der Name „P“ */
@@ -6572,11 +6578,12 @@ function zgForm(auf,m){
     return '<circle class="sp zgsp zspaet" cx="'+K.x(P.x)+'" cy="'+K.y(P.y)+'" r="6.5"/><text class="gbs zgpn zspaet" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+6)+'" text-anchor="middle">'+svgI('P')+'</text>';}
   /* die Lösung kommt, wenn das Eigene verblasst ist; richtige Kurven gleiten auf die genaue Lage und werden grün */
   A.sperre=()=>{bild.classList.add('aus');
-    const name=zwei?zweiSchilder():'';if(!zwei)A.gl=ZG_TYP[typen[0]].schild(auf,!A.richtig,pts,A.richtig?null:G[typen[0]]);
+    const name=zwei?zweiSchilder():'';if(!zwei)A.gl=ZG_TYP[typen[0]].schild(auf,!A.richtig,pts,grob?ZG_TYP[typen[0]].grobe(G[typen[0]],grob):A.richtig?null:G[typen[0]]);
     let marken='';const L=[];
     typen.forEach(art=>{const T=ZG_TYP[art];
       if(!richtig[art]){const l=T.loesung(K,auf);marken+=l.marken;loesK+=l.kurve;return;}
-      const eigen=G[art];G[art]=T.genau(auf);const [von,nach]=T.weg(eigen,G[art]);L.push({art,P:von,nach,kl:'gk lg zgwird'});});
+      const eigen=G[art];if(grob)loesK+=T.svg(K,T.grobe(eigen,grob),'gk lmein');      /* grob richtig: Das Eigene bleibt blau stehen, die grüne Kurve löst sich daraus (Lehrkraft 29.12.2026) */
+      G[art]=T.genau(auf);const [von,nach]=T.weg(eigen,G[art]);L.push({art,P:von,nach,kl:'gk lg zgwird'});});
     loes=(marken?'<g class="zgloes">'+marken+'</g>':'')+name;
     gleiten(L);};
   const kopie=t=>G[t]&&ZG_TYP[t].kopie(G[t]);
@@ -6750,7 +6757,8 @@ ZG_TYP.parabel={
 /* B: das Gitter; ex, ey: Maß eines Kästchens in der viewBox; seite: so weit muss ein Zug links und rechts der y-Achse laufen, um als eine Linie zu gelten; halb: ein einzelner Ast
    kommt dem Ursprung nicht näher; anstieg: so viel weiter von der x-Achse darf ein Ast außen sein als innen, sonst ist es die Hälfte einer Linie durch (0 | 0) */
 const PO={B:{x0:-4,x1:4,y0:-5,y1:5},ex:37.5,ey:30,schritt:.05,kurz:1.5,seite:.5,zurueck:.6,ursprung:1.2,halb:.7,anstieg:1,eigen:.5,max:4,
-  werte:[.5,1,1.5,2,2.5,3,3.5,4],gerade:[2,4,6],ungerade:[3,5,7],m:[1,2]};
+  werte:[.5,1,1.5,2,2.5,3,3.5,4],gerade:[2,4,6],ungerade:[3,5,7],m:[1,2,4],
+  fein:{faktor:1.5,mehr:.03,sicht:.2}};      /* grob oder genau (Lehrkraft 29.12.2026), siehe poFein */
 const PO_HOCH=PO.ey/PO.ex;      /* ein Kästchen ist breiter als hoch: Abstände zählen mit diesem Maß für die Höhe, so sind sie auf dem Bildschirm in jeder Richtung gleich */
 
 /* ---------- Die Kurve ---------- */
@@ -6778,19 +6786,22 @@ const poGriffe=k=>k.pos?[{x:1,y:k.pos.a}]:[-1,1].map(x=>({x,a:k.aeste[x<0?'links
 /* die Höhe auf der Seite seite (−1 oder 1) auf v setzen, in halben Kästchen; 0 gibt es nicht (null). Über die x-Achse hinweg klappt der Graph um */
 function poSetze(k,seite,v){v=Math.max(-PO.max,Math.min(PO.max,zgRunde(v)));
   if(!v)return null;
-  if(k.pos){const {gerade,n}=k.pos;return {pos:{gerade,a:seite<0&&!gerade?-v:v,n}};}
-  const w=seite<0?'links':'rechts';return {aeste:Object.assign({},k.aeste,{[w]:{y:v,m:k.aeste[w].m}})};}
+  if(k.pos){return {pos:Object.assign({},k.pos,{a:seite<0&&!k.pos.gerade?-v:v})};}
+  const w=seite<0?'links':'rechts';return {aeste:Object.assign({},k.aeste,{[w]:Object.assign({},k.aeste[w],{y:v})})};}
 
 /* ---------- Begradigen ---------- */
 const poMittel=L=>L.reduce((q,p)=>q+p.y,0)/L.length;
 /* das Fünftel der Punkte, das am weitesten (aussen) bzw. am wenigsten weit (innen) von der y-Achse liegt */
 const poFuenftel=(L,aussen)=>L.slice().sort((p,q)=>(aussen?-1:1)*(Math.abs(p.x)-Math.abs(q.x))).slice(0,Math.ceil(L.length/5));
-/* die Kurve aus L, die den Punkten S am nächsten kommt. Abstand ungefähr senkrecht zur Kurve, |Δy|/√(1 + f′²), damit steile Äste nicht alles bestimmen */
-function poBeste(S,L){let best=null;
-  L.forEach(k=>{const [t]=poTeile(k);let q=0;
-    for(const p of S){const e=(p.y-t.f(p.x))/Math.hypot(1,t.s(p.x));q+=e*e;if(best&&q>=best.q)return;}
-    best={q,k};});
-  return best.k;}
+/* die Kurve aus L, die den Punkten S am nächsten kommt. Abstand ungefähr senkrecht zur Kurve, |Δy|/√(1 + f′²), damit steile Äste nicht alles bestimmen.
+   Dazu merkt sie sich in auch, welche Exponenten (Beträge) zum Zug fast ebenso gut passen: Eine unruhige Hand soll keinen falschen Hinweis bekommen (poFein) */
+function poBeste(S,L){const je={};
+  L.forEach(k=>{const [t]=poTeile(k),n=t.n||t.m,b=je[n];let q=0;
+    for(const p of S){const e=(p.y-t.f(p.x))/Math.hypot(1,t.s(p.x));q+=e*e;if(b&&q>=b.q)return;}
+    je[n]={n,k,q,r:Math.sqrt(q/S.length)};});
+  const A=Object.values(je).sort((a,b)=>a.q-b.q),grenze=Math.max(A[0].r*PO.fein.faktor,A[0].r+PO.fein.mehr),k=A[0].k,auch=A.filter(a=>a.r<=grenze).map(a=>a.n).sort((a,b)=>a-b);
+  (k.pos||k.aeste.links||k.aeste.rechts).auch=auch;
+  return k;}
 /* die Höhe, die ein eigener Punkt bei x = 1 oder −1 vorgibt, durch den der Zug S geht: der nächste, dessen Vorzeichen zu vz(x) passt, sonst null */
 function poEigen(S,punkte,vz){let best=null;
   (punkte||[]).forEach(p=>{if(Math.abs(Math.abs(p.x)-1)>1e-9||!p.y||Math.abs(p.y)>PO.max||Math.sign(p.y)!==vz(p.x))return;
@@ -6823,15 +6834,37 @@ function poPotenz(strich,punkte,bisher){
   PO.m.forEach(m=>werte.forEach(v=>K.push({aeste:{[name]:{y:vz*v,m}}})));
   return {aeste:Object.assign({},bisher&&bisher.aeste,poBeste(H,K).aeste)};}
 
+/* ---------- Grob oder genau ---------- */
+/* Wie weit liegen zwei Kurven aus je einem Teil höchstens auseinander? In Kästchen, auf der weißen Fläche */
+function poAbstand(k,l){const [A,B]=[k,l].map(c=>[].concat(...poStuecke(c).map(t=>t.P.map(p=>({x:p.x,y:p.y*PO_HOCH}))))),
+    weit=(p,Q)=>{let m=Infinity;for(let i=1;i<Q.length;i++)m=Math.min(m,zgStrecke(p,Q[i-1],Q[i]));return m;},
+    groesst=(P,Q)=>Math.max(...P.filter((p,i)=>i%6===0||i===P.length-1).map(p=>weit(p,Q)));
+  return Math.max(groesst(A,B),groesst(B,A));}
+/* k: eine Kurve, die nach poUrteil richtig ist (Verlauf und Höhe stimmen). Verläuft sie sichtbar anders als die Lösung, weil sie zu einem anderen Exponenten gehört?
+   Zurück: null (genau) oder [{seite (0: die ganze Linie), n (Betrag des Exponenten der eigenen Kurve)}]. Im Zweifel genau: Passt der Zug fast ebenso gut zum gesuchten
+   Exponenten, liegen beide Kurven überall dichter als PO.fein.sicht beieinander oder sind beide Exponenten mindestens 4 (x⁴ und x⁶), gibt es keinen Hinweis */
+function poFein(k,auf){const soll=Math.abs(auf.n),
+    anders=(e,s)=>{const n=e.n||e.m;if(n===soll||(e.auch||[]).includes(soll)||(auf.n>0&&Math.min(n,soll)>=4))return false;
+      const eins=t=>s?{aeste:{[s<0?'links':'rechts']:t}}:{pos:t};
+      return poAbstand(eins(e),eins(s?{y:e.y,m:soll}:Object.assign({},e,{n:soll})))>=PO.fein.sicht;};
+  const L=k.pos?[[k.pos,0]]:[[k.aeste.links,-1],[k.aeste.rechts,1]],F=L.filter(([e,s])=>anders(e,s)).map(([e,s])=>({seite:s,n:e.n||e.m}));
+  return F.length?F:null;}
+/* der Satz zum Unterschied */
+function poFeinText(F,auf){const mehr=F.map(f=>f.n<Math.abs(auf.n)),a='Richtig, der Verlauf stimmt. ';
+  if(auf.n>0)return a+(mehr[0]?'In der Mitte ist der Graph flacher, außen steiler als deiner.':'In der Mitte ist der Graph steiler, außen flacher als deiner.');
+  if(F.length>1&&mehr[0]!==mehr[1])return a+'Beide Äste nähern sich der x-Achse gleich schnell.';
+  return a+(F.length>1?'Der Graph':F[0].seite<0?'Der linke Ast':'Der rechte Ast')+' nähert sich der x-Achse '+(mehr[0]?'schneller':'langsamer')+' als deiner.';}
+
 /* ---------- Prüfen ---------- */
 const poLiegtAuf=(p,auf)=>(auf.n>0||Math.abs(p.x)>1e-9)&&Math.abs(p.y-auf.a*p.x**auf.n)<1e-9;
-/* k: die Kurve (vollständig); auf: {a, n}; nochmal wie bei der Geraden. Zurück: {art:'richtig'|'genauer'|'falsch', hinweis, d (Abweichung der Höhe bei x = ±1)} */
+/* k: die Kurve (vollständig); auf: {a, n}; nochmal wie bei der Geraden. Zurück: {art:'richtig'|'genauer'|'falsch', hinweis, d (Abweichung der Höhe bei x = ±1), grob (nur bei
+   richtig: poFein; die eigene Kurve bleibt dann blau neben der grünen stehen)} */
 function poUrteil(k,punkte,auf,nochmal){
   const gerade=auf.n%2===0,soll={links:gerade?auf.a:-auf.a,rechts:auf.a},ist=poHoehen(k),art=!!k.pos===auf.n>0,
     neben=punkte.filter(p=>!poLiegtAuf(p,auf)),wer=neben.length>1?'Die Punkte '+zgListe(neben)+' liegen':'Der Punkt '+zgListe(neben)+' liegt';
   const lf=Math.sign(ist.links)!==Math.sign(soll.links),rf=Math.sign(ist.rechts)!==Math.sign(soll.rechts),
     d=Math.max(Math.abs(ist.links-soll.links),Math.abs(ist.rechts-soll.rechts));
-  if(art&&d<1e-9)return {art:'richtig',d,hinweis:neben.length?'Dein Graph stimmt. '+wer+' nicht darauf.':null};
+  if(art&&d<1e-9){const grob=poFein(k,auf);return {art:'richtig',d,grob,hinweis:neben.length?(grob?'Richtig, der Verlauf stimmt. ':'Dein Graph stimmt. ')+wer+' nicht darauf.':grob?poFeinText(grob,auf):null};}
   const verlauf=art&&!lf&&!rf,x=Math.abs(ist.rechts-soll.rechts)>1e-9?1:-1;      /* x: wo die Höhe nicht stimmt, rechts geht vor */
   if(verlauf&&!nochmal)return {art:'genauer',      /* der Verlauf ist das Eigentliche: Die Höhe darf man immer einmal nachstellen */
     d,hinweis:'Der Verlauf stimmt. Setz x = '+zahl(x)+' ein und prüf die Höhe.'};
@@ -6880,10 +6913,12 @@ ZG_TYP.potenz={
     if(zgWeit(a,Z[0])+zgWeit(b,Z[Z.length-1])>zgWeit(a,Z[Z.length-1])+zgWeit(b,Z[0]))Z=Z.slice().reverse();
     const steht=[].concat(...T.filter((t,j)=>j!==i).map(t=>t.P.concat(null)));
     return {P:steht.concat(von),nach:steht.concat(poVerteil(Z,poAnteile(von)))};},
-  urteil(k,punkte,auf,nochmal){const u=poUrteil(k,punkte,auf,nochmal);if(u.hinweis)u.hinweis=u.hinweis.replace(/x(?= = |-Achse)/g,V('x'));return u;},liegtAuf:poLiegtAuf,
+  urteil(k,punkte,auf,nochmal){const u=poUrteil(k,punkte,auf,nochmal);if(u.hinweis)u.hinweis=u.hinweis.replace(/x-Achse/g,'<span class="ganz">x-Achse</span>').replace(/x(?= = |-Achse)/g,V('x'));return u;},liegtAuf:poLiegtAuf,
   /* ist nur ein Ast falsch, bleibt der richtige grün: {gut, falsch}, je eine Kurve mit nur diesen Ästen; sonst null */
   teile(k,auf){if(k.pos||auf.n>0)return null;const ist=poHoehen(k),g=this.genau(auf),soll=poHoehen(g),gut={},falsch={};
     ['links','rechts'].forEach(w=>{if(ist[w]===soll[w])gut[w]=g.aeste[w];else falsch[w]=k.aeste[w];});return {gut:{aeste:gut},falsch:{aeste:falsch}};},
+  /* der Teil der eigenen Kurve, der nach „grob richtig“ stehen bleibt */
+  grobe:(k,F)=>k.pos?k:{aeste:Object.assign({},...F.map(f=>{const w=f.seite<0?'links':'rechts';return {[w]:k.aeste[w]};}))},
   genau(auf){const {a,n}=auf,g=n%2===0;
     return n>0?{pos:{gerade:g,a,n}}:{aeste:{links:{y:g?a:-a,m:-n},rechts:{y:a,m:-n}}};},
   weg(von,zu){const T=Array.from({length:81},(_,i)=>i/80),reihe=k=>[].concat(...poStuecke(k).map(t=>poVerteil(t.P,T).concat(null)));return [reihe(von),reihe(zu)];},
@@ -6891,7 +6926,7 @@ ZG_TYP.potenz={
   loesung(K,auf){const k=this.genau(auf),h=poHoehen(k),punkt=(x,y,kl)=>'<circle class="sp '+kl+' zspaet" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/>';
     return {marken:(auf.n>0?punkt(0,0,'loesb'):'')+punkt(-1,h.links,'loesg')+punkt(1,h.rechts,'loesg'),
       kurve:poStuecke(k).map(t=>'<path class="gk ls neu spaet" pathLength="1" d="'+poPfad(K,t.P)+'"/>').join('')};},
-  /* eigen: die eigene Kurve, wenn sie falsch ist und blass im Bild bleibt */
+  /* eigen: die eigene Kurve, wenn sie im Bild bleibt (falsch und blass oder grob richtig und blau) */
   schild(auf,spaet,punkte,eigen){const K=this.gitter(),k=this.genau(auf),h=poHoehen(k),frei=[],
       spur=c=>[].concat(...poStuecke(c).map(t=>poVerteil(t.P,Array.from({length:121},(_,i)=>i/120))));
     const g=glKurve(K,fn('f',poTerm(auf.a,auf.n)),x=>auf.a*x**auf.n,'lg',{spaet}),marken=[[-1,h.links],[1,h.rechts]].concat(auf.n>0?[[0,0]]:[]);
@@ -6934,7 +6969,7 @@ function stpTan(a,d,e,m,b,x,ab){const P=(u,v)=>'('+zahl(u)+' | '+zahl(v)+')',y=a
       zl('Steigung in '+V('P')+': '+f+'′('+V('x')+') = '+ab+', also '+CM(V('m')+' = '+f+'′('+zahl(x)+') = '+zahl(m))+'.',null,true),
       zl('Tangente durch '+V('P')+': '+s.n+' nach rechts, '+Math.abs(s.z)+' nach '+nach(s.z)+'.',null,true)]};}
 const STP_TANGENTEN=[()=>stpTan(.5,0,-2,2,-4,2,V('x')),()=>stpTan(-1,0,4,-2,5,1,'−2'+V('x')),()=>stpTan(1,-1,-3,2,-2,0,'2'+V('x')+' + 2')];
-/* ---------- Die vier Potenzfunktionen f(x) = a·xⁿ, n auch negativ: Gezeichnet wird nur der Verlauf ---------- */
+/* ---------- Die Potenzfunktionen f(x) = a·xⁿ, n auch negativ: Gezeichnet wird nur der Verlauf ---------- */
 function stpPot(a,n){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',g=n%2===0,links=g?a:-a,term=poTerm(a,n),
     als=v=>(v<0?'−':'')+(Math.abs(v)===.5?bruch(1,2):zahl(Math.abs(v))),seite=v=>v>0?'über':'unter',
     lage=n>0?V('a')+' = '+als(a)+' ist '+(a>0?'positiv':'negativ')+': von '+(links>0?'oben':'unten')+' nach '+(a>0?'oben':'unten')+', durch (0 | 0).'
@@ -6944,7 +6979,12 @@ function stpPot(a,n){const P=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')',g=n%2===0,link
     schritte:[zl('Exponent '+zahl(n)+(n<0?' ist negativ: zwei Äste, die Achsen werden nicht berührt.':g?' ist gerade: Links und rechts gleich.':' ist ungerade: Links und rechts verschieden.'),null,true),
       zl(lage,null,true),
       zl(V('f')+'(1) = '+als(a)+', also durch '+P(1,a)+' und '+P(-1,links)+'.',null,true)]};}
-const STP_VERLAUF=[()=>stpPot(1,3),()=>stpPot(-.5,4),()=>stpPot(2,-1),()=>stpPot(-1,-2)];
+/* Paare zum Ausprobieren von „grob“ und „genau“ (Lehrkraft 29.12.2026: gemeinsam prüfen); oben im Kopf frei wählbar */
+const STP_FKT=[[1,2],[1,4],[1,6],[1,3],[1,5],[1,-1],[1,-2],[1,-4],[-.5,4],[2,-1],[-1,-2]],STP_VERLAUF=STP_FKT.map(([a,n])=>()=>stpPot(a,n));
+/* nur hier: was die Seite in der Zeichnung erkannt hat, zum gemeinsamen Beurteilen */
+function stpErkannt(k,auf){const x=(n)=>V('x')+'<sup>'+zahl(n)+'</sup>',eins=(t,vz)=>{const n=t.n||t.m,auch=(t.auch||[]).filter(m=>m!==n);return x(vz*n)+(auch.length?' (passt fast ebenso zu '+auch.map(m=>x(vz*m)).join(' und ')+')':'');};
+  if(k.pos)return 'Erkannt: '+eins(k.pos,1)+'.';
+  const l=eins(k.aeste.links,-1),r=eins(k.aeste.rechts,-1);return 'Erkannt: '+(l===r?l:'links '+l+', rechts '+r)+'.';}
 /* je Reihe: ihre Aufgaben, ihr Zähler, ihr Titel */
 const STP_REIHEN={gerade:[STP_AUFGABEN,'nr','Gerade ziehen'],parabel:[STP_PARABELN,'nrP','Parabel ziehen'],tangente:[STP_TANGENTEN,'nrT','Parabel und Tangente'],
   verlauf:[STP_VERLAUF,'nrV','Verlauf ziehen']};
@@ -6971,23 +7011,26 @@ ebeneEndeText=()=>'Zur Probe';      /* der letzte Knopf der Erklärung führt zu
 
 /* ---------- Die vier Aufgabenreihen: der Aufgabenrahmen der Probe, ohne Hilfeknopf, Punkte und Bänder ---------- */
 function stpAufgabe(art){S.ansicht='aufgabe';STP.art=art;adresse(art);const flach=' zgflach';      /* flach: Kopf und Fuß schmaler, das Bild größer */
-  setApp('<header class="kopf trk stkopf'+flach+'"><button class="kn" data-stp="probe">‹ Probe</button><span class="luft"></span>'+tonKnopf()+'</header>'+
+  setApp('<header class="kopf trk stkopf'+flach+'"><button class="kn" data-stp="probe">‹ Probe</button>'+(art==='verlauf'?'<nav class="stpwahl" aria-label="Funktion wählen">'+STP_FKT.map(([a,n],i)=>'<button type="button" data-f="'+i+'">'+poTerm(a,n)+'</button>').join('')+'</nav>':'<span class="luft"></span>')+tonKnopf()+'</header>'+
     '<main class="buehne"></main><footer class="leiste'+flach+'"><div class="hilfen"></div><button class="haupt" disabled>Prüfen</button></footer>','tr');
   $('[data-stp="probe"]').addEventListener('click',stpStart);
   $('.leiste .haupt').addEventListener('click',stpHaupt);
+  $$('.stpwahl button').forEach(b=>b.addEventListener('click',()=>{STP.nrV=+b.dataset.f;stpNeu();}));
   stpNeu();}
 function stpNeu(){const [L,nr,titel]=STP_REIHEN[STP.art],auf=L[STP[nr]%L.length]();
   Object.keys(A).forEach(k=>delete A[k]);
   Object.assign(A,{nr:++aufgabeNr,auf,form:auf.form,t:{titel},gewertet:false,fertig:false,gezeigt:0,ohneLetzte:true,kopf:()=>'',weiterText:'Nächste Aufgabe'});
+  $$('.stpwahl button').forEach((b,i)=>b.setAttribute('aria-pressed',i===STP.nrV%STP_FKT.length));
   const m=$('.buehne');m.scrollTop=0;m.dataset.nr=A.nr;FORM[auf.form](auf,m);}
 function stpHaupt(){Sound.init();
   if(A.fertig){const [L,nr]=STP_REIHEN[STP.art];STP[nr]=(STP[nr]+1)%L.length;return stpNeu();}
   const r=A.pruefe();
   if(r.offen)return zeigeRueck('neutral',r.hinweis);
   A.gewertet=A.fertig=true;if(r.ok)Sound.richtig();
+  const erkannt=r.ok&&A.auf.typ==='potenz'?stpErkannt(A.zg().linie,A.auf):'';
   A.sperre();A.gezeigt=A.auf.schritte.length;zeigeSchritte();setHaupt('weiter',true);
   if(A.gl)zeigeGl(A.gl);
-  zeigeRueck(r.ok?'gut':'schlecht',r.hinweis||(r.ok?'Richtig.':'Nicht richtig.'));}
+  zeigeRueck(r.ok?'gut':'schlecht',r.hinweis||(r.ok?'Richtig.':'Nicht richtig.'),erkannt&&'<span class="stperk">Testanzeige: '+erkannt+'</span>');}
 
 /* ---------- Adressen: #erklaerung, #gerade, #parabel, #tangente und #verlauf ---------- */
 function stpNach(){const h=(location.hash||'').replace('#','');$$('.ebene').forEach(e=>e.remove());schliesse();
