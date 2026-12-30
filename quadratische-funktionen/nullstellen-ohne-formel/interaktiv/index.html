@@ -997,10 +997,26 @@ svg.achse .gt.k0{font-weight:700}
 .gk.halb{stroke:#B9C4D0}
 .gk.falt{stroke:var(--lila);stroke-width:3.4}
 .gk.falt.liegt{stroke:var(--blau)}
-.wege{display:flex;flex-direction:column;gap:.7rem}
-.wege p{margin:0;background:#E0EDF8;border-top:4px solid var(--blau);border-radius:6px;padding:.55rem .8rem;display:flex;flex-direction:column;gap:.15rem;font-size:1.1rem}
-.wege b{font-family:var(--hand);font-weight:400;color:var(--blau);font-size:1.45rem}
-.wege span{font-size:1.3rem}
+/* „Welcher Weg?“ (wegeSeite in teile/ebene.js): Überschrift und Satz oben, darunter über die ganze Breite je Weg eine Zeile; keine Kästen. Am Handy untereinander */
+.exm:has(.wegl){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:1.1rem;max-width:58rem;width:100%;margin:0 auto}
+.exm:has(.wegl) .ext{order:-1;gap:.5rem}
+.exm:has(.wegl) .ex-text{min-height:0}
+.exm:has(.wegl) .wz{display:none}
+.exm:has(.wegl) .bild{max-width:none}
+.wegl{display:grid;grid-template-columns:auto 1fr auto;column-gap:1.5rem;align-items:center;margin:0}
+.wegl>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;padding:1.05rem .2rem;border-top:1.5px solid #BCD3B4}
+.wegl>div:last-child{border-bottom:1.5px solid #BCD3B4}
+.wegl .t{font-size:1.5rem;white-space:nowrap;color:var(--text)}
+.wegl .s{font-size:1.2rem;line-height:1.35;color:var(--text)}
+.wegl .w{font-family:var(--hand);color:var(--blau);font-size:1.6rem;white-space:nowrap}
+.wegl .w::before{content:'→';font-family:var(--satz);color:var(--grau);margin-right:.6rem;font-size:1.3rem}
+.wegl mark{background:#EBE5EF;color:var(--lila);font-weight:700;border-radius:.3rem;padding:.05em .16em;margin:0 -.04em;transition:background-color .35s,color .35s}
+.wegl .s b{color:var(--lila)}
+.wegl>div>span{transition:opacity .35s}
+.wegl>div[data-st="0"]>span,.wegl>div[data-st="1"]>:is(.s,.w),.wegl>div[data-st="2"]>.w{opacity:0}
+.wegl>div[data-st="1"] mark{background:transparent;color:inherit;font-weight:inherit}
+@media (max-width:700px){.exm:has(.wegl){justify-content:flex-start}.wegl{grid-template-columns:1fr}.wegl>div{grid-template-columns:1fr;row-gap:.25rem;padding:.8rem .1rem}.wegl .t{font-size:1.4rem}.wegl .s{font-size:1.12rem}.wegl .w{font-size:1.45rem}
+.exm:has(.wegl>:nth-child(4)){gap:.7rem}.wegl:has(>:nth-child(4))>div{padding:.36rem .1rem;row-gap:0}}      /* vier Wege: enger, damit auch der letzte ohne Rollen zu sehen ist */
 .gross-r{display:flex;flex-direction:column;gap:.5rem;font-size:2rem;padding:1rem .5rem}
 .gross-r p{margin:0;animation:rein .45s}
 .gross-r p.t{font-size:1.3rem;color:var(--dgrau)}
@@ -1832,7 +1848,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v21';
+const VERSION='v22';
 const EINHEIT='nullstellen-ohne-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:nullstellen-ohne-formel:lernstand)
 const TITEL='Nullstellen ohne Formel',KURZ='QF2';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Hoch- &amp; Tiefpunkt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -3296,7 +3312,7 @@ const GEN={
           p:'Das ist noch kein Produkt, sondern eine Summe. Erst '+x+' ausklammern, dann Produkt gleich null.'}};},
     q(){let art;do{art=pick(['w1','w2','w3','w4','p1','p2','p3','a1','a2','a1','a2']);}while(art===this._letzt);this._letzt=art;
       const f=this.fall(art);
-      return {form:'stapel',frage:'Welcher Weg führt am schnellsten zu den Nullstellen?',term:fx(f.term),erkl:'info1',denk:DENK.weg,f,
+      return {form:'stapel',frage:'Welcher Weg führt am schnellsten zu den Nullstellen?',term:fx(f.term),erkl:'info1:weg',denk:DENK.weg,f,
         stapel:[{id:'w',html:'Wurzel ziehen'},{id:'p',html:'Produkt gleich null'},{id:'a',html:'Ausklammern'}],ok:f.ok,hinweis:f.hinweis,grund:f.grund};}
   },
   /* ---- 2.1 Wurzel ziehen ---- */
@@ -4023,12 +4039,18 @@ const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt
 /* Eine Zeile der Lösung. s: {h, op, text, kl, aus}. In Sätzen stehen Zahlen und Terme in der Textschrift (mtext, Lehrkraft 23.11.2026). aus (freiwillig, Lehrkraft 29.12.2026):
    der ausführliche Text zur Zeile, dieselbe Schreibweise wie die Zeile; er steht in der Zeile (.zaus) und erscheint mit dem Knopf „Ausführlich“, so zählt die Zeile weiter als eine.
    kl 'erg' setzt das Training von Hand an die Ergebniszeile (fett und grün) */
-const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text||/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
+const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text?satzTeile(s.h):/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
   ausHTML(s.aus)+'</div>';
+/* Sätze (s.text) mit einer Folgerung („a = −1: negativ ⇒ nach unten geöffnet“) brechen zuerst vor „⇒“ um (30.12.2026); nur auf oberster Ebene, ein „⇒“ am Anfang trennt nicht */
+function satzTeile(h){h=String(h);let tiefe=0,ab=0;const S=[];
+  for(const m of h.matchAll(/<\/?[a-zA-Z][^>]*>|⇒/g)){
+    if(m[0]!=='⇒'){if(m[0][1]==='/')tiefe--;else if(!/\/>$|^<(br|wbr|img)\b/i.test(m[0]))tiefe++;continue;}
+    if(!tiefe&&h.slice(ab,m.index).trim()){S.push(h.slice(ab,m.index));ab=m.index;}}
+  return S.length?S.concat(h.slice(ab)).map(t=>'<span class="glied">'+mtext(t.trim())+'</span>').join(' '):mtext(h);}
 /* Umbruch der Rechenzeilen (29.12.2026): Eine zu lange Zeile bricht nur vor „=“, „≈“, „⇒“ und „oder“ um, auch nach einer Beschriftung („Mitte links:“) und nach
    „, “ vor einem festen Abstand (mehrere Ergebnisse), nie mitten im Term. Jedes Stück wird ein .glied (inline-block): Passt alles in eine Zeile, sieht sie aus wie
    vorher; ein Stück, das allein zu breit ist, bricht in sich um. Getrennt wird nur auf oberster Ebene, nie in einem Element (Bruch, Wurzel, Farbe); die
-   Sätze (s.text) bleiben, wie sie sind, die Mathematik darin bricht ohnehin nicht (.mtx) */
+   Sätze (s.text) teilt satzTeile(), die Mathematik darin bricht ohnehin nicht (.mtx) */
 function glieder(h){
   const saetze=[['']];let tiefe=0;const letzter=()=>saetze[saetze.length-1],an=t=>{const g=letzter();g[g.length-1]+=t;},
     stueck=()=>{const g=letzter();if(g[g.length-1].trim())g.push('');},satz=()=>{if(letzter().join('').trim())saetze.push(['']);};
@@ -4503,7 +4525,7 @@ const nurText=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()
 const regelDazu=hinweis=>A.auf.denk&&!A.denk&&!(A.auf.schritte||[]).length&&!nurText(hinweis).includes(nurText(A.auf.denk).replace(/\.$/,''))?A.auf.denk:'';
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl','dreieck'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -5076,6 +5098,17 @@ function aufText(n,M){const z=n&&M>1?'<span class="nl"> ('+n+' von '+M+')</span>
 /* Der letzte Knopf einer Erklärung (Lehrkraft 02.12.2026, statt „Von vorn“): Er schließt die Ebene und sagt, wohin es geht, in die Aufgabe darunter (mit allem,
    was dort eingegeben war), zur Tafel-Runde oder zur Übersicht der Erklärungen. */
 function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur Aufgabe':u==='Tafel-Runde'?'Zurück zur Tafel-Runde':'Zu den Erklärungen';}
+/* Tipp aufs Bild (Lehrkraft 29.12.2026, in allen Trainings): blättert weiter wie „Weiter“, aber nie von der letzten Seite der Punktreihe, sonst tippt man die
+   Erklärung unbemerkt weg. Zu geht sie nur mit dem Knopf oder der Pfeiltaste. gesperrt: freiwillig, liefert wahr, solange nicht geblättert werden darf.
+   Auf der Seite mit den Wegen (wegeSeite) blättert er nie: Die Zeilen sehen nach einer Auswahl aus, und der Tipp führte immer zum ersten Weg. */
+function bildTipp(e,bild,gesperrt){bild.addEventListener('click',()=>{const p=$$('.punkte button',e).pop();
+  if((gesperrt&&gesperrt())||$('.wegl',bild)||(p&&p.classList.contains('jetzt')))return;e._schritt(1);});}
+/* Die Seite „Welcher Weg?“ (QF2) und „Erst hinschauen“ (QF3; Lehrkraft 29.12.2026): je Weg eine Zeile mit Term, Merkmal in Worten und Weg, nichts zum Antippen.
+   Z: [[Term,Merkmal,Weg],…]; die Stelle im Term als <mark>, die Worte dazu als <b> (beides lila). Gibt html und start für den Schritt: Zeile für Zeile erst der
+   Term, dann leuchtet die Stelle mit den Worten auf, dann der Weg; über die Uhr, „Weiter“ wartet. Ohne Bewegung steht alles sofort. */
+function wegeSeite(Z){return {html:()=>'<div class="wegl">'+Z.map(([t,s,w])=>'<div><span class="t">'+t+'</span><span class="s">'+s+'</span><span class="w">'+w+'</span></div>').join('')+'</div>',
+  start:(bild,K,halt,uhr)=>{if(RUHIG)return;const R=$$('.wegl>div',bild),fertig=halt();R.forEach(r=>r.dataset.st=0);
+    R.forEach((r,j)=>[1,2,3].forEach(st=>uhr.zeit(300+j*1700+(st-1)*550,()=>{r.dataset.st=st;if(st===3&&j===R.length-1)fertig();})));}};}
 /* Die Übersicht der Erklärungen als Ebene (aus „Alle Erklärungen“): dieselben Kacheln wie die Ansicht „Erklärungen“; ihre Adresse bleibt die der Aufgabe
    bzw. der Tafel-Runde darunter. Was eine Kachel öffnet, legt sich darüber und führt mit „‹ Erklärungen“ hierher zurück. */
 function erklEbene(){const adr=(location.hash||'').replace('#','');
@@ -5202,7 +5235,7 @@ function watch(titel,SCH,kl,o){o=o||{};
   e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
-  bild.addEventListener('click',()=>e._schritt(1));
+  bildTipp(e,bild);
   const zu=e._zu;e._zu=()=>{lauf++;L.halt();zu();};
   i=seitenNr(SCH,o.seite||1);zeig();return e;}
 const nullPkte=(k,L,ab)=>L.map((z,i)=>k.pkt(z,0,i?'px2':'px1',ab?zahl(z):'',i?8:-8,-9,i?'start':'end')).join('');
@@ -5228,7 +5261,10 @@ function zeigeInfo1(o){const x=X;
       zeilen:[zl('('+x+' − 2) · ('+x+' + 5) = 0'),zl(x+' − 2 = 0 oder '+x+' + 5 = 0'),zl(oder(2,-5)),zl(menge([-5,2]))],marken:(k,j)=>j>=3?nullPkte(k,[-5,2],true):''},
     {neu:1,titel:'Ausklammern',text:'wenn keine Zahl ohne '+x+' vorkommt. Danach ist es ein Produkt.',kurven:[{f:z=>z*z-4*z}],win:[[0,0],[4,0],[2,-4]],
       zeilen:[zl(gl0(x+Q+' − 4'+x)),zl(x+' · ('+x+' − 4) = 0'),zl(oder(0,4)),zl(menge([0,4]))],marken:(k,j)=>j>=3?nullPkte(k,[0,4],true):''},
-    {titel:'Welcher Weg?',text:'Erst hinschauen, dann rechnen.',html:()=>'<div class="wege"><p><b>Wurzel ziehen</b>nur ein Quadrat und eine Zahl<span>'+fx(x+Q+' − 9')+'</span></p><p><b>Produkt gleich null</b>ein Produkt<span>'+fx('('+x+' − 2) · ('+x+' + 5)')+'</span></p><p><b>Ausklammern</b>keine Zahl ohne '+x+'<span>'+fx(x+Q+' − 4'+x)+'</span></p></div>'}];
+    {id:'weg',titel:'Welcher Weg?',text:'Schau dir zuerst den Term an. Daran erkennst du den Weg:',...wegeSeite([
+      [fx('<mark>'+x+Q+'</mark> − <mark>9</mark>'),'Es gibt nur <b>ein Quadrat und eine Zahl</b>.','Wurzel ziehen'],
+      [fx('('+x+' − 2) <mark>·</mark> ('+x+' + 5)'),'Es steht schon <b>ein Produkt</b> da.','Produkt gleich null'],
+      [fx('<mark>'+x+'</mark>'+Q+' − 4<mark>'+x+'</mark>'),'Es gibt <b>keine Zahl ohne '+x+'</b>.','Ausklammern']])}];
   return watch('Nullstellen: drei Wege',SCH,'info1',o);}
 /* Info 2: Hoch- und Tiefpunkt über die Mitte. Die Parabel klappt an der Mitte zusammen */
 function zeigeInfo2(o){const x=X,f=z=>z*z-4*z,g=z=>-2*(z-1)*(z-5),h=z=>z*z-4;

@@ -1003,6 +1003,9 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .zzbild .gk.lmein{stroke:var(--cs);stroke-width:2.6}
 .zzbild .gk.lmein.zghand{stroke-width:4.6}      /* in der Hand, oder der Zeiger schwebt darüber: Ziehen verschiebt sie */
 .zzbild .gk.lfalsch{stroke:var(--rot);stroke-width:2.6}
+/* nach „Prüfen“: der Term an der eigenen falschen Kurve hellrot, „Dein Graph“ als eigene Zeile */
+.glg.efalsch,.glg.eigen.efalsch{color:#C57774}
+.zgb .rueck .dein{display:block}
 .zzbild .gk.ls{stroke:var(--gruen)}
 .zzbild .gk.neu.spaet{animation-delay:1.1s}
 .zzbild .gk.spaet{opacity:1}
@@ -1548,7 +1551,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v22';
+const VERSION='v23';
 const EINHEIT='vom-term-zur-parabel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:vom-term-zur-parabel:lernstand)
 const TITEL='Vom Term zur Parabel',KURZ='QF1';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Strecken &amp; Verschieben'; // Kopfzeile der Startseite, wie _einheit.json
@@ -2322,7 +2325,8 @@ function pgParabel(strich,punkte){
   return {s,p:[1.5,-1.5,1,-1].map(auf).find(innen)||auf(1.5),a:a0,fest:false};}
 
 /* ---------- Prüfen ---------- */
-const PG_GENAUER='Fast richtig, nur etwas ungenau. Tipp: Setz erst den Scheitelpunkt und einen zweiten Punkt und zieh dann hindurch.';
+const PG_GENAUER='Fast richtig, nur etwas ungenau. Tipp: Setz erst den Scheitelpunkt und einen zweiten Punkt und zieh dann hindurch.',
+  PG_GENAUER_N='Fast richtig, nur etwas ungenau. Tipp: Setz erst Punkte und zieh dann hindurch: ';      /* auf.nst: von den Nullstellen aus, ohne das Wort Scheitelpunkt */
 const pgLiegtAuf=(q,l)=>Math.abs(q.y-(l.a*(q.x-l.d)**2+l.e))<1e-9;
 /* k: {s, p, a, fest}; l: {a, d, e}; nochmal wie bei der Geraden. Zurück: {art:'richtig'|'genauer'|'falsch', hinweis, d (Abweichung)} */
 function pgUrteil(k,punkte,l,nochmal){
@@ -2331,7 +2335,7 @@ function pgUrteil(k,punkte,l,nochmal){
   /* nah genug heißt bei der Parabel nicht: richtig. Ohne zwei eigene Punkte darf auch a höchstens 15 % daneben liegen; sonst wie 0,3 bis 0,6 */
   const oeffnung=k.fest||Math.abs(k.a-l.a)<=PG.atol*Math.abs(l.a)+1e-9;
   if(d<=(k.fest?.05:.3)+1e-9&&oeffnung)return {art:'richtig',d,hinweis:neben.length?'Deine Parabel stimmt. '+wer+' nicht darauf.':null};
-  if(d<=.6+1e-9&&!k.fest&&!nochmal)return {art:'genauer',d,hinweis:PG_GENAUER};
+  if(d<=.6+1e-9&&!k.fest&&!nochmal)return {art:'genauer',d,hinweis:l.nst?PG_GENAUER_N+(l.nst.length>1?'die Nullstellen und den Hochpunkt oder Tiefpunkt.':'die Nullstelle und einen Punkt daneben.'):PG_GENAUER};
   const nah=(u,v)=>Math.abs(u-v)<=.3+1e-9,dOk=nah(k.s.x,l.d),eOk=nah(k.s.y,l.e),
     form=Math.abs(k.a-l.a)<=.1*Math.abs(l.a)+1e-9;
   let h=null;
@@ -3203,12 +3207,18 @@ const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt
 /* Eine Zeile der Lösung. s: {h, op, text, kl, aus}. In Sätzen stehen Zahlen und Terme in der Textschrift (mtext, Lehrkraft 23.11.2026). aus (freiwillig, Lehrkraft 29.12.2026):
    der ausführliche Text zur Zeile, dieselbe Schreibweise wie die Zeile; er steht in der Zeile (.zaus) und erscheint mit dem Knopf „Ausführlich“, so zählt die Zeile weiter als eine.
    kl 'erg' setzt das Training von Hand an die Ergebniszeile (fett und grün) */
-const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text||/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
+const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text?satzTeile(s.h):/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
   ausHTML(s.aus)+'</div>';
+/* Sätze (s.text) mit einer Folgerung („a = −1: negativ ⇒ nach unten geöffnet“) brechen zuerst vor „⇒“ um (30.12.2026); nur auf oberster Ebene, ein „⇒“ am Anfang trennt nicht */
+function satzTeile(h){h=String(h);let tiefe=0,ab=0;const S=[];
+  for(const m of h.matchAll(/<\/?[a-zA-Z][^>]*>|⇒/g)){
+    if(m[0]!=='⇒'){if(m[0][1]==='/')tiefe--;else if(!/\/>$|^<(br|wbr|img)\b/i.test(m[0]))tiefe++;continue;}
+    if(!tiefe&&h.slice(ab,m.index).trim()){S.push(h.slice(ab,m.index));ab=m.index;}}
+  return S.length?S.concat(h.slice(ab)).map(t=>'<span class="glied">'+mtext(t.trim())+'</span>').join(' '):mtext(h);}
 /* Umbruch der Rechenzeilen (29.12.2026): Eine zu lange Zeile bricht nur vor „=“, „≈“, „⇒“ und „oder“ um, auch nach einer Beschriftung („Mitte links:“) und nach
    „, “ vor einem festen Abstand (mehrere Ergebnisse), nie mitten im Term. Jedes Stück wird ein .glied (inline-block): Passt alles in eine Zeile, sieht sie aus wie
    vorher; ein Stück, das allein zu breit ist, bricht in sich um. Getrennt wird nur auf oberster Ebene, nie in einem Element (Bruch, Wurzel, Farbe); die
-   Sätze (s.text) bleiben, wie sie sind, die Mathematik darin bricht ohnehin nicht (.mtx) */
+   Sätze (s.text) teilt satzTeile(), die Mathematik darin bricht ohnehin nicht (.mtx) */
 function glieder(h){
   const saetze=[['']];let tiefe=0;const letzter=()=>saetze[saetze.length-1],an=t=>{const g=letzter();g[g.length-1]+=t;},
     stueck=()=>{const g=letzter();if(g[g.length-1].trim())g.push('');},satz=()=>{if(letzter().join('').trim())saetze.push(['']);};
@@ -3335,6 +3345,23 @@ function zgUrteil(linie,punkte,m,c,nochmal){
     else if(mOk&&!cOk)h='Die Steigung stimmt. Die Gerade liegt zu '+(ce>c?'hoch':'tief')+'.';}
   return {art:'falsch',d,hinweis:h};}
 
+/* senkrechte Zielgerade x = c (auf.senk): größter waagerechter Abstand zur eigenen Geraden (durch a und b) im Gitter */
+function zgAbweichungSenk(a,b,c){if(Math.abs(b.y-a.y)<1e-9)return Infinity;const x=y=>a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y);return Math.max(Math.abs(x(ZG_FELD.y0)-c),Math.abs(x(ZG_FELD.y1)-c));}
+function zgUrteilSenk(linie,punkte,c,nochmal){
+  const {a,b,fest}=linie,d=zgAbweichungSenk(a,b,c),neben=punkte.filter(p=>Math.abs(p.x-c)>1e-9),
+    liegt=neben.length?(neben.length>1?'Die Punkte '+zgListe(neben)+' liegen':'Der Punkt '+zgListe(neben)+' liegt'):'';
+  if(d<=(fest?.05:.3)+1e-9)return {art:'richtig',d,hinweis:neben.length?'Deine Gerade stimmt. '+liegt+' nicht darauf.':null};
+  if(d<=.6+1e-9&&!fest&&!nochmal)return {art:'genauer',d,hinweis:'Fast richtig, nur etwas ungenau. Tipp: Setz erst zwei Punkte und zieh dann hindurch.'};
+  return {art:'falsch',d,hinweis:d>.3+1e-9&&d<=.6+1e-9&&!fest?'Fast richtig, nur etwas ungenau.':neben.length?liegt+' nicht auf der Geraden.':null};}
+/* Punkte sind Pflicht (auf.durch): Punkte und Gerade getrennt gewertet. linie: Die Gerade stimmt. Die Sätze zum Fehler gibt auf.hinweis */
+const zgDurchDa=(pts,auf)=>auf.durch.every(P=>pts.some(p=>zgWeit(p,P)<1e-9));      /* beide Punkte sitzen */
+function zgUrteilDurch(linie,punkte,auf,nochmal){
+  const u=zgUrteil(linie,punkte,auf.s.w,auf.b,nochmal),beide=zgDurchDa(punkte,auf),L=u.art==='richtig';
+  if(L&&beide)return {art:'richtig',linie:true,hinweis:u.hinweis};      /* hinweis: die Bemerkung zu einem Punkt, der daneben liegt */
+  if(beide&&!linie.fest&&u.d>.3+1e-9&&u.d<=.6+1e-9)      /* knapp daneben, nur wenn beide Punkte stimmen; knapp: Dieser Satz geht dem der Aufgabe vor */
+    return {art:u.art==='genauer'?'genauer':'falsch',linie:false,knapp:true,hinweis:'Fast richtig, nur etwas ungenau. Deine beiden Punkte stimmen.'};
+  return {art:'falsch',linie:L,hinweis:null};}
+
 /* ---------- Zwei Kurven (Parabel und Tangente) ---------- */
 /* Was ist mit dem Zug gemeint? Bleibt er nah an seiner Sehne, die Gerade, sonst die Parabel; kommt er weit zu seinem Anfang zurück, ebenfalls die Parabel */
 function zgArt(strich){
@@ -3404,9 +3431,9 @@ ZG_TYP.gerade={
   legen(k,von){const seg=zgClip(k.a,k.b);if(!seg)return null;
     const ux=seg[1].x-seg[0].x,uy=seg[1].y-seg[0].y,t=von.map(p=>(p.x-seg[0].x)*ux+(p.y-seg[0].y)*uy),lo=Math.min(...t),hi=Math.max(...t);
     return t.map(v=>{const q=(v-lo)/(hi-lo||1);return {x:seg[0].x+ux*q,y:seg[0].y+uy*q};});},
-  urteil:(k,punkte,auf,nochmal)=>zgUrteil(k,punkte,auf.s.w,auf.b,nochmal),
-  liegtAuf:(p,auf)=>zgLiegtAuf(p,auf.s.w,auf.b),
-  genau:auf=>({a:{x:0,y:auf.b},b:{x:auf.s.n,y:auf.b+auf.s.z},fest:true}),
+  urteil:(k,punkte,auf,nochmal)=>auf.senk!==undefined?zgUrteilSenk(k,punkte,auf.senk,nochmal):auf.durch?zgUrteilDurch(k,punkte,auf,nochmal):zgUrteil(k,punkte,auf.s.w,auf.b,nochmal),
+  liegtAuf:(p,auf)=>auf.senk!==undefined?Math.abs(p.x-auf.senk)<1e-9:zgLiegtAuf(p,auf.s.w,auf.b),
+  genau:auf=>auf.senk!==undefined?{a:{x:auf.senk,y:0},b:{x:auf.senk,y:2},fest:true}:{a:{x:0,y:auf.b},b:{x:auf.s.n,y:auf.b+auf.s.z},fest:true},
   weg(von,nach){const v=zgClip(von.a,von.b);let z=zgClip(nach.a,nach.b);
     if(zgWeit(v[0],z[0])+zgWeit(v[1],z[1])>zgWeit(v[0],z[1])+zgWeit(v[1],z[0]))z=[z[1],z[0]];
     return [v,z];},
@@ -3415,19 +3442,36 @@ ZG_TYP.gerade={
   dein(k){const w=this.werte(k);if(w.senk!==undefined||!zgHalb(w.m)||!zgHalb(w.b))return '';const m=zgRunde(w.m),b=zgRunde(w.b),x=V('x');
     return !m?zahl(b):(m===1?x:m===-1?'−'+x:zahl(m)+x)+(b?(b>0?' + ':' − ')+zahl(Math.abs(b)):'');},
   /* die Lösung wie bei „zeichnen“: Punkt (0 | b) · Steigungsdreieck mit zweitem Punkt · Gerade. Bei der Tangente beginnt das Dreieck im Berührpunkt; den Punkt dort setzt die Form */
-  stufe(K,auf,n,sp){const s=auf.s,c=auf.b,P=auf.beruehr,x0=P?P.x:0,y0=P?P.y:c,x=x0+s.n,y=y0+s.z,punkt=(u,v,kl)=>'<circle class="sp '+kl+sp+'" cx="'+K.x(u)+'" cy="'+K.y(v)+'" r="6.5"/>';
+  stufe(K,auf,n,sp){const s=auf.s,c=auf.b,P=auf.beruehr,punkt=(u,v,kl)=>'<circle class="sp '+kl+sp+'" cx="'+K.x(u)+'" cy="'+K.y(v)+'" r="6.5"/>';
     let marken='',kurve='';
+    const strich=d=>'<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+d+'"/>';
+    if(auf.hilfs){      /* zwei Punkte statt Steigungsdreieck (waagerecht und senkrecht) */
+      if(n>=1)auf.hilfs.forEach(([u,v])=>marken+=punkt(u,v,'loesg'));
+      if(n>=2)kurve=strich(auf.senk!==undefined?'M'+K.x(auf.senk)+' '+K.y(-5)+'L'+K.x(auf.senk)+' '+K.y(5):K.pfad(t=>s.w*t+c));
+      return {marken,kurve};}
+    if(auf.durch){      /* P₁, P₂ mit Namen in den Farben des Trainings (gpkt, gbs: p1, p2), dann die Gerade */
+      const hart=zgSpur('gerade',this.genau(auf)).concat(auf.durch.map(p=>[p.x,p.y]));
+      auf.durch.forEach((p,i)=>{if(n<=i)return;const N=zgNamePlatz(p,hart);
+        marken+=punkt(p.x,p.y,'gpkt p'+(i+1))+'<text class="gbs p'+(i+1)+sp+'" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+6)+'" text-anchor="middle"><tspan font-style="italic">P</tspan><tspan baseline-shift="sub" font-size="70%">'+(i+1)+'</tspan></text>';});
+      if(n>=3)kurve=strich(K.pfad(t=>s.w*t+c));
+      return {marken,kurve};}
+    const x0=P?P.x:0,y0=P?P.y:c,x=x0+s.n,y=y0+s.z;
     if(n>=2){marken+=zgDreieckSeiten(K,x0,y0,x,y,sp);kurve+=zgDreieckFlaeche(K,x0,y0,x,y,sp);}
     if(n>=1&&!P)marken+=punkt(x0,y0,'loesb');
     if(n>=2)marken+=punkt(x,y,'loesg');
-    if(n>=3)kurve+='<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+K.pfad(t=>s.w*t+c)+'"/>';
+    if(n>=3)kurve+=strich(K.pfad(t=>s.w*t+c));
     return {marken,kurve};},
   loesung(K,auf){return this.stufe(K,auf,3,' zspaet');},
   /* eigen: die eigene falsche Gerade; sie trägt ihren Term, klein und blassrot (wie die eigene Potenzfunktion) */
-  schild(auf,spaet,punkte,eigen){const s=auf.s,c=auf.b,frei=[];for(let i=0;i<=8;i++)frei.push([s.n*i/8,c],[s.n,c+s.z*i/8],[s.n*(.5+i/16),c+s.z*i/16]);
-    punkte.forEach(p=>{frei.push([p.x,p.y]);for(let i=0;i<8;i++)frei.push([p.x+.35*Math.cos(i*Math.PI/4),p.y+.35*Math.sin(i*Math.PI/4)]);});
-    const g=glGerade(auf.term||fn(auf.tname||'f',term(s,c)),{m:s.w,b:c},'lg',{spaet,frei}),t=eigen&&this.dein(eigen);
-    return t?[g,zgEigenSchild(zgK(),g,t,zgSpur('gerade',eigen),zgSpur('gerade',this.genau(auf)))]:g;}};
+  schild(auf,spaet,punkte,eigen){const s=auf.s,c=auf.b,frei=[],ring=(x,y)=>{frei.push([x,y]);for(let i=0;i<8;i++)frei.push([x+.35*Math.cos(i*Math.PI/4),y+.35*Math.sin(i*Math.PI/4)]);};
+    if(auf.hilfs)auf.hilfs.forEach(([x,y])=>ring(x,y));
+    else if(auf.durch){const hart=zgSpur('gerade',this.genau(auf)).concat(auf.durch.map(p=>[p.x,p.y]));auf.durch.forEach(p=>{ring(p.x,p.y);const N=zgNamePlatz(p,hart);ring(N.x,N.y);});}
+    else for(let i=0;i<=8;i++)frei.push([s.n*i/8,c],[s.n,c+s.z*i/8],[s.n*(.5+i/16),c+s.z*i/16]);
+    punkte.forEach(p=>ring(p.x,p.y));
+    const g=glGerade(auf.glText||auf.term||fn(auf.tname||'f',term(s,c)),auf.senk!==undefined?{senk:auf.senk}:{m:s.w,b:c},'lg',{spaet,frei}),t=eigen&&this.deinVon(eigen,auf);
+    return t?[g,zgEigenSchild(zgK(),g,t,zgSpur('gerade',eigen),zgSpur('gerade',this.genau(auf)))]:g;},
+  /* der Term der eigenen Geraden: den der Aufgabe (auf.deinText), sonst dein() */
+  deinVon(k,auf){const t=auf.deinText?auf.deinText(this.werte(k)):undefined;return t===undefined?this.dein(k):t;}};
 /* Zahl auf Halbe: so genau lässt sich eine gezogene Kurve benennen */
 const zgHalb=z=>Math.abs(z*2-Math.round(z*2))<1e-6;
 /* Das Schild der eigenen Kurve: E ihre Punkte, L die der richtigen. Es steht dort, wo sie sich deutlich von der richtigen löst, und weder auf ihr noch auf den Achsen */
@@ -3486,7 +3530,9 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
   const gewaehlt=()=>zwei?wahl:typen[0];      /* bei einem Typ ist seine Kurve immer ausgewählt */
   const zweit=art=>zwei&&art==='gerade'?' zweit':'';      /* die zweite Farbe */
   const alle=()=>typen.every(t=>G[t]),eine=()=>typen.some(t=>G[t]);
-  const bereit=()=>alle()&&typen.every(t=>!ZG_TYP[t].vollstaendig||ZG_TYP[t].vollstaendig(G[t]));      /* „Prüfen“ */
+  const bereit=()=>alle()&&typen.every(t=>!ZG_TYP[t].vollstaendig||ZG_TYP[t].vollstaendig(G[t]))&&(!auf.durch||pts.length>=2);      /* „Prüfen“; auf.durch: dazu zwei eigene Punkte */
+  /* auf.durch: was noch fehlt (null: nichts) */
+  const durchFehlt=()=>{const n=pts.length;return G[typen[0]]?(n>1?null:n?'Jetzt noch der zweite Punkt.':'Jetzt noch die beiden Punkte.'):n>1?'Jetzt noch die Gerade.':n?'Jetzt noch der zweite Punkt.':'Ein Tipp setzt einen Punkt.';};
   const seiteBei=(art,q)=>art&&ZG_TYP[art].seite?ZG_TYP[art].seite(G[art],q):0;
   /* Abstand des Punkts q (Kästchen) zur Kurve, in px */
   const kurveWeit=(art,q)=>ZG_TYP[art].weit(q,G[art])*svg.getScreenCTM().a*K.ex;
@@ -3497,6 +3543,8 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     if(art&&G[art])ZG_TYP[art].griffe(G[art]).forEach((p,i)=>{const o=zuSchirm(p),w=Math.hypot(o.x-e.clientX,o.y-e.clientY);if(!r||w<r.w)r={w,art,griff:i};});
     if(r&&r.w<=(e.pointerType==='touch'?22:18))return r;
     if(!bei(q,.3))return null;
+    /* wer an einem eigenen Punkt beginnt, der neben der Kurve liegt, will sie neu durch ihre Punkte ziehen */
+    if(!zwei&&G[art]&&pts.some(p=>{const o=zuSchirm(p);return Math.hypot(o.x-e.clientX,o.y-e.clientY)<=ZG.punktNah&&ZG_TYP[art].weit(p,G[art])>.05;}))return null;
     return typen.filter(t=>G[t]).map(t=>({w:kurveWeit(t,q),art:t,griff:null})).filter(x=>x.w<=fang(e)).sort((x,y)=>(y.art===art)-(x.art===art)||x.w-y.w)[0]||null;}
 
   const teil=art=>A.fertig&&!richtig[art]&&ZG_TYP[art].teile?ZG_TYP[art].teile(G[art],auf):null;      /* nach dem Prüfen: was an einer falschen Kurve trotzdem stimmt */
@@ -3517,7 +3565,7 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     if(strich)mk+='<g clip-path="url(#'+K.id+')">'+pfad(strich,'zgstrich')+'</g>';      /* zu sehen nur auf der weißen Fläche */
     gm.innerHTML=loes+mk;
     const H=ZG_TYP[typen[0]].hinweis,satz=!zwei?(G[typen[0]]?(typeof H.da==='function'?H.da(G[typen[0]]):H.da):H.leer):ZG_ZWEI[alle()?'da':G.parabel?'gerade':G.gerade?'parabel':'leer'];
-    hinw.textContent=A.fertig?'':meldung||satz;
+    hinw.textContent=A.fertig?'':meldung||(auf.durch&&durchFehlt())||satz;
     weg.disabled=A.fertig||!(eine()||pts.length);
     if(A.fertig)return;
     /* Wer nach „Zeichne etwas genauer“ etwas ändert, braucht den Satz nicht mehr */
@@ -3534,14 +3582,18 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
   function halt(){if(gleit){gleit.t.cancel();gleit=null;}}
   const gemeint=z=>zwei?zgArt(z):typen[0];
   /* der freie Zug gleitet in die glatte Kurve, die bis an den Rand des Gitters läuft; sie ersetzt nur die Kurve desselben Typs */
-  function begradige(z){const art=gemeint(z),T=ZG_TYP[art];let r=T.begradige(z,pts,G[art]);if(r.fehler){meldung=T.hinweis[r.fehler];return;}
+  function begradige(z){const art=gemeint(z),T=ZG_TYP[art];let r=T.begradige(z,pts,G[art],!!auf.frei);if(r.fehler){meldung=auf.frei&&T.hinweis[r.fehler+'Frei']||T.hinweis[r.fehler];return;}
     if(zwei&&art==='gerade'&&G.parabel)r=zgAnschmiegen(r,G.parabel,z);
     G[art]=r;wahl=art;meldung='';
     const von=zgGleichmass(z,Math.max(.05,z.reduce((q,p,i)=>q+(i?zgWeit(p,z[i-1]):0),0)/60)),l=T.legen(r,von),g=l&&(l.nach?l:{P:von,nach:l});
     if(g)gleiten([{art,P:g.P,nach:g.nach,kl:'gk lmein'+zweit(art)+' zgwird'}]);}
 
+  /* Am Handy liegt die Zeile unter dem Bild oft hinter der Leiste: Sagt sie nach einem Zug, was noch fehlt oder warum er nicht galt, rückt sie ins Bild (30.12.2026) */
+  function zeileHolen(){if(!buehne||window.innerWidth>760||!(meldung||auf.durch&&G[typen[0]]&&durchFehlt()))return;
+    const u=zeile.getBoundingClientRect().bottom-buehne.getBoundingClientRect().bottom;if(u>0)buehne.scrollTop+=Math.ceil(u)+8;}
+
   /* Festhalten am Ende genügt, absetzen ist nicht nötig (Lehrkraft 23.12.2026): Wird aus dem Zug eine Kurve, ist er damit zu Ende; sonst zeichnet man einfach weiter */
-  function halteZug(g){if(geste!==g)return true;if(!g.bewegt||ZG_TYP[gemeint(g.z)].begradige(g.z,pts,G[gemeint(g.z)]).fehler)return false;geste=null;strich=null;begradige(g.z);zeig();return true;}
+  function halteZug(g){if(geste!==g)return true;if(!g.bewegt||ZG_TYP[gemeint(g.z)].begradige(g.z,pts,G[gemeint(g.z)],!!auf.frei).fehler)return false;geste=null;strich=null;begradige(g.z);zeig();zeileHolen();return true;}
 
   /* ein kurzer Tipp: eigenen Punkt wegnehmen, sonst eine nicht ausgewählte Kurve auswählen, sonst einen Punkt setzen */
   function tippe(e){const da=pts.map((p,i)=>{const q=zuSchirm(p);return [Math.hypot(q.x-e.clientX,q.y-e.clientY),i];}).filter(x=>x[0]<=ZG.punktNah).sort((a,b)=>a[0]-b[0])[0];
@@ -3578,7 +3630,7 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     else strich=g.z;
     zeig();});
   svg.addEventListener('pointerup',e=>{const g=geste;if(!g||e.pointerId!==g.id)return;if(g.wache)g.wache.aus();geste=null;strich=null;
-    if(!g.bewegt)tippe(e);else if(g.griff===null&&!g.schieb)begradige(g.z);zeig();});
+    if(!g.bewegt)tippe(e);else if(g.griff===null&&!g.schieb)begradige(g.z);zeig();if(g.bewegt)zeileHolen();});
   svg.addEventListener('pointercancel',e=>{const g=geste;if(!g||e.pointerId!==g.id)return;if(g.wache&&g.wache.aus(100)&&halteZug(g))return;geste=null;strich=null;zurueck(g);zeig();});
   /* iPadOS: kein Scrollen und kein Scribble auf dem Bild, solange gezeichnet werden kann; nicht in den Karten des Überblicks, dort würde es das Rollen bremsen */
   if(S.ansicht!=='ueberblick')['touchstart','touchmove','touchend'].forEach(t=>bild.addEventListener(t,e=>{if(!A.fertig&&e.cancelable)e.preventDefault();},{passive:false}));
@@ -3587,12 +3639,15 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
 
   function pruefe(){halt();geste=null;strich=null;const u=zwei?zgUrteilZwei(G,pts,auf,nochmal):ZG_TYP[typen[0]].urteil(G[typen[0]],pts,auf,nochmal);
     if(u.art==='genauer'){nochmal=true;offen=true;zeig();return u;}
-    /* der Satz der Aufgabe zum Fehler geht vor (auf.hinweis bekommt die eigene Kurve: {m, b}, {senk} oder {a, d, e}) */
-    if(u.art==='falsch'&&!zwei&&auf.hinweis){const h=auf.hinweis(ZG_TYP[typen[0]].werte(G[typen[0]]));if(h)u.hinweis=h;}
+    /* der Satz der Aufgabe zum Fehler geht vor (auf.hinweis bekommt die eigene Kurve: {m, b}, {senk} oder {a, d, e}, und die eigenen Punkte) */
+    if(u.art==='falsch'&&!zwei&&!u.knapp&&auf.hinweis){const w=ZG_TYP[typen[0]].werte(G[typen[0]]);if(auf.durch)w.stimmt=u.linie;const h=auf.hinweis(w,pts.map(p=>({x:p.x,y:p.y})));if(h)u.hinweis=h;}
     /* „Dein Graph: 2x + 1.“ als eigene Zeile darunter, wie beim Verlauf zeichnen (dort setzt sie der Typ selbst) */
-    if(u.art==='falsch'&&!zwei&&ZG_TYP[typen[0]].dein){const d=ZG_TYP[typen[0]].dein(G[typen[0]]);if(d)u.hinweis=(u.hinweis||'Nicht richtig.')+'<span class="dein">Dein Graph: '+d+'.</span>';}
-    u.ok=u.art==='richtig';grob=u.ok&&u.grob||null;richtig=zwei?u.ok:{[typen[0]]:u.ok};
-    pts.forEach(p=>p.k=typen.some(t=>ZG_TYP[t].liegtAuf(p,auf))?'ok':'falsch');
+    if(u.art==='falsch'&&!zwei&&!u.linie&&!auf.ohneDein&&ZG_TYP[typen[0]].dein){const T=ZG_TYP[typen[0]],d=T.deinVon?T.deinVon(G[typen[0]],auf):T.dein(G[typen[0]],auf);if(d)u.hinweis=(u.hinweis||'Nicht richtig.')+'<span class="dein">Dein Graph: '+d+'.</span>';}
+    if(u.dein)u.hinweis=(u.hinweis||'Nicht richtig.')+u.dein;      /* der Typ liefert die Zeile fertig (Potenzfunktion mit auf.frei) */
+    u.ok=u.art==='richtig';grob=u.ok&&u.grob||null;richtig=zwei?u.ok:{[typen[0]]:auf.durch?u.linie:u.ok};      /* auf.durch: Die Gerade zählt für sich */
+    /* auf.frei: Punkte bleiben ungewertet. auf.durch: grün nur P₁ und P₂; sitzen beide, gilt für weitere Punkte, ob sie auf der Geraden liegen */
+    const da=auf.durch&&zgDurchDa(pts,auf);
+    if(!auf.frei)pts.forEach(p=>p.k=(!auf.durch||da)&&typen.some(t=>ZG_TYP[t].liegtAuf(p,auf))||auf.durch&&auf.durch.some(P=>zgWeit(p,P)<1e-9)?'ok':'falsch');
     return u;}
   /* Schilder zu zwei Kurven: keines auf der anderen Kurve, auf P, auf einem Dreieck oder auf den Zahlen; dazu der Name „P“ */
   function zweiSchilder(){const P=auf.beruehr,s=auf.s;
@@ -3609,12 +3664,14 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     return {gl,name:'<circle class="sp zgsp zspaet" cx="'+K.x(P.x)+'" cy="'+K.y(P.y)+'" r="6.5"/><text class="gbs zgpn zspaet" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+6)+'" text-anchor="middle"><tspan font-style="italic">P</tspan></text>'};}
   /* die Lösung kommt, wenn das Eigene verblasst ist; richtige Kurven gleiten auf die genaue Lage und werden grün */
   function sperre(so){so=so||{};halt();geste=null;strich=null;bild.classList.add('aus');loes='';loesK='';
-    const alles=typen.every(t=>richtig[t]),Z=zwei?zweiSchilder():null,gl=zwei?Z.gl:ZG_TYP[typen[0]].schild(auf,!alles,pts,grob?ZG_TYP[typen[0]].grobe(G[typen[0]],grob):alles?null:G[typen[0]],!!grob);
+    const alles=typen.every(t=>richtig[t]),Z=zwei?zweiSchilder():null,gl=zwei?Z.gl:ZG_TYP[typen[0]].schild(auf,!alles,pts,grob?ZG_TYP[typen[0]].grobe(G[typen[0]],grob):alles&&!auf.frei?null:G[typen[0]],!!grob);
     let marken='';const L=[];
     typen.forEach(art=>{const T=ZG_TYP[art];
       if(!richtig[art]){if(!so.zusatz){const l=T.loesung(K,auf);marken+=l.marken;loesK+=l.kurve;}return;}
+      if(auf.frei)return;      /* nach Beschreibung: Die eigene Kurve bleibt genau, wie sie ist, und wird grün */
       const eigen=G[art];if(grob)loesK+=T.svg(K,T.grobe(eigen,grob),'gk lmein');      /* grob richtig (Potenzfunktion): Das Eigene bleibt blau stehen, die grüne Kurve löst sich daraus (Lehrkraft 29.12.2026) */
       G[art]=T.genau(auf);const [von,nach]=T.weg(eigen,G[art]);L.push({art,P:von,nach,kl:'gk lg zgwird'});});
+    if(auf.durch&&richtig[typen[0]])marken+=ZG_TYP[typen[0]].stufe(K,auf,2,'').marken;      /* die Gerade stimmt: trotzdem P₁ und P₂ mit Namen, auch wenn ein Punkt fehlt */
     if(so.zusatz){const z=so.zusatz(alles);marken+=z.marken;loesK+=z.kurve;}
     loes=(marken?'<g class="zgloes">'+marken+'</g>':'')+(zwei?Z.name:'');
     gleiten(L);return gl;}
@@ -3650,11 +3707,18 @@ ZG_TYP.parabel={
   genau(auf){const {a,d,e}=auf,t=pgStufe(auf),x=d+t.x<=ZG.rand?d+t.x:d-t.x;return {s:{x:d,y:e},p:{x,y:e+t.y},a,fest:true};},
   weg:(von,zu)=>[pgReihe(von),pgReihe(zu)],
   werte:k=>({a:k.a,d:k.s.x,e:k.s.y}),
-  /* der Term der eigenen Parabel für „Dein Graph“, nur wenn er glatt ist (a und Scheitelpunkt auf Halbe); sonst '' */
-  dein(k){const w=this.werte(k);return w.a&&zgHalb(w.a)&&zgHalb(w.d)&&zgHalb(w.e)?pgTerm(zgRunde(w.a),zgRunde(w.d),zgRunde(w.e)):'';},
-  /* Scheitelpunkt · von dort eine Stufe nach rechts und eine nach links · mit auf.zwei je die zweite Stufe, dann die Parabel */
+  /* der Term der eigenen Parabel für „Dein Graph“, nur wenn er glatt ist (a und Scheitelpunkt auf Halbe); sonst ''. auf.deinText(werte) setzt die Schreibweise
+     der Aufgabe (QF4: Nullstellenform); gibt es dort nichts Glattes (null), stehen weder Schild noch „Dein Graph“ */
+  dein(k,auf){const w=this.werte(k);if(auf&&auf.deinText)return auf.deinText(w)||'';return w.a&&zgHalb(w.a)&&zgHalb(w.d)&&zgHalb(w.e)?pgTerm(zgRunde(w.a),zgRunde(w.d),zgRunde(w.e)):'';},
+  /* Scheitelpunkt · von dort eine Stufe nach rechts und eine nach links · mit auf.zwei je die zweite Stufe, dann die Parabel.
+     Mit auf.nst ([p,q] oder [p]) stattdessen: die Nullstellen auf der x-Achse · (Schritt 2 ändert nichts) · Hoch- oder Tiefpunkt und Parabel, bei [p] dazu die zwei Punkte eins zur Seite */
   stufe(K,auf,n,sp){const {a,d,e}=auf,t=pgStufe(auf),punkt=(x,y,kl)=>'<circle class="sp '+kl+sp+'" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/>';
     let marken='',kurve='';
+    if(auf.nst){
+      if(n>=1)marken+=auf.nst.map(x=>punkt(x,0,'loesg')).join('');
+      if(n>=3){marken+=(auf.nst.length>1?[[d,e]]:[[d-1,e+a],[d+1,e+a]]).map(q=>punkt(q[0],q[1],'loesg')).join('');
+        kurve='<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+pgPfad(K,pgL(auf))+'"/>';}
+      return {marken,kurve};}
     if(n>=2)marken+=[t.x,-t.x].map(x=>zgDreieckSeiten(K,d,e,d+x,e+t.y,sp)).join('');
     if(n>=1)marken+=punkt(d,e,'loesb');
     if(n>=2)marken+=punkt(d+t.x,e+t.y,'loesg')+punkt(d-t.x,e+t.y,'loesg');
@@ -3663,14 +3727,14 @@ ZG_TYP.parabel={
     return {marken,kurve};},
   loesung(K,auf){return this.stufe(K,auf,3,' zspaet');},
   schild(auf,spaet,punkte,eigen){const {a,d,e}=auf,t=pgStufe(auf),K=zgK(),frei=[];
-    for(let i=0;i<=16;i++)for(const x of [t.x,-t.x])frei.push([d+x*i/16,e],[d+x,e+t.y*i/16]);
-    const loes=[0,1,-1].concat(auf.zwei?[2,-2]:[]).map(n=>({x:d+n*t.x,y:e+n*n*t.y}));      /* auch die Punkte der Lösung selbst, samt der zweiten Stufe */
+    if(!auf.nst)for(let i=0;i<=16;i++)for(const x of [t.x,-t.x])frei.push([d+x*i/16,e],[d+x,e+t.y*i/16]);
+    const loes=auf.nst?auf.nst.map(x=>({x,y:0})).concat(auf.nst.length>1?[{x:d,y:e}]:[{x:d-1,y:e+a},{x:d+1,y:e+a}]):[0,1,-1].concat(auf.zwei?[2,-2]:[]).map(n=>({x:d+n*t.x,y:e+n*n*t.y}));      /* auch die Punkte der Lösung selbst, samt der zweiten Stufe */
     const um=(p,r)=>{frei.push([p.x,p.y]);for(let i=0;i<8;i++)frei.push([p.x+r*Math.cos(i*Math.PI/4),p.y+r*Math.sin(i*Math.PI/4)]);};
     punkte.forEach(p=>um(p,.35));loes.forEach(p=>um(p,.5));      /* um die Lösungspunkte mehr Abstand: Sie sind gefüllt und sollen auch am Rand des Schilds frei bleiben */
-    const g=glKurve(K,V('f')+'('+V('x')+') = '+pgTerm(a,d,e),x=>pgY(auf,x),'lg',{spaet});
+    const g=glKurve(K,auf.glText||V('f')+'('+V('x')+') = '+pgTerm(a,d,e),x=>pgY(auf,x),'lg',{spaet});      /* auf.glText: die Schreibweise der Aufgabe (QF4 kennt keine Scheitelpunktform) */
     for(let i=-4;i<=4;i++)if(i)for(const v of [-.2,0,.2])frei.push([i+v,-.45],[-.45+v,i]);      /* die Zahlen an den Achsen */
     g.hart=frei.map(q=>[K.x(q[0]),K.y(q[1])]);      /* die Gleichung liegt weder auf den Stufen und Punkten noch auf den Zahlen; lieber ragt sie neben das Gitter */
-    const et=eigen&&this.dein(eigen);
+    const et=eigen&&this.dein(eigen,auf);
     return et?[g,zgEigenSchild(K,g,et,zgSpur('parabel',eigen),zgSpur('parabel',this.genau(auf)))]:g;}};
 const FORM={
   /* Quick: Antippen ist die Antwort. Nur die gewählte Antwort trägt das Urteil, ganz grün mit ✓ oder ganz rot mit ✗ an der rechten oberen Ecke wie bei der Wischkarte;
@@ -3949,10 +4013,12 @@ const FORM={
   ziehen(auf,m){
     const typen=auf.typen||[auf.typ||'gerade'];m.className='buehne zgb zgt-'+(typen.length>1?'zwei':typen[0]);
     m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="bild"></div><div></div></section>'+
-      '<section class="karte rechnung"><div class="rueck" hidden></div><h3 class="lt">So geht’s</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
+      '<section class="karte rechnung"><div class="rueck" hidden></div><h3 class="lt">'+(auf.rtitel||'So geht’s')+'</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
     const links=$('.karte',m),F=zgFeld($('.bild',links),links.lastElementChild,auf,{aendert:an=>setHaupt('pruefen',an)});
     if(window.innerWidth>760){const rk=$('.karte.rechnung',m);rk.insertBefore($('.denk',m),rk.firstChild);}      // der Denkanstoß steht rechts: Links nähme er dem Bild den Platz
-    A.pruefe=()=>{const u=F.pruefe();if(u.art==='genauer')return {ok:false,offen:true,hinweis:u.hinweis};A.richtig=u.ok;if(u.grob)A.gutText=u.hinweis;return {ok:u.ok,hinweis:u.hinweis};};      // gutText: der Satz bei „grob richtig“
+    A.pruefe=()=>{const u=F.pruefe();if(u.art==='genauer')return {ok:false,offen:true,hinweis:u.hinweis};A.richtig=u.ok;if(u.grob||u.ok&&u.hinweis)A.gutText=u.hinweis;
+      if(u.ok&&auf.eigen){const e=auf.eigen(u.eigen);auf.schritte=e.schritte;$('.rechnung .zeilen',m).innerHTML='';$('.rechnung h3.lt',m).textContent=e.rtitel;}      // „Deine Lösung“
+      return {ok:u.ok,hinweis:u.hinweis};};      // gutText: der Satz bei „grob richtig“ und zu einem eigenen Punkt daneben (er trägt ein rotes Kreuz)
     A.sperre=()=>{const b=$('.zzbild',links);b.style.setProperty('--zgh',b.offsetHeight+'px');links.lastElementChild.hidden=true;A.gl=F.sperre();};      // die Zeile unter dem Bild hat ausgedient; das Bild bleibt, wie es war, auch wenn rechts die Lösung länger wird
     A.hilfeSchritt=n=>F.hilfe(n);
     A.zg=F.stand;      // für die Prüfläufe
@@ -4009,7 +4075,7 @@ const nurText=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()
 const regelDazu=hinweis=>A.auf.denk&&!A.denk&&!(A.auf.schritte||[]).length&&!nurText(hinweis).includes(nurText(A.auf.denk).replace(/\.$/,''))?A.auf.denk:'';
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl','dreieck'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -4610,6 +4676,17 @@ function aufText(n,M){const z=n&&M>1?'<span class="nl"> ('+n+' von '+M+')</span>
 /* Der letzte Knopf einer Erklärung (Lehrkraft 02.12.2026, statt „Von vorn“): Er schließt die Ebene und sagt, wohin es geht, in die Aufgabe darunter (mit allem,
    was dort eingegeben war), zur Tafel-Runde oder zur Übersicht der Erklärungen. */
 function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur Aufgabe':u==='Tafel-Runde'?'Zurück zur Tafel-Runde':'Zu den Erklärungen';}
+/* Tipp aufs Bild (Lehrkraft 29.12.2026, in allen Trainings): blättert weiter wie „Weiter“, aber nie von der letzten Seite der Punktreihe, sonst tippt man die
+   Erklärung unbemerkt weg. Zu geht sie nur mit dem Knopf oder der Pfeiltaste. gesperrt: freiwillig, liefert wahr, solange nicht geblättert werden darf.
+   Auf der Seite mit den Wegen (wegeSeite) blättert er nie: Die Zeilen sehen nach einer Auswahl aus, und der Tipp führte immer zum ersten Weg. */
+function bildTipp(e,bild,gesperrt){bild.addEventListener('click',()=>{const p=$$('.punkte button',e).pop();
+  if((gesperrt&&gesperrt())||$('.wegl',bild)||(p&&p.classList.contains('jetzt')))return;e._schritt(1);});}
+/* Die Seite „Welcher Weg?“ (QF2) und „Erst hinschauen“ (QF3; Lehrkraft 29.12.2026): je Weg eine Zeile mit Term, Merkmal in Worten und Weg, nichts zum Antippen.
+   Z: [[Term,Merkmal,Weg],…]; die Stelle im Term als <mark>, die Worte dazu als <b> (beides lila). Gibt html und start für den Schritt: Zeile für Zeile erst der
+   Term, dann leuchtet die Stelle mit den Worten auf, dann der Weg; über die Uhr, „Weiter“ wartet. Ohne Bewegung steht alles sofort. */
+function wegeSeite(Z){return {html:()=>'<div class="wegl">'+Z.map(([t,s,w])=>'<div><span class="t">'+t+'</span><span class="s">'+s+'</span><span class="w">'+w+'</span></div>').join('')+'</div>',
+  start:(bild,K,halt,uhr)=>{if(RUHIG)return;const R=$$('.wegl>div',bild),fertig=halt();R.forEach(r=>r.dataset.st=0);
+    R.forEach((r,j)=>[1,2,3].forEach(st=>uhr.zeit(300+j*1700+(st-1)*550,()=>{r.dataset.st=st;if(st===3&&j===R.length-1)fertig();})));}};}
 /* Die Übersicht der Erklärungen als Ebene (aus „Alle Erklärungen“): dieselben Kacheln wie die Ansicht „Erklärungen“; ihre Adresse bleibt die der Aufgabe
    bzw. der Tafel-Runde darunter. Was eine Kachel öffnet, legt sich darüber und führt mit „‹ Erklärungen“ hierher zurück. */
 function erklEbene(){const adr=(location.hash||'').replace('#','');
@@ -4755,7 +4832,7 @@ function zeigeInfo2(o){o=o||{};
   e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===INFO2.length-1)return e._zu();i=Math.max(0,Math.min(INFO2.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
-  $('.bild',e).addEventListener('click',()=>e._schritt(1));
+  bildTipp(e,$('.bild',e));
   const zu=e._zu;e._zu=()=>{lauf++;L.halt();zu();};
   i=seitenNr(INFO2,o.seite||1);zeig();return e;
 }
@@ -4806,7 +4883,7 @@ function zeigeInfo1(o){o=o||{};
   e._schritt=d=>{if(d>0&&i===INFO1.length-1)return e._zu();i=Math.max(0,Math.min(INFO1.length-1,i+d));zeig();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
-  $('.bild',e).addEventListener('click',()=>e._schritt(1));
+  bildTipp(e,$('.bild',e));
   i=seitenNr(INFO1,o.seite||1);zeig();if(STIFTF)STIFTF($('.bild',e),{neu:()=>i});return e;      // freier Stift: Diese Erklärung blättert ohne seitenLauf
 }
 /* Erkunder: derselbe Graph in drei Formen. Beim Umschalten bleibt der Graph stehen, die Regler wechseln */

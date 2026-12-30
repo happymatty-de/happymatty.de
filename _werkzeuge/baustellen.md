@@ -7,5 +7,4 @@ Muster: `- Bereich · Gegenstand · Zweig · Dateien und Ordner · seit TT.MM.JJ
 
 ## Laufend
 
-- HappyMatty Werkstatt · Rahmen und alle Trainings: Zeichenaufgaben, Erklärseite, Tipp aufs Bild · main · alle `…/interaktiv/index.html` und `_einheit.json` der Trainings, PowerCheck QF · seit 30.12.2026 02:30
 

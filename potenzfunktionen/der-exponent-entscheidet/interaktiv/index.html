@@ -960,10 +960,26 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .gk.halb{stroke:#B9C4D0}
 .gk.falt{stroke:var(--lila);stroke-width:3.4}
 .gk.falt.liegt{stroke:var(--blau)}
-.wege{display:flex;flex-direction:column;gap:.7rem}
-.wege p{margin:0;background:#E0EDF8;border-top:4px solid var(--blau);border-radius:6px;padding:.55rem .8rem;display:flex;flex-direction:column;gap:.15rem;font-size:1.1rem}
-.wege b{font-family:var(--hand);font-weight:400;color:var(--blau);font-size:1.45rem}
-.wege span{font-size:1.3rem}
+/* „Welcher Weg?“ (wegeSeite in teile/ebene.js): Überschrift und Satz oben, darunter über die ganze Breite je Weg eine Zeile; keine Kästen. Am Handy untereinander */
+.exm:has(.wegl){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:1.1rem;max-width:58rem;width:100%;margin:0 auto}
+.exm:has(.wegl) .ext{order:-1;gap:.5rem}
+.exm:has(.wegl) .ex-text{min-height:0}
+.exm:has(.wegl) .wz{display:none}
+.exm:has(.wegl) .bild{max-width:none}
+.wegl{display:grid;grid-template-columns:auto 1fr auto;column-gap:1.5rem;align-items:center;margin:0}
+.wegl>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;padding:1.05rem .2rem;border-top:1.5px solid #BCD3B4}
+.wegl>div:last-child{border-bottom:1.5px solid #BCD3B4}
+.wegl .t{font-size:1.5rem;white-space:nowrap;color:var(--text)}
+.wegl .s{font-size:1.2rem;line-height:1.35;color:var(--text)}
+.wegl .w{font-family:var(--hand);color:var(--blau);font-size:1.6rem;white-space:nowrap}
+.wegl .w::before{content:'→';font-family:var(--satz);color:var(--grau);margin-right:.6rem;font-size:1.3rem}
+.wegl mark{background:#EBE5EF;color:var(--lila);font-weight:700;border-radius:.3rem;padding:.05em .16em;margin:0 -.04em;transition:background-color .35s,color .35s}
+.wegl .s b{color:var(--lila)}
+.wegl>div>span{transition:opacity .35s}
+.wegl>div[data-st="0"]>span,.wegl>div[data-st="1"]>:is(.s,.w),.wegl>div[data-st="2"]>.w{opacity:0}
+.wegl>div[data-st="1"] mark{background:transparent;color:inherit;font-weight:inherit}
+@media (max-width:700px){.exm:has(.wegl){justify-content:flex-start}.wegl{grid-template-columns:1fr}.wegl>div{grid-template-columns:1fr;row-gap:.25rem;padding:.8rem .1rem}.wegl .t{font-size:1.4rem}.wegl .s{font-size:1.12rem}.wegl .w{font-size:1.45rem}
+.exm:has(.wegl>:nth-child(4)){gap:.7rem}.wegl:has(>:nth-child(4))>div{padding:.36rem .1rem;row-gap:0}}      /* vier Wege: enger, damit auch der letzte ohne Rollen zu sehen ist */
 .gross-r{display:flex;flex-direction:column;gap:.5rem;font-size:2rem;padding:1rem .5rem}
 .gross-r p{margin:0;animation:rein .45s}
 .gross-r p.t{font-size:1.3rem;color:var(--dgrau)}
@@ -1100,8 +1116,6 @@ svg.zieh{touch-action:none}
 .sp.ung{fill:none;stroke:var(--lila);stroke-width:3;stroke-dasharray:4 3}
 .gbs.mt{fill:var(--lila);font-size:15px}
 .gbs.ab{fill:var(--lila);font-weight:700}
-.wege p.pqw{background:#E3EFDF;border-top-color:var(--gruen)}
-.wege p.pqw b{color:var(--gruen)}
 .gk.eg2{stroke:var(--gruen);stroke-dasharray:7 6;stroke-width:2.6}
 .ex-pq{margin:0;font-size:1.35rem;line-height:1.5;min-height:2.2em}
 .erk3 .sl{grid-template-columns:auto 1fr 4.2rem}
@@ -1650,6 +1664,13 @@ sup.cn{font-weight:700}
 .tafelr main.exm .wbx.stbar>.stleiste{margin-top:-.45rem}      /* die hohen Bilder: Die Leiste rückt in den leeren Rand unter dem Gitter, sonst rollte die Karte */
 }
 @media (min-width:761px){.windrad .wbild.stbar .rkszene{flex-basis:7.4rem;max-width:7.4rem}.windrad .wbild.stbar .rkgraph{max-width:16rem}}      /* Anwendung mit der Leiste des freien Stifts darunter: Windrad und Graph kleiner, damit die Karte nicht mehr rollt als vorher */
+/* Nach Beschreibung zeichnen: ganze Sätze als Term, sie brechen um */
+.term>span.beschr{white-space:normal;display:block;font-size:1.15rem;line-height:1.2;text-wrap:balance}      /* zwei Zeilen so hoch wie ein Term: Das Bild darunter bleibt so groß wie beim Zeichnen nach Term */
+.term:has(>.beschr){margin:0}
+.beschr .ganz{white-space:nowrap}
+.beschr>.vorab{margin-right:.7em}
+@media (max-width:760px){.satzbr{display:none}}
+.loskopf{flex-wrap:wrap}.loskopf>h3{white-space:nowrap}.zgt-potenz .loskopf{column-gap:.25rem}.zgt-potenz .loskopf>.lausf{padding-inline:.5rem}      /* „Eine mögliche Lösung“: lieber rutscht der Knopf darunter, als dass die Überschrift dreizeilig wird */
 
 /* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): .stfl genau über dem Graphen (zwei Leinwände, Radierring, zwei Griffe),
    darunter die Leiste; das Bild trägt .stbar, solange beide zu sehen sind */
@@ -1711,6 +1732,9 @@ sup.cn{font-weight:700}
 .zzbild .gk.lmein{stroke:var(--cs);stroke-width:2.6}
 .zzbild .gk.lmein.zghand{stroke-width:4.6}      /* in der Hand, oder der Zeiger schwebt darüber: Ziehen verschiebt sie */
 .zzbild .gk.lfalsch{stroke:var(--rot);stroke-width:2.6}
+/* nach „Prüfen“: der Term an der eigenen falschen Kurve hellrot, „Dein Graph“ als eigene Zeile */
+.glg.efalsch,.glg.eigen.efalsch{color:#C57774}
+.zgb .rueck .dein{display:block}
 .zzbild .gk.ls{stroke:var(--gruen)}
 .zzbild .gk.neu.spaet{animation-delay:1.1s}
 .zzbild .gk.spaet{opacity:1}
@@ -1764,7 +1788,7 @@ sup.cn{font-weight:700}
 .gwbild .gwg.ok .gk.gneu{stroke:var(--gruen);stroke-width:3.6}
 .gwbild .gwg.falsch .gk.gneu{stroke:var(--rot);opacity:.45}
 .gwbild .gwg.weg .gk.gneu{opacity:.36}
-.gwb .frage .ganz{white-space:nowrap}
+.gwb .frage .ganz,.gwb .rueck .ganz{white-space:nowrap}
 .gwb .gwhinw{margin:0;min-height:2.7em;display:flex;align-items:center}
 /* breite Bildschirme: wie bei „ziehen“ nimmt das Bild die freie Höhe, und nach „Prüfen“ springt seine Größe nicht */
 @media (min-width:761px){
@@ -1781,9 +1805,8 @@ sup.cn{font-weight:700}
 .zgt-potenz .zgunten .zghinw{flex:none}
 .zgt-potenz .zgunten .zgweg{align-self:flex-end}}
 .glg.eigen{padding:.05em .1em;color:var(--cs)}
-.glg.efalsch{color:#C57774}      /* der Term an der eigenen Kurve: schmal, damit er auch zwischen Kurve und Achse passt */
 .zgb .rueck .absatz{display:block;margin-top:.45em}      /* „Richtig, der Verlauf stimmt grob.“, Abstand, „Leichte Korrektur:“, darunter der Satz (Lehrkraft 29.12.2026) */
-.zgb .rueck .satz,.zgb .rueck .dein{display:block}
+.zgb .rueck .satz{display:block}
 @media (max-height:790px){.zgb .rueck .satz{display:inline}}      /* wo die Höhe knapp ist, ohne die zusätzliche Zeile */
 .zgb .rueck .ganz{white-space:nowrap}      /* „x-Achse“ im Satz bei „grob richtig“ bricht nicht um */
 
@@ -2273,7 +2296,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag vom 30.11.2026 (planung/).
    Das Training kommt vor dem Blatt und führt ein (wie LF3 „Zwei Punkte genügen“): Teile, Tafel-Runde als Faden, Gesamttraining als Mix.
    ===================================================================== */
-const VERSION='v19';
+const VERSION='v20';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 · 5 Teil 5 (Das Windrad) · 6 Fordere mich heraus · 7 Gesamttraining (fertig) */
 const STUFE=7;
@@ -2319,18 +2342,25 @@ const uebA=a=>[a>1?'<i>a</i> größer als 1':a===1?'<i>a</i> gleich 1':a>0?'<i>a
 const UEB_PG={gz:['<i>n</i> gerade, zwei Lösungen',0],g0:['<i>n</i> gerade, rechts null',1],gk:['<i>n</i> gerade, keine Lösung',2],up:['<i>n</i> ungerade, Lösung positiv',3],u0:['<i>n</i> ungerade, rechts null',4],un:['<i>n</i> ungerade, Lösung negativ',5]};
 const UEB_HW={inv1:['<i>x</i> hoch −1',0],inv2:['<i>x</i> hoch −2',1],wz:['Wurzel aus <i>x</i>',2],q:['<i>x</i> hoch 2',3],k:['<i>x</i> hoch 3',4]};
 const uebPg=a=>['',...UEB_PG[a.fall.art],a.fall.a===1?'ohne Faktor':'mit Faktor'];
-const UEBERBLICK={neu:[],geaendert:['ex-2','fa-2','hw-2'],sicht:{
+/* nach Beschreibung zeichnen: Karte je Fall */
+const UEB_FREI=['A-r','A-l','P-r','P-l','T','K','an1','an2','an3','As','Ps','nr','nl','H'];
+const UEB_FREIN={'A-r':'achsensymmetrisch, rechts','A-l':'achsensymmetrisch, links','P-r':'punktsymmetrisch, rechts','P-l':'punktsymmetrisch, links',T:'Tiefpunkt',K:'weder Hoch- noch Tiefpunkt',
+  an1:'<i>a</i> negativ, <i>n</i> gerade',an2:'<i>a</i> negativ, <i>n</i> ungerade',an3:'<i>a</i> positiv, <i>n</i> ungerade',As:'achsensymmetrisch, <i>a</i> negativ',Ps:'punktsymmetrisch, <i>a</i> negativ',
+  nr:'<i>n</i> gerade, rechts',nl:'<i>n</i> ungerade, links',H:'Hochpunkt'};
+const uebFreiKarte=a=>['Zeichne einen Graphen nach der Beschreibung.',UEB_FREIN[a.freiFall],20+UEB_FREI.indexOf(a.freiFall)];
+const UEB_TH={inv1:['nach dem Term, <i>x</i> hoch −1',10],inv2:['nach dem Term, <i>x</i> hoch −2',11],punkt:['punktsymmetrisch',12],achs:['achsensymmetrisch',13]};
+const UEBERBLICK={neu:['ex-2','fa-2','hw-2'],geaendert:['ex-2','fa-2','hw-2'],sicht:{
   'ex-1':a=>a.fall&&a.fall.art?['Ist das Ergebnis negativ, null oder positiv?',...{ku:['minus in Klammern, <i>n</i> ungerade',0],kg:['minus in Klammern, <i>n</i> gerade',1],ok:['minus ohne Klammern',2],null:['Basis null',3],pos:['Basis positiv',4]}[a.fall.art]]:/^vg/.test(a.sig)?['']:['','<i>n</i> '+uebGr(a.n),a.n%2],
-  'ex-2':a=>a.form==='graphwahl'?['Tippe den richtigen Graphen an.','gesucht <i>x</i> hoch '+a.n+', daneben hoch '+a.m,a.n*10+a.m]:['','<i>n</i> '+uebGr(a.n),a.n%2],
+  'ex-2':a=>a.frei?uebFreiKarte(a):a.form==='graphwahl'?['Tippe den richtigen Graphen an.','gesucht <i>x</i> hoch '+a.n+', daneben hoch '+a.m,a.n*10+a.m]:['','<i>n</i> '+uebGr(a.n),a.n%2],
   'ex-3':a=>[/^sy/.test(a.sig)?'Nutze die Symmetrie: Bestimme den Funktionswert ohne neue Rechnung.':'','<i>n</i> '+uebGr(a.fall.n),a.fall.n%2],
   'fa-1':a=>a.form==='mehr'?['Was macht der Faktor mit dem Graphen? Tippe alles an, was passt.',...uebA(a.a)]:uebAn(a.a,a.n),
-  'fa-2':a=>a.n===1?['','Gerade, <i>n</i> gleich 1',9]:uebAn(a.a,a.n),
+  'fa-2':a=>a.frei?uebFreiKarte(a):a.form==='graphwahl'?['Tippe den richtigen Graphen an.',...uebA(a.a),uebGr(a.n)]:a.n===1?['','Gerade, <i>n</i> gleich 1',9]:uebAn(a.a,a.n),
   'fa-3':a=>uebAn(a.fall.a,a.fall.n,a.fall.x>0?'<i>x</i> positiv':'<i>x</i> negativ'),
   'pg-1':a=>a.art?['',...UEB_PG[a.art]]:['',...UEB_PG[a.n%2?a.c>0?'up':'un':'gz']],
   'pg-2':uebPg,
   'pg-3':uebPg,
   'hw-1':a=>[a.D?'Welcher Definitionsbereich passt?':'',...UEB_HW[a.k]],
-  'hw-2':a=>['',...UEB_HW[a.k]],
+  'hw-2':a=>a.th?['Tippe den richtigen Graphen an.',...UEB_TH[a.th]]:['',...UEB_HW[a.k]],
   'hw-3':a=>['',...UEB_HW[a.fall.k],a.fall.k==='wz'?'':a.fall.x>0?'<i>x</i> positiv':'<i>x</i> negativ'],
   'heraus-1':a=>{const A=a.terme.map(q=>q.art);return ['',...A.includes('summe')?['mit einer Summe',0]:A.includes('diff')?['mit einer Differenz',1]:['ohne Summe und Differenz',2]];},
   'heraus-2':a=>uebAn(a.fall.a,a.fall.n,'','Bestimme <i>a</i> und <i>n</i> aus zwei Punkten.'),
@@ -3055,9 +3085,9 @@ function poEigen(S,punkte,vz){let best=null;
     let d=Infinity;for(let i=1;i<S.length;i++)d=Math.min(d,nzStrecke(p,S[i-1],S[i]));
     if(d<=PO.eigen+1e-9&&(!best||d<best.d))best={d,p};});
   return best&&best.p;}
-/* Begradigen. strich: Punkte des Zugs, punkte: eigene Punkte, bisher: die Kurve, die schon da ist (für den zweiten Ast).
+/* Begradigen. frei (nach Beschreibung): auch die Gerade durch (0 | 0), n = 1. strich: Punkte des Zugs, punkte: eigene Punkte, bisher: die Kurve, die schon da ist (für den zweiten Ast).
    Zurück: {fehler:'kurz'|'zurueck'|'ursprung'|'halb'} oder die neue Kurve */
-function poPotenz(strich,punkte,bisher){
+function poPotenz(strich,punkte,bisher,frei){
   if(!strich||strich.length<2)return {fehler:'kurz'};
   const S=zgGleichmass(strich,PO.schritt);
   let lang=0,x0=Infinity,x1=-Infinity,vor=0,rueck=0;      /* vor, rueck: größter Rücklauf, wenn nach rechts bzw. nach links gezogen wurde */
@@ -3070,7 +3100,7 @@ function poPotenz(strich,punkte,bisher){
     if(ursprung>PO.ursprung)return {fehler:'ursprung'};
     const links=poMittel(poFuenftel(L,true))<0?-1:1,rechts=poMittel(poFuenftel(R,true))<0?-1:1,gerade=links===rechts,
       p=poEigen(S,punkte,x=>x<0?links:rechts),werte=p?[Math.abs(p.y)]:PO.flach.concat(PO.werte),K=[];
-    (gerade?PO.gerade:PO.ungerade).forEach(n=>werte.forEach(v=>K.push({pos:{gerade,a:rechts*v,n}})));
+    (gerade?PO.gerade:frei?[1].concat(PO.ungerade):PO.ungerade).forEach(n=>werte.forEach(v=>K.push({pos:{gerade,a:rechts*v,n}})));
     return poBeste(Q,K);}
   if(ursprung<PO.halb)return {fehler:'halb'};
   const seite=R.length>=L.length?1:-1,H=seite>0?R:L;
@@ -3116,6 +3146,10 @@ function poDein(k){const L=poEigene(k),t=L.map(e=>poTerm(e.a,e.n));
 /* Was an einer falschen Kurve falsch ist: nur diese Äste; stimmt ein Ast, fehlt er */
 function poFalschTeil(k,auf){if(k.pos||auf.n>0)return k;const ist=poHoehen(k),g=auf.n%2===0,soll={links:g?auf.a:-auf.a,rechts:auf.a},aeste={};
   ['links','rechts'].forEach(w=>{if(ist[w]!==soll[w])aeste[w]=k.aeste[w];});return {aeste};}
+/* die Kurve in Zahlen für auf.hinweis */
+function poWerte(k){const h=poHoehen(k),vz=v=>v===null?0:v>0?1:-1,links=vz(h.links),rechts=vz(h.rechts);return {linie:!!k.pos,links,rechts,lauf:(links>0?'o':'u')+(rechts>0?'o':'u')};}
+/* „Nach Beschreibung zeichnen“ (auf.frei): Passt die gezeichnete Kurve? */
+const poFrei=(k,auf)=>{const w=poWerte(k);return w.linie&&w.lauf===auf.frei;};
 /* ergeben beide Äste eine Funktion, wird sie genannt, auch wenn nur ein Ast falsch ist (x⁻² gezeichnet statt x⁻¹) */
 const poFalschDein=(k,auf)=>poDein(poEigene(k).length===1?k:poFalschTeil(k,auf));
 /* wie die gezeichnete Linie verläuft */
@@ -3930,6 +3964,11 @@ const DENK={
   werte:'Erst das Vorzeichen: gerader oder ungerader Exponent? Dann die Zahl.',
   sym:'Gerader Exponent: links derselbe Funktionswert wie rechts. Ungerader Exponent: derselbe Betrag, anderes Vorzeichen.',
   faV:'Wie verläuft der Graph ohne den Faktor? Ein negativer Faktor spiegelt ihn an der x-Achse.',
+  faT:'Sieh bei '+X+' = 1 nach: Wie hoch liegt der Graph dort?',
+  frei:'Wo liegt der Graph rechts der y-Achse, oben oder unten? Und links?',
+  hoch:'(0 | 0) ist der höchste Punkt. Wo liegt dann der Rest des Graphen?',
+  thT:'Setze in Gedanken '+X+' = −1 ein: Wird der Funktionswert positiv oder negativ?',
+  thS:'Achsensymmetrisch heißt: an der y-Achse gespiegelt. Punktsymmetrisch heißt: um 180° gedreht.',
   faW:'Sieh dir die Zahl ohne Vorzeichen an: größer als 1 oder kleiner als 1? Und ist der Faktor negativ?',
   faS:'Sieh nach rechts: Liegt der Graph dort oben oder unten? Daran hängt das Vorzeichen von '+AL+'.',
   faZ:'Lies zwei Punkte ab: an der Stelle 1 und an der Stelle 2. An der Stelle 1 steht '+AL+'.',
@@ -4033,6 +4072,59 @@ const zAuf=(a,n,term,mehr)=>Object.assign({form:'ziehen',typ:'potenz',a,n,frage:
 function exZeichnen(n){n=n||frisch('nz',[2,3,4,5,6]);const g=ger(n),T=fn('f',xn(n));
   return zAuf(1,n,T,{glText:T,erkl:'ex:sym',denk:DENK.verlauf,sig:'ez|'+n,
     schritte:[zSym(n),zVerlauf(1,n),zPunkte(1,n)]});}
+/* Level 2 in den Teilen 1 und 2, „Nach Beschreibung zeichnen“ (Lehrkraft 29.12.2026, im Wechsel mit dem Zeichnen nach Term): gezeichnet wird irgendein Graph durch (0 | 0), der zur
+   Beschreibung passt; nur der Verlauf zählt (Form ziehen, Typ potenz, frei). Jeder Fall hat genau einen richtigen Verlauf z; was: die Eigenschaft; seite, w: das Vorzeichen der
+   Funktionswerte rechts oder links; a: das Vorzeichen von a. Das Beispiel hat |a| = 1 und den Exponenten 2 oder 3 */
+const FREI=[null,
+  [{id:'A-r',z:'oo',was:'achs',seite:'r',w:1},{id:'A-l',z:'oo',was:'achs',seite:'l',w:1},{id:'P-r',z:'uo',was:'punkt',seite:'r',w:1},{id:'P-l',z:'uo',was:'punkt',seite:'l',w:-1},
+    {id:'T',z:'oo',was:'tief'},{id:'K',z:'uo',was:'weder',seite:'r',w:1}],
+  [{id:'an1',z:'uu',was:'ger',a:-1},{id:'an2',z:'ou',was:'ung',a:-1},{id:'an3',z:'uo',was:'ung',a:1},{id:'As',z:'uu',was:'achs',a:-1},{id:'Ps',z:'ou',was:'punkt',a:-1},
+    {id:'nr',z:'uu',was:'ger',seite:'r',w:-1},{id:'nl',z:'ou',was:'ung',seite:'l',w:1},{id:'H',z:'uu',was:'hoch'}]];
+const GANZ=t=>'<span class="ganz">'+t+'</span>';                                       // bricht nicht in sich um
+const XACHSE=GANZ(X+'-Achse'),YACHSE=GANZ(V('y')+'-Achse'),URSPR=GANZ('(0 | 0)');
+const ZEILE=' <br class="satzbr">';                                                       // der zweite Satz beginnt eine neue Zeile (am Handy nicht)
+const vzw=v=>v>0?'positiv':'negativ',obu=v=>v>0?'oben':'unten';
+function freiText(f){const fwt=f.seite?'Für '+GANZ((f.seite==='r'?'positive':'negative')+' '+X)+' sind die Funktionswerte '+vzw(f.w)+'.':'',a=f.a?AL+' ist '+vzw(f.a):'';
+  if(f.was==='achs'||f.was==='punkt')return 'Der Graph ist '+(f.was==='achs'?'achsensymmetrisch zur '+YACHSE:'punktsymmetrisch zum Ursprung')+(f.a?', und '+a+'.':'.'+ZEILE+fwt);
+  if(f.was==='ger'||f.was==='ung')return (f.a?a+', ':'')+NL+' ist '+(f.was==='ger'?'gerade':'ungerade')+'.'+(f.a?'':ZEILE+fwt);
+  if(f.was==='weder')return 'Der Graph hat weder einen Hochpunkt noch einen Tiefpunkt.'+ZEILE+fwt;
+  return 'Der Graph hat den '+(f.was==='tief'?'Tiefpunkt':'Hochpunkt')+' '+URSPR+'.';}
+/* Roter Kasten: erst die Eigenschaft, stimmt sie, die Seite. w: die eigene Kurve (werte des Typs potenz); „Dein Graph: …“ setzt der Baustein darunter */
+function freiKasten(f,w){const gerade=w.links===w.rechts,so=t=>poLauf(w)+' '+t;
+  if(!w.linie)return 'Dein Graph besteht aus zwei Ästen. Durch '+URSPR+' geht er nicht.';
+  if(f.was==='achs'&&!gerade)return so('An der '+YACHSE+' gespiegelt sieht er anders aus.');
+  if(f.was==='punkt'&&gerade)return so('Um 180° gedreht sieht er anders aus.');
+  if(f.was==='ger'&&!gerade)return so('So ist es nur bei ungeradem '+NL+'.');
+  if(f.was==='ung'&&gerade)return so('So ist es nur bei geradem '+NL+'.');
+  if((f.was==='tief'||f.was==='hoch')&&w.lauf!==f.z)return gerade?'Bei deinem Graphen ist '+URSPR+' der '+(f.was==='tief'?'höchste':'tiefste')+' Punkt.'
+    :'Dein Graph geht durch '+URSPR+' hindurch. Einen '+(f.was==='tief'?'Tiefpunkt':'Hochpunkt')+' hat er nicht.';
+  if(f.was==='weder'&&gerade)return 'Dein Graph hat bei '+URSPR+' einen '+(w.rechts>0?'Tiefpunkt':'Hochpunkt')+'.';
+  if(f.seite){const ist=f.seite==='r'?w.rechts:w.links;if(ist!==f.w)return (f.seite==='r'?'Rechts':'Links')+' liegt dein Graph '+(ist>0?'über':'unter')+' der '+XACHSE+'. Dort sind seine Funktionswerte '+vzw(ist)+'.';}
+  if(f.a&&w.rechts!==f.a)return 'Dein Graph geht rechts nach '+obu(w.rechts)+'. So ist es nur bei '+vzw(w.rechts)+'em '+AL+'.';
+  return null;}
+/* die Lösung: erst die Seite (Funktionswerte oder a), dann die andere; bei einer Beschreibung für negative x beginnt sie links */
+function freiZeilen(f){const li=f.seite==='l',da=li?'links':'rechts',dort=li?'rechts':'links',L=[],z=(h,aus)=>L.push(zl(h,null,true,aus));
+  if(f.seite)z(vzw(f.w)+'e Funktionswerte für '+(li?'negative':'positive')+' '+X+' ⇒ '+da+' '+obu(f.w),(f.w>0?'Positive Funktionswerte liegen über':'Negative Funktionswerte liegen unter')+' der '+XACHSE+'.');
+  if(f.a)z(AL+' '+vzw(f.a)+' ⇒ rechts '+obu(f.a),'Für positive '+X+' ist '+X+HO(NL)+' positiv. Das Vorzeichen kommt also von '+AL+'.');
+  if(f.was==='achs')z('achsensymmetrisch ⇒ '+dort+' genauso','An der '+YACHSE+' gespiegelt sieht der Graph gleich aus.');
+  else if(f.was==='punkt')z('punktsymmetrisch ⇒ '+dort+' umgekehrt','Um 180° um den Ursprung gedreht sieht der Graph gleich aus.');
+  else if(f.was==='ger')z(NL+' gerade ⇒ '+dort+' genauso','Bei geradem Exponenten fällt das Minus weg, '+dort+' liegt er auf derselben Seite.');
+  else if(f.was==='ung')z(NL+' ungerade ⇒ '+dort+' umgekehrt','Bei ungeradem Exponenten wechselt das Vorzeichen, '+dort+' liegt der Graph auf der anderen Seite.');
+  else if(f.was==='weder')z('weder Hoch- noch Tiefpunkt ⇒ '+dort+' umgekehrt','Läge der Graph auch '+dort+' oben, wäre '+URSPR+' ein Tiefpunkt.');
+  else if(f.was==='tief')z('Tiefpunkt '+URSPR+' ⇒ links und rechts oben','Kein Punkt liegt tiefer als der Tiefpunkt: Der Graph geht auf beiden Seiten nach oben.');
+  else z('Hochpunkt '+URSPR+' ⇒ links und rechts unten','Kein Punkt liegt höher als der Hochpunkt: Der Graph geht auf beiden Seiten nach unten.');
+  return L;}
+/* die Ergebniszeile: das Beispiel a·xⁿ (|a| = 1); in Teil 2 steht bei richtiger Antwort der eigene Term (eigen: {a, n}) */
+function freiBeispiel(teil,a,n,eigen){
+  const andere=teil===1?xn(eigen&&eigen.n===n+2?n:n+2):[[2*a,n],[a,n+2],[a,n]].filter(([p,m])=>!eigen||p!==eigen.a||m!==eigen.n).slice(0,2).map(([p,m])=>axn(p,m)).join(' oder ');
+  return erg(zl('zum Beispiel '+fn('f',eigen?poTerm(eigen.a,eigen.n):axn(a,n)),null,true,'Auch '+andere+' passt'+(teil===1?'.':': Nach der Höhe ist nicht gefragt.')));}
+/* Fall und Verlauf nicht wie zuletzt */
+function freiWahl(teil){const L=FREI[teil],z=ZULETZT['fz'+teil],id=frisch('f'+teil,L.filter(f=>f.z!==z).map(f=>f.id)),f=L.find(q=>q.id===id);ZULETZT['fz'+teil]=f.z;return f;}
+function freiZeichnen(teil,id){const f=id?FREI[teil].find(q=>q.id===id):freiWahl(teil),a=f.z[1]==='o'?1:-1,n=f.z[0]===f.z[1]?2:3,schritte=[...freiZeilen(f),freiBeispiel(teil,a,n)];
+  return zAuf(a,n,'<span class="beschr">'+(teil===2?'<span class="ganz vorab">'+fn('f',AL+' · '+X+HO(NL))+'</span> ':'')+freiText(f)+'</span>',{frei:f.z,freiFall:f.id,ohneFaktor:teil===1,
+    frage:'Zeichne einen Graphen durch '+URSPR+', der dazu passt.',rtitel:'Eine mögliche Lösung',glText:fn('f',axn(a,n)),erkl:teil===1?'ex:sym':'fa:spiegel',denk:teil===1||f.seite?DENK.frei:f.was==='hoch'?DENK.hoch:DENK.faV,
+    sig:'frei|'+teil+'|'+f.id,schritte,hinweis:w=>freiKasten(f,w),
+    eigen:e=>teil===1&&e.a!==1?{rtitel:'Eine mögliche Lösung',schritte}:{rtitel:'Deine Lösung',schritte:[...schritte.slice(0,-1),freiBeispiel(teil,a,n,e)]}});}      /* Teil 1 kennt noch keinen Faktor: Ein eigener Graph mit Faktor bleibt ohne Namen */
 /* Level 2 in Teil 1, „Graphen antippen“ (Lehrkraft 29.12.2026: Zeichnen und abwechselnd dazu auswählen): zwei fertige Graphen mit geradem bzw. ungeradem Exponenten, man tippt
    den gesuchten an. n ist der gesuchte Exponent, m der daneben; groß genug, dass sich Mitte und Außen unterscheiden */
 const TGPAARE=[[2,4],[4,2],[2,6],[6,2],[3,5],[5,3]];      // [m, n]
@@ -4137,6 +4229,18 @@ function faZiel(a,n){if(a===undefined){const z=pick(FA_ZIELE);a=z[0]*pick([1,-1]
 function faZeichnen(a,n){a=a||frisch('az',[-2,-1,-.5,.5,2]);n=n||frisch('nz',Math.abs(a)===2?[2,3,4]:[2,3,4,5]);const T=fn('f',axn(a,n));
   return zAuf(a,n,T,{glText:T,erkl:'fa:spiegel',denk:DENK.faV,sig:'fzv|'+a+'|'+n,
     schritte:[zSym(n),zVerlauf(a,n),zPunkte(a,n)]});}
+/* Level 2, Graphen antippen mit dem Faktor a (Lehrkraft 29.12.2026, im Wechsel mit dem Zielgraphen): gleicher Exponent, die Faktoren ½ und 2 oder −½ und −2; an der Stelle 1 ist die
+   Höhe gleich a. Falle: −½ ist größer als −2, der Graph aber flacher */
+const TA_A=[.5,2,-.5,-2];
+const KTA=(a,n)=>koord([-3,3],n%2?[-4,4]:a>0?[-1,5]:[-5,1],{ex:60,ey:n%2?45:60,lx:1,ly:1,label:'Koordinatensystem mit zwei Graphen'});
+function faTippen(a,n){if(a===undefined){const i=frisch('ta',[0,1,2,3,4,5,6,7,8,9,10,11]);a=TA_A[i%4];n=2+Math.floor(i/4);}
+  const b=Math.abs(a)<1?4*a:a/4,h=v=>Math.abs(v)===.5?(v<0?'−':'')+bruch('1','2'):zg(v),P1=v=>GANZ('(1 | '+h(v)+')'),klein=Math.abs(a)<1;      // b: der andere Faktor
+  return {form:'graphwahl',frage:'Tippe den Graphen von '+GANZ(fn('f',poTerm(a,n)))+' an.',erkl:'fa:streck',denk:DENK.faT,a,n,sig:'ta|'+a+'|'+n,K:()=>KTA(a,n),
+    graphen:shuffle([{f:x=>a*Math.pow(x,n),gl:fn('f',poTerm(a,n)),ok:true},
+      {f:x=>b*Math.pow(x,n),gl:fn('g',poTerm(b,n)),ok:false,hinweis:'Dein Graph geht durch '+P1(b)+'. So ist es nur mit dem Faktor '+h(b)+'.'}]),
+    schritte:[zl(fw('f',1)+' = '+h(a)+' · 1'+HO(n)+' = '+h(a)+' ⇒ Graph durch '+P1(a),null,false,'1 hoch irgendetwas ist 1. Bei '+X+' = 1 bleibt nur '+AL+' übrig.'),
+      zl((a<0?AL+' = '+h(a)+' ⇒ gespiegelt und ':h(a)+(klein?' zwischen 0 und 1':' größer als 1')+' ⇒ ')+(klein?'gestaucht':'gestreckt'),null,true,
+        'Alle Funktionswerte sind '+(klein?'halb':'doppelt')+' so groß wie bei '+xn(n)+(a<0?' und haben das andere Vorzeichen':'')+'.')]};}
 /* Level 3, Eingabe: a aus einem Punkt. Schreibweise der Lösung (Auftrag): f(2) = −24 ⇒ a · 2³ = −24, a · 8 = −24 | : 8, a = −3, f(x) = −3x³;
    davor die Funktionsgleichung (Skill mathe, Gestaltung: Die Rechnung beim Einsetzen beginnt mit der Funktionsgleichung) */
 const FAP_X={2:[2,3,4,5,10,-2,-3,-4],3:[2,3,4,-2,-3],4:[2,3,-2],5:[2,-2]};      // Stelle des Punktes je Exponent: |xⁿ| ≤ 100
@@ -4319,6 +4423,21 @@ function hwZeichnen(k){k=k||frisch('hwz',['inv1','inv2']);const e=k==='inv1'?1:2
     schritte:[zl(X+HM(e)+' = '+bruch('1',xn(e))+': kein Punkt an der Stelle 0 ⇒ zwei Äste',null,true,'Durch 0 kann man nicht teilen. Deshalb trifft der Graph die y-Achse nie.'),
       zl('Exponent −'+e+(e===1?': ungerade ⇒ links unten, rechts oben':': gerade ⇒ beide Äste oben'),null,true,e===1?'1 geteilt durch eine negative Zahl ist negativ.':'Zum Quadrat wird auch eine negative Zahl positiv.'),
       zl('Punkte: (1 | 1), (−1 | '+(e===1?'−1':'1')+')',null,true,e===1?'1 : 1 = 1 und 1 : (−1) = −1':'1 : 1² = 1 und 1 : (−1)² = 1')]});}
+/* Level 2, Graphen antippen (Lehrkraft 29.12.2026, im Wechsel mit dem Verlauf zeichnen): x⁻¹ gegen x⁻², nach dem Term oder nach der Symmetrie. Der Unterschied steht links:
+   Rechts liegen die Äste höchstens 0,25 Kästchen auseinander, links überall mindestens 0,31; deshalb zählt ein Tipp erst ab 0,28 Kästchen Unterschied (knapp) */
+const KTH=()=>koord([-4,4],[-4,4],{ex:45,ey:45,lx:1,ly:1,label:'Koordinatensystem mit zwei Graphen'});
+function hwTippen(th){th=th||frisch('th',['inv1','inv2','punkt','achs']);const e=th==='inv1'||th==='punkt'?1:2,sym=th==='punkt'||th==='achs',T=m=>fn('f',X+HM(m));      // e: der gesuchte Exponent ist −e
+  const hinweis={inv1:'Dein Graph liegt links über der '+XACHSE+'. So ist es nur bei geradem Exponenten.',inv2:'Dein Graph liegt links unter der '+XACHSE+'. So ist es nur bei ungeradem Exponenten.',
+    punkt:'Um 180° gedreht sieht dein Graph anders aus.',achs:'An der '+YACHSE+' gespiegelt sieht dein Graph anders aus.'}[th];
+  const G=(m,nm,mehr)=>Object.assign({f:x=>1/Math.pow(x,m),gl:fn(nm,X+HM(m)),aeste:true},mehr);
+  return {form:'graphwahl',frage:sym?'Tippe den Graphen an, der '+(e===1?'punktsymmetrisch zum Ursprung':'achsensymmetrisch zur '+YACHSE)+' ist.':'Tippe den Graphen von '+GANZ(T(e))+' an.',
+    erkl:'neg:graph',denk:sym?DENK.thS:DENK.thT,th,sig:'th|'+th,K:KTH,knapp:.27,graphen:shuffle([G(e,'f',{ok:true}),G(3-e,'g',{ok:false,hinweis})]),
+    schritte:sym?[zl(e===1?'links unten, rechts oben ⇒ punktsymmetrisch zum Ursprung':'links und rechts oben ⇒ achsensymmetrisch zur '+YACHSE,null,true,
+          e===1?'Um 180° um den Ursprung gedreht sieht der Graph gleich aus.':'An der '+YACHSE+' gespiegelt sieht der Graph gleich aus.'),
+        erg(zl(T(e)+': Exponent '+(e===1?'ungerade':'gerade'),null,true))]
+      :[zl(X+HM(e)+' = '+bruch('1',xn(e)),null,false,'Ein negativer Exponent heißt: 1 durch die Potenz.'),
+        zl(fw('f',-1)+' = '+bruch('1',e===1?'(−1)':pot(-1,2))+' = '+(e===1?'−1':'1')+' ⇒ links '+(e===1?'unter':'über')+' der '+XACHSE,null,false,
+          e===1?'1 geteilt durch eine negative Zahl ist negativ.':'Zum Quadrat wird auch eine negative Zahl positiv.')]};}
 /* Level 3, Eingabe mit Bruchtaste und Umschalter: ein Funktionswert und der Definitionsbereich */
 const HWW={inv1:[2,4,5,10,-2,-4,.5,.25,.1,-.5],inv2:[2,3,4,5,10,-2,-3,.5,.1,-.5],wz:[16,49,81,100,6.25,2.25,.25,1.44,.01]};
 const bruchZ=v=>{const s=v<0?'−':'',w=Math.abs(v);if(Number.isInteger(w))return {t:s+w,h:s+w};const n=Math.round(1/w);return gleich(1/n,w)?{t:s+'1/'+n,h:s+bruch('1',n)}:{t:zg(v),h:zg(v)};};      // 0,25 als ¼: Text für das Feld und HTML
@@ -4347,14 +4466,15 @@ function hwWerte(k0){const f=hwWerteFall(k0),{k,x}=f,w=HW[k].f(x),bz=bruchZ(w),F
 
 const GEN={
   /* ---- Teil 1: Gerade und ungerade Exponenten ---- */
-  ex:{_n:0,_b:0,_w:0,
+  ex:{_n:0,_b:0,_w:0,_z:zz(0,1),
     q(){const k=this._n++%4;return k===0?exStapel():k===1?exGraph():k===2?exVerlauf():exVergleich();},      /* vier Arten im Wechsel (Durchsicht 01.12.2026: dazu der Vergleich mit der Normalparabel) */
-    b(){const k=this._b++%3;return k===0?exZeichnen():k===1?exTippen():exAussagen();},      /* drei Arten im Wechsel (Lehrkraft 29.12.2026) */
+    b(){const k=this._b++%3;return k===0?(this._z++%2?freiZeichnen(1):exZeichnen()):k===1?exTippen():exAussagen();},      /* drei Arten im Wechsel (Lehrkraft 29.12.2026); Zeichnen abwechselnd nach Term und nach Beschreibung */
     w(){return this._w++%2===0?exWerte():exSymm();}},
   /* ---- Teil 2: Der Faktor a ---- */
-  fa:{_n:0,_b:0,
+  fa:{_n:0,_b:0,_l:zz(0,1),_z:zz(0,1),
     q(){const k=this._n++%3;return k===0?faVerlauf():k===1?faSchalter():faWirkung();},      /* drei Arten im Wechsel (Durchsicht 01.12.2026) */
-    b(){return this._b++%2===0?faZiel():faZeichnen();},
+    /* zwei Plätze im Wechsel: Ablesen (Zielgraph, Antippen) und Zeichnen (Term, Beschreibung); beide Unterwechsel beginnen zufällig */
+    b(){return this._b++%2===0?(this._l++%2?faTippen():faZiel()):(this._z++%2?freiZeichnen(2):faZeichnen());},
     w(){return faPunkt();}},
   /* ---- Teil 3: Potenzgleichungen ---- */
   pg:{_n:0,
@@ -4362,9 +4482,9 @@ const GEN={
     b(){return pgKette();},
     w(){return pgMenge();}},
   /* ---- Teil 4: Hyperbel und Wurzel (schlank) ---- */
-  hw:{_b:0,
+  hw:{_b:0,_z:zz(0,1),
     q(){return Math.random()<.5?hwGraph():hwDef();},
-    b(){return this._b++%2===0?hwAussagen():hwZeichnen();},
+    b(){return this._b++%2===0?hwAussagen():(this._z++%2?hwTippen():hwZeichnen());},      /* jedes zweite Mal Aussagen, dazwischen Zeichnen und Antippen */
     w(){return hwWerte();}}
 };
 
@@ -4685,12 +4805,18 @@ const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt
 /* Eine Zeile der Lösung. s: {h, op, text, kl, aus}. In Sätzen stehen Zahlen und Terme in der Textschrift (mtext, Lehrkraft 23.11.2026). aus (freiwillig, Lehrkraft 29.12.2026):
    der ausführliche Text zur Zeile, dieselbe Schreibweise wie die Zeile; er steht in der Zeile (.zaus) und erscheint mit dem Knopf „Ausführlich“, so zählt die Zeile weiter als eine.
    kl 'erg' setzt das Training von Hand an die Ergebniszeile (fett und grün) */
-const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text||/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
+const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text?satzTeile(s.h):/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
   ausHTML(s.aus)+'</div>';
+/* Sätze (s.text) mit einer Folgerung („a = −1: negativ ⇒ nach unten geöffnet“) brechen zuerst vor „⇒“ um (30.12.2026); nur auf oberster Ebene, ein „⇒“ am Anfang trennt nicht */
+function satzTeile(h){h=String(h);let tiefe=0,ab=0;const S=[];
+  for(const m of h.matchAll(/<\/?[a-zA-Z][^>]*>|⇒/g)){
+    if(m[0]!=='⇒'){if(m[0][1]==='/')tiefe--;else if(!/\/>$|^<(br|wbr|img)\b/i.test(m[0]))tiefe++;continue;}
+    if(!tiefe&&h.slice(ab,m.index).trim()){S.push(h.slice(ab,m.index));ab=m.index;}}
+  return S.length?S.concat(h.slice(ab)).map(t=>'<span class="glied">'+mtext(t.trim())+'</span>').join(' '):mtext(h);}
 /* Umbruch der Rechenzeilen (29.12.2026): Eine zu lange Zeile bricht nur vor „=“, „≈“, „⇒“ und „oder“ um, auch nach einer Beschriftung („Mitte links:“) und nach
    „, “ vor einem festen Abstand (mehrere Ergebnisse), nie mitten im Term. Jedes Stück wird ein .glied (inline-block): Passt alles in eine Zeile, sieht sie aus wie
    vorher; ein Stück, das allein zu breit ist, bricht in sich um. Getrennt wird nur auf oberster Ebene, nie in einem Element (Bruch, Wurzel, Farbe); die
-   Sätze (s.text) bleiben, wie sie sind, die Mathematik darin bricht ohnehin nicht (.mtx) */
+   Sätze (s.text) teilt satzTeile(), die Mathematik darin bricht ohnehin nicht (.mtx) */
 function glieder(h){
   const saetze=[['']];let tiefe=0;const letzter=()=>saetze[saetze.length-1],an=t=>{const g=letzter();g[g.length-1]+=t;},
     stueck=()=>{const g=letzter();if(g[g.length-1].trim())g.push('');},satz=()=>{if(letzter().join('').trim())saetze.push(['']);};
@@ -4817,6 +4943,23 @@ function zgUrteil(linie,punkte,m,c,nochmal){
     else if(mOk&&!cOk)h='Die Steigung stimmt. Die Gerade liegt zu '+(ce>c?'hoch':'tief')+'.';}
   return {art:'falsch',d,hinweis:h};}
 
+/* senkrechte Zielgerade x = c (auf.senk): größter waagerechter Abstand zur eigenen Geraden (durch a und b) im Gitter */
+function zgAbweichungSenk(a,b,c){if(Math.abs(b.y-a.y)<1e-9)return Infinity;const x=y=>a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y);return Math.max(Math.abs(x(ZG_FELD.y0)-c),Math.abs(x(ZG_FELD.y1)-c));}
+function zgUrteilSenk(linie,punkte,c,nochmal){
+  const {a,b,fest}=linie,d=zgAbweichungSenk(a,b,c),neben=punkte.filter(p=>Math.abs(p.x-c)>1e-9),
+    liegt=neben.length?(neben.length>1?'Die Punkte '+zgListe(neben)+' liegen':'Der Punkt '+zgListe(neben)+' liegt'):'';
+  if(d<=(fest?.05:.3)+1e-9)return {art:'richtig',d,hinweis:neben.length?'Deine Gerade stimmt. '+liegt+' nicht darauf.':null};
+  if(d<=.6+1e-9&&!fest&&!nochmal)return {art:'genauer',d,hinweis:'Fast richtig, nur etwas ungenau. Tipp: Setz erst zwei Punkte und zieh dann hindurch.'};
+  return {art:'falsch',d,hinweis:d>.3+1e-9&&d<=.6+1e-9&&!fest?'Fast richtig, nur etwas ungenau.':neben.length?liegt+' nicht auf der Geraden.':null};}
+/* Punkte sind Pflicht (auf.durch): Punkte und Gerade getrennt gewertet. linie: Die Gerade stimmt. Die Sätze zum Fehler gibt auf.hinweis */
+const zgDurchDa=(pts,auf)=>auf.durch.every(P=>pts.some(p=>zgWeit(p,P)<1e-9));      /* beide Punkte sitzen */
+function zgUrteilDurch(linie,punkte,auf,nochmal){
+  const u=zgUrteil(linie,punkte,auf.s.w,auf.b,nochmal),beide=zgDurchDa(punkte,auf),L=u.art==='richtig';
+  if(L&&beide)return {art:'richtig',linie:true,hinweis:u.hinweis};      /* hinweis: die Bemerkung zu einem Punkt, der daneben liegt */
+  if(beide&&!linie.fest&&u.d>.3+1e-9&&u.d<=.6+1e-9)      /* knapp daneben, nur wenn beide Punkte stimmen; knapp: Dieser Satz geht dem der Aufgabe vor */
+    return {art:u.art==='genauer'?'genauer':'falsch',linie:false,knapp:true,hinweis:'Fast richtig, nur etwas ungenau. Deine beiden Punkte stimmen.'};
+  return {art:'falsch',linie:L,hinweis:null};}
+
 /* ---------- Zwei Kurven (Parabel und Tangente) ---------- */
 /* Was ist mit dem Zug gemeint? Bleibt er nah an seiner Sehne, die Gerade, sonst die Parabel; kommt er weit zu seinem Anfang zurück, ebenfalls die Parabel */
 function zgArt(strich){
@@ -4886,9 +5029,9 @@ ZG_TYP.gerade={
   legen(k,von){const seg=zgClip(k.a,k.b);if(!seg)return null;
     const ux=seg[1].x-seg[0].x,uy=seg[1].y-seg[0].y,t=von.map(p=>(p.x-seg[0].x)*ux+(p.y-seg[0].y)*uy),lo=Math.min(...t),hi=Math.max(...t);
     return t.map(v=>{const q=(v-lo)/(hi-lo||1);return {x:seg[0].x+ux*q,y:seg[0].y+uy*q};});},
-  urteil:(k,punkte,auf,nochmal)=>zgUrteil(k,punkte,auf.s.w,auf.b,nochmal),
-  liegtAuf:(p,auf)=>zgLiegtAuf(p,auf.s.w,auf.b),
-  genau:auf=>({a:{x:0,y:auf.b},b:{x:auf.s.n,y:auf.b+auf.s.z},fest:true}),
+  urteil:(k,punkte,auf,nochmal)=>auf.senk!==undefined?zgUrteilSenk(k,punkte,auf.senk,nochmal):auf.durch?zgUrteilDurch(k,punkte,auf,nochmal):zgUrteil(k,punkte,auf.s.w,auf.b,nochmal),
+  liegtAuf:(p,auf)=>auf.senk!==undefined?Math.abs(p.x-auf.senk)<1e-9:zgLiegtAuf(p,auf.s.w,auf.b),
+  genau:auf=>auf.senk!==undefined?{a:{x:auf.senk,y:0},b:{x:auf.senk,y:2},fest:true}:{a:{x:0,y:auf.b},b:{x:auf.s.n,y:auf.b+auf.s.z},fest:true},
   weg(von,nach){const v=zgClip(von.a,von.b);let z=zgClip(nach.a,nach.b);
     if(zgWeit(v[0],z[0])+zgWeit(v[1],z[1])>zgWeit(v[0],z[1])+zgWeit(v[1],z[0]))z=[z[1],z[0]];
     return [v,z];},
@@ -4897,19 +5040,36 @@ ZG_TYP.gerade={
   dein(k){const w=this.werte(k);if(w.senk!==undefined||!zgHalb(w.m)||!zgHalb(w.b))return '';const m=zgRunde(w.m),b=zgRunde(w.b),x=V('x');
     return !m?zahl(b):(m===1?x:m===-1?'−'+x:zahl(m)+x)+(b?(b>0?' + ':' − ')+zahl(Math.abs(b)):'');},
   /* die Lösung wie bei „zeichnen“: Punkt (0 | b) · Steigungsdreieck mit zweitem Punkt · Gerade. Bei der Tangente beginnt das Dreieck im Berührpunkt; den Punkt dort setzt die Form */
-  stufe(K,auf,n,sp){const s=auf.s,c=auf.b,P=auf.beruehr,x0=P?P.x:0,y0=P?P.y:c,x=x0+s.n,y=y0+s.z,punkt=(u,v,kl)=>'<circle class="sp '+kl+sp+'" cx="'+K.x(u)+'" cy="'+K.y(v)+'" r="6.5"/>';
+  stufe(K,auf,n,sp){const s=auf.s,c=auf.b,P=auf.beruehr,punkt=(u,v,kl)=>'<circle class="sp '+kl+sp+'" cx="'+K.x(u)+'" cy="'+K.y(v)+'" r="6.5"/>';
     let marken='',kurve='';
+    const strich=d=>'<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+d+'"/>';
+    if(auf.hilfs){      /* zwei Punkte statt Steigungsdreieck (waagerecht und senkrecht) */
+      if(n>=1)auf.hilfs.forEach(([u,v])=>marken+=punkt(u,v,'loesg'));
+      if(n>=2)kurve=strich(auf.senk!==undefined?'M'+K.x(auf.senk)+' '+K.y(-5)+'L'+K.x(auf.senk)+' '+K.y(5):K.pfad(t=>s.w*t+c));
+      return {marken,kurve};}
+    if(auf.durch){      /* P₁, P₂ mit Namen in den Farben des Trainings (gpkt, gbs: p1, p2), dann die Gerade */
+      const hart=zgSpur('gerade',this.genau(auf)).concat(auf.durch.map(p=>[p.x,p.y]));
+      auf.durch.forEach((p,i)=>{if(n<=i)return;const N=zgNamePlatz(p,hart);
+        marken+=punkt(p.x,p.y,'gpkt p'+(i+1))+'<text class="gbs p'+(i+1)+sp+'" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+6)+'" text-anchor="middle"><tspan font-style="italic">P</tspan><tspan baseline-shift="sub" font-size="70%">'+(i+1)+'</tspan></text>';});
+      if(n>=3)kurve=strich(K.pfad(t=>s.w*t+c));
+      return {marken,kurve};}
+    const x0=P?P.x:0,y0=P?P.y:c,x=x0+s.n,y=y0+s.z;
     if(n>=2){marken+=zgDreieckSeiten(K,x0,y0,x,y,sp);kurve+=zgDreieckFlaeche(K,x0,y0,x,y,sp);}
     if(n>=1&&!P)marken+=punkt(x0,y0,'loesb');
     if(n>=2)marken+=punkt(x,y,'loesg');
-    if(n>=3)kurve+='<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+K.pfad(t=>s.w*t+c)+'"/>';
+    if(n>=3)kurve+=strich(K.pfad(t=>s.w*t+c));
     return {marken,kurve};},
   loesung(K,auf){return this.stufe(K,auf,3,' zspaet');},
   /* eigen: die eigene falsche Gerade; sie trägt ihren Term, klein und blassrot (wie die eigene Potenzfunktion) */
-  schild(auf,spaet,punkte,eigen){const s=auf.s,c=auf.b,frei=[];for(let i=0;i<=8;i++)frei.push([s.n*i/8,c],[s.n,c+s.z*i/8],[s.n*(.5+i/16),c+s.z*i/16]);
-    punkte.forEach(p=>{frei.push([p.x,p.y]);for(let i=0;i<8;i++)frei.push([p.x+.35*Math.cos(i*Math.PI/4),p.y+.35*Math.sin(i*Math.PI/4)]);});
-    const g=glGerade(auf.term||fn(auf.tname||'f',term(s,c)),{m:s.w,b:c},'lg',{spaet,frei}),t=eigen&&this.dein(eigen);
-    return t?[g,zgEigenSchild(zgK(),g,t,zgSpur('gerade',eigen),zgSpur('gerade',this.genau(auf)))]:g;}};
+  schild(auf,spaet,punkte,eigen){const s=auf.s,c=auf.b,frei=[],ring=(x,y)=>{frei.push([x,y]);for(let i=0;i<8;i++)frei.push([x+.35*Math.cos(i*Math.PI/4),y+.35*Math.sin(i*Math.PI/4)]);};
+    if(auf.hilfs)auf.hilfs.forEach(([x,y])=>ring(x,y));
+    else if(auf.durch){const hart=zgSpur('gerade',this.genau(auf)).concat(auf.durch.map(p=>[p.x,p.y]));auf.durch.forEach(p=>{ring(p.x,p.y);const N=zgNamePlatz(p,hart);ring(N.x,N.y);});}
+    else for(let i=0;i<=8;i++)frei.push([s.n*i/8,c],[s.n,c+s.z*i/8],[s.n*(.5+i/16),c+s.z*i/16]);
+    punkte.forEach(p=>ring(p.x,p.y));
+    const g=glGerade(auf.glText||auf.term||fn(auf.tname||'f',term(s,c)),auf.senk!==undefined?{senk:auf.senk}:{m:s.w,b:c},'lg',{spaet,frei}),t=eigen&&this.deinVon(eigen,auf);
+    return t?[g,zgEigenSchild(zgK(),g,t,zgSpur('gerade',eigen),zgSpur('gerade',this.genau(auf)))]:g;},
+  /* der Term der eigenen Geraden: den der Aufgabe (auf.deinText), sonst dein() */
+  deinVon(k,auf){const t=auf.deinText?auf.deinText(this.werte(k)):undefined;return t===undefined?this.dein(k):t;}};
 /* Zahl auf Halbe: so genau lässt sich eine gezogene Kurve benennen */
 const zgHalb=z=>Math.abs(z*2-Math.round(z*2))<1e-6;
 /* Das Schild der eigenen Kurve: E ihre Punkte, L die der richtigen. Es steht dort, wo sie sich deutlich von der richtigen löst, und weder auf ihr noch auf den Achsen */
@@ -4968,7 +5128,9 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
   const gewaehlt=()=>zwei?wahl:typen[0];      /* bei einem Typ ist seine Kurve immer ausgewählt */
   const zweit=art=>zwei&&art==='gerade'?' zweit':'';      /* die zweite Farbe */
   const alle=()=>typen.every(t=>G[t]),eine=()=>typen.some(t=>G[t]);
-  const bereit=()=>alle()&&typen.every(t=>!ZG_TYP[t].vollstaendig||ZG_TYP[t].vollstaendig(G[t]));      /* „Prüfen“ */
+  const bereit=()=>alle()&&typen.every(t=>!ZG_TYP[t].vollstaendig||ZG_TYP[t].vollstaendig(G[t]))&&(!auf.durch||pts.length>=2);      /* „Prüfen“; auf.durch: dazu zwei eigene Punkte */
+  /* auf.durch: was noch fehlt (null: nichts) */
+  const durchFehlt=()=>{const n=pts.length;return G[typen[0]]?(n>1?null:n?'Jetzt noch der zweite Punkt.':'Jetzt noch die beiden Punkte.'):n>1?'Jetzt noch die Gerade.':n?'Jetzt noch der zweite Punkt.':'Ein Tipp setzt einen Punkt.';};
   const seiteBei=(art,q)=>art&&ZG_TYP[art].seite?ZG_TYP[art].seite(G[art],q):0;
   /* Abstand des Punkts q (Kästchen) zur Kurve, in px */
   const kurveWeit=(art,q)=>ZG_TYP[art].weit(q,G[art])*svg.getScreenCTM().a*K.ex;
@@ -4979,6 +5141,8 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     if(art&&G[art])ZG_TYP[art].griffe(G[art]).forEach((p,i)=>{const o=zuSchirm(p),w=Math.hypot(o.x-e.clientX,o.y-e.clientY);if(!r||w<r.w)r={w,art,griff:i};});
     if(r&&r.w<=(e.pointerType==='touch'?22:18))return r;
     if(!bei(q,.3))return null;
+    /* wer an einem eigenen Punkt beginnt, der neben der Kurve liegt, will sie neu durch ihre Punkte ziehen */
+    if(!zwei&&G[art]&&pts.some(p=>{const o=zuSchirm(p);return Math.hypot(o.x-e.clientX,o.y-e.clientY)<=ZG.punktNah&&ZG_TYP[art].weit(p,G[art])>.05;}))return null;
     return typen.filter(t=>G[t]).map(t=>({w:kurveWeit(t,q),art:t,griff:null})).filter(x=>x.w<=fang(e)).sort((x,y)=>(y.art===art)-(x.art===art)||x.w-y.w)[0]||null;}
 
   const teil=art=>A.fertig&&!richtig[art]&&ZG_TYP[art].teile?ZG_TYP[art].teile(G[art],auf):null;      /* nach dem Prüfen: was an einer falschen Kurve trotzdem stimmt */
@@ -4999,7 +5163,7 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     if(strich)mk+='<g clip-path="url(#'+K.id+')">'+pfad(strich,'zgstrich')+'</g>';      /* zu sehen nur auf der weißen Fläche */
     gm.innerHTML=loes+mk;
     const H=ZG_TYP[typen[0]].hinweis,satz=!zwei?(G[typen[0]]?(typeof H.da==='function'?H.da(G[typen[0]]):H.da):H.leer):ZG_ZWEI[alle()?'da':G.parabel?'gerade':G.gerade?'parabel':'leer'];
-    hinw.textContent=A.fertig?'':meldung||satz;
+    hinw.textContent=A.fertig?'':meldung||(auf.durch&&durchFehlt())||satz;
     weg.disabled=A.fertig||!(eine()||pts.length);
     if(A.fertig)return;
     /* Wer nach „Zeichne etwas genauer“ etwas ändert, braucht den Satz nicht mehr */
@@ -5016,14 +5180,18 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
   function halt(){if(gleit){gleit.t.cancel();gleit=null;}}
   const gemeint=z=>zwei?zgArt(z):typen[0];
   /* der freie Zug gleitet in die glatte Kurve, die bis an den Rand des Gitters läuft; sie ersetzt nur die Kurve desselben Typs */
-  function begradige(z){const art=gemeint(z),T=ZG_TYP[art];let r=T.begradige(z,pts,G[art]);if(r.fehler){meldung=T.hinweis[r.fehler];return;}
+  function begradige(z){const art=gemeint(z),T=ZG_TYP[art];let r=T.begradige(z,pts,G[art],!!auf.frei);if(r.fehler){meldung=auf.frei&&T.hinweis[r.fehler+'Frei']||T.hinweis[r.fehler];return;}
     if(zwei&&art==='gerade'&&G.parabel)r=zgAnschmiegen(r,G.parabel,z);
     G[art]=r;wahl=art;meldung='';
     const von=zgGleichmass(z,Math.max(.05,z.reduce((q,p,i)=>q+(i?zgWeit(p,z[i-1]):0),0)/60)),l=T.legen(r,von),g=l&&(l.nach?l:{P:von,nach:l});
     if(g)gleiten([{art,P:g.P,nach:g.nach,kl:'gk lmein'+zweit(art)+' zgwird'}]);}
 
+  /* Am Handy liegt die Zeile unter dem Bild oft hinter der Leiste: Sagt sie nach einem Zug, was noch fehlt oder warum er nicht galt, rückt sie ins Bild (30.12.2026) */
+  function zeileHolen(){if(!buehne||window.innerWidth>760||!(meldung||auf.durch&&G[typen[0]]&&durchFehlt()))return;
+    const u=zeile.getBoundingClientRect().bottom-buehne.getBoundingClientRect().bottom;if(u>0)buehne.scrollTop+=Math.ceil(u)+8;}
+
   /* Festhalten am Ende genügt, absetzen ist nicht nötig (Lehrkraft 23.12.2026): Wird aus dem Zug eine Kurve, ist er damit zu Ende; sonst zeichnet man einfach weiter */
-  function halteZug(g){if(geste!==g)return true;if(!g.bewegt||ZG_TYP[gemeint(g.z)].begradige(g.z,pts,G[gemeint(g.z)]).fehler)return false;geste=null;strich=null;begradige(g.z);zeig();return true;}
+  function halteZug(g){if(geste!==g)return true;if(!g.bewegt||ZG_TYP[gemeint(g.z)].begradige(g.z,pts,G[gemeint(g.z)],!!auf.frei).fehler)return false;geste=null;strich=null;begradige(g.z);zeig();zeileHolen();return true;}
 
   /* ein kurzer Tipp: eigenen Punkt wegnehmen, sonst eine nicht ausgewählte Kurve auswählen, sonst einen Punkt setzen */
   function tippe(e){const da=pts.map((p,i)=>{const q=zuSchirm(p);return [Math.hypot(q.x-e.clientX,q.y-e.clientY),i];}).filter(x=>x[0]<=ZG.punktNah).sort((a,b)=>a[0]-b[0])[0];
@@ -5060,7 +5228,7 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     else strich=g.z;
     zeig();});
   svg.addEventListener('pointerup',e=>{const g=geste;if(!g||e.pointerId!==g.id)return;if(g.wache)g.wache.aus();geste=null;strich=null;
-    if(!g.bewegt)tippe(e);else if(g.griff===null&&!g.schieb)begradige(g.z);zeig();});
+    if(!g.bewegt)tippe(e);else if(g.griff===null&&!g.schieb)begradige(g.z);zeig();if(g.bewegt)zeileHolen();});
   svg.addEventListener('pointercancel',e=>{const g=geste;if(!g||e.pointerId!==g.id)return;if(g.wache&&g.wache.aus(100)&&halteZug(g))return;geste=null;strich=null;zurueck(g);zeig();});
   /* iPadOS: kein Scrollen und kein Scribble auf dem Bild, solange gezeichnet werden kann; nicht in den Karten des Überblicks, dort würde es das Rollen bremsen */
   if(S.ansicht!=='ueberblick')['touchstart','touchmove','touchend'].forEach(t=>bild.addEventListener(t,e=>{if(!A.fertig&&e.cancelable)e.preventDefault();},{passive:false}));
@@ -5069,12 +5237,15 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
 
   function pruefe(){halt();geste=null;strich=null;const u=zwei?zgUrteilZwei(G,pts,auf,nochmal):ZG_TYP[typen[0]].urteil(G[typen[0]],pts,auf,nochmal);
     if(u.art==='genauer'){nochmal=true;offen=true;zeig();return u;}
-    /* der Satz der Aufgabe zum Fehler geht vor (auf.hinweis bekommt die eigene Kurve: {m, b}, {senk} oder {a, d, e}) */
-    if(u.art==='falsch'&&!zwei&&auf.hinweis){const h=auf.hinweis(ZG_TYP[typen[0]].werte(G[typen[0]]));if(h)u.hinweis=h;}
+    /* der Satz der Aufgabe zum Fehler geht vor (auf.hinweis bekommt die eigene Kurve: {m, b}, {senk} oder {a, d, e}, und die eigenen Punkte) */
+    if(u.art==='falsch'&&!zwei&&!u.knapp&&auf.hinweis){const w=ZG_TYP[typen[0]].werte(G[typen[0]]);if(auf.durch)w.stimmt=u.linie;const h=auf.hinweis(w,pts.map(p=>({x:p.x,y:p.y})));if(h)u.hinweis=h;}
     /* „Dein Graph: 2x + 1.“ als eigene Zeile darunter, wie beim Verlauf zeichnen (dort setzt sie der Typ selbst) */
-    if(u.art==='falsch'&&!zwei&&ZG_TYP[typen[0]].dein){const d=ZG_TYP[typen[0]].dein(G[typen[0]]);if(d)u.hinweis=(u.hinweis||'Nicht richtig.')+'<span class="dein">Dein Graph: '+d+'.</span>';}
-    u.ok=u.art==='richtig';grob=u.ok&&u.grob||null;richtig=zwei?u.ok:{[typen[0]]:u.ok};
-    pts.forEach(p=>p.k=typen.some(t=>ZG_TYP[t].liegtAuf(p,auf))?'ok':'falsch');
+    if(u.art==='falsch'&&!zwei&&!u.linie&&!auf.ohneDein&&ZG_TYP[typen[0]].dein){const T=ZG_TYP[typen[0]],d=T.deinVon?T.deinVon(G[typen[0]],auf):T.dein(G[typen[0]],auf);if(d)u.hinweis=(u.hinweis||'Nicht richtig.')+'<span class="dein">Dein Graph: '+d+'.</span>';}
+    if(u.dein)u.hinweis=(u.hinweis||'Nicht richtig.')+u.dein;      /* der Typ liefert die Zeile fertig (Potenzfunktion mit auf.frei) */
+    u.ok=u.art==='richtig';grob=u.ok&&u.grob||null;richtig=zwei?u.ok:{[typen[0]]:auf.durch?u.linie:u.ok};      /* auf.durch: Die Gerade zählt für sich */
+    /* auf.frei: Punkte bleiben ungewertet. auf.durch: grün nur P₁ und P₂; sitzen beide, gilt für weitere Punkte, ob sie auf der Geraden liegen */
+    const da=auf.durch&&zgDurchDa(pts,auf);
+    if(!auf.frei)pts.forEach(p=>p.k=(!auf.durch||da)&&typen.some(t=>ZG_TYP[t].liegtAuf(p,auf))||auf.durch&&auf.durch.some(P=>zgWeit(p,P)<1e-9)?'ok':'falsch');
     return u;}
   /* Schilder zu zwei Kurven: keines auf der anderen Kurve, auf P, auf einem Dreieck oder auf den Zahlen; dazu der Name „P“ */
   function zweiSchilder(){const P=auf.beruehr,s=auf.s;
@@ -5091,12 +5262,14 @@ function zgFeld(bild,zeile,auf,o){o=o||{};
     return {gl,name:'<circle class="sp zgsp zspaet" cx="'+K.x(P.x)+'" cy="'+K.y(P.y)+'" r="6.5"/><text class="gbs zgpn zspaet" x="'+K.x(N.x)+'" y="'+(K.y(N.y)+6)+'" text-anchor="middle"><tspan font-style="italic">P</tspan></text>'};}
   /* die Lösung kommt, wenn das Eigene verblasst ist; richtige Kurven gleiten auf die genaue Lage und werden grün */
   function sperre(so){so=so||{};halt();geste=null;strich=null;bild.classList.add('aus');loes='';loesK='';
-    const alles=typen.every(t=>richtig[t]),Z=zwei?zweiSchilder():null,gl=zwei?Z.gl:ZG_TYP[typen[0]].schild(auf,!alles,pts,grob?ZG_TYP[typen[0]].grobe(G[typen[0]],grob):alles?null:G[typen[0]],!!grob);
+    const alles=typen.every(t=>richtig[t]),Z=zwei?zweiSchilder():null,gl=zwei?Z.gl:ZG_TYP[typen[0]].schild(auf,!alles,pts,grob?ZG_TYP[typen[0]].grobe(G[typen[0]],grob):alles&&!auf.frei?null:G[typen[0]],!!grob);
     let marken='';const L=[];
     typen.forEach(art=>{const T=ZG_TYP[art];
       if(!richtig[art]){if(!so.zusatz){const l=T.loesung(K,auf);marken+=l.marken;loesK+=l.kurve;}return;}
+      if(auf.frei)return;      /* nach Beschreibung: Die eigene Kurve bleibt genau, wie sie ist, und wird grün */
       const eigen=G[art];if(grob)loesK+=T.svg(K,T.grobe(eigen,grob),'gk lmein');      /* grob richtig (Potenzfunktion): Das Eigene bleibt blau stehen, die grüne Kurve löst sich daraus (Lehrkraft 29.12.2026) */
       G[art]=T.genau(auf);const [von,nach]=T.weg(eigen,G[art]);L.push({art,P:von,nach,kl:'gk lg zgwird'});});
+    if(auf.durch&&richtig[typen[0]])marken+=ZG_TYP[typen[0]].stufe(K,auf,2,'').marken;      /* die Gerade stimmt: trotzdem P₁ und P₂ mit Namen, auch wenn ein Punkt fehlt */
     if(so.zusatz){const z=so.zusatz(alles);marken+=z.marken;loesK+=z.kurve;}
     loes=(marken?'<g class="zgloes">'+marken+'</g>':'')+(zwei?Z.name:'');
     gleiten(L);return gl;}
@@ -5125,7 +5298,7 @@ function gwWeit(K,M,f,px,py){const p={x:px,y:py},auf=q=>({x:M.a*K.x(q[0])+M.e,y:
 const PO_HINWEIS={leer:'Zieh den Graphen mit dem Finger oder Stift von links nach rechts. Ein Tipp setzt einen Punkt.',
   da:k=>k.pos?'An der Linie oder am Ring die Höhe einstellen.':k.aeste.links&&k.aeste.rechts?'An den Ästen oder Ringen die Höhe einstellen.':'Jetzt noch der Ast auf der anderen Seite.',
   kurz:'Zieh die Linie etwas länger.',zurueck:'Zieh in einem Zug von links nach rechts.',ursprung:'So verläuft keine Potenzfunktion. Schau, was bei x = 0 passiert.',
-  halb:'Zeichne beide Seiten. Schau auch, was bei x = 0 passiert.'};
+  halb:'Zeichne beide Seiten. Schau auch, was bei x = 0 passiert.',halbFrei:'Zeichne beide Seiten in einem Zug, durch (0 | 0) hindurch.'};
 const poPfad=(K,P)=>P.map((p,i)=>(i?'L':'M')+K.x(p.x)+' '+K.y(p.y)).join('');
 /* Länge entlang der Punkte P bis zu jedem Punkt, als Anteil von 0 bis 1 */
 function poAnteile(P){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i].x-P[i-1].x,(P[i].y-P[i-1].y)*PO_HOCH));
@@ -5133,7 +5306,7 @@ function poAnteile(P){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.
 /* die Punkte auf dem Linienzug P an den Anteilen T seiner Länge */
 function poVerteil(P,T){const L=poAnteile(P);return T.map(t=>{let i=1;while(i<P.length-1&&L[i]<t)i++;const q=Math.max(0,Math.min(1,(t-L[i-1])/(L[i]-L[i-1]||1)));
   return {x:P[i-1].x+(P[i].x-P[i-1].x)*q,y:P[i-1].y+(P[i].y-P[i-1].y)*q};});}
-function poTerm(a,n){const v=Math.abs(a);return (a<0?'−':'')+(v===1?'':v===.5?bruch(1,2):zahl(v))+V('x')+'<sup>'+zahl(n)+'</sup>';}
+function poTerm(a,n){const v=Math.abs(a);return (a<0?'−':'')+(v===1?'':v===.5?bruch(1,2):zahl(v))+V('x')+(n===1?'':'<sup>'+zahl(n)+'</sup>');}
 ZG_TYP.potenz={
   hinweis:PO_HINWEIS,begradige:poPotenz,
   gitter:()=>koord([PO.B.x0,PO.B.x1],[PO.B.y0,PO.B.y1],{ex:PO.ex,ey:PO.ey,lx:1,ly:1,label:'Koordinatensystem'}),
@@ -5157,7 +5330,10 @@ ZG_TYP.potenz={
     if(zgWeit(a,Z[0])+zgWeit(b,Z[Z.length-1])>zgWeit(a,Z[Z.length-1])+zgWeit(b,Z[0]))Z=Z.slice().reverse();
     const steht=[].concat(...T.filter((t,j)=>j!==i).map(t=>t.P.concat(null)));
     return {P:steht.concat(von),nach:steht.concat(poVerteil(Z,poAnteile(von)))};},
-  urteil(k,punkte,auf,nochmal){const u=poUrteil(k,punkte,auf,nochmal);if(u.hinweis)u.hinweis=u.hinweis.replace(/x-Achse/g,'<span class="ganz">x-Achse</span>').replace(/x(?= = |-Achse)/g,V('x'));return u;},liegtAuf:poLiegtAuf,
+  werte:poWerte,
+  urteil(k,punkte,auf,nochmal){
+    if(auf.frei)return poFrei(k,auf)?{art:'richtig',hinweis:null,eigen:poEigene(k)[0]}:{art:'falsch',hinweis:null,dein:poDein(k)};      /* dein: die Zeile unter dem Satz der Aufgabe */
+    const u=poUrteil(k,punkte,auf,nochmal);if(u.hinweis)u.hinweis=u.hinweis.replace(/x-Achse/g,'<span class="ganz">x-Achse</span>').replace(/x(?= = |-Achse)/g,V('x'));return u;},liegtAuf:poLiegtAuf,
   /* ist nur ein Ast falsch, bleibt der richtige grün: {gut, falsch}, je eine Kurve mit nur diesen Ästen; sonst null */
   teile(k,auf){if(k.pos||auf.n>0)return null;const ist=poHoehen(k),g=this.genau(auf),soll=poHoehen(g),gut={},falsch={};
     ['links','rechts'].forEach(w=>{if(ist[w]===soll[w])gut[w]=g.aeste[w];else falsch[w]=k.aeste[w];});return {gut:{aeste:gut},falsch:{aeste:falsch}};},
@@ -5167,16 +5343,20 @@ ZG_TYP.potenz={
     return n>0?{pos:{gerade:g,a,n}}:{aeste:{links:{y:g?a:-a,m:-n},rechts:{y:a,m:-n}}};},
   weg(von,zu){const T=Array.from({length:81},(_,i)=>i/80),reihe=k=>[].concat(...poStuecke(k).map(t=>poVerteil(t.P,T).concat(null)));return [reihe(von),reihe(zu)];},
   /* die Lösung bis zum Schritt n: ab 2 bei positivem Exponenten der Punkt (0 | 0), ab 3 die Punkte bei x = −1 und 1 und der Graph, je Ast für sich */
-  stufe(K,auf,n,sp){const k=this.genau(auf),h=poHoehen(k),punkt=(x,y,kl)=>'<circle class="sp '+kl+sp+'" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/>';
+  stufe(K,auf,n,sp){const k=this.genau(auf),h=poHoehen(k),punkt=(x,y,kl)=>'<circle class="sp '+kl+sp+'" cx="'+K.x(x)+'" cy="'+K.y(y)+'" r="6.5"/>',
+      graph=()=>poStuecke(k).map(t=>'<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+poPfad(K,t.P)+'"/>').join('');
     let marken='',kurve='';
+    if(auf.frei)return n<auf.schritte.length?{marken,kurve}:{marken:punkt(0,0,'loesb'),kurve:graph()};      /* das Beispiel kommt mit der letzten Zeile, ohne die Punkte bei ±1 */
     if(n>=2&&auf.n>0)marken+=punkt(0,0,'loesb');
-    if(n>=3){marken+=punkt(-1,h.links,'loesg')+punkt(1,h.rechts,'loesg');
-      kurve=poStuecke(k).map(t=>'<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+poPfad(K,t.P)+'"/>').join('');}
+    if(n>=3){marken+=punkt(-1,h.links,'loesg')+punkt(1,h.rechts,'loesg');kurve=graph();}
     return {marken,kurve};},
-  loesung(K,auf){return this.stufe(K,auf,3,' zspaet');},
+  loesung(K,auf){return this.stufe(K,auf,auf.frei?auf.schritte.length:3,' zspaet');},
   /* eigen: die eigene Kurve, wenn sie im Bild bleibt (falsch und blass rot oder grob richtig und blau). Sie trägt ihren Term, klein und in ihrer Farbe wie die grüne; zwei Äste, die
      nicht zu einer Funktion gehören, tragen je einen (Lehrkraft 29.12.2026) */
-  schild(auf,spaet,punkte,eigen,grob){const K=this.gitter(),k=this.genau(auf),h=poHoehen(k),frei=[],
+  schild(auf,spaet,punkte,eigen,grob){
+    if(auf.frei&&eigen&&poFrei(eigen,auf)){const e=poEigene(eigen)[0];      /* richtig nach Beschreibung: nur die eigene Kurve, mit ihrem Term */
+      return auf.ohneFaktor&&e.a!==1?[]:[this.schild({a:e.a,n:e.n,glText:poTerm(e.a,e.n)},spaet,punkte)];}
+    const K=this.gitter(),k=this.genau(auf),h=poHoehen(k),frei=[],
       spur=c=>[].concat(...poStuecke(c).map(t=>poVerteil(t.P,Array.from({length:121},(_,i)=>i/120))));
     const g=glKurve(K,auf.glText||fn('f',poTerm(auf.a,auf.n)),x=>auf.a*x**auf.n,'lg',{spaet}),marken=[[-1,h.links],[1,h.rechts]].concat(auf.n>0?[[0,0]]:[]);
     g.pkt=spur(k).map(p=>[K.x(p.x),K.y(p.y)]);      /* dicht genug auch an den steilen Stücken */
@@ -5502,10 +5682,12 @@ const FORM={
   ziehen(auf,m){
     const typen=auf.typen||[auf.typ||'gerade'];m.className='buehne zgb zgt-'+(typen.length>1?'zwei':typen[0]);
     m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="bild"></div><div></div></section>'+
-      '<section class="karte rechnung"><div class="rueck" hidden></div><h3 class="lt">So geht’s</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
+      '<section class="karte rechnung"><div class="rueck" hidden></div><h3 class="lt">'+(auf.rtitel||'So geht’s')+'</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
     const links=$('.karte',m),F=zgFeld($('.bild',links),links.lastElementChild,auf,{aendert:an=>setHaupt('pruefen',an)});
     if(window.innerWidth>760){const rk=$('.karte.rechnung',m);rk.insertBefore($('.denk',m),rk.firstChild);}      // der Denkanstoß steht rechts: Links nähme er dem Bild den Platz
-    A.pruefe=()=>{const u=F.pruefe();if(u.art==='genauer')return {ok:false,offen:true,hinweis:u.hinweis};A.richtig=u.ok;if(u.grob)A.gutText=u.hinweis;return {ok:u.ok,hinweis:u.hinweis};};      // gutText: der Satz bei „grob richtig“
+    A.pruefe=()=>{const u=F.pruefe();if(u.art==='genauer')return {ok:false,offen:true,hinweis:u.hinweis};A.richtig=u.ok;if(u.grob||u.ok&&u.hinweis)A.gutText=u.hinweis;
+      if(u.ok&&auf.eigen){const e=auf.eigen(u.eigen);auf.schritte=e.schritte;$('.rechnung .zeilen',m).innerHTML='';$('.rechnung h3.lt',m).textContent=e.rtitel;}      // „Deine Lösung“
+      return {ok:u.ok,hinweis:u.hinweis};};      // gutText: der Satz bei „grob richtig“ und zu einem eigenen Punkt daneben (er trägt ein rotes Kreuz)
     A.sperre=()=>{const b=$('.zzbild',links);b.style.setProperty('--zgh',b.offsetHeight+'px');links.lastElementChild.hidden=true;A.gl=F.sperre();};      // die Zeile unter dem Bild hat ausgedient; das Bild bleibt, wie es war, auch wenn rechts die Lösung länger wird
     A.hilfeSchritt=n=>F.hilfe(n);
     A.zg=F.stand;      // für die Prüfläufe
@@ -5514,7 +5696,7 @@ const FORM={
      grün, ein falsch gewählter rot und blass, der andere blasses Lila; beide tragen ihre Gleichung. */
   graphwahl(auf,m){
     m.className='buehne gwb';const K=auf.K(),G=auf.graphen,LEER='Tippe einen Graphen an.';let wahl=-1;
-    m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="bild ohnestift gwbild">'+K.svg(G.map((g,i)=>{const d=K.pfad(g.f);
+    m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="bild ohnestift gwbild">'+K.svg(G.map((g,i)=>{const d=g.aeste?K.pfad(g.f,K.X[0],-.04)+K.pfad(g.f,.04,K.X[1]):K.pfad(g.f);
         return '<g class="gwg" data-i="'+i+'" tabindex="0" role="button" aria-label="Graph '+(i+1)+'" aria-pressed="false"><path class="gwhof" d="'+d+'"/><path class="gk gneu" d="'+d+'"/></g>';}).join(''),'')+
       '</div><p class="notiz gwhinw" aria-live="polite">'+LEER+'</p></section>'+
       '<section class="karte rechnung"><div class="rueck" hidden></div><h3 class="lt">So geht’s</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
@@ -5523,14 +5705,14 @@ const FORM={
     const waehle=i=>{wahl=i;E.forEach((g,j)=>{g.classList.toggle('gew',j===i);g.setAttribute('aria-pressed',j===i?'true':'false');});zeile.textContent=LEER;setHaupt('pruefen',true);};
     svg.addEventListener('click',ev=>{if(A.fertig)return;const M=svg.getScreenCTM(),d=G.map(g=>gwWeit(K,M,g.f,ev.clientX,ev.clientY)),i=d[0]<=d[1]?0:1;
       if(d[i]>GWF.fang){zeile.textContent=LEER;return;}
-      if(Math.abs(d[0]-d[1])<GWF.knapp){zeile.textContent='Tippe dort, wo die Graphen auseinander liegen.';return;}
+      if(Math.abs(d[0]-d[1])<Math.max(GWF.knapp,(auf.knapp||0)*K.ex*M.a)){zeile.textContent='Tippe dort, wo die Graphen auseinander liegen.';return;}
       waehle(i);});
     E.forEach((g,i)=>g.addEventListener('keydown',e=>{if(A.fertig||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();waehle(i);}));
     A.pruefe=()=>{const ok=!!G[wahl].ok;A.richtig=ok;return {ok,hinweis:ok?'':G[wahl].hinweis};};
     A.sperre=()=>{bild.style.setProperty('--gwh',bild.offsetHeight+'px');bild.classList.add('aus');zeile.style.visibility='hidden';      // das Bild bleibt, wie es war
       E.forEach((g,j)=>{g.classList.remove('gew');g.classList.add(G[j].ok?'ok':j===wahl?'falsch':'weg');g.removeAttribute('tabindex');g.setAttribute('aria-disabled','true');});
       const alle=[].concat(...G.map(g=>[].concat(...gwSpur(K,g.f)))).map(q=>[K.x(q[0]),K.y(q[1])]);
-      A.gl=G.map((g,j)=>{const s=glKurve(K,g.gl,g.f,g.ok?'lg':j===wahl?'lr':'ll',{});s.hart=alle;return s;});};      // kein Schild liegt auf einer der Kurven
+      A.gl=G.map((g,j)=>{const s=glKurve(K,g.gl,g.f,g.ok?'lg':j===wahl?'lr':'ll',g.aeste?{bis:-.25}:{});s.hart=alle;return s;});};      // kein Schild liegt auf einer der Kurven
     setHaupt('pruefen',false);
   },
 };
@@ -5585,7 +5767,7 @@ const nurText=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()
 const regelDazu=hinweis=>A.auf.denk&&!A.denk&&!(A.auf.schritte||[]).length&&!nurText(hinweis).includes(nurText(A.auf.denk).replace(/\.$/,''))?A.auf.denk:'';
 function abgeben(ok,hinweis,art){
   if(A.heraus)return herausAbgeben(ok,hinweis,art);      // Fordere mich heraus wertet selbst: ohne Band, Punkte und Meldung (Baustein heraus)
-  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
+  const erst=!A.gewertet,einmal=['wahl','wahl2','wisch','mehr','stapel','fehler','achse','kette'].includes(A.form),zeigt=['eingabe','menge','zeichnen','zuordnen','ordnen','legen2','legen','punkte','ziel','puzzle','einsetzen','skizze','aussagen','bauen','weg','schalter','zeichnein','ruecklauf','punktek','zielgraph','strahl','mauer','pfad','karten','ziehen','graphwahl','dreieck'].includes(A.form),still=einmal||zeigt||['ordnen','legen2','kette','puzzle','einsetzen'].includes(A.form);let ereignis=null;A.versuche++;     // einmal: Antippen ist die Antwort; still: kein Satz zum Verbessern; zeigt: Hier gibt es „Prüfen“, und falsch geprüft zeigt gleich die Lösung mit ihren Schritten, ohne zweiten Versuch (Lehrkraft 22.11.2026)
   if(erst){
     A.gewertet=true;const zaehlt=!A.hilfe&&art!=='loesung',alt=A.zaehle?0:band(A.t);
     if(A.zaehle)A.zaehle(ok&&art!=='loesung',zaehlt);else{      // eigene Wertung eines Bausteins (PowerCheck: die Schritte des verbindenden Stücks): ohne Band, Punkte und Meldung
@@ -6195,6 +6377,17 @@ function aufText(n,M){const z=n&&M>1?'<span class="nl"> ('+n+' von '+M+')</span>
 /* Der letzte Knopf einer Erklärung (Lehrkraft 02.12.2026, statt „Von vorn“): Er schließt die Ebene und sagt, wohin es geht, in die Aufgabe darunter (mit allem,
    was dort eingegeben war), zur Tafel-Runde oder zur Übersicht der Erklärungen. */
 function ebeneEndeText(e){const u=e&&e._unter;return u==='Aufgabe'?'Zurück zur Aufgabe':u==='Tafel-Runde'?'Zurück zur Tafel-Runde':'Zu den Erklärungen';}
+/* Tipp aufs Bild (Lehrkraft 29.12.2026, in allen Trainings): blättert weiter wie „Weiter“, aber nie von der letzten Seite der Punktreihe, sonst tippt man die
+   Erklärung unbemerkt weg. Zu geht sie nur mit dem Knopf oder der Pfeiltaste. gesperrt: freiwillig, liefert wahr, solange nicht geblättert werden darf.
+   Auf der Seite mit den Wegen (wegeSeite) blättert er nie: Die Zeilen sehen nach einer Auswahl aus, und der Tipp führte immer zum ersten Weg. */
+function bildTipp(e,bild,gesperrt){bild.addEventListener('click',()=>{const p=$$('.punkte button',e).pop();
+  if((gesperrt&&gesperrt())||$('.wegl',bild)||(p&&p.classList.contains('jetzt')))return;e._schritt(1);});}
+/* Die Seite „Welcher Weg?“ (QF2) und „Erst hinschauen“ (QF3; Lehrkraft 29.12.2026): je Weg eine Zeile mit Term, Merkmal in Worten und Weg, nichts zum Antippen.
+   Z: [[Term,Merkmal,Weg],…]; die Stelle im Term als <mark>, die Worte dazu als <b> (beides lila). Gibt html und start für den Schritt: Zeile für Zeile erst der
+   Term, dann leuchtet die Stelle mit den Worten auf, dann der Weg; über die Uhr, „Weiter“ wartet. Ohne Bewegung steht alles sofort. */
+function wegeSeite(Z){return {html:()=>'<div class="wegl">'+Z.map(([t,s,w])=>'<div><span class="t">'+t+'</span><span class="s">'+s+'</span><span class="w">'+w+'</span></div>').join('')+'</div>',
+  start:(bild,K,halt,uhr)=>{if(RUHIG)return;const R=$$('.wegl>div',bild),fertig=halt();R.forEach(r=>r.dataset.st=0);
+    R.forEach((r,j)=>[1,2,3].forEach(st=>uhr.zeit(300+j*1700+(st-1)*550,()=>{r.dataset.st=st;if(st===3&&j===R.length-1)fertig();})));}};}
 /* Die Übersicht der Erklärungen als Ebene (aus „Alle Erklärungen“): dieselben Kacheln wie die Ansicht „Erklärungen“; ihre Adresse bleibt die der Aufgabe
    bzw. der Tafel-Runde darunter. Was eine Kachel öffnet, legt sich darüber und führt mit „‹ Erklärungen“ hierher zurück. */
 function erklEbene(){const adr=(location.hash||'').replace('#','');
@@ -6348,7 +6541,7 @@ function watch(titel,SCH,kl,o){o=o||{};
   e._schritt=d=>{if(d>0){const r=P.weiter();if(r===false){if(o.teil)return teilNachErkl(o.teil,o.erklNr,o.typ);e._zu();}}else P.zurueck();};
   $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
   $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>P.geh(+b.dataset.j)));
-  $('.wbx',e).addEventListener('click',()=>{if(!P.gesperrt())e._schritt(1);});
+  bildTipp(e,$('.wbx',e),()=>P.gesperrt());
   $('.wneu',e).addEventListener('click',()=>P.erneuere());
   const zu=e._zu;e._zu=()=>{P.halt();zu();};e._spieler=P;
   P.geh(seitenNr(SCH,o.seite||1));return e;}
@@ -6420,10 +6613,10 @@ function schEx(){
     {titel:'Ungerader Exponent',text:'Bei '+pot(-2,3)+' steht −2 dreimal als Faktor da.',bild:()=>faktorBild(-2,3,{offen:true}),bildNach:()=>faktorBild(-2,3),htmlBild:true,
       stopp:{frage:'Wie viel ist '+pot(-2,3)+'?',opts:[{html:'−8',ok:true},{html:'8',hinweis:'Ein Paar ergibt 4. Ein Faktor −2 bleibt aber ohne Partner.'},{html:'−6',hinweis:'Hoch 3 heißt dreimal als Faktor, nicht mal 3.'}],
         gut:'Richtig: Ein Faktor hat keinen Partner. Bei ungeradem Exponenten bleibt das Minus.'}},
-    {neu:1,id:'sym',titel:'Gerade: links wie rechts',text:fn('f',xn(4))+': Für −2 und 2 kommt dasselbe heraus. Der Graph ist achsensymmetrisch zur y-Achse, kommt von oben und geht nach oben.',bild:g4,
+    {neu:1,id:'sym',titel:'Gerade: links wie rechts',text:fn('f',xn(4))+': Für −2 und 2 kommt dasselbe heraus. Der Graph ist achsensymmetrisch zur y-Achse, kommt von oben, geht nach oben und hat den Tiefpunkt (0 | 0).',bild:g4,
       gl:()=>glKurve(K4(),fn('f',xn(4)),p4,'lg',{frei:[[-2,16],[2,16],[0,0]]}),
       zeilen:[zl(fw('f',-2)+' = '+pot(-2,4)+' = 16'),zl(fw('f',2)+' = 2'+HO(4)+' = 16')]},
-    {titel:'Ungerade: links mit Minus',text:fn('f',xn(3))+': Für −2 kommt −8 heraus, für 2 kommt 8 heraus. Der Graph ist punktsymmetrisch zum Ursprung, kommt von unten und geht nach oben.',bild:g3,
+    {titel:'Ungerade: links mit Minus',text:fn('f',xn(3))+': Für −2 kommt −8 heraus, für 2 kommt 8 heraus. Der Graph ist punktsymmetrisch zum Ursprung, kommt von unten und geht nach oben. Er hat weder Hoch- noch Tiefpunkt.',bild:g3,
       gl:()=>glKurve(K3(),fn('f',xn(3)),p3,'lr',{frei:[[-2,-8],[2,8],[0,0]]}),
       zeilen:[zl(fw('f',-2)+' = '+pot(-2,3)+' = −8'),zl(fw('f',2)+' = 2'+HO(3)+' = 8')]},
     {titel:'Wie verläuft der Graph?',text:fn('f',xn(5))+': Bei '+X+' = −2 steht −2 fünfmal als Faktor da.',bild:()=>faktorBild(-2,5),htmlBild:true,
@@ -7190,7 +7383,7 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
   if((['einzeltraining','erklaerungen',WERKSTOR.id,HERAUS_ADR].includes(h)||erklAdresse(h)||TEILE.some(t=>t.adresse===h))&&S.ansicht!=='aufgabe'&&S.ansicht!=='werk')nachAdresse();});
 window.PO1={S,A,W,TYPEN,GEN,TAFEL,TEILE,ERKL,ERK,SCH_ERKL,zeigeFaden,Sound,FORM,weiter,abgeben,zeigeFinale,zeigeKrone,startEinzel,startGesamt,startWerk,vStart,vEinzel,vErkl,teilStart,teilAufgaben,ANW,STUFE,
-  exStapel,exGraph,exVerlauf,exAussagen,exZeichnen,exTippen,exWerte,exSymm,faVerlauf,faSchalter,faZiel,faZeichnen,faPunkt,pgStapel,pgTippen,pgKette,pgMenge,hwGraph,hwAussagen,hwZeichnen,hwWerte,WIND,WINDA,WDAT,windFehlerA,windFehlerZ,HERAUSF,HGEN,herausStart,herausAufgabe};     // für die Prüfläufe
+  exStapel,exGraph,exVerlauf,exAussagen,exZeichnen,exTippen,exWerte,exSymm,faVerlauf,faSchalter,faZiel,faZeichnen,faTippen,freiZeichnen,faPunkt,pgStapel,pgTippen,pgKette,pgMenge,hwGraph,hwAussagen,hwZeichnen,hwTippen,hwWerte,WIND,WINDA,WDAT,windFehlerA,windFehlerZ,HERAUSF,HGEN,herausStart,herausAufgabe};     // für die Prüfläufe
 
 
 /* =====================================================================
