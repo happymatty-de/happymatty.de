@@ -427,8 +427,8 @@ selbst. Eine andere Saison kann denselben Weg nutzen.
 
 - Patrick Saul darf als Autor genannt werden. Impressum unter `/impressum`; als Anschrift gilt
   ausschließlich die berufliche: „Patrick Saul, c/o BBS Betzdorf-Kirchen, Auf dem Molzberg 14,
-  57548 Kirchen“. Kontakt: kontakt@happymatty.de. Eine private Anschrift, private Adressen und der
-  Anbieter des Postfachs stehen nirgends, auch nicht in diesem Repository.
+  57548 Kirchen“. Kontakt: kontakt@happymatty.de (Postfach bei manitu). Eine private Anschrift,
+  private E-Mail-Adressen und deren Anbieter stehen nirgends, auch nicht in diesem Repository.
 - Fremde Inhalte brauchen eine freie Lizenz und werden im Impressum unter „Quellen“ genannt; die
   Dateien liegen auf dem eigenen Server.
 - Nichts über Claude oder darüber, wie die Seiten entstehen.
