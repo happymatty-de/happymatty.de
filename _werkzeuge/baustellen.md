@@ -7,4 +7,4 @@ Muster: `- Bereich · Gegenstand · Zweig · Dateien und Ordner · seit TT.MM.JJ
 
 ## Laufend
 
-
+- HappyMatty Werkstatt · Umzug auf den neuen Webserver (bis zum Abschluss nichts Großes online stellen) · main · .htaccess, _werkzeuge/ausliefern.sh, _werkzeuge/warten_bis_online.py, datenschutz/, CLAUDE.md · seit 30.12.2026 11:47
