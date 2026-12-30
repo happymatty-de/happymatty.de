@@ -1,0 +1,41 @@
+# happymatty.de bei manitu (Apache). Liegt im Repository als .htaccess.
+# GitHub Pages beachtet diese Datei nicht.
+
+DirectoryIndex index.html
+Options -Indexes
+AddDefaultCharset utf-8
+ErrorDocument 404 /404.html
+
+# Dateitypen, die nicht jeder Apache kennt
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/svg+xml .svg
+  AddType text/javascript .js
+  AddCharset utf-8 .html .css .js .svg .txt
+</IfModule>
+
+# Interne Dateien (_… und .…) gibt es nach außen nicht; .well-known braucht das Zertifikat
+RedirectMatch 404 "/(_|\.(?!well-known(/|$)))"
+RedirectMatch 404 "^/(CLAUDE\.md|README\.md|CNAME)$"
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # www auf die Adresse ohne www, wie bisher
+  RewriteCond %{HTTP_HOST} ^www\.happymatty\.de$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^(.*)$ https://happymatty.de/$1 [R=301,L]
+</IfModule>
+
+# Zehn Minuten im Zwischenspeicher, wie bei GitHub Pages; die Stand-Datei nie
+<IfModule mod_headers.c>
+  Header set Cache-Control "max-age=600"
+  <Files "stand.txt">
+    Header set Cache-Control "no-store"
+  </Files>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml text/plain
+  </IfModule>
+</IfModule>
