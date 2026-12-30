@@ -492,12 +492,17 @@ class Thema:
             if art not in d:
                 continue
             o = f'{ort} › {art}'
-            g = testgruppe(o, d[art], ordner / art, frei=('bildungsgaenge',))
+            frei = ('bildungsgaenge', 'interaktiv') if art == 'probeklassenarbeit' else ('bildungsgaenge',)
+            g = testgruppe(o, d[art], ordner / art, frei=frei)
             if g is None:
                 continue
             if 'bildungsgaenge' not in d[art]:
                 melde(o, '„bildungsgaenge“ fehlt')
             g['bildungsgaenge'] = bildungsgaenge(o, d[art])
+            # Interaktive Fassung der Probeklassenarbeit (erste: Potenzfunktionen): /<thema>/probeklassenarbeit/interaktiv, vierte Karte
+            if 'interaktiv' in d[art] and art == 'probeklassenarbeit':
+                g['interaktiv'] = Dok(f'{o} › interaktiv', d[art]['interaktiv'], ordner / art, interaktiv=True)
+                self.eintraege.append(Eintrag(g['interaktiv'], f'{name} interaktiv', 'Interaktiv', None, 'interaktiv', None, g['bildungsgaenge']))
             setattr(self, art, g)
             bg = g['bildungsgaenge']
             zweck = ZWECK['probeklassenarbeit'] if art == 'probeklassenarbeit' else ZWECK['ueben']
@@ -676,7 +681,7 @@ def pruefe_ordnerinhalt(themen):
     for t in themen:
         for art in ARBEITEN:
             if t.arbeit_da(art):
-                ordner.append((t.ordner / art, {'index.html'}))
+                ordner.append((t.ordner / art, {'index.html', 'interaktiv'} if 'interaktiv' in getattr(t, art) else {'index.html'}))
         if t.powercheck:
             ordner.append((t.ordner / 'powercheck', {'index.html'}))
     for o, erlaubt in ordner:
@@ -856,6 +861,8 @@ def baue_arbeit(t, art):
     for k in ('test', 'loesung', 'notentabelle'):
         x = by[g[k]]
         karten.append(pdf_karte(x) if g[k].freigegeben else graue_karte(x.karte, GESPERRT_KLASSENARBEIT))
+    if 'interaktiv' in g and g['interaktiv'].freigegeben:
+        karten.append(karte('interaktiv', url(g['interaktiv'].pfad), 'Interaktiv', esc(g['interaktiv'].text)))
     return seite(f'happymatty/{t.titel}/{name}', [kopf, liste(karten)])
 
 
@@ -879,7 +886,8 @@ def baue_thema(t):
             '  <h2 class="themenkopf" id="probeklassenarbeit">Probeklassenarbeit</h2>\n'
             + liste([karte('test', f'/{t.slug}/probeklassenarbeit/',
                            f'Probeklassenarbeit{badges(t.probeklassenarbeit["bildungsgaenge"])}',
-                           'Die ganze Reihe zum Üben vor der Klassenarbeit · mit Lösung und Notentabelle')]))
+                           'Die ganze Reihe zum Üben vor der Klassenarbeit · mit Lösung und Notentabelle'
+                           + (', auch interaktiv' if 'interaktiv' in t.probeklassenarbeit and t.probeklassenarbeit['interaktiv'].freigegeben else ''))]))
     if t.klassenarbeit_angekuendigt:
         bloecke.append(
             '  <h2 class="themenkopf" id="klassenarbeit">Klassenarbeit</h2>\n'
