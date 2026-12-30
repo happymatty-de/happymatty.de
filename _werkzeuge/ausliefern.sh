@@ -2,6 +2,7 @@
 # Holt den neuesten Stand von happymatty.de aus dem öffentlichen Repository in den Web-Ordner.
 # Läuft bei manitu als Cronjob alle 5 Minuten:  bash /pfad/ausliefern.sh /pfad/zum/web-ordner
 # Ändert nur geänderte Dateien. Schlägt das Holen fehl, bleibt die Seite, wie sie ist.
+# Erneuert sich nach jeder Auslieferung selbst aus dem Repository (Kopie auf dem Server nie von Hand ändern).
 set -euo pipefail
 WEB="${1:?Web-Ordner fehlt}"
 QUELLE="${2:-https://github.com/happymatty-de/happymatty.de.git}"
@@ -15,6 +16,9 @@ mkdir "$SPERRE" 2>/dev/null || exit 0
 trap 'rmdir "$SPERRE"' EXIT
 
 g() { git --git-dir="$GIT" --work-tree="$WEB" "$@"; }
+
+# Sperrdateien von git, die ein Abbruch hinterlassen hat; sonst scheitert jeder weitere Lauf
+find "$GIT" -maxdepth 1 -name '*.lock' -mmin +10 -delete 2>/dev/null || true
 
 if [ ! -d "$GIT" ]; then
   git init -q --bare "$GIT"
@@ -38,3 +42,8 @@ g cat-file -e "$NEU:404.html"
 cd "$WEB"
 g checkout -q -f --detach "$NEU"
 echo "$NEU" > stand.txt
+
+# Eigene Kopie erneuern, nur wenn die neue Fassung fehlerfrei zu lesen ist
+if g show "$NEU:_werkzeuge/ausliefern.sh" > "$HIER/ausliefern.neu" && [ -s "$HIER/ausliefern.neu" ] && bash -n "$HIER/ausliefern.neu"; then
+  mv "$HIER/ausliefern.neu" "$HIER/ausliefern.sh"
+fi

@@ -87,8 +87,8 @@ Ein Link, der einmal an Schüler ging, muss über Jahre funktionieren.
   Gestaltung ändert, sieht sie sich zusätzlich im Browser an (Handy-Ansicht, Links, Schriften;
   Safari und iPad nach Skill `schule`, Standards).
 - Nach dem Hochladen `python3 _werkzeuge/warten_bis_online.py` (wartet auf den eigenen Commit in
-  `happymatty.de/stand.txt`, höchstens 12 Minuten) und erst dann „online“ melden; ist die Seite von
-  hier nicht erreichbar, „hochgeladen, in wenigen Minuten online“. In Safari danach
+  `happymatty.de/stand.txt`, meist bis 5, höchstens 9 Minuten; Zeitgrenze des Befehls auf 10 Minuten
+  setzen) und erst dann „online“ melden; ist die Seite von hier nicht erreichbar, „hochgeladen, in wenigen Minuten online“. In Safari danach
   Wahltaste + Cmd + R.
 - **Vorher fragen:** bevor ein veröffentlichter Link umbenannt oder verschoben wird, bevor etwas
   Neues online geht (neue Einheit, neue Seite, Freigabe einer Lösung oder eines Kurztests) und
@@ -97,15 +97,18 @@ Ein Link, der einmal an Schüler ging, muss über Jahre funktionieren.
 
 ## Server
 
-- **Auslieferung:** Alle 5 Minuten läuft auf dem Server `ausliefern.sh` (Vorlage
-  `_werkzeuge/ausliefern.sh`; wer sie ändert, muss die Kopie auf dem Server mit ersetzen). Es holt
-  `main` und gleicht den Web-Ordner ab; was im Repository gelöscht ist, verschwindet auch dort. Von
-  Hand wird auf dem Server nichts geändert. Schlägt ein Lauf fehl, bleibt die alte Fassung online.
+- **Auslieferung:** Alle 5 Minuten läuft auf dem Server `_werkzeuge/ausliefern.sh`. Es holt `main`,
+  gleicht den Web-Ordner ab (was im Repository gelöscht ist, verschwindet auch dort) und erneuert
+  sich danach selbst; eine Änderung am Skript vorher in einem Wegwerf-Ordner durchspielen. Von Hand
+  wird auf dem Server nichts geändert. Scheitert das Holen, bleibt die alte Fassung online; bricht
+  ein Lauf mittendrin ab, holt ein späterer den Rest nach.
 - **`stand.txt`** (nur auf dem Server) nennt den Commit, der gerade online ist.
 - **`.htaccess`** regelt 404-Seite, Weiterleitung von www, Zwischenspeicher (10 Minuten) und sperrt
   Interna: alles mit `_` oder `.` am Anfang, `CLAUDE.md`, `README.md`, `CNAME`. Ein Fehler darin
   legt die ganze Seite lahm; nach jeder Änderung Startseite, eine Einheit und eine falsche Adresse
   (404) aufrufen.
+- GitHub Pages läuft vorerst als Rückweg mit. Bis es abgeschaltet ist, bleiben `CNAME` und
+  `_config.yml` liegen.
 - Zugang, Domain, Zertifikate und E-Mail: Skill `schule`, Einzelregeln, Marke Happy Matty.
 
 ## Beschreibungsdateien und Bauskript
