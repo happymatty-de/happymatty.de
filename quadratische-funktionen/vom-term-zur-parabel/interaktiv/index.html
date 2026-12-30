@@ -38,9 +38,17 @@ i{font-style:italic}
 sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:1240px;margin:0 auto}
 #app.tr{height:100vh;height:100dvh}
+html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe rollen nur ihre Teile, nie die Seite (am iPad stand sie sonst verschoben) */
 .luft{flex:1}
 
 /* ---------- Kopf ---------- */
+/* Vollbild am iPad: links oben liegt das Kreuz von iPadOS, und 100dvh ist um die Statusleiste zu klein. Zwei Regeln, weil eine unbekannte Pseudoklasse die ganze Liste verwirft */
+@supports (-webkit-touch-callout:none){
+html:fullscreen .kopf,html:fullscreen .nzbl>.nzauf{padding-left:4.6rem}
+html:fullscreen #app.tr{height:100%;min-height:0}}
+@supports (-webkit-touch-callout:none){
+html:-webkit-full-screen .kopf,html:-webkit-full-screen .nzbl>.nzauf{padding-left:4.6rem}
+html:-webkit-full-screen #app.tr{height:100%;min-height:0}}
 .kopf{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;min-height:3.3rem;flex-wrap:wrap}
 .kopf h1{font-family:var(--hand);font-weight:400;color:var(--blau);font-size:2rem;margin:0;line-height:1;white-space:nowrap}
 /* happymatty: Kopfzeile der Startseite, Variante A (Lehrkraft 19.11.2026), wie die Kopfleiste von happymatty.de */
@@ -146,7 +154,6 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .eka .nr{color:var(--grau);font-size:.95rem}
 .eka b{color:var(--gruen);font-size:1.3rem;line-height:1.15}
 .eka b.gr{font-size:1.7rem}
-.eka .mk{margin-top:auto}
 
 /* ---------- Aufgabe ---------- */
 .buehne{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:.8rem;padding:.15rem .9rem .6rem;overflow:auto;align-content:start}
@@ -238,7 +245,8 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .zaus{display:none}
 .losung.offen .zl:has(>.zaus),.losung.offen p.d:has(>.zaus){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;align-items:baseline}
 .losung.offen .zaus{display:block;grid-column:1/-1;margin:-.02rem 0 .62rem .8rem;font-family:var(--satz);font-size:1.06rem;font-weight:400;font-style:normal;line-height:1.34;color:#5C6773;white-space:normal}
-.zaus .zsatz{display:block}      /* jeder Satz eine neue Zeile */
+.zsatz{display:block}      /* jeder Satz eine neue Zeile */
+.steil{display:inline-block}      /* Sinnabschnitt eines Satzes, bricht nur an seiner Grenze um (sinnTeile, ansicht.js) */
 .zaus *{color:inherit!important;font-weight:400!important}
 .zaus .mtx{font-size:1em}
 .losung.offen .wnot .zaus{font-size:.98rem}
@@ -262,6 +270,7 @@ sup{font-size:.62em;line-height:0;vertical-align:.58em;margin-left:.04em}
 .feld{display:inline-flex;align-items:center;justify-content:center;min-width:3.3rem;height:2.7rem;border:.14rem dashed #9FB3C6;border-radius:.5rem;padding:0 .45rem;background:#FAFCFE;cursor:pointer}
 .feld.aktiv{border-style:solid;border-color:var(--blau);background:#EAF3F9;box-shadow:0 0 0 .18rem #CFE3F1}
 .feld.aktiv::after{content:'';width:.09rem;height:1.5rem;background:var(--blau);margin-left:.08rem;animation:blink 1s steps(1) infinite}
+.urrech .feld,.zjrech .feld,.nzauf .feld{vertical-align:middle}      /* leere Felder in einer Rechnung stehen mittig */
 @keyframes blink{50%{opacity:0}}
 .umsch{display:inline-flex;border:.12rem solid var(--blau);border-radius:.6rem;overflow:hidden;font-size:1.05rem}
 .umsch button{border:0;background:#fff;padding:.5rem .85rem;font-weight:700;color:var(--blau);min-height:2.6rem}
@@ -630,6 +639,7 @@ input[type=range]::-moz-range-thumb{width:1.8rem;height:1.8rem;border-radius:50%
 .wneu:hover{color:var(--blau-d)}
 
 /* ---------- Tafel-Runde (Talk) ---------- */
+.tafelr{scroll-padding-bottom:6rem}      /* „Auflösen“ rollt die neue Zeile über die klebende Fußleiste */
 .tafelr .exm{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:start;padding-top:.6rem}
 .tafelr .exm.ohne{grid-template-columns:minmax(0,1fr);max-width:56rem;width:100%;margin:0 auto}
 .tafelr .exm.werkbild{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
@@ -654,6 +664,7 @@ input[type=range]::-moz-range-thumb{width:1.8rem;height:1.8rem;border-radius:50%
 .tf-notiz{margin:0;color:var(--grau);font-size:1.02rem}
 .tf-zeilen{font-size:1.9rem;margin-top:.3rem}
 .tf-zeilen .zl.text{font-size:1.36rem;line-height:1.3;margin-bottom:.35rem}
+.tf-zeilen .zl:has(br)+.zl,.tf-zeilen .zl+.zl:has(br){margin-top:.45rem}      /* ein Schritt aus mehreren Zeilen: Abstand zum nächsten Gedanken */
 .tafelr svg.tippbar{cursor:crosshair}
 .tafelr .gpkt.pc{fill:var(--cc)}
 .tafelr .gpkt.px1,.tafelr .gbs.px1{fill:var(--cx1)}
@@ -807,6 +818,9 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .menue{left:.6rem;top:3.2rem}
 .toasts{right:4vw;bottom:5.2rem}
 .reihe{grid-template-columns:minmax(0,1fr) 4rem 6.2rem}
+/* Fenster „Stand“ am Handy: der Name in einer Zeile mit der Marke, das Band darunter */
+.panel:not(.efrage)>.reihe{flex:none;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .7rem}
+.panel:not(.efrage)>.reihe>.bd{grid-row:2;grid-column:1/-1;width:auto;max-width:none}
 .tasten{max-width:none}
 .kopf.trk .kn.voll,.ebene .kn.voll{display:none}
 .exm .bild.hoch{max-width:13rem}
@@ -864,6 +878,48 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .keine{background:#fff;border:.13rem solid #B9C4D0;border-radius:.6rem;padding:.3rem .9rem;font-weight:700;color:#39424C;min-height:2.5rem}
 .keine.an{background:var(--blau);border-color:var(--blau);color:#fff}
 .keine.falsch{border-color:var(--rot);background:#F8E9E8;color:var(--text)}
+/* Fordere mich heraus (Baustein heraus, LF2, 26.11.2026). Das Zeichen: ein Diamant in Akzentpink (Lehrkraft: „Gehen wir auf Pink.“). Leer: weiß, Rand #9AA5B1,
+   Facetten #C3CAD2; gefüllt: Füllung #CC79A7, Rand und Facetten #8A3F6B. Kachel in der Übersicht des Einzeltrainings: blau wie die der Anwendung, nur Titel und
+   Zeichen (1,75 rem). Kopfzeile der Aufgabe: am Platz des Balkens die Reihe der Zeichen, jedes in einem Knopf (2,45 rem, Zeichen 1,7 rem, Rand Akzentblau, Ecken
+   wie .wst); der aktuelle dunkel umrandet mit hellblauem Hof. Nach „Prüfen“ unten rechts „Fertig“ weiß mit blauem Rand neben dem blauen Knopf (wie .wnoch). */
+.dia{display:block;flex:none;width:1.75rem;height:1.75rem;overflow:visible}
+.dia .dgr{fill:#fff;stroke:none}
+.dia .da{fill:none;stroke:#9AA5B1;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.dia .df{fill:none;stroke:#C3CAD2;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.dia .dfuell{fill:#CC79A7;stroke:none}
+.dia.voll .dgr{fill:#CC79A7}
+.dia.voll .da,.dia.voll .df{stroke:#8A3F6B}
+.ka.fmhka{gap:.45rem}
+.fmhz{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.fmhz .mk{margin-left:.4rem}
+.gross.flach.fmhgr b{font-size:2.2rem}
+.fmhreihe .fmhz{grid-column:2/4;gap:.3rem;flex-wrap:nowrap}
+.fmhreihe .dia{width:1.4rem;height:1.4rem}
+.fmhr{flex:1;display:flex;align-items:center;gap:.35rem;min-width:0}
+.fmhk{box-sizing:border-box;flex:none;width:2.45rem;height:2.45rem;padding:0;border:.12rem solid var(--blau);border-radius:.5rem;background:#fff;display:inline-flex;align-items:center;justify-content:center;transition:background-color .15s,border-color .15s,box-shadow .15s}
+.fmhk .dia{width:1.7rem;height:1.7rem}
+.fmhk.akt{border-color:var(--text);box-shadow:0 0 0 .22rem #CFE3F1}
+.fmhk:active{background:#DCEAF5}
+.fmhfertig{background:#fff;color:var(--blau);border:.14rem solid var(--blau);border-radius:.75rem;min-height:3rem;min-width:6.5rem;font-size:1.1rem;font-weight:700;padding:.3rem 1rem;box-shadow:0 .2rem 0 #C9D6E2;line-height:1.15;transition:transform .12s ease-out,box-shadow .12s ease-out,background-color .15s}
+.fmhfertig:active{transform:translateY(.14rem);box-shadow:none}
+.leiste.fmhende .haupt{line-height:1.15}
+@media (hover:hover){
+.fmhk:hover{background:#EAF3F9}
+.fmhfertig:hover{background:#EAF3F9}}
+/* der Moment „Alle geknackt!“: wie die Krone nach der Etappe, mit einem großen gefüllten Diamanten */
+.fmhgross{width:min(38vw,11.5rem);animation:kronepop .7s cubic-bezier(.2,1.5,.4,1)}
+.fmhgross .dia{width:100%;height:auto}
+@media (max-width:760px){
+.kopf.trk .fmhr{order:5;flex-basis:100%}
+.gross.flach.fmhgr b{font-size:1.8rem}
+.reihe.fmhreihe{grid-template-columns:minmax(0,1fr) auto}
+.fmhreihe .fmhz{grid-column:2}
+.fmhreihe .dia{width:1.25rem;height:1.25rem}
+.leiste.fmhende{flex-direction:row;flex-wrap:wrap;align-items:stretch}
+.leiste.fmhende .hilfen{flex:1 1 100%}
+.leiste.fmhende .fmhfertig{flex:0 0 auto;min-width:5.6rem;font-size:1rem}
+.leiste.fmhende .haupt{flex:1 1 0;min-width:0;font-size:1.05rem;padding:.3rem .6rem}}
+.angebot .eknoepfe .haupt{background:var(--gruen);box-shadow:0 .2rem 0 #17540a}
 /* Notiz mit dem Stift (fester Teil des Rahmens seit 02.12.2026, erprobt an LF3): auf der Fläche „Rechne mit dem Stift.“ mit Pencil oder Finger schreiben, mit Maus oder Trackpad tippen, auf Karo; nichts wird gespeichert */
 .rechnung.mitnotiz{position:relative;transition-property:none}      /* Höhe und Platz unter dem Auftrag setzt notizBaue() (Zuschlag auf den Innenabstand unten); ohne Übergang, auch mit „Bewegung reduzieren“, sonst misst ein Bild, das sich einpasst (QF4), den alten Abstand */
 .rechnung.mitnotiz>*:not(.nzfl){position:relative;z-index:1}
@@ -909,28 +965,60 @@ html{font-size:clamp(15px,4.3vw,19px)}
 .nzfl.nzalt .nztx::placeholder{color:transparent}      /* nach „Prüfen“ liegt die Lösung darüber, keine Aufforderung dahinter */
 /* das große Schreibblatt: oben die Aufgabe als Kopie, darunter das Karo über den ganzen Rest, dazwischen die Werkzeuge mit dem Griff */
 /* Griff zum Ziehen (Notizblatt und großes Blatt): schmaler Strich, große Greiffläche unter den Knöpfen */
-.nzzug{position:absolute;top:0;left:50%;width:11rem;margin-left:-5.5rem;height:3.3rem;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.nzzug::before{content:'';position:absolute;top:.55rem;left:50%;width:3.2rem;height:.34rem;margin-left:-1.6rem;border-radius:.2rem;background:#B4BDC7}
+.nzzug{position:absolute;top:0;left:0;right:0;height:3.3rem;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nzzug::before{content:'';position:absolute;top:.4rem;left:50%;width:3.2rem;height:.34rem;margin-left:-1.6rem;border-radius:.2rem;background:#B4BDC7}
 .nzzug:active::before{background:var(--blau)}
-.nzleiste>button{position:relative}      /* über der Greiffläche */
-.nzleiste .nzzug{top:-.3rem}
-@media (max-width:960px){.nzleiste{padding-top:.9rem}.nzzug::before{top:.35rem}.nzleiste .nzzug::before{top:.3rem}}      /* der Strich steht über den Knöpfen, sie sind hier breiter als der halbe Bildschirm */
+.nzbl>.nzzug{height:2.2rem;z-index:2}      /* der Griff liegt ganz oben am Rand des Blatts, die ganze freie Kopfzeile lässt sich ziehen */
+.nzbl button{position:relative;z-index:3}      /* Knöpfe über der Greiffläche */
 .nzov{animation:nzein .18s ease-out}
 @keyframes nzein{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.nzov{animation:none}}
-.nzbl{box-sizing:border-box;width:calc(100% - 1.6rem);height:calc(100% - 1.6rem);display:flex;flex-direction:column;gap:.5rem;padding:.6rem;background:#fff;border-radius:1rem;box-shadow:0 1rem 3rem rgba(0,0,0,.28)}
+.nzbl{box-sizing:border-box;width:calc(100% - 1.6rem);height:calc(100% - 1.6rem);display:flex;flex-direction:column;gap:.5rem;position:relative;padding:1.25rem .6rem .6rem;background:#fff;border-radius:1rem;box-shadow:0 1rem 3rem rgba(0,0,0,.28)}
 .nzbl>.nzfl{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1 1 0;min-height:0;border:1px solid var(--rand)}
 .nzbl .nzcv{position:absolute;inset:0}
 .nzleiste{position:relative;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px}
-.nzauf{flex:none;max-height:34%;overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;gap:.8rem;padding:0 .3rem}
-.nzatext{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.nzauf{flex:none;max-height:44%;overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;gap:.8rem;padding:0 .3rem}
+.nzlinks{flex:1;min-width:0;align-self:stretch;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
+.nzroll{align-self:stretch;min-height:0;overflow:auto;overscroll-behavior:contain}      /* lange Aufgaben rollen, der Knopf darunter bleibt stehen */
+.nzatext{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.nzrechts{flex:none;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.nzauf .inhalt{display:flex;flex-direction:column;align-items:stretch;gap:.35rem}      /* auch Karten mit Bild: in der Kopie alles untereinander */
 .nzabild{flex:none;display:flex;flex-direction:column;gap:4px}
 .nzabild:empty{display:none}
 .nzauf .karte{display:contents!important}
+/* in der Kopie keine großen Kästen: Karte zum Wischen oder Ziehen, gegebene Zeile der Rechenkette und die Gleichungen beim Zuordnen stehen schlicht da */
+.nzauf .wischfeld,.nzauf .stfeld{display:block;padding:0;overflow:visible}
+.nzauf .wk,.nzauf .stk{width:auto;justify-content:flex-start;gap:.2rem 2rem;padding:0;background:none;border:0;box-shadow:none;text-align:left}
+.nzauf .wk .term,.nzauf .stk .term{font-size:1.4rem;margin:0}
+.nzauf .kzeil{font-size:1.25rem;padding:0;background:none;border:0}
+.nzauf .zdock{gap:0;margin:0}
+.nzauf .zreihen{flex-direction:row;flex-wrap:wrap;gap:.2rem 1.8rem}
+.nzauf .zreihe{display:block}
+.nzauf .zvorrat{display:none}
+.nzauf .urrech,.nzauf .zjrech{font-size:1.4rem}      /* in der schmalen Spalte der Kopie nichts abschneiden */
+.nzauf .seinh{white-space:normal}
+.nzglied{font-size:1.25rem}
+.nzbl .nzaus{z-index:6;flex:none;color:var(--blau);white-space:nowrap}      /* „Aufgabe ausblenden“ / „Aufgabe zeigen“ */
+.nzbl .nzsperr{position:absolute;inset:0;z-index:4;background:none;border:0;border-radius:1rem}      /* Tipp daneben */
+.nzbl .nzueber{position:absolute;left:.6rem;right:.6rem;z-index:5;padding:.6rem .8rem;background:#fff;border:1.5px solid var(--rand);border-radius:.6rem;box-shadow:0 .6rem 1.6rem rgba(31,41,51,.22)}
+.nzueber>.nzatext{flex:1}
+.nzbl .nzueber[hidden],.nzsperr[hidden]{display:none}
+@media (min-width:961px){.nzbl>.nzauf{gap:1.2rem;padding-right:0}}      /* Aufgabe links, rechts die Leiste und darunter das Bild, Karo darunter über die ganze Breite */
 .nzauf p{margin:0}
 .nzbb{position:relative;overflow:hidden}
 .nzauf *{animation-delay:-99s!important;animation-iteration-count:1!important;transition:none!important}      /* die Kopie steht im Endzustand */
-@media (max-width:760px){.nzbl{width:calc(100% - .8rem);height:calc(100% - .8rem);padding:.45rem}.nzauf{gap:.4rem}}
+@media (max-width:760px){.nzbl{width:calc(100% - .8rem);height:calc(100% - .8rem);padding:1.1rem .45rem .45rem}.nzauf{gap:.4rem}}
+@media (max-width:760px){.nzauf:has(.urbon){flex-wrap:wrap}.nzauf:has(.urbon)>.nzlinks{flex-basis:100%}}      /* der Kassenzettel passt unter den Text */
+/* Baustein tryzeichen (LF3, Lehrkraft 03.12.2026): Schritt mit Erkunder in der Punktreihe als Verschiebekreuz. Kantenlänge .95rem; Pfeilspitzen Höhe .25, halbe Breite .17
+   der Kante, Mittelscheibe Radius .13 der Kante (Maske). Farben und Zustände wie die Punkte (grau, grün ab „an“); der Hof bei „jetzt“ ein Ring von .2rem um den Kreis,
+   der das Kreuz umschließt. Trefferfläche wie ein Punkt-Knopf (Innenabstand um die größere Kante kleiner), Mitte auf Höhe der Punkte; wächst beim Darüberfahren wie ein Punkt. */
+.punkte button[data-try]{padding:.425rem .095rem}
+.punkte button[data-try] i{width:.95rem;height:.95rem;border-radius:0;background:none;box-shadow:none;position:relative}
+.punkte button[data-try] i::before{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 .2rem #BFDDB6;opacity:0;transition:opacity .2s}
+.punkte .jetzt[data-try] i::before{opacity:1}
+.punkte button[data-try] i::after{content:'';position:absolute;inset:0;background:#C9D0D8;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L67 25H33ZM50 100L33 75H67ZM0 50L25 33V67ZM100 50L75 67V33Z'/%3E%3Ccircle cx='50' cy='50' r='13'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0L67 25H33ZM50 100L33 75H67ZM0 50L25 33V67ZM100 50L75 67V33Z'/%3E%3Ccircle cx='50' cy='50' r='13'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.punkte .an[data-try] i::after{background:var(--gruen)}
+@media (max-width:760px){.punkte button[data-try]{padding:.375rem .075rem}}
 /* Modusanzeige (fest im Rahmen, src/modus.js; Lehrkraft 09.12.2026, Variante D): Erklärung hellgrün, Aufgabe hellblau, Übersichten neutral, dazu oben ein Band mit dem Wort in Grün bzw. Blau.
    Das Band reicht über die ganze Breite, auch neben dem 1240 px breiten Inhalt (box-shadow und clip-path); es ist ein Glied der Spalte, nichts liegt darüber. */
 html[data-modus=erkl] body,.ebene:not(.eueb-ebene):not(.tafelr),html[data-modus=erkl] .ebene.tafelr{background:#E4F0DF}
@@ -942,6 +1030,44 @@ html[data-modus=aufg] #app.tr::before{content:"Aufgabe";--mb:var(--blau)}
 html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--blau)}
 @media print{html[data-modus] body,.ebene{background:#fff}#app.tr::before,.ebene .innen::before{display:none}}
 /* Eigenes CSS des Trainings; das Bauskript setzt es in das gemeinsame CSS des Trainingsrahmens ein (trainingsrahmen/src/rahmen.css, Zeile „/*@@ EIGEN“). */
+/* Erklären und Ausprobieren in einer Erklärung: Die letzte Seite baut sich in .wtry, dessen Kinder Bild und Text der Seite sind (wie LF2, LF3) */
+.wtry:not([hidden]){display:contents}
+.exm>[hidden]{display:none!important}
+.fhnw{white-space:nowrap}
+.fhauf{font-weight:700}
+.fhlage{display:block;font-size:1rem;line-height:1.35;font-weight:400;color:#39424C;background:#F3F7FA;border-left:.22rem solid var(--blau);border-radius:.3rem;padding:.35rem .7rem;margin:0 0 .4rem}
+.fhsch{display:block;padding-left:.9rem}
+.ein.satz .sz.fhspf{font-size:1.4rem;gap:.3rem .35rem;flex-wrap:nowrap;white-space:nowrap}
+.ein.satz .fhspf .feld{min-width:2.5rem;height:2.5rem}
+.ein.satz .fhspf .umsch button{font-size:1.4rem;padding:.05rem .5rem;min-height:2.3rem;line-height:1}
+.schka:has(.pfarb) .schz{flex-wrap:nowrap;gap:.6rem}
+.schka:has(.pfarb) .schu{gap:.3rem}
+.schka:has(.pfarb) .schu>span:first-child{min-width:0}
+.schka:has(.pfarb) .umsch{font-size:1rem}
+.schka:has(.pfarb) .umsch button{min-width:2.15rem;padding:.4rem .2rem}
+.fhska{stroke:#39424C;stroke-width:1.4}
+.fhskp{fill:#39424C}
+.fhskk{fill:none;stroke:var(--gruen);stroke-width:3;stroke-linecap:round}
+.fhsks{fill:var(--gruen);stroke:#fff;stroke-width:1.5}
+.fhnach{display:block;max-width:16rem;width:100%;margin:.1rem auto 0;animation:rein .35s}
+.fhnach svg{display:block;width:100%;height:auto;max-height:none}
+.fhnach.fhrechts{max-width:14.5rem;margin:.3rem auto 0}
+.fhnach.fhrechts .fhleg{margin-inline:-4rem}
+.fhnach .gt{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.pfarb .gk.fhziel{stroke:var(--blau);stroke-width:2.6}
+.pfarb .gk.eigen{animation:none;stroke-dasharray:none}
+.gpkt.gn{fill:var(--gruen)}
+.gpkt.fhp{fill:var(--text)}
+.gpkt.fhgrau{fill:#9AA4AF}
+.fhweg{stroke:#9AA4AF;stroke-width:1.8;stroke-dasharray:4 4}
+.fhleg{display:flex;flex-wrap:wrap;justify-content:center;gap:.1rem .7rem;font-size:.88rem;line-height:1.2;color:#39424C;margin-top:.1rem}
+.fhli{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.fhli svg{width:1.6rem;height:.6rem;flex:none}
+.fhli svg.fhpk{width:.6rem}
+.fhl{stroke-linecap:round;fill:none;stroke-width:3}
+.fhl.fhf{stroke:var(--blau)}
+.fhl.fhg{stroke:var(--gruen)}
+@media (max-width:760px){.ein.satz .sz.fhspf{font-size:1.2rem;gap:.2rem;letter-spacing:-.01em}.ein.satz .fhspf .feld{min-width:2.1rem}.ein.satz .fhspf .umsch button{padding:.05rem .38rem}.schka:has(.pfarb) .schz{flex-wrap:wrap}.fhnach{max-width:19rem}}
 
 /* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): .stfl genau über dem Graphen (zwei Leinwände, Radierring, zwei Griffe),
    darunter die Leiste; das Bild trägt .stbar, solange beide zu sehen sind */
@@ -1016,6 +1142,8 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .zzbild .sp.eins{fill:var(--cs)}
 .zzbild .sp.loesb{fill:var(--blau)}
 .zzbild .sp.loesg,.zzbild .sp.eins.ok{fill:var(--gruen)}
+.zzbild .sp.loes0{fill:var(--loes)}      /* (0 | 0) in der Lösung: als Teil der Lösung dunkelgrün, nicht blau */
+.zzbild .sp.geg0{fill:var(--dgrau)}      /* (0 | 0), wenn er gegeben ist („durch (0 | 0)“): grau */
 .zzbild .sp.eins.falsch{fill:var(--rot)}
 .zzbild .dr{fill:none;stroke:var(--orange);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .zzbild .drf{fill:rgba(213,94,0,.16);stroke:none}
@@ -1274,7 +1402,8 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
 .zl.zul .lre{font-family:var(--satz);font-size:1.3rem}      /* die Zuordnen-Lösung: was man abliest, als Satz in Indie Flower, die Mathematik darin in der Textschrift */
 /* Maßgeblich ist die Regel: Mathematik so groß wie Indie Flower daneben (Lösung: 1,3 rem neben 1,305 rem, also 90 % der bisherigen Rechenzeilen).
    Tafel-Runde: Rechenzeilen und Mathematik in Sätzen so groß wie ihre Indie-Flower-Zeilen (1,55 rem, schmal 1,25 rem, im Bild einer Anwendung 1,3 rem), nicht kleiner:
-   An der Tafel wird aus der Ferne gelesen. Die fremde Rechnung der Tafel-Runde (.tf-rech) behält 1,5 rem, ihre Sätze ebenso.
+   An der Tafel wird aus der Ferne gelesen. Die fremde Rechnung der Tafel-Runde (.tf-rech) hat ab 761 px 1,3 rem (unter
+   der Vergrößerung der Tafel-Runde etwa 1,55 rem), damit keine Zeile mitten in der Rechnung umbricht.
    Erklärungen: Die kleinen grauen Notizen (.watch .zl.text, 1,15 rem) sind eine Einheit für sich, die Mathematik darin so groß wie ihre Wörter; die Rechenzeilen
    der Erklärung bleiben bei 1,45 rem. Fehler finden: Mathematik in einer Satzzeile so groß wie deren Wörter. */
 .zeilen.tf-zeilen{--mg:1.55rem;font-size:var(--mg)}
@@ -1320,6 +1449,31 @@ html[data-modus=aufg] .ebene.tafelr .innen::before{content:"Aufgabe";--mb:var(--
    (Zeilen nach dem Fehler), Umformung wählen, Formel-Puzzle, Einsetzen, Zuordnen, Kärtchen legen, Weg wählen. Nicht: Zeilen einer Rechnung, Teile eines Satzes
    mit Umschaltern, Graphen. */
 .uebrig{opacity:.4;box-shadow:none}
+/* Umschalter in Kästen (Form schalter, LF2, Fordere mich heraus „Vorzeichen“): je Kasten ein Text, daneben nach „Prüfen“ sein Bild, darunter die Umschalter mit
+   zwei oder drei Stellungen. Urteil wie an jedem Umschalter (Zeichen an der Ecke der gewählten Seite, Rand der Gruppe grün oder rot); die richtige, nicht gewählte
+   Seite grün gestrichelt, so dick wie der Rand des Urteils (.12rem), wächst mit (Lehrkraft 24.11.2026). */
+.schk{display:flex;flex-direction:column;gap:.6rem;margin-top:.1rem}
+.schka{border:1.5px solid var(--rand);border-radius:.7rem;background:#FAFCFE;padding:.45rem .8rem .6rem;display:flex;flex-direction:column;gap:.3rem}
+.schtx{display:flex;align-items:center;gap:.8rem;min-height:2.8rem}
+.schtx p{margin:0;flex:1;min-width:0;font-size:1.1rem;line-height:1.3}
+.schbild{flex:none;width:4.4rem;animation:rein .35s}
+.rechnung.schr>.rueck{margin:0 0 .7rem}
+.schbild svg{display:block;width:100%;height:auto}
+.schz{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.2rem;padding-top:.4rem}
+.schu{display:inline-flex;align-items:center;gap:.5rem;font-size:1.35rem}
+.schu>span:first-child{min-width:1.05em}
+.schu .umsch button{padding:.45rem .6rem;min-width:2.75rem;white-space:nowrap}
+.schu .umsch button+button{border-left:.06rem solid #C9D6E2}
+.schu .umsch button.fehlt,.schu .umsch:not(.wegw).falsch button.fehlt{border:.12rem dashed var(--gruen);border-radius:.34rem;padding:calc(.45rem - .12rem) calc(.6rem - .12rem);color:var(--text);background:#fff}
+@media (max-width:760px){
+.rechnung.schr:not(:has(.zeilen>*)){display:none}
+.schtx p{font-size:1.05rem}
+.schbild{width:4.6rem}
+.schz{gap:.75rem 1rem}
+.schu{flex:1 1 100%}
+.schu .umsch{flex:1;display:flex}
+.schu .umsch button{flex:1 1 0;padding:.45rem .3rem;min-width:0}
+.schu .umsch button.fehlt,.schu .umsch:not(.wegw).falsch button.fehlt{padding:calc(.45rem - .12rem) calc(.3rem - .12rem)}}
 /* Überblick (Baustein ueberblick, 22.12.2026): dunkle Leiste, Wahl von Aufgabentyp und Level, je Frageart eine Reihe verkleinerter Aufgaben; darüber die offene Aufgabe im Rahmen */
 #app.ub{max-width:none;height:100vh;height:100dvh}
 .ubkopf{flex:none;display:flex;align-items:center;gap:.5rem;background:#39424C;color:#fff;padding:.45rem .9rem;min-height:3.2rem}
@@ -1429,7 +1583,7 @@ function poly(a,b,c){            // ax² + bx + c ohne Klammern; Glieder mit 0 e
    einer Zahl („15 m“, „50 %“, „400 €“). Satzzeichen am Ende („bei 1.“, „b = 1:“) bleiben in Indie Flower. Farbspannen und andere Spannen sind
    durchlässig: Läuft eine Rechnung über ihre Grenze, wird die Textschrift dort geschlossen und dahinter wieder geöffnet.
    Ein Bindestrich hinter einer Variablen („y‑Achse“, „p,q‑Formel“) wird geschützt (U+2011), damit dort nicht getrennt wird. */
-const MTX_EINHEIT=/^(km\/h|m²|m³|cm²|cm|mm|km|min|ml|GB|MB|kg|g|m|s|h|l|%|°C|°|€)(?![A-Za-zÄÖÜäöüß0-9])/;
+const MTX_EINHEIT=/^(km\/h|m\/s|m²|m³|cm²|cm|mm|km|min|ml|GB|MB|kg|g|m|s|h|l|%|°C|°|€)(?![A-Za-zÄÖÜäöüß0-9])/;
 const MTX_ATOM=/^(i|sup|sub|svg)$/,MTX_ATOMKL=/\b(br|wurzel|mtx|wblitz)\b/,MTX_FREMD=/\b(lgl|op)\b/,MTX_OPENT=/^&(lt|gt|le|ge|ne|minus|middot|plusmn|times);$/;
 function mtext(h){
   h=h==null?'':String(h);if(/class="[^"]*\bmtx\b/.test(h))return h;
@@ -1455,7 +1609,7 @@ function mtext(h){
   for(let k=0;k<it.length;k++){const x=it[k];if(x.t==='T')continue;
     if(x.t==='W'&&(x.wort||x.s==='%'||x.s==='€')){      /* € hinter einer Zahl ist eine Einheit wie m oder % („400 €“; Lehrkraft 26.11.2026) */
       const v1=nb(k,-1),v2=nb(k,-2),p=echt.indexOf(k),rest=echt.slice(p).map(j=>it[j].s).join(''),em=rest.match(MTX_EINHEIT);
-      if(em&&(v1&&v1.t==='N'||v1&&v1.t==='S'&&v2&&v2.t==='N')){let s=em[0];for(let q=p;s.length&&q<echt.length;q++){const y=it[echt[q]];if(s.indexOf(y.s)!==0)break;y.t='U';s=s.slice(y.s.length);}continue;}
+      if(em&&(em[0].includes('/')||v1&&v1.t==='N'||v1&&v1.t==='S'&&v2&&v2.t==='N')){let s=em[0];for(let q=p;s.length&&q<echt.length;q++){const y=it[echt[q]];if(s.indexOf(y.s)!==0)break;y.t='U';s=s.slice(y.s.length);}continue;}
       const n1=nb(k,1);
       if(x.wort&&/^[a-z]$/.test(x.s)&&!(n1&&(n1.s==='.'||n1.wort))&&!(v1&&v1.wort)){x.t='M';x.s='<i>'+x.s+'</i>';}continue;}
     if(x.s==='-'&&x.zeichen){const v=nb(k,-1),n=nb(k,1);if(v&&v.t==='M'&&n&&n.wort)x.s='&#8209;';}}
@@ -1551,7 +1705,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v23';
+const VERSION='v24';
 const EINHEIT='vom-term-zur-parabel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:vom-term-zur-parabel:lernstand)
 const TITEL='Vom Term zur Parabel',KURZ='QF1';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Strecken &amp; Verschieben'; // Kopfzeile der Startseite, wie _einheit.json
@@ -1567,6 +1721,8 @@ const TYPEN=[
    zum ersten Mal nach Etappe 2; solange nicht alle drei Schritte sitzen, zwei Etappen später wieder, mit neuem Tor (Lehrkraft 19.11.2026) */
 const WERKSTOR={id:'werkstor',titel:'Das Werkstor'};
 const ANW=true;
+const ANGEBOT=true;      // nach zwei Fehlern nacheinander die Erklärung anbieten (Baustein angebot)
+const HERAUS=[{id:'worte',titel:'Nur mit Worten'},{id:'getarnt',titel:'Getarnt'},{id:'zurueck',titel:'Zurückgespult'},{id:'drei',titel:'Drei Wege zu P'}];
 
 /* ---------- Überblick (#ueberblick, Baustein ueberblick): welche Varianten es je Aufgabentyp und Level gibt ----------
    sicht liest an der fertigen Aufgabe ab, was für eine sie ist: [Überschrift der Reihe, Karte, Platz, Merkmal]. Für die Aufgaben selbst ändert sich nichts.
@@ -1578,7 +1734,7 @@ const uebUV=g=>g.u===0&&g.v===0?['im Ursprung',3]:g.u===0?['nur nach oben oder u
 const uebSym=a=>{const g=a.g;return ['',...{t:['<i>t</i> kommt zweimal vor',0],b:['<i>b</i> fehlt',1],a:/\)\s*\(/.test(uebText(g.term))?['<i>a</i> fehlt, Nullstellenform',3]:['<i>a</i> fehlt, Scheitelpunktform',2]}[g.sym]];};
 const uebBin=a=>{const t=uebText(a.term).replace(/\s/g,''),i=/\d*,?\d*\(x[+−].*\)\(x|^[−]?\d*\(x.*\)\(x/.test(t)?5:!/\(.*x.*[+−].*\)|\([+−]?\d.*[+−].*x\)/.test(t.replace(/^\(−/,'('))?(/^−/.test(t)?(/\(−/.test(t)?8:7):6):/^\(−/.test(t)?4:(/−/.test(t)?2:0)+(/^\(\d*,?\d*x/.test(t)?0:1);
   return ['',['Plus, <i>x</i> vorn','Plus, Zahl vorn','Minus, <i>x</i> vorn','Minus, Zahl vorn','beide negativ','Zahl oder Minus vor zwei Klammern','Minus in der Klammer','Minus vor der Klammer','Minus vor und in der Klammer'][i],i];};
-const UEBERBLICK={neu:['ablesen-3'],geaendert:['zeichnen-2','ablesen-2'],sicht:{
+const UEBERBLICK={neu:['ablesen-3','heraus-1','heraus-2','heraus-3','heraus-4'],geaendert:['zeichnen-2','ablesen-2'],sicht:{
   'formen-1':a=>['',...uebForm(a.term),uebMinus(a.term)?'nach unten geöffnet':'nach oben geöffnet'],
   'formen-2':a=>['',...uebA(a.g.a)],
   'ablesen-1':a=>a.form==='wahl'?['']:['',uebText(a.stimmt?a.ja:a.nein),a.stimmt?1:0],
@@ -1592,7 +1748,11 @@ const UEBERBLICK={neu:['ablesen-3'],geaendert:['zeichnen-2','ablesen-2'],sicht:{
   'punkt-3':uebSym,
   'binome-1':uebBin,
   'binome-2':uebBin,
-  'binome-3':uebBin
+  'binome-3':uebBin,
+  'heraus-1':a=>['Wo liegt der höchste oder tiefste Punkt von <i>f</i>?',fhOrt(a.lagen[0]),FH_WORTE.indexOf(a.lagen[0])],
+  'heraus-2':a=>['',...{zahl:['Zahl vor <i>x</i>',0],dreh:['Zahl vor <i>x</i>, Minus davor',1],faktor:['Zahl vor <i>x</i> und vor der Klammer',2],binom:['Binom, ausmultipliziert',3]}[a.ueb]],
+  'heraus-3':a=>{const nr=a.fall.B.findIndex(b=>b.length<2)+1;return ['Bestimme den Term von '+V('f')+'.',a.ueb+', Schritt '+nr,(a.fall.sp==='x'?0:3)+nr];},
+  'heraus-4':a=>['',a.ueb,a.fall.a>0?0:1]
 },werk:[{titel:'Passt das Fahrzeug durch das Tor?',laeufe:[['Es passt',true],['Es passt nicht',false]].map(([titel,passt])=>({titel,id:passt?'':'zuhoch',lauf(){
   const g=WERKG.zahlen(passt);return {g,ph:0,tipp:null,x:true,ok:[true,true,true],sub:{},dat:{},erg:{},s3:{ok:true,hinweis:'',wahl:passt,cm:g.cm}};}}))}]};
 
@@ -1611,7 +1771,7 @@ const FALLE=typeof FAELLE!=='undefined'?FAELLE:null;
    S.heraus; auf Bänder, Etappen, Punkte, Kronen und Finale wirkt er nicht. Ohne HERAUS bleibt alles, wie es ist. */
 const HERAUSF=typeof HERAUS!=='undefined'?HERAUS:null;
 /* PowerCheck (26.11.2026): Nennt die Einstellung POWERCHECK, ist die Seite der PowerCheck einer ganzen Reihe (Baustein powercheck): die Aufgabentypen aller
-   Trainings der Reihe in Blöcken je Level, gemischt über die Blätter, Aufstieg nach einmal richtig, ein Band je Blatt, dazu das Stück, das die Blätter verbindet.
+   Trainings der Reihe in Blöcken je Level, gemischt über die Blätter, Aufstieg nach einmal richtig, ein Band je Blatt, dazu die Stücke, die die Blätter verbinden.
    HINWEIS (Baustein hinweis): einmal beim ersten Start ein kurzer Hinweis über der ersten Aufgabe. Ohne diese Einstellungen bleibt alles, wie es ist. */
 const PCF=typeof POWERCHECK!=='undefined'?POWERCHECK:null;
 const HINWEISF=typeof HINWEIS!=='undefined'?HINWEIS:null;
@@ -1779,20 +1939,20 @@ const AUS=(function(){
       if(n%2)return glatt(w)?'Nur eine Zahl ergibt '+hoch(n)+' '+zahl(d)+': '+zahl(d<0?-w:w)+'.':'Es gibt genau eine solche Zahl.';
       return glatt(w)?'Zwei Zahlen ergeben '+hoch(n)+' '+zahl(d)+': '+zahl(w)+' und '+zahl(-w)+'.':'Es gibt immer zwei Zahlen, eine positive und eine negative.';},
     blitz:n=>!n||n===2?'Minus mal Minus ergibt Plus: Eine Zahl mal sich selbst wird nie negativ.':'Eine gerade Anzahl negativer Faktoren ergibt Plus.',
-    wneg:(d,n)=>!n||n===2?'Keine Zahl ergibt mit sich selbst malgenommen '+zahl(d)+'.':'Keine Zahl ergibt hoch '+n+' etwas Negatives.',
+    wneg:(d,n)=>!n||n===2?'Keine Zahl mal sich selbst ergibt '+zahl(d)+'.':'Keine Zahl ergibt hoch '+n+' etwas Negatives.',
     faktor:k=>'Die '+zahl(k)+' vor den Klammern ist nie 0. Sie ändert die Nullstellen nicht.',
     klammer:x=>x===0?'Der Faktor '+X+' wird 0, wenn '+X+' = 0 ist.':X+(x<0?' + ':' − ')+zahl(Math.abs(x))+' wird 0, wenn '+X+' = '+zahl(x)+' ist.',
     ausklammern:f=>f+' steckt in beiden Gliedern: vor die Klammer.',
     pq:(p,q)=>p===0?'Kein '+X+' da: '+V('p')+' = 0.':q===0?'Keine Zahl ohne '+X+' da: '+V('q')+' = 0.':V('p')+' ist die Zahl vor '+X+', '+V('q')+' die Zahl ohne '+X+', beide mit Vorzeichen.',
     formel:(p,q)=>{const h=Math.abs(p)/2,h2=Math.round(h*h*1e4)/1e4,unter=zahl(h)+'² = '+z4(h2);
       if(p===0)return V('p')+' = 0: Vorne bleibt nichts stehen, unter der Wurzel nur −'+V('q')+'.';
-      return 'Vorne: die Hälfte von '+V('p')+' mit umgekehrtem Vorzeichen. Unter der Wurzel: '+unter+(q>0?', davon '+V('q')+' abziehen.':q<0?', minus '+V('q')+' wird hier plus '+zahl(-q)+'.':', und '+V('q')+' ist 0.');},
+      return 'Vorne: die Hälfte von '+V('p')+', Vorzeichen umgekehrt. Unter der Wurzel: '+unter+(q>0?', davon '+V('q')+' abziehen.':q<0?', minus '+V('q')+' wird hier plus '+zahl(-q)+'.':', und '+V('q')+' ist 0.');},
     radikand:(p,q)=>{const h2=Math.round(p*p/4*1e4)/1e4,d=Math.round((h2-q)*1e4)/1e4,w=Math.sqrt(Math.max(0,d));
       return z4(h2)+(q<0?' + '+z4(-q):' − '+z4(q))+' = '+z4(d)+(d<0?'':' und √'+z4(d)+(glatt(w)?' = ':' ≈ ')+zahl(w));},
     plus:(m,w)=>'Einmal plus: '+zahl(m)+' + '+zahl(w)+' = '+zahl(m+w)+'.',
     minus:(m,w)=>'Einmal minus: '+zahl(m)+' − '+zahl(w)+' = '+zahl(m-w)+'.',
     pm:(m,w)=>A.plus(m,w)+' '+A.minus(m,w),
-    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte der Nullstellen, ('+zahl(a)+' + '+kz(b)+') : 2 = '+zahl((a+b)/2)+'.',
+    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte, ('+zahl(a)+' + '+kz(b)+') : 2 = '+zahl((a+b)/2)+'.',
     hoch:(a,n)=>{const vor=n?(n>1?'den Klammern':'der Klammer'):X2;
       return 'Vor '+vor+' steht '+(a<0?'ein Minus: nach unten geöffnet, also ein Hochpunkt.':(n?'kein Minus':'keine negative Zahl')+': nach oben geöffnet, also ein Tiefpunkt.');},
     punkt:(x,y,name)=>(name||'P')+' liegt auf dem Graphen: Setzt man '+zahl(x)+' ein, kommt '+zahl(y)+' heraus.'
@@ -2369,6 +2529,161 @@ function pgTerm(a,d,e){const n=Math.abs(a);return (a<0?'−':'')+(n===1?'':n===.
 /* die Stufe der Lösung: bei a = ±½ geht es 2 zur Seite, sonst 1 */
 function pgStufe(l){const x=Math.abs(l.a)===.5?2:1;return {x,y:l.a*x*x};}
 
+/* ---------- Fordere mich heraus (Lehrkraft 26.11.2026) ----------
+   Ein eigener Bereich für die Starken, freiwillig und von Anfang an offen: eine breite Kachel unten in der Übersicht des Einzeltrainings, darin je
+   Herausforderung ein Diamant (gefüllt = geknackt). Ein Tipp führt ohne eigene Übersicht in die erste offene Herausforderung. In der Kopfzeile steht am Platz des
+   Etappen-Balkens die Reihe der Zeichen, jedes ein Knopf: Ein Tipp wechselt jederzeit, auch zu einer geknackten; eine angefangene Aufgabe bleibt stehen, bis sie
+   geprüft ist (S.heraus.offen, wie S.offen im Rahmen).
+   Was zählt: ein Versuch wie überall, „Prüfen“ zeigt Urteil und Lösung. Geknackt ist eine Herausforderung, wenn beim Prüfen alles stimmt und vorher nicht „Lösung“
+   getippt wurde; ihr Zeichen füllt sich und bleibt gefüllt, auch wenn ein späterer Versuch misslingt. Hilfen: Denkanstoß (kostet nichts), Lösung, Erklärung
+   (öffnet die Übersicht aller Erklärungen als Ebene); kein „Nächster Schritt“. Der Bereich wirkt nicht auf Erfolgsbänder, Etappen, Punkte, Kronen, „empfohlen“
+   und Finale; es gibt keine Meldung unten rechts und kein „Zurück“ zur letzten Aufgabe.
+   Stand in S.heraus: ok (Kennung → geknackt), offen (Kennung → angefangene Aufgabe), id (die laufende),
+   vonGesamt (aus einer Aufgabe des Gesamttrainings über „Stand“ geöffnet: Der Rückweg führt dann dorthin zurück). */
+const HERAUS_ADR='fordere-mich-heraus',HERAUS_ZAHL=['','Eine','Zwei','Drei','Vier','Fünf','Sechs'];
+function herausStand(){S.heraus={ok:{},offen:{},id:null,vonGesamt:false};}
+const herausOk=h=>!!S.heraus.ok[h.id];
+const herausAlle=()=>HERAUSF.every(herausOk);
+const herausName=h=>h.titel.replace(/<[^>]+>/g,'');
+const herausSig=a=>a.sig||[a.frage,a.term,a.ein].join('|');
+
+/* Das Zeichen: ein Diamant in Akzentpink (Lehrkraft 26.11.2026: „Gehen wir auf Pink.“). Leer: weiß, Rand #9AA5B1, Facetten #C3CAD2; gefüllt: Füllung #CC79A7,
+   Rand und Facetten #8A3F6B (rahmen.css, Abschnitt heraus). Drei Pfade: Grund (dgr), Rand (da), Facetten (df); beim Füllen steigt zwischen Grund und Rand die Farbe. */
+const DIA_A='M30 14 L70 14 L92 38 L50 92 L8 38 Z',DIA_F='M8 38 L92 38 M30 14 L38 38 L50 92 M70 14 L62 38 L50 92 M50 14 L38 38 M50 14 L62 38';
+const diamant=voll=>'<svg class="dia'+(voll?' voll':'')+'" viewBox="0 0 100 100" aria-hidden="true"><g><path class="dgr" d="'+DIA_A+'"/><path class="da" d="'+DIA_A+'"/><path class="df" d="'+DIA_F+'"/></g></svg>';
+const herausZeichen=()=>HERAUSF.map(h=>diamant(herausOk(h))).join('');
+
+/* Übersicht des Einzeltrainings: die Kachel ganz unten, blau wie die der Anwendung, ohne Erfolgsband: nur der Titel und die Zeichen; sie zeigen nur den Stand.
+   Sind alle gefüllt, steht „✓ alle geknackt“ dabei (wie „✓ sitzt“). Nach dem Finale heißt der große flache Knopf der Seite „Alles sitzt!“ so wie der Bereich
+   und führt hinein, solange nicht alle geknackt sind (herausKnopf). Im Fenster „Stand“ eine Zeile mit den Zeichen (herausReihe). */
+function herausKachel(titel){const n=HERAUSF.filter(herausOk).length;      // titel, freiwillig: ein anderer Titel der Kachel (QF5: „Vier Herausforderungen“, weil die Gruppe darüber schon „Fordere mich heraus“ heißt)
+  return '<button class="ka breit fmhka" data-akt="heraus" aria-label="Fordere mich heraus: '+n+' von '+HERAUSF.length+' geknackt"><span class="kt"><b>'+(titel||'Fordere mich heraus')+'</b></span>'+
+    '<span class="fmhz">'+herausZeichen()+(herausAlle()?'<span class="mk ok">✓ alle geknackt</span>':'')+'</span></button>';}
+const herausKnopf=()=>'<button class="gross flach fmhgr" data-akt="heraus"><b>Fordere mich heraus</b><small>'+(HERAUS_ZAHL[HERAUSF.length]||HERAUSF.length)+' Herausforderungen.</small></button>';
+const herausReihe=()=>'<button class="reihe fmhreihe" data-heraus="1" aria-label="Fordere mich heraus: '+HERAUSF.filter(herausOk).length+' von '+HERAUSF.length+' geknackt"><b>Fordere mich heraus</b><span class="fmhz">'+herausZeichen()+'</span></button>';
+
+/* Aufgabenbildschirm: Kopfzeile ohne „Automatik ▼“, am Platz des Balkens die Reihe der Zeichen; der Rest wie trainingRahmen() */
+function herausRahmen(){S.ansicht='aufgabe';adresse(HERAUS_ADR);
+  setApp('<header class="kopf trk"><button class="kn" data-akt="zurueck">‹ '+(S.heraus.vonGesamt?'Gesamttraining':S.heraus.rueck?S.heraus.rueck.text:'Einzeltraining')+'</button>'+
+    '<div class="fmhr" role="group" aria-label="Herausforderungen"></div>'+tonKnopf()+
+    '<button class="kn stand" data-akt="stand"><span class="si"><i></i><i></i><i></i></span><span class="wort">Stand</span></button></header>'+
+    '<main class="buehne"></main><footer class="leiste"><div class="hilfen"></div><button class="haupt" data-akt="haupt" disabled>Prüfen</button></footer>','tr');}
+function herausKopf(){const r=$('.fmhr');if(!r)return;
+  r.innerHTML=HERAUSF.map(h=>{const ok=herausOk(h),akt=h.id===S.heraus.id;
+    return '<button type="button" class="fmhk'+(akt?' akt':'')+'" data-akt="herausnr" data-h="'+h.id+'" aria-label="'+herausName(h)+(ok?', geknackt':', offen')+'"'+(akt?' aria-current="true"':'')+'>'+diamant(ok)+'</button>';}).join('');}
+/* Über der Aufgabe: „Fordere mich heraus · ‹Name›“, der Bereich grau, der Name fett dunkelgrau; beides nicht antippbar, also nicht blau */
+const herausWas=()=>'<p class="was"><span>Fordere mich heraus · <b>'+A.heraus.titel+'</b></span></p>';
+const herausHilfen=()=>{const a=A.auf,n=(a.schritte||[]).length;
+  return (A.gewertet&&(+A.denk||0)<denkZahl(a)?hilfeKnopf(denkZahl(a),+A.denk||0,n?1:0,0,false,'nachdenk'):hilfeKnopf(denkZahl(a),Math.min(+A.denk||0,denkZahl(a)),n?1:0,0,A.fertig,'hhilfe'))+      /* ein Hilfeknopf; die Lösung kommt hier auf einmal, ohne Schritte (Training, Fordere mich heraus) */
+    '<button class="hk erkl" data-akt="herauserkl">Erklärung</button>';};
+
+/* Hinein: von der Kachel, vom Knopf nach dem Finale und über die Adresse in die erste offene Herausforderung (sind alle geknackt: in die erste), aus dem Fenster
+   „Stand“ ebenso; von dort aus einer Aufgabe des Gesamttrainings heraus mit dem Rückweg „‹ Gesamttraining“ */
+function herausStart(id,vonGesamt){clearTimeout(A.auto);
+  /* Trainings mit Teilen (seit 01.12.2026, Frage 2): zurück, woher man kam: von der Startseite zur Startseite, aus einem Teil in seine Aufgaben, von der Übersicht
+     des Einzeltrainings dorthin. Ohne Teile bleibt es bei der Übersicht des Einzeltrainings. */
+  if(!S.rueckblick&&S.modus!=='heraus')S.heraus.rueck=!vonGesamt&&TEILEF?(imTeil()?{text:'Teil '+teilVon(S.einzel.teil).nr,teil:S.einzel.teil,typ:S.einzel.id}:S.ansicht==='einzel'?null:{text:'Start'}):null;
+  S.modus='heraus';S.heraus.vonGesamt=!!vonGesamt;
+  const h=HERAUSF.find(x=>x.id===id)||HERAUSF.find(x=>!herausOk(x))||HERAUSF[0];herausRahmen();herausAufgabe(h.id);}
+/* Eine Herausforderung zeigen: die angefangene Aufgabe, wenn es eine gibt, sonst eine neue mit neuen Zahlen */
+function herausAufgabe(id){const H=S.heraus,h=HERAUSF.find(x=>x.id===id)||HERAUSF[0];H.id=h.id;
+  let auf=H.offen[h.id];
+  if(!auf)H.offen[h.id]=auf=ziehFrisch('h-'+h.id,()=>HGEN[h.id](),herausSig);      // erst alle Fassungen, dann eine Wiederholung (ansicht.js)
+  Object.keys(A).forEach(k=>delete A[k]);
+  Object.assign(A,{nr:++aufgabeNr,heraus:h,auf,form:auf.form,start:performance.now(),gewertet:false,fertig:false,hilfe:false,gezeigt:0,denk:false,versuche:0});
+  const f=$('.leiste');if(f){f.classList.remove('fmhende');$$('.fmhfertig',f).forEach(x=>x.remove());}
+  herausKopf();const m=$('.buehne');m.scrollTop=0;m.dataset.nr=A.nr;
+  FORM[auf.form](auf,m);if(STIFTF)stiftAufgabe(m);zeigeHilfen();}
+/* Ein Tipp auf ein Zeichen: wechseln. Auf das laufende: nichts, solange die Aufgabe offen ist; ist sie geprüft, kommt sie mit neuen Zahlen */
+function herausWechsel(id){if(id===S.heraus.id&&!A.gewertet)return;if(herausWarte(()=>herausAufgabe(id)))return;herausAufgabe(id);}
+
+/* Wertung (statt abgeben()): Urteil und Lösung wie überall, aber ohne Band, Punkte und Meldung. Unten rechts stehen danach zwei Knöpfe: links weiß „Fertig“,
+   rechts blau der nächste Schritt: geknackt und noch andere offen: „Nächste Herausforderung“; nicht geknackt: „Noch einmal, neue Zahlen“; geknackt und keine
+   mehr offen: nur „Fertig“, blau. Enter drückt den blauen Knopf. */
+function herausAbgeben(ok,hinweis,art){if(A.gewertet)return;
+  const H=S.heraus,id=H.id,sah=art==='loesung',knackt=!!ok&&!sah&&!A.hilfe,neu=knackt&&!H.ok[id];
+  A.gewertet=true;A.fertig=true;A.versuche++;delete H.offen[id];if(knackt){H.ok[id]=true;rundeGut(A.auf);}
+  if(sah)zeigeRueck('neutral','Lösung angesehen.');else if(ok)zeigeRueck('gut','Richtig.',A.auf.nachher||'');else zeigeRueck('schlecht',hinweis||'Nicht richtig.');
+  /* Steht die Lösung da, klappt der Denkanstoß zu, und sein Knopf ist aus wie „Lösung“: Er hat seinen Dienst getan, und Hinweis, Lösung, Bild und zwei
+     Denkanstöße haben am iPad nicht zusammen Platz (die Bühne rollte) */
+  A.denk=0;{const d=$('.buehne .denk');if(d){d.hidden=true;d.innerHTML='';}}      // der Hilfeknopf bietet ihn danach wieder an
+  if(!ok&&!sah)A.ausfFalsch=true;
+  if(A.sperre)A.sperre();
+  if(A.auf.schritte){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
+  const gl=A.gl||A.auf.gl;if(gl)zeigeGl(typeof gl==='function'?gl():gl);
+  const f=$('.leiste'),hb=$('.leiste .haupt');
+  A.hnach=!knackt?'nochmal':herausAlle()?'fertig':'naechste';A.haupt='weiter';
+  if(f&&hb){f.classList.add('fmhende');if(A.hnach!=='fertig'&&!$('.fmhfertig',f))hb.insertAdjacentHTML('beforebegin','<button type="button" class="fmhfertig" data-akt="herausfertig">Fertig</button>');
+    hb.hidden=false;hb.disabled=false;hb.textContent=A.hnach==='nochmal'?'Noch einmal, neue Zahlen':A.hnach==='naechste'?'Nächste Herausforderung':'Fertig';}
+  zeigeHilfen();
+  if(neu){herausFuell(id);herausKlang(false);if(herausAlle())herausBald();}
+  else if(ok&&!sah)Sound.richtig();}
+function herausWeiter(){const H=S.heraus,i=HERAUSF.findIndex(h=>h.id===H.id);
+  if(A.hnach==='nochmal')return herausAufgabe(H.id);
+  if(A.hnach==='naechste'){for(let k=1;k<=HERAUSF.length;k++){const h=HERAUSF[(i+k)%HERAUSF.length];if(!herausOk(h))return herausAufgabe(h.id);}}
+  herausFertig();}
+/* „Fertig“ und der Zurück-Knopf: zur Übersicht des Einzeltrainings, oder zurück zur Aufgabe, die im Gesamttraining stehen geblieben ist */
+function herausFertig(){if(herausWarte(herausFertig))return;if(S.heraus.vonGesamt)return startGesamt();const r=S.heraus.rueck;if(r){S.heraus.rueck=null;return r.teil?teilStart(r.teil,{aufgaben:true,typ:r.typ}):vStart();}vEinzel();}
+
+/* Belohnung. Beim Knacken füllt sich das Zeichen in der Kopfzeile: Die Farbe steigt in 0,45 s von der Spitze unten nach oben, dann pulst es einmal, klein, groß,
+   klein, als Transformation um die eigene Mitte (im SVG gerechnet, nicht über transform-origin: Safari). Dazu der eigene Klang, im selben Moment. Mit „Bewegung
+   reduzieren“ steht das Zeichen sofort gefüllt da. */
+function herausFuell(id){const b=$('.fmhk[data-h="'+id+'"]'),sv=b&&$('.dia',b);if(!sv)return;b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/, offen$/,', geknackt'));
+  if(RUHIG){sv.classList.add('voll');return;}
+  const NS='http://www.w3.org/2000/svg',g=$('g',sv),cid='fmhclip'+(++gid),cp=document.createElementNS(NS,'clipPath'),r=document.createElementNS(NS,'rect'),fl=document.createElementNS(NS,'path');
+  cp.setAttribute('id',cid);r.setAttribute('x','0');r.setAttribute('width','100');r.setAttribute('y','96');r.setAttribute('height','0');cp.appendChild(r);
+  fl.setAttribute('class','dfuell');fl.setAttribute('d',DIA_A);fl.setAttribute('clip-path','url(#'+cid+')');
+  sv.insertBefore(cp,g);g.insertBefore(fl,$('.da',g));
+  tween(450,p=>{const y=96-86*p;r.setAttribute('y',y.toFixed(1));r.setAttribute('height',(96-y).toFixed(1));},easeInOut).onDone=()=>{
+    sv.classList.add('voll');cp.remove();fl.remove();
+    tween(550,p=>g.setAttribute('transform','translate(50 53) scale('+(1+.3*Math.sin(Math.PI*p)).toFixed(3)+') translate(-50 -53)'),p=>p).onDone=()=>g.removeAttribute('transform');};}
+/* Sind alle geknackt: ein kurzer Moment wie bei der Krone, über die ganze Seite, zwei Sekunden oder bis zum Tipp, Enter oder Leertaste; kein Feuerwerk. Er kommt,
+   wenn das letzte Zeichen gefüllt ist; wer vorher „Fertig“ oder ein Zeichen tippt, sieht ihn davor (herausWarte). Danach steht die Aufgabe mit ihrer Lösung wieder da. */
+let herausTimer=0;
+function herausBald(){clearTimeout(herausTimer);
+  const los=()=>{herausTimer=0;if(S.modus!=='heraus'||S.ansicht!=='aufgabe'||!$('.fmhr'))return;if($('.ov')||$('.ebene')||$('.menue')){herausTimer=setTimeout(los,500);return;}herausMoment();};
+  herausTimer=setTimeout(los,RUHIG?250:1150);}
+function herausWarte(danach){if(!herausTimer)return false;clearTimeout(herausTimer);herausTimer=0;herausMoment(danach);return true;}
+function herausMoment(danach){
+  const ov=el('<div class="ov krone-ov fmhmoment" role="dialog" aria-label="Alle geknackt"><div class="fmhgross">'+diamant(true)+'</div><h2>Alle geknackt!</h2></div>');
+  document.body.appendChild(ov);herausKlang(true);let zu=false;
+  const ende=()=>{if(zu)return;zu=true;clearTimeout(t);ov.remove();if(danach)danach();};
+  const t=setTimeout(ende,2000);ov.addEventListener('click',ende);ov._zu=ende;}
+
+/* Der eigene Klang des Bereichs, „Glas“ (Lehrkraft 26.11.2026, aus drei Fassungen gewählt: „A“; alle drei zum Anhören: planung/klang.js im Quellenordner des
+   LF2-Trainings): beim Knacken zwei gläserne Töne und ein Funkeln, beim Moment „Alle geknackt!“ fünf Töne aufwärts und ein Akkord, der ausklingt. Er nutzt nur
+   Sound.note(): Der Klang folgt dem Ton-Knopf (am Anfang aus). Abgrenzung: „richtig“ sind zwei kurze Sinustöne, „Etappe“ ein Arpeggio mit Akkord; der Diamant
+   klingt höher, gläsern und länger. */
+const HGLAS=[[1,1],[2.76,.3],[5.4,.12]];      /* unharmonische Teiltöne: klingt nach Glas, nicht nach Marimba */
+function herausKlang(alle){const t=Sound.now();
+  if(!alle){Sound.note(1568,t,0.9,0.05,HGLAS);Sound.note(2093,t+0.11,1.1,0.045,HGLAS);Sound.note(3136,t+0.24,0.5,0.018,[[1,1]]);return;}
+  [1047,1319,1568,2093,2637].forEach((f,i)=>Sound.note(f,t+i*0.13,0.9,0.045,HGLAS));
+  [1047,1568,2093,2637].forEach(f=>Sound.note(f,t+0.8,2.0,0.028,[[1,1],[2.76,.2]]));Sound.note(3136,t+1.05,0.8,0.016,[[1,1]]);}
+
+/* Lernstand: Ist der Schalter an, merkt sich das Training auch, welche Herausforderungen geknackt sind (ihre Kennungen), sonst nichts aus dem Bereich. Ein alter
+   Eintrag ohne dieses Feld bleibt gültig; unbekannte Kennungen fallen weg. */
+const herausDaten=()=>HERAUSF.filter(herausOk).map(h=>h.id);
+const herausGueltig=d=>Array.isArray(d)&&d.length<=40&&d.every(x=>typeof x==='string'&&x.length<=40);
+function herausUebernimm(d){HERAUSF.forEach(h=>{if(d.includes(h.id))S.heraus.ok[h.id]=true;});}
+
+/* Erklärungen stupsen (Lehrkraft 29.11.2026): Auch einfach strukturierte Schüler sollen nicht auf gut Glück Aufgaben versuchen, sondern zu Erklärern und
+   Erkundern „hingestupst“ werden. Nach dem zweiten Fehler nacheinander im selben Aufgabentyp (dieselbe Schwelle wie „empfohlen“) kommt beim Tipp auf „Weiter“
+   ein kleines Fenster „Kurz die Erklärung ansehen?“ mit „Erklärung“ und „Weiter üben“; erst nach „Prüfen“ und dem Lesen der Lösung, einmal je Fehlerreihe.
+   Nach der Erklärung geht es mit der nächsten Aufgabe weiter. */
+function angebotMerke(ok,zaehlt){A.angebot=!!(A.auf&&A.auf.erkl&&!ok&&zaehlt&&A.t&&S.typ[A.t.id]&&S.typ[A.t.id].falsch===2);}
+function angebotZeige(){if(!A.angebot||A.angeboten||$('.ov'))return false;A.angeboten=true;clearTimeout(A.auto);
+  const erkl=A.auf.erkl;
+  const ov=el('<div class="ov dunkel"><div class="panel efrage angebot" role="dialog" aria-label="Erklärung ansehen"><div class="pkopf"><h2>Kurz die Erklärung ansehen?</h2></div>'+
+    '<div class="eknoepfe"><button class="kn" data-zu>Weiter üben</button><button class="haupt gr" data-e>Erklärung</button></div></div></div>');
+  const dann=()=>weiter();
+  ov.addEventListener('click',ev=>{if(ev.target===ov||ev.target.closest('[data-zu]')){ov.remove();return dann();}
+    if(ev.target.closest('[data-e]')){ov.remove();const e=erklFuer(erkl)();if(e){const alt=e._ende;e._ende=()=>{if(alt)alt();if(S.ansicht==='aufgabe'||S.ansicht==='werk')dann();};}else dann();}});
+  ov._zu=()=>{ov.remove();dann();};
+  document.body.appendChild(ov);$('.haupt',ov).focus();return true;}
+
+/* Markierung eines Schritts mit Erkunder in der Punktreihe (Baustein tryzeichen): data-try am Knopf, das Zeichen selbst macht das CSS */
+const tryMarke=s=>s&&s.erkunder?' data-try="1"':'';
+
 /* ---------- Überblick (Lehrkraft 22.12.2026) ----------
    Zwei Seiten in einer: Die Übersicht mit den Karten läuft in der Seite selbst; eine angetippte Aufgabe läuft in einem Rahmen (iframe) mit einer zweiten Ausgabe derselben Seite.
    So hat sie einen echten Bildschirm in der Größe von Tablet oder Handy, und nichts, was dort getippt wird, wirkt auf den Lernstand. Im Rahmen (window.UEBK) wird nichts
@@ -2441,8 +2756,8 @@ function uebWerkBild(v,nr,loes,ganz){if(v.pc)return uebPcBild(v,nr,loes,ganz);co
   if(ganz)for(let p=0;p<v.ph;p++){L.ph=p;L.sub=uebWerkFertig(d(p));W.zeig();W.merke();}      // die erledigten Schritte, damit der Rückblick in der Leiste geht
   L.ph=v.ph;L.sub=loes&&v.lauf.loes?v.lauf.loes(L):loes&&d(v.ph)?{...uebWerkFertig(d(v.ph)),denk:true}:{};W.zeig();}
 /* für eine Karte: auf der unsichtbaren Bühne statt in der Seite */
-function uebWerkKarte(x,host){const pc=PCF&&S.pc.ea.lauf,app=setApp,adr=adresse,alt=W.L,an=S.ansicht;setApp=h=>{host.innerHTML=h;};adresse=()=>{};
-  try{uebWerkBild(x.v,U.nr,U.loes);if(x.v.ph>0&&x.v.ph<6)$('.buehne',host).classList.add('ubkurz');}finally{setApp=app;adresse=adr;W.L=alt;S.ansicht=an;if(PCF)S.pc.ea.lauf=pc;}}
+function uebWerkKarte(x,host){const pc=PCF&&{k:S.pc.k,l:S.pc.es.map(E=>E.lauf)},app=setApp,adr=adresse,alt=W.L,an=S.ansicht;setApp=h=>{host.innerHTML=h;};adresse=()=>{};
+  try{uebWerkBild(x.v,U.nr,U.loes);if(x.v.ph>0&&x.v.ph<6)$('.buehne',host).classList.add('ubkurz');}finally{setApp=app;adresse=adr;W.L=alt;S.ansicht=an;if(PCF){S.pc.es.forEach((E,k)=>{E.lauf=pc.l[k];});pcWahl(pc.k);}}}
 /* im Rahmen: „Weiter“ geht im selben Durchgang weiter, solange es den nächsten Schritt als Karte gibt; die Leiste geht mit */
 function uebWerkKind(sag){const vor=W.vor,spiel=W.spiel,wert=W.wert;
   W.vor=()=>{const L=W.L,p=L.ph,nur=uebKind.lauf&&uebKind.lauf.ph;if(nur&&!nur.includes(p+1)&&!W.rb)return sag('weiter');vor();if(L.ph!==p)sag('ort',{ph:L.ph});};
@@ -2451,20 +2766,20 @@ function uebWerkKind(sag){const vor=W.vor,spiel=W.spiel,wert=W.wert;
   werkWeiter=nochmal=>sag(nochmal?'neu':'weiter');werkNeu=()=>sag('neu');}
 
 /* ---------- PowerCheck: die ganze Reihe auf einen Blick (Lehrkraft 22.12.2026) ----------
-   Geprüft werden die Aufgaben im Überblick ihres Trainings; hier steht, was im PowerCheck drankommt und woher es ist. Eigens zu prüfen ist nur das verbindende Stück */
-function uebMixGruppen(){const st={k:'einmal',titel:pcSt().titel,w:{laeufe:UEBO.stueck},pc:true};
-  return [{id:'alle',titel:'Alle Aufgaben',ab:[...PCF.blaetter.map(b=>({k:b.id,titel:QUELLEN[b.id].kurz+' '+b.titel,b})),st]},{id:'nur',titel:'Nur im PowerCheck',ab:[st]}];}
+   Geprüft werden die Aufgaben im Überblick ihres Trainings; hier steht, was im PowerCheck drankommt und woher es ist. Eigens zu prüfen sind nur die verbindenden Stücke */
+function uebMixGruppen(){const st=PCF.stuecke.map((s,i)=>({k:UEBO.stuecke[i].k,titel:s.titel,w:UEBO.stuecke[i],pc:true,st:i}));
+  return [{id:'alle',titel:'Alle Aufgaben',ab:[...PCF.blaetter.map(b=>({k:b.id,titel:QUELLEN[b.id].kurz+' '+b.titel,b})),...st]},{id:'nur',titel:'Nur im PowerCheck',ab:st}];}
 function uebMixKarten(g,ab,id){let n=0;const q=QUELLEN[ab.b.id];
   const reihen=pcTypen(ab.b).map(t=>({titel:t.titel,wort:'Level',karten:t.level.map((lv,li)=>{const l=LEVELNR[lv];return {nr:++n,ab:id,frei:true,name:'Level '+l,lang:t.titel+' · Level '+l,reihentitel:t.titel,marke:'',
     id:id+'-'+t.quelle+'-'+l,herk:'<a class="ubherk" href="'+ab.b.url+'#ueberblick-'+t.quelle+'-'+l+'" target="_blank" rel="noopener" title="Alle Varianten im Überblick von '+q.kurz+'">'+q.kurz+' ›</a>',
     zab:{k:ab.k,titel:ab.titel,t,li,G:q.GEN[t.quelle],zieh:()=>GEN[t.id][lv]()}};})}));
   return {g,ab,reihen,n};}
-function uebPcKarten(g,ab,id){let n=0;const P=[...pcSt().schritte.map((s,i)=>'Schritt '+(i+1)+' · '+s.name),'Auflösung'];
-  const reihen=ab.w.laeufe.map(l=>({titel:l.titel,wort:'Schritte',karten:(l.ph||P.map((_,i)=>i)).map(ph=>({nr:++n,pc:true,lauf:l,ph,saat:id+'#'+l.id,reihentitel:l.titel,name:P[ph],lang:l.titel+' · '+P[ph],marke:'',
+function uebPcKarten(g,ab,id){let n=0;const P=[...PCF.stuecke[ab.st].schritte.map((s,i)=>'Schritt '+(i+1)+' · '+s.name),'Auflösung'];
+  const reihen=ab.w.laeufe.map(l=>({titel:l.titel,wort:'Schritte',karten:(l.ph||P.map((_,i)=>i)).map(ph=>({nr:++n,pc:true,st:ab.st,lauf:l,ph,saat:id+'#'+l.id,reihentitel:l.titel,name:P[ph],lang:l.titel+' · '+P[ph],marke:'',
     herk:'<span class="ubherk neu">nur hier</span>',id:id+'-'+l.id+'-'+(ph+1)}))}));
   return {g,ab,reihen,n};}
 /* Ein Schritt des Stücks; im Rahmen (ganz) sind die Schritte davor gelöst, damit der Rückblick in der Leiste geht */
-function uebPcBild(v,nr,loes,ganz){const st=pcSt(),F=UEBO.faelle().filter(v.lauf.passt),L=S.pc.ea.lauf={modus:'einzel',fall:F[nr%F.length],i:ganz?0:v.ph,eigen:{},erg:Array(ganz?0:v.ph).fill('ok'),bilder:[],rb:null,auf:null};
+function uebPcBild(v,nr,loes,ganz){pcWahl(v.st);const st=pcSt(),F=UEBO.stuecke[v.st].faelle().filter(v.lauf.passt),L=S.pc.ea.lauf={modus:'einzel',fall:F[nr%F.length],i:ganz?0:v.ph,eigen:{},erg:Array(ganz?0:v.ph).fill('ok'),bilder:[],rb:null,auf:null};
   uebSaat(v.saat+'#'+nr,()=>{pcStueckStart('einzel');if(ganz)while(L.i<v.ph){loesung();L.erg[L.i]='ok';uebKind.vor();}});
   if(loes&&v.ph<st.schritte.length)uebLoese(A.auf);}
 function uebPcKind(sag){const vor=uebKind.vor=pcStueckWeiter;
@@ -2550,7 +2865,7 @@ function uebLoese(a){const W=$('.ubwerk'),o=$$('.opt',W);
   const d=$('.denk',W);if(d&&a.denk){d.hidden=false;d.innerHTML=denkHTML(a,denkZahl(a));}}
 /* Erklärungen: dieselben Kacheln wie auf der Seite „Erklärungen“ */
 function uebErkl(){const h=el('<div>'+erklKachelnHTML()+'</div>'),D={};
-  return $$('[data-akt]',h).filter(b=>!D[b.dataset.akt]&&(D[b.dataset.akt]=1)).map(b=>{const t=$('b',b)||$('b',b.parentNode);return {akt:b.dataset.akt,titel:t?t.innerHTML:uebText(b.innerHTML),art:uebText(($('.mk',b)||{}).innerHTML)};});}
+  return $$('[data-akt]',h).filter(b=>!D[b.dataset.akt]&&(D[b.dataset.akt]=1)).map(b=>{const t=$('b',b)||$('b',b.parentNode);return {akt:b.dataset.akt,titel:t?t.innerHTML:uebText(b.innerHTML),art:uebText(($('.nr',b)||{}).innerHTML)};});}
 
 /* ---------- Eine Aufgabe offen ---------- */
 /* Die Reihenfolge für ‹ ›: alles, was in der Übersicht steht; am Ende geht es mit dem nächsten Level oder Aufgabentyp weiter */
@@ -2679,7 +2994,7 @@ const GEN={
     schritte(g){const {a,u,v,art}=g,w=Math.abs(a)===0.5;
       const dx=w?2:1,dy=a*dx*dx;
       return [sm(punkt(art,u,v)+' ⇒ '+P('u',V('u')+' = '+zahl(u))+', '+P('v',V('v')+' = '+zahl(v)),'Der Scheitelpunkt ist ('+V('u')+' | '+V('v')+').'),      // die Parameterfarben auch in der Lösung (sie wirken nur in der Zielparabel, Klasse pfarb)
-        sm('von '+V(art)+' '+dx+' nach rechts, '+zahl(Math.abs(dy))+' nach '+(a>0?'oben':'unten')+' ⇒ '+P('a',V('a')+' = '+zahl(a)),
+        sm('von '+V(art)+' '+dx+' nach rechts, '+zahl(Math.abs(dy))+' nach '+(a>0?'oben':'unten')+'<br>⇒ '+P('a',V('a')+' = '+zahl(a)),
           'Bei der Normalparabel '+(w?'wären es 4':'wäre es 1')+' nach oben. '+zahl(dy)+' : '+(dx*dx)+' = '+zahl(a)+'.'),
         erg({h:fx(termTeile(a,u,v))})];},
     q(){const g=this.zahlen(),{a,u,v,wort}=g;const A2=[-2,-1,-0.5,0.5,1,2];
@@ -2692,11 +3007,11 @@ const GEN={
       if(u!==v&&u!==0&&v!==0)kand.push({k:[a,v,u],hinweis:'Die beiden Zahlen sind vertauscht: In der Klammer steht die Verschiebung nach rechts oder links.'});
       const falsch=shuffle(kand).slice(0,2);
       /* der gegebene Graph und seine Gleichung in Akzentgrün wie bei der Zielparabel (Lehrkraft 23.11.2026); vorher blau */
-      return {form:'wahl',sig:'q|'+[a,u,v].join('|'),frage:'Welcher Term gehört zum Graphen?',bild:graph([{a,u,v,kl:'gg'}]),erkl:'info2',gl:()=>glParabel(fx(termSPF(a,u,v)),{a,u,v},'lg'),
+      return {form:'wahl',sig:'q|'+[a,u,v].join('|'),frage:'Welcher Term gehört zum Graphen?',bild:graph([{a,u,v,kl:'gg'}]),erkl:'info1:spf',gl:()=>glParabel(fx(termSPF(a,u,v)),{a,u,v},'lg'),
         denk:'Lies zuerst den Hoch- oder Tiefpunkt ab.',
         opts:shuffle([{html:termSPF(a,u,v),ok:true}].concat(falsch.map(f=>({html:termSPF(f.k[0],f.k[1],f.k[2]),hinweis:f.hinweis}))))};},
     b(){const g=this.zahlen();
-      return {form:'ziel',sig:'b|'+[g.a,g.u,g.v].join('|'),frage:'Stelle '+P('a',V('a'))+', '+P('u',V('u'))+' und '+P('v',V('v'))+' so ein, dass dein Term zum Graphen passt.',g,erkl:'info2',
+      return {form:'ziel',sig:'b|'+[g.a,g.u,g.v].join('|'),frage:'Stelle '+P('a',V('a'))+', '+P('u',V('u'))+' und '+P('v',V('v'))+' so ein, dass dein Term zum Graphen passt.',g,erkl:'info1:spf',
         denk:'Lies zuerst den '+g.wort+' ab: Er gibt dir '+P('u',V('u'))+' und '+P('v',V('v'))+'.',
         denk2:'Für '+P('a',V('a'))+': von dort eins nach rechts. Wie weit '+(g.a>0?'hoch':'runter')+'?',schritte:this.schritte(g)};}
   },
@@ -2749,7 +3064,7 @@ const GEN={
           {html:g.ein(py)+' = '+zahl(px),hinweis:V('P')+'('+zahl(px)+' | '+zahl(py)+'): '+zahl(px)+' ist der '+V('x')+'-Wert und wird für '+V('x')+' eingesetzt, '+zahl(py)+' ist der '+V('y')+'-Wert.'},
           {html:g.ein(px)+' = 0',hinweis:V('P')+' liegt auf dem Graphen heißt: '+V('f')+'('+zahl(px)+') = '+zahl(py)+', nicht 0.'}])};},
     b(){const g=this.zahlen();
-      return {form:'ordnen',frage:'Bestimme '+V(g.sym)+': Bringe die Rechnung in die richtige Reihenfolge.',term:this.kopf(g),denk:'Erst einsetzen, dann ausrechnen, dann nach '+V(g.sym)+' auflösen.',schritte:this.schritte(g),g};},
+      return {form:'ordnen',frage:'Bestimme '+V(g.sym)+': Bringe die Rechnung in die richtige Reihenfolge.',term:this.kopf(g),denk:'Welche Zeile sagt, dass '+V('P')+' auf dem Graphen liegt?',schritte:this.schritte(g),g};},
     w(){const g=this.zahlen();
       return {form:'eingabe',frage:'Bestimme die fehlende Zahl.',term:this.kopf(g),denk:this.denk,schritte:this.schritte(g),loes:{x:g.ges},g,
         ein:V(g.sym)+' = '+FELD('x'),
@@ -2765,7 +3080,7 @@ const GEN={
     q(){const g=this.zahlen(),form=pick(['af','nf','nf','spf','af']),x=V('x'),{a,b,c,x1,x2,u,v,wort}=g,{N,Y,S}=this.texte(g);
       const bau={af:'Keine Klammern: Das ist die allgemeine Form.',spf:'Eine Klammer mit Quadrat: Das ist die Scheitelpunktform.',nf:'Zwei Klammern als Produkt: Das ist die Nullstellenform.'};
       if(Math.random()<.35){const namen={af:'Allgemeine Form',spf:'Scheitelpunktform',nf:'Nullstellenform'};
-        return {form:'wahl',frage:'Welche Form ist das?',term:fx(g[form]),erkl:'info1',g,denk:'Schau auf den Aufbau: eine Klammer mit Quadrat, zwei Klammern oder gar keine Klammer?',
+        return {form:'wahl',frage:'Welche Form ist das?',term:fx(g[form]),erkl:'info1:formen',g,denk:'Zähle die Klammern. Steht eine im Quadrat?',
           opts:shuffle(['af','spf','nf'].map(k=>k===form?{html:namen[k],ok:true}:{html:namen[k],hinweis:bau[form]}))};}
       const n=Math.abs(a),A='Vorn steht '+V('a')+' = '+zahl(a)+'. ',auf=o=>'nach '+(o?'oben':'unten')+' geöffnet',
         B={n:'so breit wie die Normalparabel',s:'gestreckt, also schmaler',b:'gestaucht, also breiter'},bw=n>1?'s':'n',
@@ -2784,7 +3099,7 @@ const GEN={
       let o3=Math.random()<.7?Object.assign({ok:true},fOk):ff[0];const o4=ff[o3.ok?0:1]||ff[0];
       if(!o1.ok&&!o2.ok&&!o3.ok)o3=Object.assign({ok:true},fOk);
       const opts=[o1,o2,o3];if(o4.html!==o3.html)opts.push(o4);
-      return {form:'mehr',frage:'Was liest man an diesem Term direkt ab? Tippe alles an.',term:fx(g[form]),erkl:'info1',g,welche:form,denk:'Schau auf die Zahl ganz vorn. Und: Welche Form ist das, was zeigt sie auf einen Blick?',
+      return {form:'mehr',frage:'Was liest man an diesem Term direkt ab? Tippe alles an.',term:fx(g[form]),erkl:'info1:formen',g,welche:form,denk:'Was sagt die Zahl ganz vorn? Und was zeigt diese Form?',
         opts:shuffle(opts)};},
     b(){const g=this.zahlen(),x=V('x'),{c,x1,x2,u,v,art,wort}=g,{N,Y,S}=this.texte(g);
       const fremd='Diese Aussage passt zu keinem der drei Terme: Das Vorzeichen ist falsch.',falle=Math.random()<.5?{id:null,html:N(-x1,-x2),hinweis:fremd}:{id:null,html:S(-u,v),hinweis:fremd};
@@ -2792,10 +3107,10 @@ const GEN={
       const zul=(id,gl,rest,aus)=>({h:'<span class="lgl">'+gl+'</span><span class="lre">'+rest+'</span>',kl:'zul',text:true,aus});      // Lösungszeile: der Term wie auf der Karte, dahinter, was er zeigt (Lehrkraft 22.11.2026)
       const was={af:'Allgemeine Form: Schnitt mit der '+V('y')+'-Achse bei '+zahl(c),spf:'Scheitelpunktform: '+wort+' '+punkt(art,u,v),nf:'Nullstellenform: Nullstellen '+zahl(x1)+' und '+zahl(x2)};
       const warum={af:'Bei '+x+' = 0 bleibt nur die Zahl ohne '+x+'.',spf:'Eine Klammer mit Quadrat: Der '+x+'-Wert hat das umgekehrte Vorzeichen.',nf:'Zwei Klammern: Jede wird für eine Nullstelle 0.'};
-      return {form:'zuordnen',sig:'b|'+[g.a,x1,x2].join('|'),frage:'Ein Graph, drei Terme: Was zeigt welche Form auf einen Blick? Tippe einen Term an, dann seine Aussage.',erkl:'info1',g,
+      return {form:'zuordnen',sig:'b|'+[g.a,x1,x2].join('|'),frage:'Ein Graph, drei Terme: Was zeigt welche Form auf einen Blick? Tippe einen Term an, dann seine Aussage.',erkl:'info1:formen',g,
         links,rechts:shuffle([{id:'af',html:Y(c)},{id:'spf',html:S(u,v)},{id:'nf',html:N(x1,x2)},falle]),
         fremd:'Das stimmt für diesen Graphen. Aber an dieser Form sieht man es nicht auf einen Blick.',
-        denk:'Eine Aussage bleibt übrig. Schau bei jedem Term auf den Aufbau: keine Klammer, eine Klammer mit Quadrat oder zwei Klammern?',
+        denk:'Achte bei jedem Term auf die Klammern.',
         folge:links.map(l=>l.id),schritte:links.map(l=>zul(l.id,l.html,was[l.id],warum[l.id]))};}      // in der Reihenfolge der Aufgabe
   },
   /* ---- 1.1 Am Term ablesen ---- */
@@ -2806,7 +3121,7 @@ const GEN={
         zahl(n)+(n>1?' ist größer als 1: schmaler':' liegt zwischen 0 und 1: breiter')+' als die Normalparabel.');},
     zu(u){const x=V('x');return sm(V('u')+' = '+zahl(u)+': um '+zahl(Math.abs(u))+' nach '+(u>0?'rechts':'links'),
       'In der Klammer steht ('+x+' − '+V('u')+'). Aus '+x+(u>0?' − ':' + ')+zahl(Math.abs(u))+' wird '+V('u')+' = '+zahl(u)+'.');},
-    zv(v){return sm(V('v')+' = '+zahl(v)+': um '+zahl(Math.abs(v))+' nach '+(v>0?'oben':'unten'),'Die Zahl hinter der Klammer verschiebt nach oben oder unten.');},
+    zv(v){return sm(V('v')+' = '+zahl(v)+': um '+zahl(Math.abs(v))+' nach '+(v>0?'oben':'unten'),'Hinter der Klammer: Verschiebung nach oben oder unten.');},
     /* roter Kasten (Bauplan 4a): nur, was getan wurde und warum es nicht passt */
     kRichtung(k,w){return k==='ru'?(w==='rechts'?'Nach rechts ginge es nur mit einem Minus in der Klammer.':'Nach links ginge es nur mit einem Plus in der Klammer.')
       :(w==='oben'?'Nach oben ginge es nur mit einem Plus hinter der Klammer.':'Nach unten ginge es nur mit einem Minus hinter der Klammer.');},
@@ -2829,7 +3144,7 @@ const GEN={
        Tiefpunkt hat kein Wortpaar: Er kommt als Wahl unter vier Punkten (richtig, Vorzeichen, vertauscht, falscher Name). */
     q(){const g=this.zahlen(false),{a,u,v}=g,n=Math.abs(a),wort=a>0?'Tiefpunkt':'Hochpunkt',pk=a>0?'T':'H';
       const art=pick(['auf','lr','lr','ou','pkt','pkt'].concat(n!==1?['breit','breit']:[])),hinweis=this.grund(art,g),
-        D={form:'wisch',term:fx(termSPF(a,u,v)),erkl:'info2:'+({auf:'sp',lr:'lr',ou:'ou',breit:'str'}[art]||'ou'),g,art,hinweis,denk:'Scheitelpunktform: '+SPF+'. Welche der drei Zahlen entscheidet hier?'};
+        D={form:'wisch',term:fx(termSPF(a,u,v)),erkl:'info2:'+({auf:'sp',lr:'lr',ou:'ou',breit:'str'}[art]||'ou'),g,art,hinweis,denk:{auf:'Steht vor der Klammer ein Minus?',lr:'Für welches '+V('x')+' wird die Klammer 0?',ou:'Schau auf die Zahl hinter der Klammer.',breit:'Vergleiche die Zahl vor der Klammer mit 1, ohne Vorzeichen.',pkt:'Welche Zahl gehört zu '+V('x')+', welche zu '+V('y')+'?'}[art]};
       if(art==='auf')return Object.assign(D,{frage:'Wie ist der Graph geöffnet?',nein:'nach unten',ja:'nach oben',stimmt:a>0});
       if(art==='lr')return Object.assign(D,{frage:'Ist der Graph nach links oder nach rechts verschoben?',nein:'nach links',ja:'nach rechts',stimmt:u>0});
       if(art==='ou')return Object.assign(D,{frage:'Ist der Graph nach oben oder nach unten verschoben?',nein:'nach unten',ja:'nach oben',stimmt:v>0});
@@ -2840,16 +3155,16 @@ const GEN={
         {html:wort+' '+punkt(pk,-u,v),hinweis:this.grund('lr',g)+also},
         {html:wort+' '+punkt(pk,v,u),hinweis:'Vertauscht: Die Zahl in der Klammer gehört zu '+V('x')+', die Zahl dahinter zu '+V('y')+'.'+also},
         {html:anders+' '+punkt(ak,u,v),hinweis:this.grund('ht',g)+also}]);
-      return {form:'wahl',frage:'Welchen Scheitelpunkt hat der Graph?',term:D.term,erkl:'info2:ou',g,art,opts,denk:D.denk};},
+      return {form:'wahl',frage:'Welchen Scheitelpunkt hat der Graph?',term:D.term,erkl:'info2:alles',g,art,opts,denk:D.denk};},
     /* Level 2 (Lehrkraft 29.12.2026): der Satz halbiert, im Wechsel zwei Fragen zum selben Term (|a| ≠ 1): wie verschoben, wie geöffnet.
        Der ganze Satz mit neun Eingaben ist seit 29.12.2026 Level 3. */
     nb:0,
     um(id,w){return '<span class="umsch" data-w="'+id+'">'+w.map(([k,t])=>'<button type="button" data-v="'+k+'">'+t+'</button>').join('')+'</span>';},
     b(){const g=this.zahlen(true),{a,u,v}=g,n=Math.abs(a),x=V('x'),wort=a>0?'Tiefpunkt':'Hochpunkt',pk=a>0?'T':'H',schieben=this.nb++%2===0;
-      const D={form:'eingabe',einKl:'satz',term:fx(termSPF(a,u,v)),erkl:'info2',g,rtitel:'Begründung',rleer:''};
+      const D={form:'eingabe',einKl:'satz',term:fx(termSPF(a,u,v)),erkl:schieben?'info2:ou':'info2:str',g,rtitel:'Begründung',rleer:''};
       if(schieben){const L={ru:u>0?'rechts':'links',rv:v>0?'oben':'unten'},Z={du:Math.abs(u),dv:Math.abs(v)};
         return Object.assign(D,{art:'schieben',sig:'bs|'+[a,u,v].join('|'),frage:'Wie ist der Graph verschoben?',loes:{felder:Z,um:L},
-          denk:'Scheitelpunktform: '+SPF+'. Welche Zahl verschiebt nach rechts oder links, welche nach oben oder unten?',
+          denk:'Eine Zahl steht in der Klammer, eine dahinter. Welche verschiebt nach rechts oder links?',
           ein:'<span class="sz">Der Graph ist um '+FELD('du')+' nach '+this.um('ru',[['links','links'],['rechts','rechts']])+'</span>'+
             '<span class="sz">und um '+FELD('dv')+' nach '+this.um('rv',[['oben','oben'],['unten','unten']])+' verschoben.</span>',
           schritte:[this.zu(u),this.zv(v)],
@@ -2865,7 +3180,7 @@ const GEN={
             return {ok:false,hinweis:h,falsch:F};}});}
       const L={sp:a<0?'j':'n',st:n>1?'gestreckt':'gestaucht',art:pk};
       return Object.assign(D,{art:'oeffnen',sig:'bo|'+[a,u,v].join('|'),frage:'Wie ist der Graph geöffnet?',loes:{felder:{f:n},um:L},buchst:{h:'H',t:'T'},folgt:{art:['sp']},
-        denk:'Scheitelpunktform: '+SPF+'. Nur '+V('a')+' entscheidet: sein Vorzeichen und seine Größe ohne Vorzeichen.',
+        denk:'Schau nur auf die Zahl vor der Klammer und ihr Vorzeichen.',
         ein:'<span class="sz">Die Normalparabel wird '+this.um('sp',[['n','nicht gespiegelt'],['j','gespiegelt']])+',</span>'+
           '<span class="sz">mit dem Faktor '+FELD('f')+this.um('st',[['gestreckt','gestreckt'],['gestaucht','gestaucht']])+'.</span>'+
           '<span class="sz">Also '+this.um('art',[['H','Hochpunkt'],['T','Tiefpunkt']])+'.</span>',
@@ -2885,9 +3200,9 @@ const GEN={
     w(){const g=this.zahlen(true),{a,u,v}=g,n=Math.abs(a),x=V('x'),wort=a>0?'Tiefpunkt':'Hochpunkt',pk=a>0?'T':'H';
       const L={sp:a<0?'j':'n',st:n>1?'gestreckt':'gestaucht',ru:u>0?'rechts':'links',rv:v>0?'oben':'unten',art:pk},Z={f:n,du:Math.abs(u),dv:Math.abs(v),hu:u,hv:v};
       const um=(id,w)=>'<span class="umsch" data-w="'+id+'">'+w.map(([k,t])=>'<button type="button" data-v="'+k+'">'+t+'</button>').join('')+'</span>';
-      return {form:'eingabe',einKl:'satz',frage:'Beschreibe den Graphen.',term:fx(termSPF(a,u,v)),erkl:'info2',g,
+      return {form:'eingabe',einKl:'satz',frage:'Beschreibe den Graphen.',term:fx(termSPF(a,u,v)),erkl:'info2:alles',g,
         rtitel:'Begründung',rleer:'',loes:{felder:Z,um:L},buchst:{h:'H',t:'T'},folgt:{art:['sp'],hu:['du','ru'],hv:['dv','rv']},      // der Schluss folgt aus den eigenen Angaben (Folgefehler, unten)
-        denk:'Scheitelpunktform: '+SPF+'. Lies '+V('a')+', '+V('u')+' und '+V('v')+' ab: Jede Zahl gehört zu einem Teil des Satzes.',
+        denk:'Vergleiche mit '+SPF+': Was ist '+V('a')+', was '+V('u')+', was '+V('v')+'?',
         ein:'<span class="sz">Die Normalparabel wird '+um('sp',[['n','nicht gespiegelt'],['j','gespiegelt']])+',</span>'+
           '<span class="sz">mit dem Faktor '+FELD('f')+um('st',[['gestreckt','gestreckt'],['gestaucht','gestaucht']])+',</span>'+
           '<span class="sz">um '+FELD('du')+' nach '+um('ru',[['links','links'],['rechts','rechts']])+'</span>'+
@@ -2943,12 +3258,12 @@ const GEN={
       return 'Dein '+(k.a>0?'Tiefpunkt':'Hochpunkt')+' liegt etwa bei ('+r(k.d)+' | '+r(k.e)+'). Dort liegt er nicht.';},
     b(){const g=this.zahlen(),{a,u,v,art,wort}=g,r=a>0?'oben':'unten',pp=(x,y)=>'('+zahl(x)+' | '+zahl(y)+')';
       /* Form „ziehen“ (seit 23.12.2026): die Parabel mit Finger oder Stift ziehen; dahinter gestrichelt die Normalparabel */
-      return {form:'ziehen',typ:'parabel',a,d:u,e:v,zwei:true,frage:'Zeichne den Graphen.',term:fx(termSPF(a,u,v)),g,erkl:'info2',
+      return {form:'ziehen',typ:'parabel',a,d:u,e:v,zwei:true,frage:'Zeichne den Graphen.',term:fx(termSPF(a,u,v)),g,erkl:'info1:spf',
         hinten:'<path class="gk norm" d="'+pfad(1,0,0)+'"/>',hinweis:k=>this.hinweis(g,k),
-        denk:'Beginne mit dem Hoch- oder Tiefpunkt. Geh von dort 1 zur Seite, dann 2 zur Seite: Wie weit geht es jeweils nach oben oder unten?',
+        denk:'Wo liegt der Hoch- oder Tiefpunkt? Geh von dort 1 zur Seite.',
         schritte:[sm(wort+' '+punkt(art,u,v),'Der Scheitelpunkt ist ('+V('u')+' | '+V('v')+'). '+AUS.hoch(a,u?1:0)),
-          sm('1 zur Seite, '+zahl(Math.abs(a))+' nach '+r+': '+pp(u-1,v+a)+' und '+pp(u+1,v+a),'Normalparabel: 1. Mal '+V('a')+' = '+zahl(a)+(Math.abs(a)===1?' ist es ':' sind es ')+zahl(a)+'.'),
-          sm('2 zur Seite, '+zahl(Math.abs(4*a))+' nach '+r+': '+pp(u-2,v+4*a)+' und '+pp(u+2,v+4*a),'Normalparabel: 2² = 4. Mal '+V('a')+' = '+zahl(a)+' sind es '+zahl(4*a)+'.')]};}
+          sm('1 zur Seite, '+zahl(Math.abs(a))+' nach '+r+':<br>'+pp(u-1,v+a)+' und '+pp(u+1,v+a),'Normalparabel: 1. Mal '+V('a')+' = '+zahl(a)+(Math.abs(a)===1?' ist es ':' sind es ')+zahl(a)+'.'),
+          sm('2 zur Seite, '+zahl(Math.abs(4*a))+' nach '+r+':<br>'+pp(u-2,v+4*a)+' und '+pp(u+2,v+4*a),'Normalparabel: 2² = 4. Mal '+V('a')+' = '+zahl(a)+' sind es '+zahl(4*a)+'.')]};}
   },
   /* ---- 1.6 Quadrate und Binome ---- */
   binome:{
@@ -2966,7 +3281,7 @@ const GEN={
         const T=pick([['(−'+k+x+')'+Q,k2,'Das Minus steht in der Klammer und wird mit quadriert: (−'+k+') · (−'+k+') = '+k2+'.'],
           ['−('+k+x+')'+Q,-k2,'Das Minus steht vor der Klammer. Es wird nicht mit quadriert.'],
           ['−(−'+k+x+')'+Q,-k2,'Erst die Klammer: (−'+k+x+')'+Q+' = '+k2+x+Q+'. Das Minus davor bleibt stehen.']]),r=T[1],vz=r<0?-1:1;
-        return {form:'wahl',frage:'Schreibe ohne Klammern.',term:T[0]+' =',denk:'Schreibe das Quadrat als Produkt: (…)'+Q+' = (…) · (…).',
+        return {form:'wahl',frage:'Schreibe ohne Klammern.',term:T[0]+' =',denk:'Steht das Minus in der Klammer oder davor?',
           opts:shuffle([{html:this.glied(r,2),ok:true},{html:this.glied(-r,2),hinweis:T[2]},
             {html:this.glied(vz*k,2),hinweis:'Auch die Zahl wird quadriert: '+k+' · '+k+' = '+k2+'.'},
             {html:this.glied(vz*2*k,2),hinweis:'Quadrieren heißt: mal sich selbst, nicht mal 2.'}])};}
@@ -2979,7 +3294,7 @@ const GEN={
       if(2*p!==C)kand.push({k:[A,B,2*p],hinweis:'Quadrieren heißt: mal sich selbst. '+p+' · '+p+' = '+C+'.'});
       const ok=poly(A,B,C),gesehen=new Set([ok]),falsch=[];
       shuffle(kand).forEach(f=>{const h=poly(f.k[0],f.k[1],f.k[2]);if(falsch.length<3&&!gesehen.has(h)){gesehen.add(h);falsch.push({html:h,hinweis:f.hinweis});}});
-      return {form:'wahl',frage:'Schreibe ohne Klammern und fasse zusammen.',term:K+Q+' =',denk:'Schreibe das Quadrat als Produkt: '+K+' · '+K+'. Dann jeder mit jedem.',
+      return {form:'wahl',frage:'Schreibe ohne Klammern und fasse zusammen.',term:K+Q+' =',denk:'Schreibe das Quadrat als Produkt zweier Klammern.',
         opts:shuffle([{html:ok,ok:true}].concat(falsch))};},
     b(){const g=this.bin(false),{t,A,B,C}=g,K=this.klammer(t),pr=this.produkte(t),x=V('x'),m=pr[1],sq=pr.find(p=>p.e===2),kon=pr.find(p=>p.e===0);
       const kand=[{k:-m.k,e:1,hinweis:KASTEN.vz},
@@ -2991,14 +3306,14 @@ const GEN={
       const chipHTML=c=>this.glied(c.k,c.e,true);
       return {form:'legen',frage:'Multipliziere aus, jeder mit jedem: Welche vier Produkte entstehen?',term:K+' · '+K+' =',pr,chipHTML,
         chips:shuffle(pr.map(p=>({k:p.k,e:p.e})).concat(falsch)).map(c=>({k:c.k,e:c.e,html:chipHTML(c),hinweis:c.hinweis})),
-        denk:'Das erste Glied mal beide Glieder der zweiten Klammer, dann das zweite Glied mal beide. Achte auf die Vorzeichen.',
+        denk:'Beginne mit dem ersten Glied. Achte auf die Vorzeichen.',
         schritte:[{h:'= '+this.summe(pr)},{h:'= '+poly(A,B,C)}]};},
     w(){const x=V('x'),ein=FELD('a')+'<span>'+x+Q+' +</span>'+FELD('b')+'<span>'+x+' +</span>'+FELD('c'),notiz='Tippe die drei Zahlen ein, negative mit Minus.';
       const falschIDs=(w,L)=>['a','b','c'].filter(k=>!gleich(num(w[k]),L[k]));
       if(Math.random()<.3){const k=pick([2,3,-1,-2]);let m,n;do{m=pick([1,2,3,4,5]);n=pick([1,2,3,4,5]);}while(m===n);
         const dreh=Math.random()<.5,L={a:k,b:k*(n-m),c:-k*m*n},e=z=>z===1?'':z,K1='('+x+' − '+m+')',K2='('+x+' + '+n+')',term=vorfaktor(k)+(dreh?K2+K1:K1+K2);
         return {form:'eingabe',frage:'Schreibe ohne Klammern und fasse zusammen.',term:term+' =',ein,notiz,loes:{felder:L},
-          denk:'Multipliziere zuerst die beiden Klammern aus, jeder mit jedem. Die Zahl davor kommt zum Schluss.',
+          denk:'Erst die beiden Klammern, '+(k===-1?'das Minus':'die Zahl')+' davor zum Schluss.',
           schritte:[{h:term},{h:'= '+vorfaktor(k)+'('+x+Q+(dreh?' − '+e(m)+x+' + '+e(n)+x:' + '+e(n)+x+' − '+e(m)+x)+' − '+(m*n)+')',aus:AUS.mal},
             {h:'= '+vorfaktor(k)+'('+poly(1,n-m,-m*n)+')',aus:'Gleiche Glieder zusammenfassen: '+this.glied(dreh?-m:n,1)+' '+this.glied(dreh?n:-m,1,true)+' = '+this.glied(n-m,1)+'.'},
             erg({h:'= '+poly(L.a,L.b,L.c),aus:k===-1?'Minus vor der Klammer: Alle Vorzeichen wechseln.':'Jedes Glied mal '+zahl(k)+'.'})],
@@ -3010,7 +3325,7 @@ const GEN={
             return {ok:false,hinweis:h,falsch:F};}};}
       const g=this.bin(true),{t,A,B,C,p,q}=g,K=this.klammer(t),pr=this.produkte(t),L={a:A,b:B,c:C};
       return {form:'eingabe',frage:'Schreibe ohne Klammern und fasse zusammen.',term:K+Q+' =',ein,notiz,loes:{felder:L},
-        denk:'Schreibe das Quadrat als Produkt: '+K+' · '+K+'. Dann jeder mit jedem.',
+        denk:'Schreibe das Quadrat als Produkt zweier Klammern.',
         schritte:[{h:K+Q+' = '+K+' · '+K},{h:'= '+this.summe(pr),aus:AUS.mal},
           erg({h:'= '+poly(A,B,C),aus:'Gleiche Glieder zusammenfassen: '+this.glied(pr[1].k,1)+' '+this.glied(pr[2].k,1,true)+' = '+this.glied(B,1)+'.'})],
         pruefe:w=>{const a=num(w.a),b=num(w.b),c=num(w.c),F=falschIDs(w,L);if(!F.length)return {ok:true};let h;
@@ -3025,6 +3340,202 @@ const GEN={
   },
 };
 
+/* =====================================================================
+   Fordere mich heraus (QF1): vier Herausforderungen für die Starken, Thema: Parabeln verwandeln
+   1 Nur mit Worten · 2 Getarnt · 3 Zurückgespult · 4 Drei Wege zu P
+   Der Bereich selbst steht im Rahmen (trainingsrahmen/src/bausteine/heraus.js); hier stehen nur die Aufgaben: HGEN nennt je Kennung aus HERAUS (einstellung.js)
+   eine Funktion, die eine Aufgabe erzeugt wie GEN; sig ist die Kennung der Aufgabe. Rechenprüfung: pruefen/heraus_test.js; im Browser: pruefen/heraus.py.
+   Farben wie in der Zielparabel (Klasse pfarb): a blau, u lila, v pink, der Graph von f grün, der eigene gelb; der gesuchte Graph (Zurückgespult) und die
+   verschobenen Graphen (Drei Wege) blau. fhSchmal, fhBildLinks, fhPasseJetzt kommen aus dem QF2-Training;
+   in fhBildLinks misst lage() nach dem Umsetzen den Platz der Notiz neu, sonst gilt noch ihre alte Höhe und das Bild bleibt links.
+   ===================================================================== */
+const fhW=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const FHX='<span class="fhnw">'+V('x')+'-Achse</span>',FHY='<span class="fhnw">'+V('y')+'-Achse</span>';
+const fhP=k=>'<span class="pfarb">'+P(k,V(k))+'</span>';
+const fhSpf=(n,a,u,v)=>V(n)+'('+V('x')+') = '+termSPF(a,u,v);
+const fhHT=(a,u,v)=>punkt(a>0?'T':'H',u,v);
+const fhZ=z=>KASTEN.zahl(z);      // Folge der eigenen Zahl, gerundet mit „etwa“
+/* Punkte in ein Bild von graph() setzen: [x, y, Klasse, Beschriftung, dx, dy, Anker] */
+function fhMarken(svg,M){return svg.replace(/(<g class="marken"[^>]*>)<\/g>/,(_,g)=>g+M.map(([x,y,kl,t,dx,dy,an])=>'<circle class="gpkt '+kl+'" cx="'+gx(x)+'" cy="'+gy(y)+'" r="5.5"/>'+
+  (t?'<text class="gbs '+kl+'" x="'+(gx(x)+(dx||0))+'" y="'+(gy(y)+(dy||0))+'"'+(an?' text-anchor="'+an+'"':'')+'>'+t+'</text>':'')).join('')+'</g>');}
+const fhSchmal=()=>typeof innerWidth==='number'&&innerWidth<=760;      // schmale Anordnung (Handy) wie im Rahmen
+function fhBildLinks(m,html,unten){const k1=$('.karte',m),e=k1&&($('.ein',k1)||$('.schk',k1));if(!e||$('.fhnach',m))return null;const r=$('.rueck',k1);
+  const h=el('<div class="fhnach fhunter"><div class="bild">'+html+'</div>'+(unten||'')+'</div>'),b=h.firstChild;(r||e).insertAdjacentElement('afterend',h);
+  if(!fhSchmal())requestAnimationFrame(()=>{const bu=h.closest('.buehne'),z=$('.karte.rechnung .zeilen',m),vor=h.previousElementSibling;if(!bu||!z)return;const ueb=()=>bu.scrollHeight-bu.clientHeight;
+    const links=ueb();if(links>1){z.insertAdjacentElement('afterend',h);h.classList.add('fhrechts');const kr=h.closest('.karte'),lage=()=>{if(kr._nzLage)kr._nzLage();};lage();const rechts=ueb();if(rechts>=links){vor.insertAdjacentElement('afterend',h);h.classList.remove('fhrechts');lage();}}
+    fhPasseJetzt(m);$$('.glg',h).forEach(x=>{if(x._gl)setzeGl(x);});});
+  return b;}
+function fhPasseJetzt(m){if(fhSchmal())return;const h=$('.fhnach',m),bu=h&&h.closest('.buehne'),sv=h&&$('svg',h);if(!bu||!sv)return;
+  const w0=h.getBoundingClientRect().width;h.style.transition='none';      // mit „Bewegung reduzieren“ gleitet sonst jede Eigenschaft kurz (.01 s), und gemessen würde noch die alte Breite
+  for(let n=0;n<3;n++){const ueber=bu.scrollHeight-bu.clientHeight,hh=sv.getBoundingClientRect().height,w=h.getBoundingClientRect().width;if(ueber<=1||!hh)return;
+    const neu=Math.max(w0*.7,w*(hh-ueber-2)/hh);if(neu>=w-.5)return;const vor=h.style.maxWidth;h.style.maxWidth=neu.toFixed(1)+'px';
+    if(bu.scrollHeight-bu.clientHeight>=ueber){h.style.maxWidth=vor;return;}}}
+
+/* ---------- 1 Nur mit Worten (Form schalter): der Einstieg ohne Rechnung ----------
+   Zwei Graphen, nur in Worten beschrieben; zu jedem die Vorzeichen von a, u und v (Raten: 1 von 324). 18 Beschreibungen, je Kombination der Vorzeichen eine.
+   s: Man muss schließen (nicht nur ablesen). Je Versuch eine Beschreibung mit s und eine andere mit entgegengesetzter Öffnung. sk: die Parabel der Skizze. */
+const FH_OPT=[['neg','&lt; 0'],['null','= 0'],['pos','&gt; 0']],FH_VZT={neg:'&lt; 0',null:'= 0',pos:'&gt; 0'},fhVz=z=>z>0?'pos':z<0?'neg':'null';
+const FH_WORTE=[
+  {a:1,u:-1,v:-1,s:1,sk:[.8,-1.1,-1.5],t:n=>'Der Graph von '+n+' schneidet die '+FHX+' zweimal.<br>Sein tiefster Punkt liegt links von der '+FHY+'.',aus:'Der tiefste Punkt liegt unter der '+FHX+': Nur so trifft der Graph sie zweimal.'},
+  {a:1,u:0,v:-1,s:1,sk:[.8,0,-1.5],t:(n,k,h)=>'Der Graph von '+n+' ist symmetrisch zur '+FHY+', geht durch '+fhPk(0,-h)+' und schneidet die '+FHX+' zweimal.',aus:'Der Punkt auf der '+FHY+' ist der Scheitelpunkt. Von dort zur '+FHX+' geht es nur nach oben.'},
+  {a:1,u:1,v:-1,s:1,sk:[.75,1.4,-1.47],t:n=>'Der Graph von '+n+' geht durch den Ursprung.<br>Sein tiefster Punkt liegt rechts davon.',aus:'Der Ursprung liegt höher als der tiefste Punkt: Der liegt also unter der '+FHX+'.'},
+  {a:1,u:-1,v:0,s:1,sk:[.8,-1.3,0],t:n=>'Der Graph von '+n+' berührt die '+FHX+' links vom Ursprung und schneidet die '+FHY+' über ihm.',aus:'Berührt heißt: Der Scheitelpunkt liegt auf der '+FHX+'. Von dort geht es nach oben.'},
+  {a:1,u:0,v:0,s:0,sk:[.8,0,0],t:n=>'Der Graph von '+n+' geht durch den Ursprung.<br>Alle anderen Punkte liegen über der '+FHX+'.',aus:'Der Ursprung ist der tiefste Punkt.'},
+  {a:1,u:1,v:0,s:0,sk:[.8,1.3,0],t:(n,k)=>'Der kleinste Funktionswert von '+n+' ist '+fhWert(n,k,0)+'.',aus:'Kleinster Funktionswert heißt: tiefster Punkt.'},
+  {a:1,u:-1,v:1,s:0,sk:[.8,-1.1,.9],t:(n,k,h)=>'Kein Funktionswert von '+n+' ist kleiner als '+zahl(h)+', und es ist '+fhWert(n,-k,h)+'.',aus:'Kleiner wird es nicht: Das ist der tiefste Punkt.'},
+  {a:1,u:0,v:1,s:1,sk:[.8,0,.9],t:n=>'Links von der '+FHY+' fällt der Graph von '+n+', rechts steigt er.<br>Die '+FHX+' trifft er nicht.',aus:'Erst fallen, dann steigen: tiefster Punkt. Er liegt über der '+FHX+', sonst träfe der Graph sie.'},
+  {a:1,u:1,v:1,s:1,sk:[.8,1.1,.9],t:n=>'Der Graph von '+n+' trifft die '+FHX+' nicht.<br>Sein tiefster Punkt liegt rechts von der '+FHY+'.',aus:'Läge der tiefste Punkt nicht über der '+FHX+', träfe der Graph sie.'},
+  {a:-1,u:-1,v:-1,s:1,sk:[-.8,-1.1,-.9],t:n=>'Alle Punkte des Graphen von '+n+' liegen unter der '+FHX+', der höchste links von der '+FHY+'.',aus:'Es gibt einen höchsten Punkt: nach unten geöffnet.'},
+  {a:-1,u:0,v:-1,s:1,sk:[-.8,0,-.9],t:(n,k,h)=>'Der Graph von '+n+' ist symmetrisch zur '+FHY+', geht durch '+fhPk(0,-h)+' und trifft die '+FHX+' nicht.',aus:'Der Punkt auf der '+FHY+' ist der Scheitelpunkt. Nach oben geöffnet träfe der Graph die '+FHX+'.'},
+  {a:-1,u:1,v:-1,s:0,sk:[-.8,1.1,-.9],t:(n,k,h)=>'Der größte Funktionswert von '+n+' ist '+fhWert(n,k,-h)+'.',aus:'Größter Funktionswert heißt: höchster Punkt.'},
+  {a:-1,u:-1,v:0,s:0,sk:[-.8,-1.3,0],t:(n,k)=>'Links von '+V('x')+' = '+zahl(-k)+' steigt der Graph von '+n+', rechts davon fällt er.<br>Es ist '+fhWert(n,-k,0)+'.',aus:'Erst steigen, dann fallen: höchster Punkt.'},
+  {a:-1,u:0,v:0,s:0,sk:[-.8,0,0],t:n=>'Nur ein Punkt des Graphen von '+n+' liegt nicht unter der '+FHX+': der Ursprung.',aus:'Alle anderen Punkte liegen tiefer: Der Ursprung ist der höchste Punkt.'},
+  {a:-1,u:1,v:0,s:1,sk:[-.8,1.3,0],t:n=>'Der Graph von '+n+' berührt die '+FHX+' rechts vom Ursprung und schneidet die '+FHY+' unter ihm.',aus:'Berührt heißt: Der Scheitelpunkt liegt auf der '+FHX+'. Von dort geht es nach unten.'},
+  {a:-1,u:-1,v:1,s:1,sk:[-.75,-1.4,1.47],t:n=>'Der Graph von '+n+' geht durch den Ursprung.<br>Sein höchster Punkt liegt links davon.',aus:'Der Ursprung liegt tiefer als der höchste Punkt: Der liegt also über der '+FHX+'.'},
+  {a:-1,u:0,v:1,s:1,sk:[-.8,0,1.5],t:n=>'Der höchste Punkt des Graphen von '+n+' liegt auf der '+FHY+'.<br>Die '+FHX+' schneidet der Graph zweimal.',aus:'Der höchste Punkt liegt über der '+FHX+': Nur so trifft der Graph sie zweimal.'},
+  {a:-1,u:1,v:1,s:1,sk:[-.8,1.1,1.5],t:n=>'Der Graph von '+n+' schneidet die '+FHX+' zweimal.<br>Sein höchster Punkt liegt rechts von der '+FHY+'.',aus:'Der höchste Punkt liegt über der '+FHX+': Nur so trifft der Graph sie zweimal.'}];
+const fhPk=(x,y)=>'<span class="fhnw">('+zahl(x)+' | '+zahl(y)+')</span>',fhWert=(n,x,y)=>'<span class="fhnw">'+n+'('+zahl(x)+') = '+zahl(y)+'</span>';
+const fhOrt=w=>(w.a>0?'Tiefpunkt ':'Hochpunkt ')+(w.u&&w.v?(w.u<0?'links ':'rechts ')+(w.v<0?'unten':'oben'):w.u?(w.u<0?'links':'rechts')+' auf der '+FHX:w.v?(w.v<0?'unten':'oben')+' auf der '+FHY:'im Ursprung');
+/* Kleine Skizze ohne Zahlen: Achsen, Parabel und Scheitelpunkt grün */
+function fhSkizze(w){const g=92,c=46,e=14,[a,u,v]=w.sk,X=x=>(c+x*e).toFixed(1),Y=y=>(c-y*e).toFixed(1);let d='';
+  for(let i=0;i<=60;i++){const x=-2.9+i*5.6/60,y=a*(x-u)*(x-u)+v;if(Math.abs(y)>2.85)continue;d+=(d?'L':'M')+X(x)+' '+Y(y);}
+  return '<svg viewBox="0 0 '+g+' '+g+'" role="img" aria-label="Skizze der Parabel"><line class="fhska" x1="6" y1="'+c+'" x2="84" y2="'+c+'"/><path class="fhskp" d="M89 '+c+'l-7 -3.5v7z"/>'+
+    '<line class="fhska" x1="'+c+'" y1="86" x2="'+c+'" y2="8"/><path class="fhskp" d="M'+c+' 3l-3.5 7h7z"/><path class="fhskk" d="'+d+'"/><circle class="fhsks" cx="'+X(u)+'" cy="'+Y(v)+'" r="4"/></svg>';}
+function fhWorte(i,j){const S=FH_WORTE.filter(w=>w.s);
+  const w1=i===undefined?pick(S):FH_WORTE[i],w2=j===undefined?pick(FH_WORTE.filter(w=>w.a!==w1.a)):FH_WORTE[j],L=i===undefined?shuffle([w1,w2]):[w1,w2],N=['f','g'],loes={},ids=[];
+  const z=L.map(()=>[fhW(2,5),fhW(1,4)]);
+  L.forEach((w,q)=>['a','u','v'].forEach(p=>{const id=N[q]+p;loes[id]=fhVz(w[p]);ids.push(id);}));
+  const km=(n,p,o)=>'Bei '+V(n)+': Mit '+V(p)+' '+FH_VZT[o]+' '+(p==='a'?'wäre der Graph nach '+(o==='pos'?'oben':'unten')+' geöffnet':'läge der Scheitelpunkt '+
+    (p==='u'?(o==='null'?'auf':(o==='pos'?'rechts':'links')+' von')+' der '+FHY:(o==='null'?'auf':o==='pos'?'über':'unter')+' der '+FHX))+'. Das passt nicht zum Text.';
+  return {form:'schalter',frage:'Welches Vorzeichen haben '+fhP('a')+', '+fhP('u')+' und '+fhP('v')+' in <span class="fhnw pfarb">'+P('a',V('a'))+'('+V('x')+' − '+P('u',V('u'))+')'+Q+' + '+P('v',V('v'))+'</span>?',
+    lagen:L,loes,sig:'worte|'+L.map(w=>FH_WORTE.indexOf(w)).sort((p,q)=>p-q).join('|'),
+    denk:'Skizziere: Wo liegt der höchste oder tiefste Punkt?',denk2:'Links oder rechts, das ist '+V('u')+'. Oben oder unten, das ist '+V('v')+'.',
+    kaesten:L.map((w,q)=>({text:w.t(V(N[q]),...z[q]),um:['a','u','v'].map(p=>({id:N[q]+p,vor:fhP(p),opts:p==='a'?[FH_OPT[0],FH_OPT[2]]:FH_OPT})),bild:()=>fhSkizze(w)})),
+    schritte:[].concat(...L.map((w,q)=>[sm(V(N[q])+': '+fhOrt(w),w.aus),erg(sm('⇒ '+['a','u','v'].map(p=>'<span class="pfarb">'+P(p,V(p)+' '+FH_VZT[fhVz(w[p])])+'</span>').join(', ')))])),
+    pruefe:w=>{const F=ids.filter(id=>w[id]!==loes[id]);if(!F.length)return {ok:true};return {ok:false,falsch:F,hinweis:km(F[0][0],F[0][1],w[F[0]])};}};}
+
+/* ---------- 2 Getarnt (Form eingabe): eine Scheitelpunktform, die nicht so aussieht ----------
+   c·(kx + m)² + v und c·(x² + 2nx + n²) + v, in fünf Kleidern; gesucht sind a, u und v. Alle Zahlen: FH_TARN. */
+const FH_TARN=(()=>{const L=[],U=[-4,-3,-2,-1,1,2,3,4],W=[-4,-3,-2,-1,1,2,3,4];
+  for(const u of U)for(const v of W){
+    for(const k of [2,3])if(Math.abs(k*u)<=9){L.push({art:'zahl',c:1,k,u,v});L.push({art:'dreh',c:1,k,u,v});}
+    if(u%2===0)L.push({art:'zahl',c:1,k:.5,u,v});
+    for(const c of [-1,-2,3])L.push({art:'faktor',c,k:2,u,v});
+    for(const c of [1,-1,2,-2,3])L.push({art:'binom',c,k:1,u,v});}
+  return L.filter(g=>g.art!=='dreh'||g.u>0).map(g=>Object.assign(g,{a:g.c*g.k*g.k}));})();      // dreh: (6 − 2x)², vorn eine positive Zahl
+function fhTarnTerm(g){const {art,c,k,u,v}=g,m=-k*u,x=V('x'),kx=(k===1?'':zahl(k))+x,vor=c===1?'':c===-1?'−':zahl(c);
+  if(art==='dreh')return '('+zahl(k*u)+' − '+kx+')'+Q+plusminus(v);
+  if(art==='binom'){const s=x+Q+plusminus(2*m)+x+' + '+zahl(m*m);return c===1?s+plusminus(v):vor+'('+s+')'+plusminus(v);}
+  return vor+'('+kx+plusminus(m)+')'+Q+plusminus(v);}
+function fhGetarnt(g){g=g||(()=>{const art=pick(['zahl','zahl','dreh','faktor','binom','binom']);return pick(FH_TARN.filter(z=>z.art===art));})();
+  const {art,c,k,u,v,a}=g,x=V('x'),kk=art==='dreh'?-k:k,vor=c===1?'':c===-1?'−':zahl(c),vz=u>0?'−':'+',Kl='('+x+(u>0?' − ':' + ')+zahl(Math.abs(u))+')',T=fhTarnTerm(g),f=z=>a*(z-u)*(z-u)+v;
+  const kkT=zahl(kk),q=c===1?'':vor+(c===-1?'':' · ');
+  const Z=art==='binom'?[{h:fx(T)},sm(x+Q+plusminus(-2*u)+x+' + '+zahl(u*u)+' = '+Kl+Q,zahl(u*u)+' = '+zahl(Math.abs(u))+Q+', und in der Mitte steht 2 · '+zahl(Math.abs(u))+' · '+x+': ein Binom.')]
+    :[{h:fx(T)},{h:V('f')+'('+x+') = '+q+'('+kkT+' · '+Kl+')'+Q+plusminus(v),aus:kkT+' steckt in beiden Gliedern der Klammer: herausziehen.'},
+      {h:V('f')+'('+x+') = '+q+(kk<0?'('+kkT+')':kkT)+Q+' · '+Kl+Q+plusminus(v),aus:'Beide Faktoren werden quadriert.'}];
+  Z.push(erg({h:fx(termSPF(a,u,v)),aus:art==='binom'?undefined:(kk<0?'('+kkT+')':kkT)+Q+' = '+zahl(k*k)+(c===1?'':', mal '+zahl(c)+' = '+zahl(a))+'.'}));
+  return {form:'eingabe',einKl:'satz',ueb:art,fall:g,sig:'getarnt|'+T,frage:'Schreibe '+V('f')+' in Scheitelpunktform.',term:fx(T),
+    ein:fhEin(),
+    notiz:'Steht keine Zahl vor der Klammer, tippe 1, bei nur einem Minus −1.',vz:{u:'s1',v:'s2'},rtitel:'Lösung',rleer:'Rechne mit dem Stift.',
+    loes:{felder:{a,u:Math.abs(u),v:Math.abs(v)},um:{s1:vz,s2:v>0?'+':'−'}},
+    denk:art==='binom'?'Drei der Glieder gehören zusammen. Woran erinnern sie dich?':'Für welches '+x+' wird die Klammer null?',
+    denk2:art==='binom'?'Welche Klammer ergibt mit sich selbst malgenommen '+x+Q+plusminus(-2*u)+x+' + '+zahl(u*u)+'?':'Wo bleibt die Zahl, die vor dem '+x+' steht?',
+    schritte:Z,
+    pruefe:w=>{const ea=num(w.a),nu=num(w.u),nv=num(w.v),eu=(w.s1==='−'?1:-1)*nu,ev=(w.s2==='−'?-1:1)*nv,F=[];
+      if(!gleich(ea,a))F.push('a');if(!gleich(nu,Math.abs(u)))F.push('u');else if(!gleich(eu,u))F.push('s1');if(!gleich(nv,Math.abs(v)))F.push('v');else if(!gleich(ev,v))F.push('s2');
+      if(!F.length)return {ok:true};let h;
+      if(F.includes('a')&&art!=='binom'&&gleich(ea,c*kk))h=k===1?null:'Du hast die '+kkT+' aus der Klammer geholt, aber nicht quadriert.';
+      else if(F.includes('a')&&gleich(ea,c)&&art!=='binom')h='Die '+zahl(k)+' aus der Klammer kommt bei dir nicht mehr vor.';
+      else if(F.includes('a')&&gleich(ea,-a))h='Bei dir ist der Graph nach '+(ea>0?'oben':'unten')+' geöffnet. Das ist er nicht.';
+      else if(F.includes('u')||F.includes('s1'))h='Bei '+x+' = '+zahl(eu)+' wird dein Quadrat null, das getarnte nicht.';
+      else if(F.includes('v')||F.includes('s2'))h='Bei dir liegt der Scheitelpunkt auf der Höhe '+zahl(ev)+'. Dort liegt er nicht.';
+      return {ok:false,falsch:F,hinweis:h||KASTEN.erste(()=>KASTEN.probeTerm(f,z=>ea*(z-eu)*(z-eu)+ev),KASTEN.nicht(V('a')))};},
+    nach:(w,m)=>{const e=w.a===undefined?null:{a:num(w.a),u:(w.s1==='−'?1:-1)*num(w.u),v:(w.s2==='−'?-1:1)*num(w.v)},eig=e&&[e.a,e.u,e.v].every(Number.isFinite)&&!(gleich(e.a,a)&&gleich(e.u,u)&&gleich(e.v,v));
+      fhBildLinks(m,'<span class="pfarb">'+fhMarken(graph((eig?[Object.assign({kl:'eigen'},e)]:[]).concat([{a,u,v}])),[[u,v,'gn','',0,0]])+'</span>');}};}
+const fhVU=id=>'<span class="umsch vz" data-w="'+id+'"><button type="button" data-v="+" aria-label="plus">+</button><button type="button" data-v="−" aria-label="minus">−</button></span>';
+const fhEin=()=>'<span class="sz fhspf"><span>'+V('f')+'('+V('x')+') =</span>'+FELD('a')+'<span>· ('+V('x')+'</span>'+fhVU('s1')+FELD('u')+'<span>)'+Q+'</span>'+fhVU('s2')+FELD('v')+'</span>';      // f(x) = ☐ · (x ± ☐)² ± ☐
+
+/* ---------- 3 Zurückgespult (Form eingabe): drei Schritte rückwärts ----------
+   f wird dreimal bewegt, heraus kommt g; gegeben ist g, gesucht ist f. Immer eine Spiegelung (x: an der x-Achse, y: an der y-Achse), eine Verschiebung nach
+   rechts oder links (r) und eine nach oben oder unten (o), in jeder Reihenfolge. Welche Zahlen gelten, sagt fhRFall. */
+const fhTu=(b,g)=>b[0]==='r'?{a:g.a,u:g.u+b[1],v:g.v}:b[0]==='o'?{a:g.a,u:g.u,v:g.v+b[1]}:b[0]==='x'?{a:-g.a,u:g.u,v:-g.v}:{a:g.a,u:-g.u,v:g.v};
+const fhUm=b=>b.length>1?[b[0],-b[1]]:b;      // der Schritt rückwärts; Spiegeln ist sein eigenes Gegenteil
+const fhKette=(B,g)=>B.reduce((s,b)=>fhTu(b,s),g),fhGl=(p,q)=>gleich(p.a,q.a)&&gleich(p.u,q.u)&&gleich(p.v,q.v);
+/* die typischen Fehler, gerechnet aus g: vorwärts gegangen · Reihenfolge nicht umgedreht · beim Spiegeln nur die Öffnung gedreht · Spiegeln vergessen */
+function fhRFehler(B,g){const R=B.slice().reverse(),halb=b=>b[0]==='x'?(s=>({a:-s.a,u:s.u,v:s.v})):(s=>fhTu(fhUm(b),s));
+  const E=[['vor',fhKette(B,g)],['reihe',fhKette(B.map(fhUm),g)],['ohne',fhKette(R.filter(b=>b.length>1).map(fhUm),g)]];if(B.some(b=>b[0]==='x'))E.push(['halb',R.reduce((s,b)=>halb(b)(s),g)]);return E;}
+/* Ein Fall oder null: sp 'x' oder 'y', i Reihenfolge (Platz in FH_FOLGE), r und o die Verschiebungen, f = {a,u,v}. Gilt nur, wenn jeder Zwischenstand im Bild liegt,
+   in f und g keine 0 steht und die typischen Fehler untereinander und vom Richtigen verschieden sind. */
+const FH_FOLGE=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],FH_SCHUB=[-5,-4,-3,-2,2,3,4,5],FH_RA=[-2,-1,-.5,.5,1,2],FH_RUV=[-4,-3,-2,-1,1,2,3,4];
+function fhRFall(sp,i,r,o,f){const B=FH_FOLGE[i].map(q=>[[sp],['r',r],['o',o]][q]),s1=fhTu(B[0],f),s2=fhTu(B[1],s1),g=fhTu(B[2],s2);
+  if(![s1,s2,g].every(s=>Math.abs(s.u)<=4&&Math.abs(s.v)<=4)||!g.u||!g.v)return null;const E=fhRFehler(B,g).map(e=>e[1]).concat([f]);
+  return E.some((p,m)=>E.some((q,j)=>j<m&&fhGl(p,q)))?null:{B,f,g,sp};}
+const fhSatzB=b=>b[0]==='x'?'an der '+FHX+' gespiegelt':b[0]==='y'?'an der '+FHY+' gespiegelt':'um '+zahl(Math.abs(b[1]))+' nach '+fhRi(b)+' verschoben';
+const fhRi=b=>b[0]==='r'?(b[1]>0?'rechts':'links'):(b[1]>0?'oben':'unten');
+function fhZurueck(z){if(!z){const sp=pick(['x','x','y']);do z=fhRFall(sp,fhW(0,5),pick(FH_SCHUB),pick(FH_SCHUB),{a:pick(FH_RA),u:pick(FH_RUV),v:pick(FH_RUV)});while(!z);}
+  const {B,f,g}=z,S=[g];B.slice().reverse().forEach(b=>S.push(fhTu(fhUm(b),S[S.length-1])));
+  const Z=[sm(V('g')+': '+fhHT(g.a,g.u,g.v)+', '+V('a')+' = '+zahl(g.a),'Am Term von '+V('g')+' ablesen, dann vom letzten Schritt an rückwärts.')];
+  B.slice().reverse().forEach((b,i)=>{const s=S[i+1],nr=3-i;Z.push(sm((b.length>1?zahl(Math.abs(b[1]))+' nach '+fhRi(fhUm(b)):'spiegeln')+' ⇒ '+fhHT(s.a,s.u,s.v)+(b[0]==='x'?', '+V('a')+' = '+zahl(s.a):''),
+    'Schritt '+nr+' zurück: '+(b[0]==='x'?'Oben und unten tauschen, '+V('a')+' und '+V('y')+'-Wert wechseln das Vorzeichen.':b[0]==='y'?'Rechts und links tauschen, nur der '+V('x')+'-Wert wechselt das Vorzeichen.':'Aus '+fhRi(b)+' wird '+fhRi(fhUm(b))+'.')));});
+  Z.push(erg({h:fhSpf('f',f.a,f.u,f.v)}));
+  return {form:'eingabe',einKl:'satz',ueb:z.sp==='x'?'an der x-Achse gespiegelt':'an der y-Achse gespiegelt',fall:z,sig:'zurueck|'+[g.a,g.u,g.v,B.join('/')].join('|'),
+    frage:'<span class="fhlage">Der Graph von '+V('f')+' wird nacheinander'+B.map((b,i)=>'<span class="fhsch"><b>'+(i+1)+'.</b> '+fhSatzB(b)+(i<2?',':'.')+'</span>').join('')+'So entsteht der Graph von '+V('g')+'.</span><b class="fhauf">Bestimme den Term von '+V('f')+'.</b>',
+    term:fhSpf('g',g.a,g.u,g.v),ein:fhEin(),
+    notiz:'Steht keine Zahl vor der Klammer, tippe 1, bei nur einem Minus −1.',vz:{u:'s1',v:'s2'},rtitel:'Lösung',rleer:'Rechne mit dem Stift.',
+    loes:{felder:{a:f.a,u:Math.abs(f.u),v:Math.abs(f.v)},um:{s1:f.u>0?'−':'+',s2:f.v>0?'+':'−'}},
+    denk:'Du kennst das Ende. Welcher Schritt kam zuletzt?',denk2:'Geh mit dem Scheitelpunkt von '+V('g')+' rückwärts.',schritte:Z,
+    pruefe:w=>{const e={a:num(w.a),u:(w.s1==='−'?1:-1)*num(w.u),v:(w.s2==='−'?-1:1)*num(w.v)},F=[];
+      if(!gleich(e.a,f.a))F.push('a');if(!gleich(Math.abs(e.u),Math.abs(f.u)))F.push('u');else if(!gleich(e.u,f.u))F.push('s1');if(!gleich(Math.abs(e.v),Math.abs(f.v)))F.push('v');else if(!gleich(e.v,f.v))F.push('s2');
+      if(!F.length)return {ok:true};const t=fhRFehler(B,g).find(x=>fhGl(x[1],e));
+      const E=fhKette(B,e),h=t?{vor:'Du bist von '+V('g')+' aus noch einmal vorwärts gegangen.',reihe:'Du bist zurückgegangen, hast aber mit Schritt 1 angefangen.',ohne:'Das Spiegeln kommt bei dir nicht vor.',halb:'Beim Spiegeln hast du nur die Öffnung umgedreht, nicht die Höhe.'}[t[0]]
+        :e.a===0?'Mit '+V('a')+' = 0 wäre der Graph keine Parabel.':'Aus deinem Graphen würde '+fhSpf('g',r4(E.a),r4(E.u),r4(E.v))+'.';
+      return {ok:false,falsch:F,hinweis:h};},
+    nach:(w,m)=>{const e=w.a===undefined?null:{a:num(w.a),u:(w.s1==='−'?1:-1)*num(w.u),v:(w.s2==='−'?-1:1)*num(w.v)},eig=e&&[e.a,e.u,e.v].every(Number.isFinite)&&!fhGl(e,f);
+      const weg=S.map((s,i)=>i?'<line class="fhweg" x1="'+gx(S[i-1].u)+'" y1="'+gy(S[i-1].v)+'" x2="'+gx(s.u)+'" y2="'+gy(s.v)+'"/>':'').join('');
+      const K=(eig?[Object.assign({kl:'eigen'},e)]:[]).concat([Object.assign({kl:'gg'},g),Object.assign({kl:'fhziel'},f)]);
+      const svg=fhMarken(graph(K),[[g.u,g.v,'gn','',0,0],[f.u,f.v,'','',0,0]].concat(S.slice(1,3).map(s=>[s.u,s.v,'fhgrau','',0,0]))).replace('<g class="marken"',weg+'<g class="marken"');
+      fhBildLinks(m,'<span class="pfarb">'+svg+'</span>',fhLeg([['fhf','Graph von '+V('f')],['fhg','Graph von '+V('g')]]));}};}
+const fhLeg=L=>'<span class="fhleg">'+L.map(([a,w])=>'<span class="fhli">'+(a==='fhp'?'<svg class="fhpk" viewBox="0 0 10 10" aria-hidden="true"><circle class="gpkt fhp" cx="5" cy="5" r="4"/></svg>':'<svg viewBox="0 0 28 10" aria-hidden="true"><line class="fhl '+a+'" x1="2" y1="5" x2="26" y2="5"/></svg>')+w+'</span>').join('')+'</span>';      // aus QF2, dazu der Punkt P (an der Parabel läge sein Name oft auf einer Kurve)
+
+/* ---------- 4 Drei Wege zu P (Form eingabe): verschieben, bis der Graph durch P geht ----------
+   f(x) = a(x − u)² + v geht nicht durch P. Nur nach oben oder unten gibt es einen Weg, nur zur Seite zwei: P liegt t zur Seite vom neuen Scheitelpunkt, a · t² höher.
+   Alle Zahlen: FH_DREI (t ≥ 2, damit t² ≠ t; P nicht über oder unter dem Scheitelpunkt; alle vier Scheitelpunkte und P im Bild, −7 bis 7). */
+const FH_DREI=(()=>{const L=[],Z=[-4,-3,-2,-1,0,1,2,3,4];
+  for(const [a,t] of [[1,2],[-1,2],[2,2],[-2,2],[.5,2],[-.5,2],[1,3],[-1,3],[.5,4],[-.5,4]])for(const u of Z)for(const v of Z)for(const px of Z){const py=v+a*t*t,s=[px-t-u,px+t-u],h=py-(a*(px-u)*(px-u)+v);
+    if(!u||!v||px===u||!px||!py||Math.abs(py)>6||!Number.isInteger(h)||!h||Math.abs(v+h)>6||s.some(d=>!d||Math.abs(u+d)>6))continue;
+    if([t*t,-t*t].some(q=>s.some(d=>gleich(px+q-u,d))))continue;L.push({a,t,u,v,px,py,h,s});}
+  return L;})();
+function fhDrei(g){g=g||(()=>{const at=pick([[1,2],[-1,2],[2,2],[-2,2],[.5,2],[-.5,2],[1,3],[-1,3],[.5,4],[-.5,4]]);return pick(FH_DREI.filter(q=>q.a===at[0]&&q.t===at[1]));})();const {a,t,u,v,px,py,h,s}=g,x=V('x'),f=z=>a*(z-u)*(z-u)+v,so=d=>zahl(Math.abs(d))+' nach '+(d>0?'rechts':'links'),dy=py-v;
+  const um=(id,A,B)=>'<span class="umsch" data-w="'+id+'"><button type="button" data-v="'+A+'">'+A+'</button><button type="button" data-v="'+B+'">'+B+'</button></span>';
+  const zeile=(vor,fe,id,A,B)=>'<span class="sz"><span>'+vor+' um</span>'+FELD(fe)+'<span>nach</span>'+um(id,A,B)+'</span>';
+  const W=[['d1','r1'],['d2','r2']],sgn=(z,r)=>(r==='rechts'||r==='oben'?1:-1)*z;
+  return {form:'eingabe',einKl:'satz',ueb:a>0?'nach oben geöffnet':'nach unten geöffnet',fall:g,sig:'drei|'+[a,u,v,px,py].join('|'),
+    frage:'Verschiebe den Graphen in nur einer Richtung, bis er durch '+V('P')+' geht. Es gibt drei Wege.',
+    term:'<span>'+fx(termSPF(a,u,v))+'</span><span class="pp">'+punkt('P',px,py)+'</span>',
+    ein:zeile('nur','h','rh','oben','unten')+zeile('oder nur','d1','r1','links','rechts')+zeile('oder nur','d2','r2','links','rechts'),
+    rtitel:'Lösung',rleer:'Skizziere und rechne mit dem Stift.',tauschbar:true,
+    loes:{felder:{h:Math.abs(h),d1:Math.abs(s[0]),d2:Math.abs(s[1])},um:{rh:h>0?'oben':'unten',r1:s[0]>0?'rechts':'links',r2:s[1]>0?'rechts':'links'}},
+    denk:'Wie hoch liegen der Graph und '+V('P')+' bei '+x+' = '+zahl(px)+'?',denk2:'An welchen beiden Stellen ist der Graph so hoch wie '+V('P')+'?',
+    schritte:[sm(V('f')+'('+zahl(px)+') = '+zahl(f(px))+', '+V('P')+' liegt bei '+V('y')+' = '+zahl(py),'Direkt über oder unter '+V('P')+': '+zahl(px)+' einsetzen.'),erg(sm('⇒ '+zahl(Math.abs(h))+' nach '+(h>0?'oben':'unten'))),
+      sm(V('P')+' liegt '+zahl(Math.abs(dy))+(dy>0?' höher':' tiefer')+' als '+fhHT(a,u,v),'Zur Seite verschieben ändert die Höhe nicht.'),
+      sm((a===1?'':a===-1?'−':zahl(a)+' · ')+zahl(t)+Q+' = '+zahl(dy)+': auf der Höhe von '+V('P')+' bei '+x+' = '+zahl(u-t)+' und '+x+' = '+zahl(u+t),'Vom Scheitelpunkt '+zahl(t)+' nach links und '+zahl(t)+' nach rechts.'),
+      erg(sm('⇒ '+so(s[0])+' oder '+so(s[1]),'Von '+zahl(u+t)+' nach '+zahl(px)+' und von '+zahl(u-t)+' nach '+zahl(px)+'.'))],
+    pruefe:w=>{const eh=sgn(num(w.h),w.rh),E=W.map(([d,r])=>sgn(num(w[d]),w[r])),F=[];
+      const urt=(e,soll,d,r)=>{if(gleich(e,soll))return;if(gleich(Math.abs(e),Math.abs(soll)))F.push(r);else{F.push(d);if(Math.sign(e)!==Math.sign(soll)&&e!==0)F.push(r);}};
+      urt(eh,h,'h','rh');
+      const wert=T=>(gleich(E[0],T[0])?4:gleich(Math.abs(E[0]),Math.abs(T[0]))?1:0)+(gleich(E[1],T[1])?4:gleich(Math.abs(E[1]),Math.abs(T[1]))?1:0),T=wert([s[1],s[0]])>wert(s)?[s[1],s[0]]:s;
+      E.forEach((e,i)=>urt(e,T[i],...W[i]));
+      if(!F.length)return {ok:true};
+      const folge=(d,ri,y)=>gleich(d,0)?'Um 0 verschoben bleibt der Graph, wo er ist. Er geht nicht durch '+V('P')+'.':'Um '+zahl(Math.abs(d))+' nach '+ri+' ginge der Graph durch <span class="fhnw">('+zahl(px)+' | '+fhZ(y)+')</span>, nicht durch '+V('P')+'.';
+      let t2;if(F.includes('h')||F.includes('rh'))t2=folge(eh,w.rh,f(px)+eh);
+      else if(gleich(E[0],E[1]))t2='Zur Seite hast du zweimal denselben Weg.';
+      else{const i=F.includes('d1')||F.includes('r1')?0:1;t2=folge(E[i],w[W[i][1]],f(px-E[i]));}
+      return {ok:false,falsch:F,hinweis:t2};},
+    nach:(w,m)=>{const k=koord([-7,7],[-7,7],{ex:22,label:'Der Graph von f und seine drei verschobenen Graphen durch P'}),K=(p,q,kl)=>'<path class="gk '+kl+'" d="'+k.pfad(z=>a*(z-p)*(z-p)+q)+'"/>';
+      fhBildLinks(m,'<span class="pfarb">'+k.svg(K(u,v+h,'fhziel')+K(u+s[0],v,'fhziel')+K(u+s[1],v,'fhziel')+K(u,v,'gg'),k.pkt(px,py,'fhp','',0,0)+k.pkt(u,v,'gn'))+'</span>',
+        fhLeg([['fhg','Graph von '+V('f')],['fhf','verschoben'],['fhp',V('P')]]));}};}
+
+const HGEN={worte:()=>fhWorte(),getarnt:()=>fhGetarnt(),zurueck:()=>fhZurueck(),drei:()=>fhDrei()};
 
 /* =====================================================================
    Trainingsrahmen: Ansichten, Aufgabenrahmen, Formen (Objekt FORM, die Formen setzt das Bauskript ein), Hilfen, Wertung, Rückblick, Fenster, Finale
@@ -3036,7 +3547,7 @@ function vStart(){
   setApp(startKopf()+
     '<main class="startm"><button class="gross" data-akt="gesamt"><b>'+(S.geuebt?'Weiter':'Start')+'</b><small>'+(S.geuebt?etappeText():'Gesamttraining. Alles gemischt.')+'</small></button>'+
     '<div class="zwei"><button class="mittel" data-akt="einzel"><b>Einzeltraining</b><small>Aufgaben gezielt üben.</small></button>'+
-    '<button class="mittel gr" data-akt="erkl"><b>Erklärungen</b><small>Watch &amp; Try.</small></button></div>'+lernHTML()+'</main>'+startFuss());      // darunter der Schalter „Lernstand auf diesem Gerät merken“ (lernstand.js)
+    '<button class="mittel gr" data-akt="erkl"><b>Erklärungen</b><small>Schritt für Schritt verstehen.</small></button></div>'+lernHTML()+'</main>'+startFuss());      // darunter der Schalter „Lernstand auf diesem Gerät merken“ (lernstand.js)
 }
 /* happymatty: Kopfzeile der Startseite (Variante A, Lehrkraft 19.11.2026): oben links das Logo als Zurück-Link,
    rechts die Knöpfe; darunter Fach · Thema · Teilthema (Fach und Thema als Links), Überschrift und Titel.
@@ -3061,14 +3572,14 @@ function vEinzel(o){
     '<div class="zs"><span>Einzelne Aufgaben gezielt üben.</span></div>'+      // ohne das Wort „Zwischenstand“: Die Erfolgsbänder erklären sich selbst (Lehrkraft 21.11.2026)
     (FALLE?fallUebersicht(emp):'<div class="kacheln">'+TYPEN.map(t=>kachel(t,emp)).join('')+(ANW?werkKachel():'')+(HERAUSF?herausKachel():'')+'</div>')+'</main>');      // mit mehreren Anwendungen (FAELLE): zwei Gruppen mit Überschrift, je Fall eine Kachel (Baustein faelle). Mit HERAUS: ganz unten die Kachel „Fordere mich heraus“ (Baustein heraus); in einem Training mit Fällen ist der Bereich die dritte Gruppe unter den Fällen (fallUebersicht, Baustein faelle; QF5)
 }
-/* Übersicht der Erklärungen (Variante B, Lehrkraft 24.11.2026): je Kachel nur der Titel (das Thema), wo nötig eine graue Unterzeile, und die Marke Watch, Try
-   oder Talk; keine Nummern („Info 1“, „Aufgabe 5“), nicht die Wörter „Erklärung“ und „Erkunder“, keine Zeile „Infoboxen · Watch: zusehen …“ mehr. Reihenfolge
-   nach Thema, jeder Erkunder direkt hinter seiner Erklärung, die Tafel-Runde am Schluss. Dieselben Kacheln stehen in der Ebene „Alle Erklärungen“ (erklEbene). */
-const ekaHTML=(akt,titel,marke,unter)=>'<button class="eka" data-akt="'+akt+'"><b>'+titel+'</b>'+(unter?'<span class="nr">'+unter+'</span>':'')+'<span class="mk dg">'+marke+'</span></button>';
+/* Übersicht der Erklärungen (Variante B, Lehrkraft 24.11.2026): je Kachel nur der Titel (das Thema); eine graue Unterzeile hat nur die Tafel-Runde
+   („mit der ganzen Klasse“) und eine Sachsituation („Anwendung“), Marken gibt es keine (Lehrkraft 29.12.2026); keine Nummern („Info 1“, „Aufgabe 5“), nicht die Wörter „Erklärung“ und „Erkunder“, keine Zeile „Infoboxen · Watch: zusehen …“ mehr. Reihenfolge
+   nach Thema, jeder Erkunder ist die letzte Seite seiner Erklärung, die Tafel-Runde am Schluss. Dieselben Kacheln stehen in der Ebene „Alle Erklärungen“ (erklEbene). */
+const ekaHTML=(akt,titel,unter)=>'<button class="eka" data-akt="'+akt+'"><b>'+titel+'</b>'+(unter?'<span class="nr">'+unter+'</span>':'')+'</button>';
 function erklKachelnHTML(){
   return '<div class="ekacheln">'+
-    ekaHTML('info1','Drei verschiedene Formen','Watch')+ekaHTML('erkunder','Drei verschiedene Formen','Try')+ekaHTML('info2','Transformationen','Watch')+
-    ekaHTML('tafel','Tafel-Runde','Talk','mit der ganzen Klasse')+
+    ekaHTML('info1','Drei verschiedene Formen')+ekaHTML('info2','Transformationen')+
+    ekaHTML('tafel','Tafel-Runde','mit der ganzen Klasse')+
     '</div>';}
 function vErkl(){
   S.ansicht='erkl';adresse('erklaerungen');
@@ -3209,12 +3720,13 @@ const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt
    kl 'erg' setzt das Training von Hand an die Ergebniszeile (fett und grün) */
 const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text?satzTeile(s.h):/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
   ausHTML(s.aus)+'</div>';
-/* Sätze (s.text) mit einer Folgerung („a = −1: negativ ⇒ nach unten geöffnet“) brechen zuerst vor „⇒“ um (30.12.2026); nur auf oberster Ebene, ein „⇒“ am Anfang trennt nicht */
-function satzTeile(h){h=String(h);let tiefe=0,ab=0;const S=[];
+/* Sätze (s.text) brechen an einer Sinngrenze um (sinnTeile, unten). Mit einer Folgerung („a = −1: negativ ⇒ nach unten geöffnet“) zuerst vor „⇒“ (30.12.2026); nur auf oberster Ebene, ein „⇒“ am Anfang trennt nicht */
+function satzTeile(h){const Z=String(h).split('<br>');return Z.length>1&&Z.every(ganzHTML)?Z.map(satzStueck).join('<br>'):satzStueck(h);}
+function satzStueck(h){h=String(h);let tiefe=0,ab=0;const S=[];
   for(const m of h.matchAll(/<\/?[a-zA-Z][^>]*>|⇒/g)){
     if(m[0]!=='⇒'){if(m[0][1]==='/')tiefe--;else if(!/\/>$|^<(br|wbr|img)\b/i.test(m[0]))tiefe++;continue;}
     if(!tiefe&&h.slice(ab,m.index).trim()){S.push(h.slice(ab,m.index));ab=m.index;}}
-  return S.length?S.concat(h.slice(ab)).map(t=>'<span class="glied">'+mtext(t.trim())+'</span>').join(' '):mtext(h);}
+  return S.length?S.concat(h.slice(ab)).map(t=>'<span class="glied">'+sinnTeile(t.trim())+'</span>').join(' '):sinnTeile(h);}
 /* Umbruch der Rechenzeilen (29.12.2026): Eine zu lange Zeile bricht nur vor „=“, „≈“, „⇒“ und „oder“ um, auch nach einer Beschriftung („Mitte links:“) und nach
    „, “ vor einem festen Abstand (mehrere Ergebnisse), nie mitten im Term. Jedes Stück wird ein .glied (inline-block): Passt alles in eine Zeile, sieht sie aus wie
    vorher; ein Stück, das allein zu breit ist, bricht in sich um. Getrennt wird nur auf oberster Ebene, nie in einem Element (Bruch, Wurzel, Farbe); die
@@ -3236,8 +3748,16 @@ function glieder(h){
   const huelle=x=>{const m=/^((?:\s|&nbsp;)*)([\s\S]*?)((?:\s|&nbsp;)*)$/.exec(x);return m[2]?m[1]+'<span class="glied">'+m[2]+'</span>'+m[3]:x;},      // der Abstand bleibt zwischen den Stücken
     satzHTML=g=>g.length<2?g[0]:g.map(huelle).join('');
   return K.length<2?satzHTML(K[0]):saetze.map(g=>huelle(satzHTML(g))).join('');}
+/* Geordnet fürs Auge: Passt ein Satz nicht in eine Zeile, bricht er an einer Sinngrenze um (nach „:“, „;“ und „,“, vor „⇒“), nicht irgendwo: Jeder Teil ist ein .steil
+   (inline-block). f setzt die Teile (Vorgabe mtext). satzHTML(h): jeder Satz eine neue Zeile, so gebaut; für den Text einer Erklärseite */
+const ganzHTML=t=>(t.match(/<(?!br)[a-z]/gi)||[]).length===(t.match(/<\//g)||[]).length;      // jede Marke schließt im selben Stück
+const sinnTeile=(h,f)=>{f=f||mtext;const Z=String(h).split('<br>');if(!Z.every(ganzHTML))return f(h);
+  return Z.map(z=>{const L=[];let p='';
+    z.replace(/(\S)([:;,]) /g,'$1$2\u0001').replace(/ (?=⇒ )/g,'\u0001').split('\u0001').forEach(t=>{p+=(p?' ':'')+t;if(ganzHTML(p)){L.push(p);p='';}});
+    return L.length>1?L.map(t=>'<span class="steil">'+f(t)+'</span>').join(' '):f(z);}).join('<br>');};
+const satzHTML=h=>{const g=t=>t,S=String(h||'').replace(/([.!?]) /g,'$1\n').split('\n');return S.length>1&&S.every(ganzHTML)?S.map(x=>'<span class="zsatz">'+sinnTeile(x,g)+'</span>').join(' '):sinnTeile(h||'',g);};
 /* Geordnet fürs Auge (Lehrkraft 29.12.2026): Im ausführlichen Text beginnt jeder Satz eine neue Zeile; „z. B.“ und „1. binomische Formel“ trennen nicht */
-const ausHTML=t=>t?'<span class="zaus">'+t.replace(/([.!?]) (?!binom)/g,'$1\n').replace(/z\.\nB\.\n/g,'z. B. ').replace(/(bzw|ca)\.\n/g,'$1. ').split('\n').map(x=>'<span class="zsatz">'+mtext(x)+'</span>').join(' ')+'</span>':'';
+const ausHTML=t=>t?'<span class="zaus">'+t.replace(/([.!?]) (?!binom)/g,'$1\n').replace(/z\.\nB\.\n/g,'z. B. ').replace(/(bzw|ca)\.\n/g,'$1. ').split('\n').map(x=>'<span class="zsatz">'+sinnTeile(x)+'</span>').join(' ')+'</span>':'';
 function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
   for(let i=z.children.length;i<A.gezeigt&&i<s.length;i++)z.appendChild(el(zeileHTML(s[i])));
   if(z.children.length)losungKasten(z,{stark:A.ausfFalsch&&!A.ausfGetippt});
@@ -3720,7 +4240,7 @@ ZG_TYP.parabel={
         kurve='<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+pgPfad(K,pgL(auf))+'"/>';}
       return {marken,kurve};}
     if(n>=2)marken+=[t.x,-t.x].map(x=>zgDreieckSeiten(K,d,e,d+x,e+t.y,sp)).join('');
-    if(n>=1)marken+=punkt(d,e,'loesb');
+    if(n>=1)marken+=punkt(d,e,d||e?'loesb':'loes0');
     if(n>=2)marken+=punkt(d+t.x,e+t.y,'loesg')+punkt(d-t.x,e+t.y,'loesg');
     if(n>=3){if(auf.zwei)marken+=[2*t.x,-2*t.x].filter(x=>Math.abs(d+x)<=ZG.rand&&Math.abs(e+a*x*x)<=ZG.rand).map(x=>punkt(d+x,e+a*x*x,'loesg')).join('');
       kurve='<path class="gk ls neu'+(sp?' spaet':'')+'" pathLength="1" d="'+pgPfad(K,pgL(auf))+'"/>';}
@@ -4023,6 +4543,31 @@ const FORM={
     A.hilfeSchritt=n=>F.hilfe(n);
     A.zg=F.stand;      // für die Prüfläufe
   },
+  /* Umschalter in Kästen (LF2 „Vorzeichen“, 26.11.2026). Die Aufgabe nennt kaesten: je Kasten ein Text (text) und darunter eine Zeile von Umschaltern (um:
+     [{id, vor, opts:[[Wert, Beschriftung], …]}]) mit zwei oder drei Stellungen. „Prüfen“ geht, wenn überall gewählt ist; vorher gibt es kein Urteil. Danach trägt
+     jeder Umschalter sein Urteil: das Zeichen an der Ecke der gewählten Seite, der Rand der Gruppe grün oder rot; die richtige, nicht gewählte Seite ist grün
+     gestrichelt, so dick wie der Rand des Urteils (loes nennt je Umschalter den richtigen Wert). Mit dem Urteil und nach „Lösung“ erscheint neben jedem Text sein
+     Bild (bild(), freiwillig: vorher nähme es die Antwort vorweg), rechts steht die Lösung, darüber das Urteil mit dem Hinweis (links ist mit zwei Kästen und
+     ihren Bildern kein Platz mehr: Die Bühne rollte am iPad). pruefe(w) nennt in falsch alle falschen Umschalter und nur sie; die Aufgabe zählt nur, wenn alle
+     stimmen. Freiwillig, seit 26.11.2026 (QF5, „Was ändert sich?“): nach(w,m) wie bei der Eingabe, ein eigenes Bild nach „Prüfen“ oder „Lösung“; rechts (HTML), schon vor
+     „Prüfen“ oben in der Karte der Lösung, etwa ein Bild der Lage, das nichts verrät (breit; am Handy ist die leere Karte ausgeblendet). Ohne beides wie bisher. */
+  schalter(auf,m){
+    m.className='buehne';const w={};
+    m.innerHTML='<section class="karte">'+kopfTeil(auf)+'<div class="schk">'+auf.kaesten.map((k,i)=>'<div class="schka"><div class="schtx"><p>'+k.text+'</p><div class="schbild" data-i="'+i+'" hidden></div></div>'+
+        '<div class="schz">'+k.um.map(u=>'<span class="schu">'+(u.vor?'<span>'+u.vor+'</span>':'')+'<span class="umsch" data-w="'+u.id+'">'+u.opts.map(o=>'<button type="button" data-v="'+o[0]+'" aria-pressed="false">'+o[1]+'</button>').join('')+'</span></span>').join('')+'</div></div>').join('')+'</div></section>'+
+      '<section class="karte rechnung schr">'+(auf.rechts?'<div class="schre">'+auf.rechts+'</div>':'')+'<div class="rueck" hidden></div><h3 class="lt">'+(auf.rtitel||'Lösung')+'</h3><div class="vor"></div><div class="zeilen"></div><p class="leer"></p></section>';
+    const ums=$$('.umsch',m);
+    ums.forEach(um=>$$('button',um).forEach(b=>b.addEventListener('click',()=>{if(A.fertig)return;w[um.dataset.w]=b.dataset.v;
+      $$('button',um).forEach(x=>{x.classList.toggle('an',x===b);x.setAttribute('aria-pressed',x===b);});setHaupt('pruefen',ums.every(u=>w[u.dataset.w]!==undefined));})));
+    A.pruefe=()=>{const r=auf.pruefe(w),F=r.falsch||[];
+      ums.forEach(um=>{const id=um.dataset.w,f=F.includes(id);um.classList.add(f?'falsch':'ok');if(f&&auf.loes){const b=$('[data-v="'+auf.loes[id]+'"]',um);if(b)b.classList.add('fehlt');}});
+      return r;};
+    A.sperre=()=>{$$('.karte',m).forEach(k=>k.classList.add('gesperrt'));
+      auf.kaesten.forEach((k,i)=>{const b=$('.schbild[data-i="'+i+'"]',m);if(b&&k.bild){b.innerHTML=k.bild();b.hidden=false;}});
+      const dk=$('.denk',m),rk=$('.karte.rechnung',m);if(dk&&rk)rk.appendChild(dk);      // mit den Bildern ist links kein Platz mehr: Der Denkanstoß rückt unter die Lösung
+      if(auf.nach)auf.nach(w,m);};      // nach(w,m), freiwillig: Nach „Prüfen“ oder „Lösung“ zeichnet die Aufgabe ein eigenes Bild, etwa alt und neu in einem (QF5, Fordere mich heraus „Was ändert sich?“, 26.11.2026); ohne nach wie bisher
+    setHaupt('pruefen',false);
+  },
 };
 
 /* ---------- Hilfen ---------- */
@@ -4308,7 +4853,7 @@ const WERKG={
   s1a(g){const {B,H,w}=g,x=V('x'),P2=(p,q,r,s)=>V('H')+'('+zahl(p)+' | '+zahl(q)+')<br>Fuß ('+zahl(r)+' | '+zahl(s)+')';
     return {frage:'Wo liegen der Hochpunkt und der rechte Fuß des Tores?',
       text:'Das Tor ist '+meter(B)+' breit und '+meter(H)+' hoch. Der Ursprung liegt am Boden in der Mitte.',
-      denk:'Geh vom Ursprung aus: Wie weit ist es zur Seite bis zum Fuß des Tores? Wie weit nach oben bis zum höchsten Punkt?',
+      denk:'Geh vom Ursprung aus: Wie weit zur Seite, wie weit nach oben?',
       opts:shuffle([{html:P2(0,H,w,0),ok:true},
         {html:P2(0,H,B,0),hinweis:meter(B)+' ist die ganze Breite. Bis zum Fuß ist es die Hälfte: '+zahl(w)+'.'},
         w===H?{html:P2(0,H,w,H),hinweis:'Am Fuß des Tores ist die Höhe 0.'}
@@ -4319,7 +4864,7 @@ const WERKG={
   s1b(g){const {B,H,w,a}=g,q=r4(w*w),x=V('x'),A=V('a');
     return {frage:'Bestimme '+A+' mit dem Fuß ('+zahl(w)+' | 0).',
       term:fx(termSPF('a',0,H)),ein:A+' = '+FELD('x'),ids:['x'],loes:{x:a},
-      denk:'Der Fuß des Tores liegt auf der Parabel: Was kommt heraus, wenn du für '+x+' die '+zahl(w)+' einsetzt?',
+      denk:'Der Fuß liegt auf der Parabel: Setze seinen Punkt ein.',
       schritte:[{h:V('f')+'('+zahl(w)+') '+SOLL+' 0',aus:AUS.punkt(w,0,'Der Fuß')},{h:A+' · '+zahl(w)+Q+' + '+zahl(H)+' = 0',aus:AUS.einsetzen(w)},
         {h:z4(q)+A+' + '+zahl(H)+' = 0',op:'| − '+zahl(H),aus:AUS.seite(H)},{h:z4(q)+A+' = '+zahl(-H),op:'| : '+z4(q),aus:AUS.teile(z4(q))},{h:A+' = '+zahl(a),kl:'erg'}],
       kand:[[-a,'Mit positivem '+A+' wäre das Tor nach oben geöffnet.'],
@@ -4334,7 +4879,7 @@ const WERKG={
   s2a(g){const {name,des,b,k,h}=g,x=V('x'),F=z=>V('f')+'('+zahl(z)+')';
     return {frage:'Was musst du berechnen, um zu sehen, ob er durchpasst?',
       text:'Der '+name+' ist '+m2(b)+' m breit und '+m2(h)+' m hoch. Er fährt genau in der Mitte durch das Tor.',
-      denk:'Wo wird es eng: in der Mitte oder an den oberen Ecken? Wie weit sind die Ecken von der Mitte entfernt?',
+      denk:'Wo wird es eng? Wie weit ist diese Stelle von der Mitte entfernt?',
       opts:shuffle([{html:F(k),ok:true},
         {html:F(b),hinweis:m2(b)+' m ist die ganze Breite. Die Kante liegt bei '+x+' = '+zahl(k)+'.'},
         {html:F(h),hinweis:m2(h)+' m ist eine Höhe. Für '+x+' kommt ein Abstand von der Mitte.'},
@@ -4345,7 +4890,7 @@ const WERKG={
     const s=[{h:F+' = '+mal+zahl(k)+Q+' + '+zahl(H),aus:AUS.einsetzen(k)}];if(k!==1)s.push({h:'= '+mal+z4(q)+' + '+zahl(H),aus:'Das Quadrat wird zuerst ausgerechnet.'});
     if(a!==-1)s.push({h:'= '+z4(p)+' + '+zahl(H),aus:'Dann malnehmen: Punkt vor Strich.'});s.push({h:'= '+zahl(fk),kl:'erg'});
     return {text:'Die Kante '+g.des+' liegt bei '+x+' = '+zahl(k)+'.',frage:'Berechne die Höhe des Tores an dieser Stelle.',term:fx(poly(a,0,H)),ein:F+' = '+FELD('x'),ids:['x'],loes:{x:fk},
-      denk:'Setze '+zahl(k)+' für '+x+' ein. Erst quadrieren, dann multiplizieren, dann addieren.',schritte:s,
+      denk:'Setze '+zahl(k)+' für '+x+' ein und quadriere zuerst.',schritte:s,
       kand:[[H-p,'So wäre das Tor außen höher als in der Mitte.'],[a*k+H,'Du hast nicht quadriert.'],
         [a*a*q+H,'Du hast auch '+V('a')+' quadriert.'],[p,'Bei dir fehlt die Zahl am Ende.'],
         [a*b*b+H,'Das ist die Höhe an einer anderen Stelle.'],[H,'Das ist die Höhe in der Mitte.']],
@@ -4356,13 +4901,13 @@ const WERKG={
   /* Schritt 3: vergleichen, entscheiden, den Abstand nennen. Aufgelöst wird beim Abspielen */
   s3(g){const {name,h,fk,passt,cm}=g;
     return {frage:'Passt der '+name+' durch das Tor?',text:'An der Kante ist das Tor '+m2(fk)+' m hoch. Der '+name+' ist '+m2(h)+' m hoch.',
-      denk:'Vergleiche die beiden Höhen: Welche ist größer? Der Unterschied in Metern mal 100 ergibt die Zentimeter.',loes:{passt,cm},
+      denk:'Vergleiche die beiden Höhen. Achte auf die Einheit.',loes:{passt,cm},
       pruefe(wahl,wert){const z=num(wert),F=[];let hin=null;
         if(wahl!==passt){F.push('wahl');hin=m2(fk)+' m ist '+(passt?'mehr':'weniger')+' als '+m2(h)+' m: An der Kante ist das Tor '+(passt?'höher':'niedriger')+' als der '+name+'.';}
         if(!gleich(z,cm)){F.push('cm');if(!hin)hin=gleich(z,cm/100)?'Du hast in Metern geantwortet, gefragt sind Zentimeter.':(gleich(z,cm*10)||gleich(z,cm/10))?'Beim Umrechnen in Zentimeter ist das Komma verrutscht.'
           :Number.isFinite(z)?'Die beiden Höhen liegen nicht '+zahl(z)+' cm auseinander.':'Die Zahl stimmt nicht.';}
         return F.length?{ok:false,hinweis:hin,falsch:F}:{ok:true};},
-      satz:'Der '+name+' passt '+(passt?'':'nicht ')+'durch das Tor: '+(passt?'Es bleiben '+cm+' cm Luft.':'Es fehlen '+cm+' cm.'),
+      satz:'Der '+name+' passt '+(passt?'':'nicht ')+'durch das Tor.<br>'+(passt?'Es bleiben '+cm+' cm Luft.':'Es fehlen '+cm+' cm.'),
       notiz:m2(fk)+' m '+(passt?'>':'<')+' '+m2(h)+' m: '+(passt?'passt, '+cm+' cm Luft':'passt nicht, es fehlen '+cm+' cm')};}
 };
 
@@ -4646,7 +5191,7 @@ function werkWeiter(nochmal){
   S.kronen++;zeigeKrone(WERKSTOR.titel+' geschafft!',nochmal?neu:()=>ueb({neu:true}));
 }
 
-/* Ebene über der Seite: Kopf mit Zurück, Titel, Marke (Watch, Try, Talk) und Ton (aus dem QF3-Training).
+/* Ebene über der Seite: Kopf mit Zurück, Titel und Ton (aus dem QF3-Training).
    Ebenen stapeln sich (Lehrkraft 24.11.2026: „halte bitte fest, dass der Schüler in die ursprüngliche Aufgabe aus Gesamt- oder Einzeltraining zurückkommen
    kann“): Die untere bleibt unverändert stehen (inert), die obere deckt sie zu; schließt die obere, ist die untere wieder da, an derselben Stelle und mit
    ihrer Adresse. Der Zurück-Knopf nennt, was darunter liegt: „‹ Aufgabe“ über einer Aufgabe oder der Anwendung, „‹ Erklärungen“ über der Übersicht der
@@ -4655,11 +5200,11 @@ function werkWeiter(nochmal){
    Tafel-Runde. Er öffnet die Übersicht der Erklärungen als Ebene: Eine Erklärung macht ihr Platz (zurück geht es dann in die Aufgabe), die Tafel-Runde bleibt
    darunter stehen (zurück geht es zur selben Karte). o.bleibt: die Ebene bleibt unter der Übersicht stehen (Tafel-Runde); o.name: so heißt sie im Zurück-Knopf
    der Ebene darüber; o.alle: false ohne „Alle Erklärungen“. */
-function ebene(titel,marke,innen,o){o=o||{};
+function ebene(titel,innen,o){o=o||{};
   const unten=$$('.ebene').pop()||null,ausAufgabe=S.ansicht==='aufgabe'||S.ansicht==='werk';
   const zur=unten?unten._name:ausAufgabe?'Aufgabe':'Erklärungen',alle=o.alle!==false&&!unten&&(ausAufgabe||o.bleibt)&&!PCF;      // im PowerCheck gibt es keine Übersicht der Erklärungen
   const e=el('<div class="ebene"><div class="innen"><header class="kopf"><button class="kn" data-zu>‹ '+zur+'</button>'+(alle?'<button class="kn ealle" data-alle>Alle Erklärungen</button>':'')+
-    '<h1>'+titel+'</h1>'+(marke?'<span class="mk dg">'+marke+'</span>':'')+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
+    '<h1>'+titel+'</h1>'+'<span class="luft"></span>'+tonKnopf()+'</header>'+innen+'</div></div>');
   e._name=o.name||'Erklärungen';e._unter=zur;      // was darunter liegt: Aufgabe, Erklärungen, Tafel-Runde (ebeneEndeText)
   e._bleibt=!!o.bleibt;e._adr=(location.hash||'').replace('#','');      // die eigene Adresse: Der Aufruf setzt sie vorher
   if(unten){unten.inert=true;unten.setAttribute('aria-hidden','true');}
@@ -4690,7 +5235,7 @@ function wegeSeite(Z){return {html:()=>'<div class="wegl">'+Z.map(([t,s,w])=>'<d
 /* Die Übersicht der Erklärungen als Ebene (aus „Alle Erklärungen“): dieselben Kacheln wie die Ansicht „Erklärungen“; ihre Adresse bleibt die der Aufgabe
    bzw. der Tafel-Runde darunter. Was eine Kachel öffnet, legt sich darüber und führt mit „‹ Erklärungen“ hierher zurück. */
 function erklEbene(){const adr=(location.hash||'').replace('#','');
-  const e=ebene('Erklärungen','','<main class="seite eueb">'+erklKachelnHTML()+'</main>',{alle:false});e.classList.add('eueb-ebene');e._adr=adr;
+  const e=ebene('Erklärungen','<main class="seite eueb">'+erklKachelnHTML()+'</main>',{alle:false});e.classList.add('eueb-ebene');e._adr=adr;
   return e;}
 /* „Weiter“ wartet, bis alles zu sehen ist, was auf der Seite einer Erklärung von selbst abläuft: Zeilen, die nacheinander erscheinen, eine Bewegung im Bild, was die
    richtige Antwort an einem Stopp auslöst; sonst tippt man die Erklärung weg (Lehrkraft 22.12.2026, in allen Trainings). Wer eine Seite schon ganz gesehen hat, wartet
@@ -4783,22 +5328,22 @@ function erklAuf(k,seite){const a=Object.keys(ADRESSEN).find(h=>ADRESSEN[h]===k)
    ===================================================================== */
 const PH=(k,t)=>'<span class="ph" data-ph="'+k+'">'+t+'</span>';     // Satzteil, der zu einer Bewegung gehört
 const INFO2=[
-  {neu:1,a:1,u:0,v:0,titel:'Die Normalparabel',term:fx(V('x')+Q),text:'Damit beginnt alles. In den Bildern ist die Normalparabel grün gestrichelt.'},
-  {neu:1,a:2,u:0,v:0,id:'str',titel:'Strecken',term:fx('2'+V('x')+Q),text:'Jeder '+V('y')+'-Wert wird verdoppelt. Der Graph ist gestreckt, also schmaler.'},
-  {a:0.5,u:0,v:0,titel:'Stauchen',term:fx('0,5'+V('x')+Q),text:'Jeder '+V('y')+'-Wert wird halbiert. Der Graph ist gestaucht, also breiter.'},
-  {neu:1,sp:1,a:-1,u:0,v:0,id:'sp',titel:'Spiegeln',term:fx('−'+V('x')+Q),text:'Der Graph wird an der '+V('x')+'-Achse gespiegelt. Er ist nach unten geöffnet.'},
-  {sp:1,a:-2,u:0,v:0,titel:'Spiegeln und Strecken',term:fx('−2'+V('x')+Q),text:'Gespiegelt und gestreckt: Der Graph ist nach unten geöffnet und schmaler.'},
-  {sp:1,a:-0.25,u:0,v:0,titel:'Spiegeln und Stauchen',term:fx('−0,25'+V('x')+Q),text:'Gespiegelt und gestaucht: Der Graph ist nach unten geöffnet und breiter.'},
+  {neu:1,a:1,u:0,v:0,titel:'Die Normalparabel',term:fx(V('x')+Q),text:'Damit beginnt alles.<br>In den Bildern ist sie grün gestrichelt.'},
+  {neu:1,a:2,u:0,v:0,id:'str',titel:'Strecken',term:fx('2'+V('x')+Q),text:'Jeder '+V('y')+'-Wert wird verdoppelt.<br>Der Graph ist gestreckt, also schmaler.'},
+  {a:0.5,u:0,v:0,titel:'Stauchen',term:fx('0,5'+V('x')+Q),text:'Jeder '+V('y')+'-Wert wird halbiert.<br>Der Graph ist gestaucht, also breiter.'},
+  {neu:1,sp:1,a:-1,u:0,v:0,id:'sp',titel:'Spiegeln',term:fx('−'+V('x')+Q),text:'Der Graph wird an der '+V('x')+'-Achse gespiegelt.<br>Er ist nach unten geöffnet.'},
+  {sp:1,a:-2,u:0,v:0,titel:'Spiegeln und Strecken',term:fx('−2'+V('x')+Q),text:'Gespiegelt: nach unten geöffnet<br>Gestreckt: schmaler'},
+  {sp:1,a:-0.25,u:0,v:0,titel:'Spiegeln und Stauchen',term:fx('−0,25'+V('x')+Q),text:'Gespiegelt: nach unten geöffnet<br>Gestaucht: breiter'},
   {neu:1,a:1,u:0,v:2,id:'ou',titel:'Nach oben',term:fx(V('x')+Q+' + 2'),text:'Der Graph ist um 2 nach oben verschoben.'},
   {a:1,u:0,v:-1,titel:'Nach unten',term:fx(V('x')+Q+' − 1'),text:'Der Graph ist um 1 nach unten verschoben.'},
   {neu:1,a:1,u:2,v:0,id:'lr',titel:'Nach rechts',term:fx('('+V('x')+' − 2)'+Q),text:'Der Graph ist um 2 nach <b>rechts</b> verschoben.'},
   {a:1,u:-1,v:0,titel:'Nach links',term:fx('('+V('x')+' + 1)'+Q),text:'Der Graph ist um 1 nach <b>links</b> verschoben.'},
-  {neu:1,stufen:1,a:2,u:1,v:-3,titel:'Alles zusammen: Beispiel 1',term:fx(termSPF(2,1,-3)),text:PH('a',V('a')+' = 2: mit dem Faktor 2 gestreckt.')+' '+PH('u',V('u')+' = 1: um 1 nach rechts.')+' '+PH('v',V('v')+' = −3: um 3 nach unten.')+' Also Tiefpunkt '+punkt('T',1,-3)+'.'},
-  {stufen:1,a:0.5,u:-2,v:1,titel:'Alles zusammen: Beispiel 2',term:fx(termSPF(0.5,-2,1)),text:PH('a',V('a')+' = 0,5: mit dem Faktor 0,5 gestaucht.')+' '+PH('u',V('u')+' = −2: um 2 nach links.')+' '+PH('v',V('v')+' = 1: um 1 nach oben.')+' Also Tiefpunkt '+punkt('T',-2,1)+'.'},
-  {stufen:1,a:-0.5,u:-3,v:2,titel:'Alles zusammen: Beispiel 3',term:fx(termSPF(-0.5,-3,2)),text:V('a')+' = −0,5: '+PH('sp','gespiegelt')+' und '+PH('a','mit dem Faktor 0,5 gestaucht')+'. '+PH('u',V('u')+' = −3: um 3 nach links.')+' '+PH('v',V('v')+' = 2: um 2 nach oben.')+' Also Hochpunkt '+punkt('H',-3,2)+'.'}
+  {neu:1,stufen:1,a:2,u:1,v:-3,id:'alles',titel:'Alles zusammen: Beispiel 1',term:fx(termSPF(2,1,-3)),text:PH('a',V('a')+' = 2: mit dem Faktor 2 gestreckt')+'<br>'+PH('u',V('u')+' = 1: um 1 nach rechts')+'<br>'+PH('v',V('v')+' = −3: um 3 nach unten')+'<br>⇒ Tiefpunkt '+punkt('T',1,-3)},
+  {stufen:1,a:0.5,u:-2,v:1,titel:'Alles zusammen: Beispiel 2',term:fx(termSPF(0.5,-2,1)),text:PH('a',V('a')+' = 0,5: mit dem Faktor 0,5 gestaucht')+'<br>'+PH('u',V('u')+' = −2: um 2 nach links')+'<br>'+PH('v',V('v')+' = 1: um 1 nach oben')+'<br>⇒ Tiefpunkt '+punkt('T',-2,1)},
+  {stufen:1,a:-0.5,u:-3,v:2,titel:'Alles zusammen: Beispiel 3',term:fx(termSPF(-0.5,-3,2)),text:V('a')+' = −0,5: '+PH('sp','gespiegelt')+',<br>'+PH('a','mit dem Faktor 0,5 gestaucht')+'<br>'+PH('u',V('u')+' = −3: um 3 nach links')+'<br>'+PH('v',V('v')+' = 2: um 2 nach oben')+'<br>⇒ Hochpunkt '+punkt('H',-3,2)}
 ];
 function zeigeInfo2(o){o=o||{};
-  const e=ebene('Transformationen','Watch','<main class="exm"><div class="bild">'+graph([{a:1,u:0,v:0,kl:'norm'},{a:1,u:0,v:0}])+'</div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-term"></p><p class="ex-text"></p></div></main>'+
+  const e=ebene('Transformationen','<main class="exm"><div class="bild">'+graph([{a:1,u:0,v:0,kl:'norm'},{a:1,u:0,v:0}])+'</div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-term"></p><p class="ex-text"></p></div></main>'+
     '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+INFO2.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+' aria-label="Schritt '+(j+1)+': '+x.titel+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
   e.classList.add('info2');
   const k=$$('.gk',e)[1],mk=$('.marken',e),N={a:1,u:0,v:0};let i=0,jetzt={a:1,u:0,v:0},lauf=0;
@@ -4858,24 +5403,26 @@ const NFORM=fx(P('a',V('a'))+'('+V('x')+' − '+P('x1',X1)+')('+V('x')+' − '+P
 /* Info 1: das Beispiel vom Blatt, 2x² − 4x − 6 = 2(x − 1)² − 8 = 2(x + 1)(x − 3) */
 const I1={af:P('a','2')+V('x')+Q+' − '+P('b','4')+V('x')+' − '+P('c','6'),spf:P('a','2')+'('+V('x')+' − '+P('u','1')+')'+Q+' − '+P('v','8'),nf:P('a','2')+'('+V('x')+' + '+P('x1','1')+')('+V('x')+' − '+P('x2','3')+')'};
 const INFO1=[
-  {neu:1,titel:'Parabel und Normalparabel',term:fx(V('x')+Q),mk:[],text:'Der Graph einer quadratischen Funktion heißt Parabel. Die einfachste ist die Normalparabel. In den Bildern ist sie grün gestrichelt.'},
-  {neu:1,titel:'Ein Graph, drei Terme',term:'',mk:[],text:'Zu dieser Parabel gehört ein Term, den man auf drei Arten schreiben kann. Jede Form zeigt etwas anderes auf einen Blick.'},
-  {neu:1,titel:'Allgemeine Form',form:AFORM,term:fx(I1.af),mk:['c'],text:'Die Zahl ohne '+V('x')+' ist '+P('c',V('c')+' = −6')+': Dort schneidet der Graph die '+V('y')+'-Achse.'},
-  {neu:1,titel:'Scheitelpunktform',form:SPF,term:fx(I1.spf),mk:['t'],text:'Der Graph ist um '+P('u','1')+' nach rechts und um '+P('v','8')+' nach unten verschoben. Man liest den Tiefpunkt ab: <span style="white-space:nowrap">'+V('T')+'('+P('u','1')+' | '+P('v','−8')+').</span> Von dort eins nach rechts geht es '+P('a','2')+' nach oben.'},
-  {neu:1,titel:'Nullstellenform',form:NFORM,term:fx(I1.nf),mk:['n'],text:'Man liest die Nullstellen ab: '+P('x1','−1')+' und '+P('x2','3')+'. Diese Form gibt es nur, wenn der Graph die '+V('x')+'-Achse trifft.'},
+  {neu:1,titel:'Parabel und Normalparabel',term:fx(V('x')+Q),mk:[],text:'Der Graph einer quadratischen Funktion<br>heißt Parabel.<br>Die einfachste ist die Normalparabel.<br>In den Bildern ist sie grün gestrichelt.'},
+  {neu:1,id:'formen',titel:'Ein Graph, drei Terme',term:'',mk:[],text:'Zu dieser Parabel gehört ein Term.<br>Man kann ihn auf drei Arten schreiben.<br>Jede Form zeigt etwas anderes auf einen Blick.'},
+  {neu:1,titel:'Allgemeine Form',form:AFORM,term:fx(I1.af),mk:['c'],text:'Die Zahl ohne '+V('x')+' ist '+P('c',V('c')+' = −6')+':<br>Dort schneidet der Graph die '+V('y')+'-Achse.'},
+  {neu:1,id:'spf',titel:'Scheitelpunktform',form:SPF,term:fx(I1.spf),mk:['t'],text:'Verschoben: um '+P('u','1')+' nach rechts, um '+P('v','8')+' nach unten<br>Tiefpunkt: <span style="white-space:nowrap">'+V('T')+'('+P('u','1')+' | '+P('v','−8')+')</span><br>Von dort: 1 nach rechts, '+P('a','2')+' nach oben'},
+  {neu:1,titel:'Nullstellenform',form:NFORM,term:fx(I1.nf),mk:['n'],text:'Nullstellen: '+P('x1','−1')+' und '+P('x2','3')+'<br>Diese Form gibt es nur,<br>wenn der Graph die '+V('x')+'-Achse trifft.'},
   {neu:1,titel:'Dreimal derselbe Graph',term:fx(I1.af)+'<br><span class="gl2">= '+I1.spf+'</span><br><span class="gl2">= '+I1.nf+'</span>',mk:['c','t','n'],
-   text:'In allen drei Formen steht vorn dieselbe Zahl '+P('a',V('a')+' = 2')+': nach oben geöffnet und gestreckt.'}
+   text:'Vorn steht immer dieselbe Zahl '+P('a',V('a')+' = 2')+':<br>nach oben geöffnet und gestreckt.'},
+  {neu:1,titel:'Den Graphen verändern',term:'',text:'',mk:[],erkunder:w=>baueErkunder(w)}
 ];
 function zeigeInfo1(o){o=o||{};
   const r=raster([-4,6],[-9,4],24),f=x=>2*x*x-4*x-6;
   const svg=r.kopf+'<g class="kurven" clip-path="url(#'+r.id+')"><path class="gk norm" d="'+r.pfad(x=>x*x)+'"/><path class="gk weg" d="'+r.pfad(f)+'"/></g><g class="marken"></g></svg>';
-  const e=ebene('Drei verschiedene Formen','Watch','<main class="exm"><div class="bild hoch">'+svg+'</div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-form nur"></p><p class="ex-term"></p><p class="ex-text"></p></div></main>'+
-    '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+INFO1.map((x,j)=>'<button type="button" data-j="'+j+'" aria-label="Schritt '+(j+1)+': '+x.titel+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
+  const e=ebene('Drei verschiedene Formen','<main class="exm"><div class="bild hoch">'+svg+'</div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-form nur"></p><p class="ex-term"></p><p class="ex-text"></p></div><div class="wtry" hidden></div></main>'+
+    '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+INFO1.map((x,j)=>'<button type="button" data-j="'+j+'"'+tryMarke(x)+' aria-label="Schritt '+(j+1)+': '+x.titel+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
   e.classList.add('info1');
   const norm=$$('.gk',e)[0],k=$$('.gk',e)[1],mk=$('.marken',e);let i=0;
   const pkt=(x,y,kl,txt,dx,dy,anker)=>'<circle class="gpkt '+kl+'" cx="'+r.x(x)+'" cy="'+r.y(y)+'" r="5.5"/><text class="gbs '+kl+'" x="'+(r.x(x)+dx)+'" y="'+(r.y(y)+dy)+'"'+(anker?' text-anchor="'+anker+'"':'')+'>'+txt+'</text>';
   const MK={c:()=>pkt(0,-6,'pc','',0,0),t:()=>pfeilSVG(r.x(0),r.y(0),r.x(1),r.y(0),'pu')+pfeilSVG(r.x(1),r.y(0),r.x(1),r.y(-8),'pv')+'<line class="stufe" x1="'+r.x(1)+'" y1="'+r.y(-8)+'" x2="'+r.x(2)+'" y2="'+r.y(-8)+'"/>'+pfeilSVG(r.x(2),r.y(-8),r.x(2),r.y(-6),'ps')+pkt(1,-8,'','T',-10,5,'end'),      /* die Stufe bei a wie im Erkunder: gestrichelt eins nach rechts, hellblau a nach oben (Lehrkraft 22.11.2026) */n:()=>pkt(-1,0,'px1','−1',-8,-9,'end')+pkt(3,0,'px2','3',8,-9)};
-  const zeig=()=>{const s=INFO1[i],fo=$('.ex-form',e);$('.ex-titel',e).textContent=s.titel;$('.ex-titel',e).classList.toggle('norm',i===0);
+  const zeig=()=>{const s=INFO1[i],fo=$('.ex-form',e),wt=$('.wtry',e);      // s.erkunder: die letzte Seite zum Ausprobieren baut sich in .wtry statt Bild und Text
+    wt.hidden=!s.erkunder;$('.bild',e).hidden=$('.ext',e).hidden=!!s.erkunder;wt.innerHTML='';if(s.erkunder)s.erkunder(wt);$('.ex-titel',e).textContent=s.titel;$('.ex-titel',e).classList.toggle('norm',i===0);
     fo.innerHTML=s.form||'';fo.hidden=!s.form;$('.ex-term',e).innerHTML=s.term;$('.ex-term',e).hidden=!s.term;$('.ex-text',e).innerHTML=s.text;
     norm.classList.toggle('weg',i>1);k.classList.toggle('weg',i===0);mk.innerHTML=s.mk.map(x=>MK[x]()).join('');
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});$('[data-s="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===INFO1.length-1?ebeneEndeText(e):'Weiter';adresseSeite(e,o,i);};
@@ -4887,15 +5434,15 @@ function zeigeInfo1(o){o=o||{};
   i=seitenNr(INFO1,o.seite||1);zeig();if(STIFTF)STIFTF($('.bild',e),{neu:()=>i});return e;      // freier Stift: Diese Erklärung blättert ohne seitenLauf
 }
 /* Erkunder: derselbe Graph in drei Formen. Beim Umschalten bleibt der Graph stehen, die Regler wechseln */
-function zeigeErkunder(){
+function baueErkunder(e){
   const x=V('x'),y=V('y'),AW=[];for(let k=-3;k<=-0.25;k+=0.25)AW.push(k);[-0.2,-0.15,-0.1,-0.05,0,0.05,0.1,0.15,0.2].forEach(k=>AW.push(k));for(let k=0.25;k<=3;k+=0.25)AW.push(k);   // a: in Viertelschritten, nahe der Null in Schritten von 0,05
   const FORMEN={
     spf:{name:'Scheitel&shy;punktform',form:SPF,p:[['a',V('a'),'a'],['u',V('u'),'u'],['v',V('v'),'v']],ber:{u:[-4,4],v:[-4,4]}},
     af:{name:'Allgemeine Form',form:AFORM,p:[['a',V('a'),'a'],['b',V('b'),'b'],['c',V('c'),'c']],ber:{b:[-8,8],c:[-5,5]}},
     nf:{name:'Null&shy;stellenform',form:NFORM,p:[['a',V('a'),'a'],['x1',X1,'x1'],['x2',X2,'x2']],ber:{x1:[-5,5],x2:[-5,5]}}};
-  const e=ebene('Erkunder','Try','<main class="exm"><div class="bild">'+graph([{a:1,u:0,v:0,kl:'norm'},{a:1,u:0,v:0,kl:'weg'}])+'</div><div class="ext erk">'+
+  e.innerHTML='<div class="bild">'+graph([{a:1,u:0,v:0,kl:'norm'},{a:1,u:0,v:0,kl:'weg'}])+'</div><div class="ext erk">'+
     '<div class="formw">'+Object.keys(FORMEN).map(k=>'<button type="button" data-f="'+k+'">'+FORMEN[k].name+'</button>').join('')+'</div>'+
-    '<p class="ex-form nur"></p><p class="ex-term"></p><div class="regler3"></div><p class="ex-text" style="min-height:1.6rem"></p></div></main>');
+    '<p class="ex-form nur"></p><p class="ex-term"></p><div class="regler3"></div><p class="ex-text" style="min-height:3.2rem"></p></div>';
   const norm=$$('.gk',e)[0],k=$$('.gk',e)[1],mk=$('.marken',e),w={a:1,u:0,v:0,b:0,c:0,x1:0,x2:0};let F='spf',keine=false,fest=false,G=[1,0,0];      // fest: Nach dem Umschalten bleibt genau derselbe Graph stehen, bis ein Regler bewegt wird
   const rd=z=>Math.round(z*1e6)/1e6+0,r2=z=>Math.round(z*100)/100+0;
   const abc=()=>F==='spf'?[w.a,rd(-2*w.a*w.u),rd(w.a*w.u*w.u+w.v)]:F==='af'?[w.a,w.b,w.c]:[w.a,rd(-w.a*(w.x1+w.x2)),rd(w.a*w.x1*w.x2)];
@@ -4935,11 +5482,11 @@ function zeigeErkunder(){
     achsen.forEach(t=>{t.el.style.opacity=gesetzt.some(h=>rSchnitt(t.r,h))?0:1;});                    // Achsenzahlen weichen den Punkten
     mk.innerHTML=m;
     const punktText=(a>0?'Tiefpunkt ':'Hochpunkt ')+V(pk)+'(';
-    $('.ex-text',e).innerHTML=a===0?(F==='af'?'Ohne '+x+Q+' bleibt eine Gerade. ':F==='nf'?'Mit '+P('a',V('a'))+' = 0 bleibt nur die '+x+'-Achse. ':'')+'Deshalb muss '+P('a',V('a'))+' ≠ 0 sein.'
+    $('.ex-text',e).innerHTML=a===0?(F==='af'?'Ohne '+x+Q+' bleibt eine Gerade.<br>':F==='nf'?'Mit '+P('a',V('a'))+' = 0 bleibt nur die '+x+'-Achse.<br>':'')+'Deshalb muss '+P('a',V('a'))+' ≠ 0 sein.'
       :F==='spf'?punktText+P('u',zahl(r2(w.u)))+' | '+P('v',zahl(r2(w.v)))+')'
-      :F==='af'?'Schnitt mit der '+y+'-Achse bei '+P('c',zahl(r2(c)))+' · '+punktText+zahl(r2(su))+' | '+zahl(r2(sv))+')'
-      :keine?'Dieser Graph trifft die '+x+'-Achse nicht: Die Nullstellenform gibt es hier nicht. Schieb einen Regler, dann entsteht ein Graph mit Nullstellen.'
-      :w.x1===w.x2?'Doppelte Nullstelle bei '+P('x1',zahl(r2(w.x1)))+': Der Graph berührt die '+x+'-Achse.':'Nullstellen '+P('x1',zahl(r2(w.x1)))+' und '+P('x2',zahl(r2(w.x2)));};
+      :F==='af'?'Schnitt mit der '+y+'-Achse bei '+P('c',zahl(r2(c)))+'<br>'+punktText+zahl(r2(su))+' | '+zahl(r2(sv))+')'
+      :keine?'Der Graph trifft die '+x+'-Achse nicht:<br>Hier gibt es keine Nullstellenform.<br>Schieb einen Regler, dann hat er Nullstellen.'
+      :w.x1===w.x2?'Doppelte Nullstelle bei '+P('x1',zahl(r2(w.x1)))+':<br>Der Graph berührt die '+x+'-Achse.':'Nullstellen '+P('x1',zahl(r2(w.x1)))+' und '+P('x2',zahl(r2(w.x2)));};
   const naechst=a=>AW.reduce((b,z,i)=>Math.abs(z-a)<Math.abs(AW[b]-a)?i:b,0);
   const baue=()=>{const fo=FORMEN[F];$$('.formw button',e).forEach(b=>b.classList.toggle('an',b.dataset.f===F));$('.ex-form',e).innerHTML=fo.form;
     $('.regler3',e).innerHTML=fo.p.map(([key,lab,kl])=>{const b=key==='a'?[0,AW.length-1,1]:[fo.ber[key][0],fo.ber[key][1],0.5];
@@ -4978,9 +5525,9 @@ const TAFEL=[
     let g;do{g=GEN.formen.zahlen();}while(Math.abs(g.v)>4.5||Math.abs(g.c)>4.5||g.x1<-5||g.x2>5);
     const x=V('x'),{a,c,x1,x2,u,v,wort,art}=g,n=Math.abs(a);
     const name={af:'Allgemeine Form',spf:'Scheitelpunktform',nf:'Nullstellenform'}[form],bau={af:'keine Klammer',spf:'eine Klammer mit Quadrat',nf:'zwei Klammern als Produkt'}[form];
-    const zeigt={af:'Die Zahl ohne '+x+' ist '+zahl(c)+': Schnitt mit der '+V('y')+'-Achse bei '+zahl(c),spf:'Die Zahlen in und hinter der Klammer: '+wort+' '+punkt(art,u,v),nf:'Jede Klammer wird null: Nullstellen '+zahl(x1)+' und '+zahl(x2)}[form];
+    const zeigt={af:'Zahl ohne '+x+': '+zahl(c)+'<br>⇒ Schnitt mit der '+V('y')+'-Achse bei '+zahl(c),spf:'Zahlen in und hinter der Klammer:<br>⇒ '+wort+' '+punkt(art,u,v),nf:'Jede Klammer wird 0:<br>⇒ Nullstellen '+zahl(x1)+' und '+zahl(x2)}[form];
     return {frage:'Welche Form ist das? Was lässt sich direkt ablesen?',term:fx(g[form]),bild:()=>graph([{a,u,v,kl:'tk weg'}]),gl:k=>k>=2?glParabel(fx(g[form]),{a,u,v}):null,
-      schritte:[{h:name+': '+bau,text:true},{h:zeigt,text:true},{h:V('a')+' = '+zahl(a)+': nach '+(a>0?'oben':'unten')+' geöffnet, '+(n>1?'gestreckt, also schmaler':n<1?'gestaucht, also breiter':'so breit wie die Normalparabel'),text:true}],
+      schritte:[{h:name+': '+bau,text:true},{h:zeigt,text:true},{h:V('a')+' = '+zahl(a)+': nach '+(a>0?'oben':'unten')+' geöffnet,<br>'+(n>1?'gestreckt, also schmaler':n<1?'gestaucht, also breiter':'so breit wie die Normalparabel'),text:true}],
       zeig(k,r){tfKurve(r,k>=2);const m=$('.marken',r);
         m.innerHTML=k<2?'':form==='af'?tfPkt(0,c,'pc','',0,0):form==='spf'?tfPkt(u,v,'',art,10,a>0?19:-9):tfPkt(x1,0,'px1',zahl(x1),-8,-9,'end')+tfPkt(x2,0,'px2',zahl(x2),8,-9);}};}},
   /* 2 Beschreiben: je Art eine andere Kombination aus Spiegeln, Strecken oder Stauchen und Verschieben */
@@ -4988,13 +5535,13 @@ const TAFEL=[
     const A={nurv:[1],sp:[-1],st:[2,3],sc:[0.5,0.25],spst:[-2,-3],spsc:[-0.5,-0.25],eine:[2,-2,0.5,-0.5,3,-1]}[art],z=[-3,-2,-1,1,2,3],a=pick(A);
     let u=pick(z),v=pick([-4,-3,-2,-1,1,2,3,4]);if(art==='eine'){if(Math.random()<.5)u=0;else v=0;}
     const n=Math.abs(a),st=n>1?'gestreckt':'gestaucht',wort=a>0?'Tiefpunkt':'Hochpunkt',pk=a>0?'T':'H',N={a:1,u:0,v:0};
-    const schritte=[],stufen=[[N]],weiter=u!==0||v!==0;
-    if(a!==1){schritte.push({h:'Die Normalparabel wird '+(a<0?'gespiegelt':'')+(a<0&&n!==1?' und ':'')+(n!==1?'mit dem Faktor '+zahl(n)+' '+st:'')+(weiter?',':'.'),text:true});
+    const schritte=[],stufen=[[N]];
+    if(a!==1){schritte.push({h:V('a')+' = '+zahl(a)+': '+(a<0?'gespiegelt':'')+(a<0&&n!==1?',<br>':'')+(n!==1?'mit dem Faktor '+zahl(n)+' '+st:''),text:true});
       stufen.push(a<0&&n!==1?[{a:-1,u:0,v:0},{a,u:0,v:0}]:[{a,u:0,v:0}]);}
-    else schritte.push({h:'Die Normalparabel bleibt so breit und offen nach oben,',text:true}),stufen.push([N]);
-    if(u!==0){schritte.push({h:'um '+zahl(Math.abs(u))+' nach '+(u>0?'rechts':'links')+(v!==0?'':' verschoben.'),text:true});stufen.push([{a,u,v:0}]);}
-    if(v!==0){schritte.push({h:(u!==0?'und ':'')+'um '+zahl(Math.abs(v))+' nach '+(v>0?'oben':'unten')+' verschoben.',text:true});stufen.push([{a,u,v}]);}
-    schritte.push({h:'Also '+wort+' '+punkt(pk,u,v)+'.',text:true});stufen.push([{a,u,v}]);
+    else schritte.push({h:V('a')+' = 1: so breit wie die Normalparabel,<br>nach oben geöffnet',text:true}),stufen.push([N]);
+    if(u!==0){schritte.push({h:V('u')+' = '+zahl(u)+': um '+zahl(Math.abs(u))+' nach '+(u>0?'rechts':'links')+' verschoben',text:true});stufen.push([{a,u,v:0}]);}
+    if(v!==0){schritte.push({h:V('v')+' = '+zahl(v)+': um '+zahl(Math.abs(v))+' nach '+(v>0?'oben':'unten')+' verschoben',text:true});stufen.push([{a,u,v}]);}
+    schritte.push({h:'⇒ '+wort+' '+punkt(pk,u,v),text:true});stufen.push([{a,u,v}]);
     return {frage:'Wie entsteht der Graph aus der Normalparabel?',term:fx(termSPF(a,u,v)),bild:()=>graph([{a:1,u:0,v:0,kl:'norm'},{a:1,u:0,v:0,kl:'tk weg'}]),schritte,gl:k=>k>=schritte.length?glParabel(fx(termSPF(a,u,v)),{a,u,v},'lb',{andere:[N],spaet:true}):null,
       zeig(k,r,anim){const kk=$('.kurven .gk.tk',r),m=$('.marken',r);if(!kk)return;tfKurve(r,k>=1);
         const ziel=stufen[k][stufen[k].length-1],setz=s=>{kk._s=s;kk.setAttribute('d',pfad(s.a,s.u,s.v));};
@@ -5017,14 +5564,14 @@ const TAFEL=[
       while(x2>4||x2===0||Math.abs(c)>4.5||!Number.isInteger(c)||Math.abs(a*(x1-x2)*(x1-x2)/4)>9);
     const x=V('x'),kl=z=>'('+x+(z<0?' + ':' − ')+zahl(Math.abs(z))+')',u=(x1+x2)/2,v=-a*(x2-x1)*(x2-x1)/4,P=x1*x2;
     return {frage,bild:()=>graph([{a,u,v}]),gl:k=>k>=3?glParabel(fx(vorfaktor(a)+kl(x1)+kl(x2)),{a,u,v}):null,
-      schritte:[{h:'Nullstellen '+zahl(x1)+' und '+zahl(x2)+', also <span class="nw">'+fx(V('a')+kl(x1)+kl(x2))+'</span>',text:true},
-        {h:'Schnitt mit der '+V('y')+'-Achse (0 | '+zahl(c)+'): '+V('a')+' · '+(P<0?'('+zahl(P)+')':zahl(P))+' = '+zahl(c)+', also '+V('a')+' = '+zahl(a),text:true},
+      schritte:[{h:'Nullstellen: '+zahl(x1)+' und '+zahl(x2)+'<br>⇒ '+fx(V('a')+kl(x1)+kl(x2)),text:true},
+        {h:'Schnitt mit der '+V('y')+'-Achse: (0 | '+zahl(c)+')<br>⇒ '+V('a')+' · '+(P<0?'('+zahl(P)+')':zahl(P))+' = '+zahl(c)+'<br>⇒ '+V('a')+' = '+zahl(a),text:true},
         {h:fx(vorfaktor(a)+kl(x1)+kl(x2))}],
       zeig(k,r){$('.marken',r).innerHTML=(k>=1?tfPkt(x1,0,'px1',zahl(x1),-8,-9,'end')+tfPkt(x2,0,'px2',zahl(x2),8,-9):'')+(k>=2?tfPkt(0,c,'pc','',0,0):'');}};}},
   /* 4 Punkte ansagen: je Art ein anderes a */
   {typ:'Graph zeichnen',form:'Punkte setzen',arten:['1','-1','2','-2'],gen(art){
     let auf;do{auf=GEN.zeichnen.b();}while(auf.g.a!==+art);const g=auf.g,f=x=>g.a*(x-g.u)*(x-g.u)+g.v;
-    return {frage:'Gesucht: fünf Punkte des Graphen.',term:auf.term,notiz:'Antippen setzt einen Punkt, noch einmal antippen nimmt ihn weg.',
+    return {frage:'Gesucht: fünf Punkte des Graphen.',term:auf.term,notiz:'Antippen setzt einen Punkt,<br>noch einmal antippen nimmt ihn weg.',
       bild:()=>graph([{a:1,u:0,v:0,kl:'norm'},{a:g.a,u:g.u,v:g.v,kl:'tk weg'}]),schritte:auf.schritte,pts:[],gl:k=>k>=3?glParabel(auf.term,g,'lb',{andere:[{a:1,u:0,v:0}]}):null,
       an(r,d){const svg=$('svg.graph',r);svg.classList.add('tippbar');
         svg.addEventListener('click',ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
@@ -5078,7 +5625,7 @@ const TAFEL=[
       schritte=[{h:K+Q+' = '+K+' · '+K},{h:'= '+poly(0.25,s*p,p*p)}];}
     const wer=pick(['Tim','Aylin','Jonas','Mia','Ben','Lina']);
     return {frage:'Was hat '+wer+' falsch gemacht?',term:'<span class="tf-wer">'+wer+' rechnet:</span><span class="tf-hand"><span>'+term+'</span> <span>= '+poly(falsch[0],falsch[1],falsch[2])+'</span></span>',
-      falsch,richtig,wert,schritte:[{h:hinweis,text:true}].concat(schritte)};}},
+      falsch,richtig,wert,schritte:[{h:'Fehler: '+hinweis.replace(/([.:]) (?=[A-ZÄÖÜ])/g,'$1<br>'),text:true},Object.assign({},schritte[0],{h:'Richtig: '+schritte[0].h})].concat(schritte.slice(1))};}},
   /* 6 Ansatz nennen: je Art eine andere Form des Terms (wie Blatt, Aufgabe 6) */
   {typ:'Punkt auf dem Graphen',form:'Ansatz nennen',arten:['a','b','t','n'],gen(art){
     let g;do{g=GEN.punkt.zahlen();}while(g.variante!==art);
@@ -5086,11 +5633,11 @@ const TAFEL=[
   /* 7 Das Werkstor: je Art ein anderes Fahrzeug, passt oder passt nicht */
   {typ:'Das Werkstor',werkbild:true,form:'schätzen und begründen',arten:['tr+','lw-','lkw+','tr-','lw+','lkw-'],gen(art){
     const passt=art.endsWith('+'),wa=art.slice(0,-1);let g,n=0;do{g=WERKG.zahlen(passt);n++;}while(g.art!==wa&&n<300);
-    const s1=WERKG.s1b(g),s3=WERKG.s3(g),{H,w,k,fk}=g;
-    const d={frage:'Passt der '+g.name+' durch? Was müsste man ausrechnen?',notiz:'Das Tor hat die Form einer Parabel. Der '+g.name+' fährt genau in der Mitte durch.',g,
+    const {H,w,a,k,fk}=g;
+    const d={frage:'Passt der '+g.name+' durch? Was müsste man ausrechnen?',notiz:'Das Tor hat die Form einer Parabel.<br>Der '+g.name+' fährt genau in der Mitte.',g,
       bild(){const alt=W.geo,s=werkBild(g);d.geo=W.geo;W.geo=alt;return s;},
-      schritte:[{h:'Ursprung am Boden in der Mitte: '+V('H')+'(0 | '+zahl(H)+'), Fuß ('+zahl(w)+' | 0)',text:true},{h:s1.notiz,text:true},
-        {h:'Kante '+g.des+': '+V('f')+'('+zahl(k)+') = '+zahl(fk),text:true},{h:s3.satz,text:true}],
+      schritte:[{h:'Ursprung: am Boden in der Mitte<br>⇒ '+V('H')+'(0 | '+zahl(H)+'), Fuß ('+zahl(w)+' | 0)',text:true},{h:'Funktion: '+V('a')+' = '+zahl(a)+'<br>⇒ '+fx(poly(a,0,H)),text:true},
+        {h:'Kante '+g.des+': '+V('f')+'('+zahl(k)+') = '+zahl(fk),text:true},{h:'Ergebnis: Der '+g.name+' passt '+(passt?'':'nicht ')+'durch.<br>'+(passt?'Es bleiben '+g.cm+' cm Luft.':'Es fehlen '+g.cm+' cm.'),text:true}],
       zeig(n,r,anim){const svg=$('.wsvg',r),geo=d.geo;if(!svg||!geo)return;svg.classList.toggle('achsen',n>=1);svg.classList.toggle('zahlen',n>=1);
         $('.w-punkte',svg).innerHTML=n>=1?geo.punkte:'';$('.w-kante',svg).innerHTML=n>=3?geo.kante(true):'';
         const wg=$('.w-wagen',svg),sp=$('.w-spiel',svg);svg.classList.toggle('faehrt',n>=4);
@@ -5102,7 +5649,7 @@ const TAFEL=[
 
 function zeigeTafel(){
   const N=TAFEL.length;
-  const e=ebene('Tafel-Runde','Talk','<main class="exm tafel"><div class="ext"><p class="tf-was"></p><h2 class="tf-frage"></h2><p class="tf-term"></p><p class="tf-notiz"></p><div class="zeilen tf-zeilen"></div></div><div class="bild tf-bild"></div></main>'+
+  const e=ebene('Tafel-Runde','<main class="exm tafel"><div class="ext"><p class="tf-was"></p><h2 class="tf-frage"></h2><p class="tf-term"></p><p class="tf-notiz"></p><div class="zeilen tf-zeilen"></div></div><div class="bild tf-bild"></div></main>'+
     '<footer class="leiste ex"><button class="hk" data-k="-1">Zurück</button><button class="hk" data-neu>Neue Aufgabe</button><div class="punkte">'+TAFEL.map((x,j)=>'<button type="button" data-j="'+j+'" aria-label="Karte '+(j+1)+': '+x.typ+'"><i></i></button>').join('')+'</div>'+
     '<button class="hk tf-auf" data-auf>Auflösen</button><button class="haupt" data-k="1">Weiter</button></footer>',{bleibt:true,name:'Tafel-Runde'});      // bleibt unter „Alle Erklärungen“ stehen, an derselben Karte (Lehrkraft 24.11.2026)
   e.classList.add('tafelr');
@@ -5115,7 +5662,7 @@ function zeigeTafel(){
     $('[data-k="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===N-1?ebeneEndeText(e):'Weiter';
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});};
   const nw=h=>String(h).replace(/(<i>[A-Z]<\/i>)?\((−?[\d,]+) \| (−?[\d,]+)\)/g,'<span class="nw">$1($2 | $3)</span>').replace(/(−?[\d,]+) und (−?[\d,]+)/g,'<span class="nw">$1 und $2</span>');      // Punkte und Zahlenpaare brechen nicht um
-  const zeile=s=>'<div class="zl'+(s.text?' text':'')+'"><span>'+(s.text?mtext(nw(s.h)):nw(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</div>';
+  const zeile=s=>'<div class="zl'+(s.text?' text':'')+'"><span>'+(s.text?sinnTeile(nw(s.h)):nw(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</div>';
   const zeig=()=>{const d=K[i],t=TAFEL[i];
     $('.tf-was',e).innerHTML='<b>'+(i+1)+' von '+N+'</b> · '+t.typ+'<span class="mk tf-form">'+t.form+'</span>';
     $('.tf-frage',e).innerHTML=d.frage;$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
@@ -5165,13 +5712,14 @@ const AKT={
   schritt:naechsterSchritt,loesung,
   erklaerung:()=>{clearTimeout(A.auto);erklFuer(A.auf.erkl)();},
   lerkl:()=>{if(S.letzte)erklFuer(S.letzte.auf.erkl)();},
+  heraus:()=>herausStart(),herausnr:b=>herausWechsel(b.dataset.h),herausfertig:()=>herausFertig(),herauserkl:()=>{erklEbene();},
   ubrueck:()=>vUeberblick(U.g,U.k),ubg:b=>{vUeberblick(b.dataset.g);},ubl:b=>{vUeberblick(U.g,b.dataset.k);},
   ubloes:b=>{U.loes=!U.loes;b.classList.toggle('an',U.loes);b.setAttribute('aria-pressed',U.loes);uebMale();},ubneu:()=>{U.nr++;uebMale();},
   ubauf:b=>uebZeige(+b.dataset.i),ubzu:()=>uebZu(),ubvor:b=>uebVor(+b.dataset.d),ubzahl:()=>{U.zahl++;uebSende();},ubger:b=>{U.hand=!!b.dataset.h;uebGroesse();},
   info1:()=>erklAuf('info1'),
   tafel:()=>{adresse('tafel-runde');zeigeTafel()._ende=()=>adresse('erklaerungen');},
   info2:()=>erklAuf('info2'),
-  erkunder:()=>{adresse('erkunder');zeigeErkunder()._ende=()=>adresse('erklaerungen');},
+  erkunder:()=>erklAuf('info1',99),      // die alte Adresse #erkunder öffnet die letzte Seite von „Drei verschiedene Formen“
   voll:b=>{const d=document,w=d.documentElement,an=d.fullscreenElement||d.webkitFullscreenElement,nein=()=>blase(b,'Vollbild ist hier nicht möglich. Am iPad und am Computer geht es, wenn die Seite direkt in Safari oder Chrome geöffnet ist.');
     if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return nein();
     try{if(an)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const p=(w.requestFullscreen||w.webkitRequestFullscreen).call(w);if(p&&p.catch)p.catch(nein);}}catch(_){nein();}},
@@ -5182,6 +5730,7 @@ document.addEventListener('pointerdown',()=>Sound.init(),{passive:true});
    Knopfs (0,3 s, Wechsel nach 270 ms) entfiel am 24.11.2026 (Lehrkraft: „verstößt so ein bisschen gegen diese Einfachheit“) */
 const RUHIG=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TIPP={gesamt:['tipp',140],einzel:['tipp',140],erkl:['tipp',140],einzelstart:['tipp',140],werk:['tipp',140],
+heraus:['tipp',140],
 info1:['tipp',140],tafel:['tipp',140],info2:['tipp',140],erkunder:['tipp',140]
 };
 document.addEventListener('click',e=>{Sound.init();const b=e.target.closest('[data-akt]');if(!b||b.disabled)return;const f=AKT[b.dataset.akt];if(!f)return;
@@ -5227,11 +5776,12 @@ function nachAdresse(){const h=(location.hash||'').replace('#','');
   $$('.ebene').forEach(e=>e.remove());schliesse();
   if(h==='einzeltraining')vEinzel();else if(h==='erklaerungen')vErkl();
   else if(erklAdresse(h)&&AKT[erklAdresse(h).k]){const x=erklAdresse(h);vErkl();if(x.seite)erklAuf(x.k,x.seite);else AKT[x.k]();}
+  else if(h===HERAUS_ADR&&HERAUSF)herausStart();
   else if(h==='gesamttraining')startGesamt();else if(h==='werkstor')startWerk('einzel');
   else vStart();}
 window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace('#','');
-  if((['einzeltraining','erklaerungen','werkstor'].includes(h)||erklAdresse(h))&&S.ansicht!=='aufgabe'&&S.ansicht!=='werk')nachAdresse();});
-window.QF1={S,A,W,WDAT,TYPEN,GEN,WERKG,TAFEL,zeigeTafel,Sound,FORM,weiter,zeigeFinale,zeigeKrone,startEinzel,startGesamt,startWerk,werkWeiter,werkDran,vStart,vEinzel,abgeben};     // für die Prüfläufe
+  if((['einzeltraining','erklaerungen','werkstor',HERAUS_ADR].includes(h)||erklAdresse(h))&&S.ansicht!=='aufgabe'&&S.ansicht!=='werk')nachAdresse();});
+window.QF1={S,A,W,WDAT,TYPEN,GEN,WERKG,TAFEL,zeigeTafel,Sound,FORM,weiter,zeigeFinale,zeigeKrone,startEinzel,startGesamt,startWerk,werkWeiter,werkDran,vStart,vEinzel,abgeben,HERAUSF,HGEN,herausStart,herausAufgabe,herausWechsel,herausSig,fhWorte,fhGetarnt,fhZurueck,fhDrei,fhRFehler,fhRFall,FH_WORTE,FH_TARN,FH_DREI};     // für die Prüfläufe
 
 
 /* =====================================================================
@@ -5413,7 +5963,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
      Laptop ohne Touch, wo man tippt, fehlen Farben und Radiergummi. */
   function knoepfe(){const strich=D.ops.length>0,da=strich||!!D.text,a=alt();
     if(!strich)D.werk='stift';
-    const v=vorschau(),voll=gross||!a&&(strich||!tippen()||navigator.maxTouchPoints>0),b0=R.parentNode?R.parentNode.clientWidth:0;zeig(rad,voll);rad.disabled=!strich||v;if(b0&&R.classList.contains('nzeng')!==b0<500)R.classList.toggle('nzeng',b0<500);
+    const v=vorschau(),voll=gross||!a&&(strich||!tippen()||navigator.maxTouchPoints>0),um=R.closest('.nzbl')||R.parentNode,b0=um?um.clientWidth:0;zeig(rad,voll);rad.disabled=!strich||v;if(b0&&R.classList.contains('nzeng')!==b0<500)R.classList.toggle('nzeng',b0<500);
     pn.forEach((b,i)=>{const [n,h]=NZ_FARBEN[D.farben[i]],ja=D.werk==='stift'&&D.farbe===D.farben[i];zeig(b,voll);b.disabled=v;
       if(b.title!==n){b.title=n;b.setAttribute('aria-label','Stift '+n);b.style.setProperty('--nzf',h);}
       b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
@@ -5422,16 +5972,17 @@ function notizFlaeche(f,daten,leiste){notizStift();
     rad.classList.toggle('an',D.werk==='rad');rad.setAttribute('aria-pressed',D.werk==='rad'?'true':'false');
     f.classList.toggle('nzradiert',D.werk==='rad');f.classList.toggle('nzvor',vorschau());}
   const breite=(p,s)=>s.pen?1.4+2*(p.d||.5):2.4;   // leicht 1,6, fest 3,4 px (Lehrkraft 23.12.2026: ein wenig dicker, vor allem bei leichtem Druck)
-  /* gezeichnet wird nur, was auf der Fläche des Strichs zu sehen war (bw × bh) */
-  const strich=(c,s,ab)=>{const P=s.p;c.save();c.beginPath();c.rect(0,0,s.bw,s.bh);c.clip();c.strokeStyle=c.fillStyle=NZ_FARBEN[s.farbe||0][1];
+  /* gezeichnet wird nur, was auf der Fläche des Strichs zu sehen war (bw × bh); ende: abgesetzt, das letzte halbe Stück bis zur Spitze */
+  const strich=(c,s,ab,ende)=>{const P=s.p;c.save();c.beginPath();c.rect(0,0,s.bw,s.bh);c.clip();c.strokeStyle=c.fillStyle=NZ_FARBEN[s.farbe||0][1];
     if(ab===0){c.beginPath();c.arc(P[0].x,P[0].y,breite(P[0],s)/2,0,7);c.fill();}
     for(let i=Math.max(1,ab);i<P.length;i++){const a=P[i-1],b=P[i];c.beginPath();
       const m0=i>1?{x:(P[i-2].x+a.x)/2,y:(P[i-2].y+a.y)/2}:a,m1={x:(a.x+b.x)/2,y:(a.y+b.y)/2};c.lineWidth=breite(b,s);c.moveTo(m0.x,m0.y);c.quadraticCurveTo(a.x,a.y,m1.x,m1.y);
       c.stroke();}
+    if(ende&&P.length>1){const a=P[P.length-2],b=P[P.length-1];c.beginPath();c.lineWidth=breite(b,s);c.moveTo((a.x+b.x)/2,(a.y+b.y)/2);c.lineTo(b.x,b.y);c.stroke();}
     c.restore();};
   const ctx=()=>{const d=(window.devicePixelRatio||1)*k;c2.setTransform(d,0,0,d,0,0);c2.lineCap='round';c2.lineJoin='round';return c2;};
   const punkt=e=>({x:(e.clientX-rect.left)/k,y:(e.clientY-rect.top)/k,d:e.pressure});
-  function male(){c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,cv.width,cv.height);const c=ctx();D.ops.forEach(s=>strich(c,s,0));}
+  function male(){c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,cv.width,cv.height);const c=ctx(),offen=new Set(aktiv.values());D.ops.forEach(s=>strich(c,s,0,!offen.has(s)));}
   /* bis wohin reicht das Gezeichnete? */
   function umfang(){let x=0,y=0;D.ops.forEach(s=>{s.p.forEach(p=>{x=Math.max(x,Math.min(p.x+2,s.bw));y=Math.max(y,Math.min(p.y+2,s.bh));});});return [x,y];}
   const faktor=()=>{const w=cv.clientWidth,h=cv.clientHeight,[x,y]=umfang();return !w||!h||(x<=w+1&&y<=h+1)?1:Math.min(1,w/(x+8),h/(y+8));};
@@ -5440,7 +5991,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
     if(anders){cv.width=w;cv.height=h;}
     k=k1;const kar=k<1?1.5*nzRem()*k+'px':'';f.style.backgroundSize=kar&&kar+' '+kar;f.style.backgroundPosition=kar&&-k+'px '+-k+'px';      /* das Karo schrumpft mit */
     male();knoepfe();};
-  const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';D.pencil=false;D.farbe=0;D.farben=notizFarben(f);aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
+  const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';D.pencil=D.aus=false;D.farbe=0;D.farben=notizFarben(f);aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
   /* der Radiergummi s fährt bis p; D.ops bleibt dieselbe Liste, auch für das große Blatt */
   const radiere=(s,p)=>{const L=nzRadiere(D.ops,s.rad,s.o,p);s.o=p;if(L.length<D.ops.length){D.ops.splice(0,D.ops.length,...L);male();knoepfe();}};
   const oeffne=()=>notizGross(D,f,api);nzTasten(R);
@@ -5449,7 +6000,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
   tx.addEventListener('keydown',e=>{e.stopPropagation();if(e.key!=='Escape')return;if(gross&&NZ.gross)NZ.gross.zu();else tx.blur();});      // Tasten bleiben im Textfeld
   pn.forEach((b,i)=>b.addEventListener('click',()=>{D.werk='stift';D.farbe=D.farben[i];knoepfe();}));
   rad.addEventListener('click',()=>{D.werk='rad';knoepfe();});
-  weg.addEventListener('click',()=>{const c=D.farbe;leere();if(D.farben.includes(c))D.farbe=c;knoepfe();});      // die gewählte Farbe bleibt
+  weg.addEventListener('click',()=>{const c=D.farbe,a=D.aus;leere();D.aus=a;if(D.farben.includes(c))D.farbe=c;knoepfe();});      // die gewählte Farbe bleibt (und die Aufgabe ausgeblendet)
   if(gr)gr.addEventListener('click',oeffne);
   /* iPadOS: Berührungen gehören ganz der Fläche (kein Scribble, keine Geste, kein Abbruch des Strichs); nicht in den Karten des Überblicks, dort würde es das Rollen bremsen */
   if(S.ansicht!=='ueberblick')['touchstart','touchmove','touchend'].forEach(t=>f.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('button'))&&!alt()&&e.cancelable)e.preventDefault();},{passive:false}));
@@ -5475,7 +6026,7 @@ function notizFlaeche(f,daten,leiste){notizStift();
     const n=s.p.length;L.forEach(x=>s.p.push(punkt(x)));strich(ctx(),s,n);});
   const ende=e=>{if(tipp&&tipp.id===e.pointerId){const t=tipp;tipp=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<12)oeffne();return;}
     const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)NZ.pen=Date.now();
-    if(s.rad)zeig(ring,false);};
+    if(s.rad)zeig(ring,false);else strich(ctx(),s,s.p.length,true);};
   f.addEventListener('pointerup',ende);f.addEventListener('pointercancel',ende);
   /* farben: Farben der Aufgabe suchen */
   const farben=()=>{const n=notizFarben(f);if(n.join()!==D.farben.join()){D.farben=n;if(!n.includes(D.farbe))D.farbe=0;knoepfe();}};
@@ -5493,42 +6044,72 @@ function notizZug(g,o){let z=null;
   ['touchstart','touchmove'].forEach(t=>g.addEventListener(t,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));}      // nichts rollt mit
 /* ---------- das große Blatt ---------- */
 /* Was nicht zur Aufgabe gehört: Zeile mit dem Aufgabentyp, Rückmeldung, Ziffernfeld, Hinweise, alles von der Lösung */
-const NZ_OHNE='.lausf,.loskopf,.was,.rueck,.tasten,.notiz,.keinezeile,.nzfl,.lt,.vor,.zeilen,.ezeilen,.leer,.wrech,.sr,.wzeilen,.wdrei,.wfuss,.wurteil,.wknoepfe,.stfl,.stleiste,.zgunten,[hidden]';
-/* Eingefrorene Kopie der Aufgabe auf der Bühne: Text links, Bild rechts. Die Karten bleiben als Hüllen um die Kopien (ihre Regeln gelten weiter), ohne eigenen
-   Kasten. Ein Bild wird in seiner Größe auf der Seite kopiert und als Ganzes verkleinert, so bleibt alles darin an seiner Stelle. */
+const NZ_OHNE='.lausf,.loskopf,.was,.rueck,.tasten,.notiz,.keinezeile,.nzfl,.lt,.vor,.zeilen,.ezeilen,.leer,.wrech,.sr,.wzeilen,.wdrei,.wfuss,.wurteil,.wknoepfe,.stfl,.stleiste,.zgunten,.opts,.zheim,.zplatz,.wvorrat,.wegfeld,.wegzeile,.pform,.pchips,.stapel,.umsch,[hidden]';
+/* Felder zum Ausfüllen (.ein) gehören nur zur Aufgabe, wenn in ihnen etwas Gegebenes steht: eine Zahl (Hochzahlen, Indizes und „1.“ zählen nicht), etwa eine Rechnung mit
+   Lücken. Ein Teil mit Umschalter fällt ganz weg. */
+function nzGegeben(e){const t=e.cloneNode(true);$$('.feld,sup,sub,.nzn',t).forEach(z=>z.remove());
+  return /\d/.test(t.textContent.replace(/\d\.(?=\s)/g,''));}
+/* Eingefrorene Kopie der Aufgabe auf der Bühne, nur was gegeben und gefragt ist: Text links, Bild rechts. Die Karten bleiben als Hüllen um die Kopien (ihre Regeln gelten weiter), ohne eigenen
+   Kasten. Ein Bild wird in seiner Größe auf der Seite kopiert und als Ganzes verkleinert, so bleibt alles darin an seiner Stelle; seine Zeichnungen (svg) behalten
+   dafür die Maße des Originals, sonst fiele der untere Rand mit der x-Achse weg. */
 function notizKopie(buehne){
-  const auf=el('<div class="nzauf '+[...buehne.classList].filter(c=>c!=='buehne').join(' ')+'"><div class="nzatext" inert></div><div class="nzabild" inert></div></div>'),
+  const auf=el('<div class="nzauf '+[...buehne.classList].filter(c=>c!=='buehne').join(' ')+'"><div class="nzlinks"><div class="nzroll"><div class="nzatext" inert></div></div></div><div class="nzrechts"><div class="nzabild" inert></div></div></div>'),
     text=$('.nzatext',auf),bilder=$('.nzabild',auf),liste=[],huelle=k=>{const h=k.cloneNode(false);h.classList.remove('mitnotiz');h.removeAttribute('style');return h;};
-  const bild=(k,o)=>{const w=o.offsetWidth;let h=o.offsetHeight;if(!w||!h)return;const c=o.cloneNode(true),box=el('<div class="nzbb"></div>'),H=huelle(k);
+  const bild=(k,o)=>{const w=o.offsetWidth;let h=o.offsetHeight;if(!w||!h)return;const c=o.cloneNode(true),box=el('<div class="nzbb"></div>'),H=huelle(k),SK=$$('svg',c);
+    $$('svg',o).forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.width&&!s.parentNode.closest('svg'))[['width',r.width],['height',r.height]].forEach(([n,v])=>{
+      SK[i].style.setProperty(n,v+'px','important');SK[i].style.setProperty('max-'+n,'none','important');});});
     if(STIFTF)h-=stiftKopie(o,c,true);      /* ohne Zeichnung und Leiste des freien Stifts */
     [['width',w+'px'],['height',h+'px'],['max-width','none'],['max-height','none'],['min-height','0'],['margin','0'],['transform-origin','0 0']].forEach(([n,v])=>c.style.setProperty(n,v,'important'));
     H.appendChild(c);box.appendChild(H);bilder.appendChild(box);liste.push({box,c,w,h});};
   for(const k of buehne.children){if(!k.getClientRects().length)continue;const H=huelle(k);
     for(const x of k.children){if(x.matches(NZ_OHNE)||!x.getClientRects().length)continue;
       if(x.matches('.bild,.wbild')){bild(k,x);continue;}
-      const y=x.cloneNode(true);$$('.bild,.wbild',x).forEach(o=>bild(k,o));$$('.bild,.wbild,'+NZ_OHNE,y).forEach(z=>z.remove());
+      const y=x.cloneNode(true);$$('.opts',y).forEach(o=>{const G=$$('.opt',o);if(G.length&&G.every(z=>/^<b>[A-C]<\/b>: /.test(z.innerHTML)))o.replaceWith(...G.map(z=>el('<div class="nzglied">'+z.innerHTML+'</div>')));});$$('.bild,.wbild',x).forEach(o=>{if(!o.closest(NZ_OHNE))bild(k,o);});$$('.ein .umsch',y).forEach(u=>(u.closest('.sz,.pqf,.pkt')||u).remove());$$('.bild,.wbild,'+NZ_OHNE,y).forEach(z=>z.remove());
+      if([y,...$$('.ein',y)].some(z=>z.matches('.ein')&&!nzGegeben(z)&&(z.remove(),z===y)))continue;
+      $$('.zk',y).forEach(z=>z.replaceWith(el('<div class="nzglied">'+z.innerHTML+'</div>')));      /* die gegebenen Gleichungen beim Zuordnen: eine Liste ohne Kästchen */
       $$('.ok,.falsch,.fehlt,.uebrig,.aktiv',y).forEach(z=>z.classList.remove('ok','falsch','fehlt','uebrig','aktiv'));
       H.appendChild(y);}
     if(H.firstChild)text.appendChild(H);}
+  /* Punkte wie P(−2 | 5) brechen nicht um; in der Anwendung steht die Frage nicht zweimal da, und der Satz zum Schieberegler fällt weg */
+  const W=document.createTreeWalker(text,NodeFilter.SHOW_TEXT);for(let n;(n=W.nextNode());)if(n.data.includes(' | '))n.data=n.data.replace(/ \| /g,'\u00a0|\u00a0');
+  const lage=$('.wlage',text);$$('.wgr,.wtext',text).forEach(z=>{if(z.matches('.wgr')?lage&&lage.textContent.includes(z.textContent):/^Schieb /.test(z.textContent))z.remove();});
   /* Kennungen der Kopie umbenennen, mit ihren Verweisen (url(#…), href="#…"): Sonst gäbe es sie doppelt */
   const neu={};$$('[id]',auf).forEach(e=>{neu[e.id]=e.id+'-nz';e.id=neu[e.id];});
   if(Object.keys(neu).length)$$('*',auf).forEach(e=>[...e.attributes].forEach(a=>{const v=a.value.replace(/url\((["']?)#([^)"']+)\1\)/g,(m,q,i)=>neu[i]?'url(#'+neu[i]+')':m)
     .replace(/^#(.+)$/,(m,i)=>/href$/.test(a.name)&&neu[i]?'#'+neu[i]:m);if(v!==a.value)a.value=v;}));
   /* Bilder höchstens 13rem hoch und zusammen nicht höher als der Teil für die Aufgabe (30 % des Blatts) */
-  const passe=()=>{const B=auf.parentNode;if(!B||!liste.length)return;const maxH=Math.min(13*nzRem(),B.clientHeight*.3)/liste.length-4,maxW=B.clientWidth*(innerWidth>760?.45:.4);
+  const passe=()=>{const B=auf.parentNode;if(!B||!liste.length)return;const maxH=Math.min(13*nzRem(),B.clientHeight*.3)/liste.length-4,maxW=B.clientWidth*(innerWidth>760?.45:$('.urbon',bilder)?.7:.4);
     liste.forEach(({box,c,w,h})=>{const s=Math.min(1,maxW/w,maxH/h);box.style.width=w*s+'px';box.style.height=h*s+'px';c.style.setProperty('transform','scale('+s+')','important');});};
   return {el:auf,passe};}
+/* „Aufgabe ausblenden“ unter dem Aufgabentext: nur, wenn dem Karo durch die Aufgabe mehr als ein Viertel der möglichen Höhe fehlt. Danach steht dort „Aufgabe zeigen“;
+   dabei legt sich die Aufgabe über das Karo (nichts verschiebt sich), ein Tipp daneben oder noch einmal auf den Knopf nimmt sie weg. Gilt bis zur nächsten Aufgabe (daten.aus).
+   Zurück kommt die Funktion, die nach jeder Größenänderung läuft. */
+function nzAus(B,fl,L,auf,daten,breit){const text=$('.nzatext',auf),bild=$('.nzabild',auf),roll=$('.nzroll',auf),rechts=$('.nzrechts',auf),
+    kn=el('<button type="button" class="kn nzk nzaus"></button>'),
+    ueber=el('<div class="'+auf.className+' nzueber" hidden></div>'),sperr=el('<button type="button" class="nzsperr" aria-label="Aufgabe wieder wegnehmen" hidden></button>');
+  $('.nzlinks',auf).appendChild(kn);B.append(sperr,ueber);
+  const zeig=ja=>{ueber.hidden=sperr.hidden=!ja;kn.textContent=daten.aus&&!ja?'Aufgabe zeigen':'Aufgabe ausblenden';if(ja){ueber.style.top=fl.offsetTop+'px';ueber.style.maxHeight=fl.offsetHeight+'px';}};
+  /* ausgeblendet liegen Text und Bild in der Karte über dem Karo, sonst oben */
+  const lege=()=>{if(daten.aus&&text.parentNode!==ueber)ueber.append(text,bild);else if(!daten.aus&&text.parentNode!==roll){roll.appendChild(text);rechts.appendChild(bild);}};
+  kn.addEventListener('click',()=>{if(daten.aus)return zeig(ueber.hidden);daten.aus=true;lege();zeig(false);});
+  sperr.addEventListener('click',()=>zeig(false));nzTasten(kn);nzTasten(sperr);
+  return ()=>{lege();zeig(!ueber.hidden);if(daten.aus){kn.hidden=false;return;}
+    kn.hidden=true;const weg=auf.offsetHeight-(breit.matches?L.offsetHeight:kn.offsetHeight||44);kn.hidden=!(weg*3>fl.offsetHeight);};}
 /* Das große Blatt öffnen: daten und die kleine Fläche f, von der es kommt. Ein Fenster wie die anderen (.ov): Escape schließt, andere Tasten gehen nicht an die Aufgabe */
 function notizGross(daten,f,klein){if(NZ.gross)return;
-  const ov=el('<div class="ov dunkel nzov"><div class="nzbl" role="dialog" aria-modal="true" aria-label="Großes Schreibblatt"><div class="nzleiste">'+NZ_ZUG+NZ_KNOEPFE+'<button type="button" class="kn nzk nzzu" aria-label="Wieder klein" title="Wieder klein">'+NZ_ENG+'</button></div>'+
+  const ov=el('<div class="ov dunkel nzov"><div class="nzbl" role="dialog" aria-modal="true" aria-label="Großes Schreibblatt">'+NZ_ZUG+'<div class="nzleiste">'+NZ_KNOEPFE+'<button type="button" class="kn nzk nzzu" aria-label="Wieder klein" title="Wieder klein">'+NZ_ENG+'</button></div>'+
     '<div class="nzfl">'+NZ_BLATT+'</div></div></div>'),      /* die Knöpfe stehen wie bei der kleinen Fläche rechts über dem Karo, ganz rechts der zum Verkleinern (Lehrkraft 23.12.2026) */
-    B=$('.nzbl',ov),fl=$('.nzfl',ov),app=$('#app'),war=app.inert,buehne=f.closest('.buehne')||$('#app>.buehne'),kopie=buehne&&notizKopie(buehne);
+    B=$('.nzbl',ov),fl=$('.nzfl',ov),L=$('.nzleiste',ov),breit=matchMedia('(min-width:961px)'),app=$('#app'),war=app.inert,buehne=f.closest('.buehne')||$('#app>.buehne'),kopie=buehne&&notizKopie(buehne);
   if(kopie)B.prepend(kopie.el);
   document.body.appendChild(ov);app.inert=true;      // auch die Tabtaste erreicht die Aufgabe nicht
   if(kopie)kopie.passe();
   runterPruefe();      // der Pfeil nach unten gehört zur Aufgabe darunter
-  const F=notizFlaeche(fl,daten,$('.nzleiste',ov));F.frisch();
-  const R=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>requestAnimationFrame(()=>{if(kopie)kopie.passe();F.passe();})):null;
+  const F=notizFlaeche(fl,daten,L);F.frisch();
+  /* breit (ab 961 px) steht die Leiste rechts neben der Aufgabe und über dem Bild, schmal zwischen Aufgabe und Karo */
+  const lege=()=>{if(!kopie)return;if(!breit.matches){if(L.nextElementSibling!==fl)fl.before(L);}else{const r=$('.nzrechts',kopie.el);if(L.parentNode!==r)r.prepend(L);}},
+    aus=kopie&&nzAus(B,fl,L,kopie.el,daten,breit),passe=()=>{lege();if(kopie)kopie.passe();if(aus)aus();F.passe();};
+  passe();
+  const R=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>requestAnimationFrame(passe)):null;
   if(R){R.observe(B);R.observe(fl);}
   const zu=()=>{if(!NZ.gross)return;NZ.gross=null;if(R)R.disconnect();app.inert=war;ov.remove();klein.frisch();};
   NZ.gross={zu,f};ov._zu=zu;
@@ -5576,7 +6157,9 @@ else{const nach=nachAdresse,start=AKT.start;nachAdresse=()=>{if(!uebStart())nach
   /* Wer über „‹ Training“ aus dem Überblick kommt, findet auf der Startseite den Weg zurück; sonst steht der Knopf dort nie */
   AKT.start=b=>{start(b);const h=$('#app .kopf .luft');if(U.g&&S.ansicht==='start'&&h)h.insertAdjacentHTML('beforebegin','<button class="kn" data-akt="ubrueck">‹ Überblick</button>');};}
 lsLaden();
-(function(){const h=(location.hash||'').replace('#','');if(h==='gesamttraining'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}nachAdresse();})();
+(function(){const h=(location.hash||'').replace('#','');if(h==='gesamttraining'){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+  const t=h.startsWith('einzeltraining-')&&!PCF&&TYPEN.find(x=>x.id===h.slice(15)&&x.aktiv!==false);if(t)return TEILEF?teilAufgabenTyp(t.id):startEinzel(t.id);      // #einzeltraining-<typ> beginnt gleich diesen Aufgabentyp (der PowerCheck führt so hierher)
+  nachAdresse();})();
 
 
 </script></body></html>
