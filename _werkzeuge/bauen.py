@@ -77,9 +77,11 @@ KOPF = '''<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/stil/icon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/stil/basis.css">
 <link rel="stylesheet" href="/stil/saison.css">
 <script src="/stil/saison.js"></script>
+<script src="/stil/app.js"></script>
 </head>
 <body>
 <main class="seite">
@@ -1033,12 +1035,14 @@ def alle_seiten(themen):
 SYMBOL = ('<link rel="icon" href="/favicon.ico" sizes="any">\n'
           '<link rel="icon" type="image/png" sizes="32x32" href="/stil/icon-32.png">\n'
           '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n')
+# Ein Symbol auf dem Home-Bildschirm für die ganze Website (CLAUDE.md): Der Verweis steht auf jeder Seite
+MANIFEST = '<link rel="manifest" href="/site.webmanifest">\n'
 BILDER = ('favicon.ico', 'stil/icon-32.png', 'apple-touch-icon.png')
 # Saison (Weihnachtszeit, CLAUDE.md): Jede Seite, die basis.css lädt, lädt auch saison.css und saison.js.
 # Interaktive Seiten laden basis.css nicht und bleiben deshalb ohne Saison.
 SAISON = ('<link rel="stylesheet" href="/stil/saison.css">\n'
           '<script src="/stil/saison.js"></script>\n')
-SAISON_DATEIEN = ('stil/saison.css', 'stil/saison.js')
+MIT_KENNUNG = ('stil/saison.css', 'stil/saison.js', 'stil/app.js')
 
 
 def kennung(datei):
@@ -1052,10 +1056,12 @@ def kennungen(text):
     text = re.sub(r'/stil/basis\.css(\?v=[0-9a-f]+)?', f'/stil/basis.css?v={kennung("stil/basis.css")}', text)
     if '/stil/basis.css' in text and '/stil/saison.css' not in text:
         text = re.sub(r'(<link rel="stylesheet" href="/stil/basis\.css[^>]*>)\n?', lambda m: m.group(1) + '\n' + SAISON, text, count=1)
-    for datei in SAISON_DATEIEN:
+    for datei in MIT_KENNUNG:
         text = re.sub('/' + re.escape(datei) + r'(\?v=[0-9a-f]+)?', f'/{datei}?v={kennung(datei)}', text)
     if 'apple-touch-icon' not in text:
         text = re.sub(r'</title>\n?', lambda m: '</title>\n' + SYMBOL, text, count=1)
+    if 'rel="manifest"' not in text:
+        text = re.sub(r'(<link rel="apple-touch-icon"[^>]*>)\n?', lambda m: m.group(1) + '\n' + MANIFEST, text, count=1)
     muster = re.compile(r'(<link\b[^>]*\bhref="/)(' + '|'.join(re.escape(b) for b in BILDER)
                         + r')(?:\?v=[0-9a-f]+)?(")')
     return muster.sub(lambda m: f'{m.group(1)}{m.group(2)}?v={kennung(m.group(2))}{m.group(3)}', text)

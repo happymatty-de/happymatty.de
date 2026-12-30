@@ -393,6 +393,19 @@ oder Kopfzeile, zieht die Website nach. Maße und Klassen stehen in `stil/basis.
 - **Datenschutzerklärung** (`/datenschutz`): Stand-Zeile mit dem Datum der Veröffentlichung; „Dein
   Recht auf Widerspruch“ abgesetzt im Kasten (Klasse `kasten`, Art. 21 Abs. 4 DSGVO).
 
+## Symbol auf dem Home-Bildschirm
+
+Am iPad beendet jeder schnelle Strich nach unten das echte Vollbild. Deshalb lässt sich happymatty
+dort als Symbol ablegen und läuft dann ohne Leiste von Safari.
+
+- `site.webmanifest` macht aus der ganzen Website eine App: Ein Symbol genügt, auch wenn es in einem
+  Training angelegt wurde. Den Verweis darauf ergänzt `bauen.py` auf jeder Seite.
+- **PDFs** hätten in der App keinen sichtbaren Weg zurück. `stil/app.js` öffnet sie dort unter
+  `www.happymatty.de`, also außerhalb der App; dann zeigt iPadOS eine Leiste mit Schließen. Die
+  `.htaccess` nimmt PDFs dafür von der Weiterleitung von www aus. Verlinkt eine interaktive Seite
+  selbst ein PDF, macht sie es genauso (Muster: `pdfAdresse` im Korbwurf).
+- Der Lernstand der App ist vom Lernstand in Safari getrennt.
+
 ## Saison: Weihnachtszeit
 
 Vom 24. November bis einschließlich 6. Januar sieht das Gerüst weihnachtlich aus, jedes Jahr von
