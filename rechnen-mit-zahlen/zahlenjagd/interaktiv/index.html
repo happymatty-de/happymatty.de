@@ -30,6 +30,7 @@
 [hidden]{display:none!important}
 html{font-size:clamp(14px,min(1.9vw,2.9vh),21px)}
 html,body{margin:0;height:100%}
+html{overscroll-behavior-y:none}      /* am iPad lädt ein Strich nach unten die Seite sonst neu, und die Aufgabe ist weg (30.12.2026); am body allein wirkt es in Safari nicht */
 body{font-family:var(--satz);color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 textarea{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -1493,7 +1494,7 @@ button.pz{cursor:default}
 .nzk.nzpen.an{border-color:var(--nzf);background:#fff;box-shadow:inset 0 0 0 1.5px var(--nzf)}
 .nzk.nzpen.an svg{transform:scale(1.12)}
 .nzk.nzweg{color:var(--blau)}
-/* schmale Fläche (nzeng, unter 500 px): mit fünf Farben steht „Alles löschen“ zweizeilig; am Handy werden die Tasten schmaler, bleiben aber 44 px hoch und in einer Zeile */
+/* schmale Fläche (nzeng, unter 500 px oder 27,2 rem: so breit ist die Leiste): mit fünf Farben steht „Alles löschen“ zweizeilig; am Handy werden die Tasten schmaler, bleiben aber 44 px hoch und in einer Zeile */
 .nzeng.nzreihe,.nzeng.nzleiste{gap:3px;max-width:100%}
 .nzeng .nzk{flex:0 1 auto;width:44px;min-width:31px}
 .nzeng .nzk{padding:0 .2rem}
@@ -1502,8 +1503,6 @@ button.pz{cursor:default}
 @media (hover:none){.nzk:hover:not(.an){background:#fff;border-color:#B9C4D0}}
 .nzring{position:absolute;box-sizing:border-box;border:1px solid #8A94A0;border-radius:50%;pointer-events:none}
 .nzradiert .nztx{cursor:crosshair}
-.nzvor .nzcv{cursor:zoom-in}      /* Vorschau: verkleinert, ein Tipp öffnet das große Blatt */
-.nzvor .nztx{pointer-events:none}
 .rueckblick .nzreihe,.ubmini .nzreihe,.ubwerk .nzreihe{display:none}
 .nzfl.nzalt{opacity:.25;pointer-events:none}
 .nzfl.nzalt .nztx{cursor:default}
@@ -2206,7 +2205,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Teile, Fordere mich heraus. Training zuerst, in Teilen wie LF3.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 30.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v17.2';
+const VERSION='v17.3';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Zahlenmauer, Weg, Zahlenkarten) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -6002,7 +6001,8 @@ window.addEventListener('pagehide',lsMerken);
    Notiz deutlich, und die Lösung steht darüber (Skill interaktiv, Seitengestaltung: Kommt die Lösung über etwas Eigenes, verblasst das Eigene).
    Radiergummi und großes Blatt (Lehrkraft 23.12.2026): Der Radiergummi nimmt jeden Strich, den er berührt, ganz weg (nzRadiere); „Alles löschen“ bleibt. Das große Blatt liegt als Fenster über allem: oben eine eingefrorene Kopie der Aufgabe, darunter
    das Karo über den ganzen Rest. Kleine Fläche und großes Blatt teilen sich die Daten (gleicher Ursprung oben links, gleiche Größe); passt nicht alles in die
-   kleine Fläche, zeigt sie es verkleinert als Vorschau (Faktor k in ctx() und punkt()), ein Tipp darauf öffnet das große Blatt.
+   kleine Fläche, zeigt sie es verkleinert (Faktor k in ctx() und punkt()) und bleibt beschreibbar wie sonst (Lehrkraft 30.12.2026: vorher eine gesperrte Vorschau,
+   „ich kann jetzt nicht irgendwie die Farbe wechseln … und ich kann nichts schreiben“); groß wird es nur mit dem Knopf, ein Tipp ist ein Punkt.
    In alle Trainings (Lehrkraft 02.12.2026, Auftrag aus dem Projekt Mathe BF2: „Schalte den Baustein „notiz“ in allen Trainings … ein“); fester Teil des Rahmens, weil
    er überall gelten soll (Skill interaktiv, Training, Planung und Vorgehen: Was allgemein gilt, gilt in allen Trainings). */
 const NZ={pen:0,an:false,gross:null};      // pen: Zeitpunkt des letzten Pencil-Ereignisses (aufgesetzt oder schwebend); an: der Wächter dafür ist angemeldet; gross: das offene große Blatt
@@ -6054,23 +6054,23 @@ function nzTasten(R){['touchstart','touchmove','touchend'].forEach(t=>R.addEvent
 function notizFlaeche(f,daten,leiste){notizStift();
   const D=daten||{ops:[],text:'',werk:'stift',farbe:0,farben:[0,1,2,NZ_ORANGE,NZ_GRAU]},gross=!!leiste,R=leiste||$('.nzreihe',f),cv=$('canvas',f),tx=$('.nztx',f),ring=$('.nzring',f),
     pn=$$('.nzpen',R),rad=$('.nzrad',R),weg=$('.nzweg',R),gr=$('.nzgr',R),aktiv=new Map();
-  let k=1,grDa=true,tipp=null,rect=null;      /* k: Faktor der Verkleinerung (1: in Originalgröße); tipp: ein Zeiger auf der Vorschau */
-  const c2=cv.getContext('2d'),alt=()=>f.classList.contains('nzalt'),vorschau=()=>!gross&&k<1;
+  let k=1,grDa=true,rect=null;      /* k: Faktor der Verkleinerung (1: in Originalgröße) */
+  const c2=cv.getContext('2d'),alt=()=>f.classList.contains('nzalt');
   const tippen=()=>getComputedStyle(tx).display!=='none';
   const zeig=(b,ja)=>{if(b.hidden===ja)b.hidden=!ja;};      /* nur bei Änderung: jedes Setzen von hidden ruft den Wächter der Seite */
   /* Die Leiste steht von Anfang an vollständig da, nichts rückt nach (Lehrkraft 23.12.2026: „um es ruhiger zu machen“); was gerade nichts täte, ist blasser. Nur am
      Laptop ohne Touch, wo man tippt, fehlen Farben und Radiergummi. */
   function knoepfe(){const strich=D.ops.length>0,da=strich||!!D.text,a=alt();
     if(!strich)D.werk='stift';
-    const v=vorschau(),voll=gross||!a&&(strich||!tippen()||navigator.maxTouchPoints>0),um=R.closest('.nzbl')||R.parentNode,b0=um?um.clientWidth:0;zeig(rad,voll);rad.disabled=!strich||v;if(b0&&R.classList.contains('nzeng')!==b0<500)R.classList.toggle('nzeng',b0<500);
-    pn.forEach((b,i)=>{const [n,h]=NZ_FARBEN[D.farben[i]],ja=D.werk==='stift'&&D.farbe===D.farben[i];zeig(b,voll);b.disabled=v;
+    const voll=gross||!a&&(strich||!tippen()||navigator.maxTouchPoints>0),um=R.closest('.nzbl')||R.parentNode,b0=um?um.clientWidth:0;zeig(rad,voll);rad.disabled=!strich;const eng=b0>0&&b0<Math.max(500,27.2*nzRem());if(b0&&R.classList.contains('nzeng')!==eng)R.classList.toggle('nzeng',eng);
+    pn.forEach((b,i)=>{const [n,h]=NZ_FARBEN[D.farben[i]],ja=D.werk==='stift'&&D.farbe===D.farben[i];zeig(b,voll);
       if(b.title!==n){b.title=n;b.setAttribute('aria-label','Stift '+n);b.style.setProperty('--nzf',h);}
       b.classList.toggle('an',ja);b.setAttribute('aria-pressed',ja?'true':'false');});
     zeig(weg,gross||!a);weg.disabled=!da;
     if(gr)zeig(gr,grDa&&!a);
     rad.classList.toggle('an',D.werk==='rad');rad.setAttribute('aria-pressed',D.werk==='rad'?'true':'false');
-    f.classList.toggle('nzradiert',D.werk==='rad');f.classList.toggle('nzvor',vorschau());}
-  const breite=(p,s)=>s.pen?1.4+2*(p.d||.5):2.4;   // leicht 1,6, fest 3,4 px (Lehrkraft 23.12.2026: ein wenig dicker, vor allem bei leichtem Druck)
+    f.classList.toggle('nzradiert',D.werk==='rad');}
+  const breite=(p,s)=>Math.max(s.pen?1.4+2*(p.d||.5):2.4,1.5/k);   // leicht 1,6, fest 3,4 px (Lehrkraft 23.12.2026: ein wenig dicker, vor allem bei leichtem Druck); verkleinert zu sehen mindestens 1,5 px
   /* gezeichnet wird nur, was auf der Fläche des Strichs zu sehen war (bw × bh); ende: abgesetzt, das letzte halbe Stück bis zur Spitze */
   const strich=(c,s,ab,ende)=>{const P=s.p;c.save();c.beginPath();c.rect(0,0,s.bw,s.bh);c.clip();c.strokeStyle=c.fillStyle=NZ_FARBEN[s.farbe||0][1];
     if(ab===0){c.beginPath();c.arc(P[0].x,P[0].y,breite(P[0],s)/2,0,7);c.fill();}
@@ -6081,15 +6081,23 @@ function notizFlaeche(f,daten,leiste){notizStift();
     c.restore();};
   const ctx=()=>{const d=(window.devicePixelRatio||1)*k;c2.setTransform(d,0,0,d,0,0);c2.lineCap='round';c2.lineJoin='round';return c2;};
   const punkt=e=>({x:(e.clientX-rect.left)/k,y:(e.clientY-rect.top)/k,d:e.pressure});
-  function male(){c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,cv.width,cv.height);const c=ctx(),offen=new Set(aktiv.values());D.ops.forEach(s=>strich(c,s,0,!offen.has(s)));}
+  function male(){c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,cv.width,cv.height);const c=ctx(),offen=new Set(aktiv.values());D.ops.forEach(s=>strich(c,s,0,!offen.has(s)));
+    const w=cv.clientWidth/k,h=cv.clientHeight/k,[bw,bh]=blatt();if(bw>w-2&&bh>h-2)return;      /* neben dem Blatt grau, ohne Karo */
+    c.fillStyle='#E9EDF1';c.fillRect(bw,0,w-bw+1,h+1);c.fillRect(0,bh,bw,h-bh+1);}
   /* bis wohin reicht das Gezeichnete? */
   function umfang(){let x=0,y=0;D.ops.forEach(s=>{s.p.forEach(p=>{x=Math.max(x,Math.min(p.x+2,s.bw));y=Math.max(y,Math.min(p.y+2,s.bh));});});return [x,y];}
-  const faktor=()=>{const w=cv.clientWidth,h=cv.clientHeight,[x,y]=umfang();return !w||!h||(x<=w+1&&y<=h+1)?1:Math.min(1,w/(x+8),h/(y+8));};
+  /* verkleinert man schon und passt alles, bleibt der Faktor: Sonst schrumpfte das Karo mit jedem Strich am Rand um die 8 px Luft weiter */
+  const faktor=()=>{const w=cv.clientWidth,h=cv.clientHeight,[x,y]=umfang();if(!w||!h||(x<=w+1&&y<=h+1))return 1;
+    const n=Math.min(1,w/(x+8),h/(y+8));return n<k&&x<=w/k+1&&y<=h/k+1?k:n;};
+  /* wie weit man verkleinert schreiben darf (Gegenprobe 30.12.2026): Klein und groß haben andere Seitenverhältnisse. Schriebe man klein neben dem großen Blatt weiter und groß
+     wieder unter dem kleinen, schrumpfte alles mit jedem Wechsel. Deshalb hat das Papier ein Ende, 2,1-mal so breit und hoch wie das große Blatt (D.gr): So bleibt das große immer
+     ganz beschreibbar und das kleine fast immer */
+  const blatt=()=>{const w=cv.clientWidth/k,h=cv.clientHeight/k;if(k===1||!D.gr)return [w,h];const [x,y]=umfang();return [Math.min(w,Math.max(2.1*D.gr[0],x)),Math.min(h,Math.max(2.1*D.gr[1],y))];};
   const passe=neu=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
     const anders=cv.width!==w||cv.height!==h,k1=aktiv.size?k:faktor();if(!anders&&k1===k&&!neu)return;
     if(anders){cv.width=w;cv.height=h;}
     k=k1;const kar=k<1?1.5*nzRem()*k+'px':'';f.style.backgroundSize=kar&&kar+' '+kar;f.style.backgroundPosition=kar&&-k+'px '+-k+'px';      /* das Karo schrumpft mit */
-    male();knoepfe();};
+    if(gross)D.gr=[cv.clientWidth,cv.clientHeight];male();knoepfe();};
   const leere=()=>{D.ops.length=0;D.text='';D.werk='stift';D.pencil=D.aus=false;D.farbe=0;D.farben=notizFarben(f);aktiv.clear();tx.value='';zeig(ring,false);k=1;f.style.backgroundSize=f.style.backgroundPosition='';male();knoepfe();};      // auch wenn die Fläche gerade keine Höhe hat (Blatt zu)
   /* der Radiergummi s fährt bis p; D.ops bleibt dieselbe Liste, auch für das große Blatt */
   const radiere=(s,p)=>{const L=nzRadiere(D.ops,s.rad,s.o,p);s.o=p;if(L.length<D.ops.length){D.ops.splice(0,D.ops.length,...L);male();knoepfe();}};
@@ -6106,7 +6114,6 @@ function notizFlaeche(f,daten,leiste){notizStift();
   const zeigRing=e=>{const r=f.getBoundingClientRect(),d=NZ_RADIEREN.pen;zeig(ring,true);ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left-d/2)+'px';ring.style.top=(e.clientY-r.top-d/2)+'px';};
   const setzAn=e=>{if(alt()||(e.button||0)>0||e.target.closest('button,.nzreihe'))return;
     const pen=e.pointerType==='pen',touch=e.pointerType==='touch',hand=touch&&Date.now()-NZ.pen<3000;      // die Hand, die beim Schreiben aufliegt
-    if(vorschau()){if(pen)NZ.pen=Date.now();if(hand||!grDa)return;e.preventDefault();tipp={id:e.pointerId,x:e.clientX,y:e.clientY};try{f.setPointerCapture(e.pointerId);}catch(_){}return;}      /* in der Vorschau wird nicht geschrieben */
     if(e.pointerType==='mouse'&&D.werk!=='rad'&&tippen())return;      // die Maus setzt dort die Schreibmarke
     if(pen){const jetzt=Date.now();NZ.pen=jetzt;D.pencil=true;let weg1=false;
       aktiv.forEach((s,id)=>{if(!s.pen){aktiv.delete(id);zeig(ring,false);}});
@@ -6116,16 +6123,16 @@ function notizFlaeche(f,daten,leiste){notizStift();
     e.preventDefault();try{f.setPointerCapture(e.pointerId);}catch(_){}
     rect=cv.getBoundingClientRect();
     if(D.werk==='rad'){const s={rad:(touch?NZ_RADIEREN.finger:NZ_RADIEREN.pen)/k,pen,o:punkt(e)};aktiv.set(e.pointerId,s);zeigRing(e);return radiere(s,s.o);}
-    const s={farbe:D.farbe,pen,t:Date.now(),bw:cv.clientWidth/k,bh:cv.clientHeight/k,p:[punkt(e)]};
+    const [bw,bh]=blatt(),p0=punkt(e);if(p0.x>bw||p0.y>bh)return;      /* neben dem Blatt */
+    const s={farbe:D.farbe,pen,t:Date.now(),bw,bh,p:[p0]};
     aktiv.set(e.pointerId,s);D.ops.push(s);strich(ctx(),s,0);knoepfe();};
   f.addEventListener('pointerdown',setzAn);
-  f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s){if(e.pointerType==='pen'&&(e.buttons&1)&&e.pressure>0&&!tipp)setzAn(e);return;}      // hat iPadOS nur das Aufsetzen verschluckt, beginnt der Strich hier
+  f.addEventListener('pointermove',e=>{const s=aktiv.get(e.pointerId);if(!s){if(e.pointerType==='pen'&&(e.buttons&1)&&e.pressure>0)setzAn(e);return;}      // hat iPadOS nur das Aufsetzen verschluckt, beginnt der Strich hier
     e.preventDefault();if(s.pen)NZ.pen=Date.now();
     const co=e.getCoalescedEvents?e.getCoalescedEvents():[],L=co.length?co:[e];if(s.rad){L.forEach(x=>radiere(s,punkt(x)));return zeigRing(e);}
     const n=s.p.length;L.forEach(x=>s.p.push(punkt(x)));strich(ctx(),s,n);});
-  const ende=e=>{if(tipp&&tipp.id===e.pointerId){const t=tipp;tipp=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<12)oeffne();return;}
-    const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)NZ.pen=Date.now();
-    if(s.rad)zeig(ring,false);else strich(ctx(),s,s.p.length,true);};
+  const ende=e=>{const s=aktiv.get(e.pointerId);if(!s)return;aktiv.delete(e.pointerId);if(s.pen)NZ.pen=Date.now();
+    if(s.rad){zeig(ring,false);if(faktor()===1)passe();}else strich(ctx(),s,s.p.length,true);};      // passt nach dem Radieren alles: wieder in Originalgröße
   f.addEventListener('pointerup',ende);f.addEventListener('pointercancel',ende);
   /* farben: Farben der Aufgabe suchen */
   const farben=()=>{const n=notizFarben(f);if(n.join()!==D.farben.join()){D.farben=n;if(!n.includes(D.farbe))D.farbe=0;knoepfe();}};
