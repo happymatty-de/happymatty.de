@@ -93,13 +93,6 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
 .luft{flex:1}
 
 /* ---------- Kopf ---------- */
-/* Vollbild am iPad: links oben liegt das Kreuz von iPadOS, und 100dvh ist um die Statusleiste zu klein. Zwei Regeln, weil eine unbekannte Pseudoklasse die ganze Liste verwirft */
-@supports (-webkit-touch-callout:none){
-html:fullscreen .kopf,html:fullscreen .nzbl>.nzauf{padding-left:4.6rem}
-html:fullscreen #app.tr{height:100%;min-height:0}}
-@supports (-webkit-touch-callout:none){
-html:-webkit-full-screen .kopf,html:-webkit-full-screen .nzbl>.nzauf{padding-left:4.6rem}
-html:-webkit-full-screen #app.tr{height:100%;min-height:0}}
 .kopf{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;min-height:3.3rem;flex-wrap:wrap}
 .kopf h1{font-family:var(--hand);font-weight:400;color:var(--blau);font-size:2rem;margin:0;line-height:1;white-space:nowrap}
 /* happymatty: Kopfzeile der Startseite, Variante A (Lehrkraft 19.11.2026), wie die Kopfleiste von happymatty.de */
@@ -232,6 +225,9 @@ html:-webkit-full-screen #app.tr{height:100%;min-height:0}}
 .efrage .eknoepfe{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;margin-top:.2rem}
 .efrage .eknoepfe .kn{min-height:3rem;padding:.3rem 1rem}
 .efrage .ehier{margin:0}
+.platz{width:min(94vw,31rem)}
+.platz p{margin:0;line-height:1.45}
+.platz .teilen{width:1.45em;height:1.45em;vertical-align:-.32em}
 /* der Aufgabentyp ist in diesem Fenster nicht antippbar, also nicht blau */
 .efrage .reihe b{color:var(--text)}
 
@@ -2308,7 +2304,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF5-Training „Der Korbwurf“ (Anwendungstraining „Modellierung“): Einstellung
    Titel, Kopfzeile, Aufgabentypen, Fälle und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v14.4';
+const VERSION='v14.5';
 const EINHEIT='der-korbwurf';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Der Korbwurf',KURZ='QF5';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -2511,8 +2507,11 @@ function kronenHTML(neu){const n=S.kronen;let s='<div class="kronen" aria-label=
   else for(let i=0;i<n;i++)s+='<span class="kr'+(neu&&i===n-1?' neu':'')+'">'+KRONE+'</span>';
   return s+'</div>';}
 const VOLL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5V4h5.5M20 9.5V4h-5.5M4 14.5V20h5.5M20 14.5V20h-5.5" fill="none" stroke="#39424C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* iPad und iPhone: Das Vollbild des Browsers endet dort mit jedem schnellen Strich nach unten, auch mit dem Pencil, und keine Seite kann das verhindern (WebKit-Bericht 264215;
+   Lehrkraft 30.12.2026). Der Knopf zeigt dort deshalb, wie man die Safari-Leiste los wird (zeigeAnsicht); vom Symbol auf dem Home-Bildschirm geöffnet (IOS_APP) fehlt er. */
+const IOS=navigator.maxTouchPoints>1&&typeof CSS!=='undefined'&&CSS.supports('-webkit-touch-callout','none'),IOS_APP=navigator.standalone===true;
 /* Ton und Vollbild stehen immer nebeneinander. Der Vollbild-Knopf bleibt auch da, wo der Browser kein Vollbild bietet: Dann erklärt er es (Skill interaktiv, Seitengestaltung) */
-const tonKnopf=()=>'<button class="kn ton" data-akt="ton" aria-label="Klang an oder aus">'+(S.ton?TON_AN:TON_AUS)+'</button><button class="kn voll" data-akt="voll" aria-label="Vollbild an oder aus">'+VOLL+'</button>';
+const tonKnopf=()=>'<button class="kn ton" data-akt="ton" aria-label="Klang an oder aus">'+(S.ton?TON_AN:TON_AUS)+'</button>'+(IOS_APP?'':'<button class="kn voll" data-akt="voll" aria-label="'+(IOS?'Mehr Platz für die Seite':'Vollbild an oder aus')+'">'+VOLL+'</button>');
 function blase(b,text){$$('.blase').forEach(x=>x.remove());const r=b.getBoundingClientRect(),e=el('<div class="blase" role="status">'+text+'</div>');document.body.appendChild(e);
   e.style.top=(r.bottom+8)+'px';e.style.right=Math.max(8,window.innerWidth-r.right)+'px';const weg=()=>e.remove();setTimeout(weg,5500);setTimeout(()=>document.addEventListener('pointerdown',weg,{once:true}),60);}
 const bandHTML=(t,w)=>'<span class="bd"><i style="width:'+Math.round((w===undefined?band(t):w)*100)+'%"></i></span>';
@@ -4707,6 +4706,15 @@ function zeigeGesamtHinweis(){if($('.efrage'))return;clearTimeout(A.auto);
     '<p class="ehier">Du bist schon im Gesamttraining.</p><p class="klein">Alle Aufgabentypen kommen gemischt. '+(auto?'Die Level steigen automatisch: erst Level 1, dann 2, dann 3.':'Gerade ist nur '+filterName()+' eingeschaltet.')+'</p><div class="eknoepfe"><button class="haupt" data-zu>OK</button></div></div></div>');
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))ov.remove();});
   document.body.appendChild(ov);$('.haupt',ov).focus();}
+/* Das Fenster hinter dem Vollbild-Knopf am iPad und iPhone (Lehrkraft 30.12.2026): zwei Wege ohne die Safari-Leiste; am iPhone nur der erste */
+const TEILEN='<svg class="teilen" viewBox="0 0 24 24" role="img" aria-label="Teilen"><path d="M8 9.5H5.5v11h13v-11H16M12 15V3.5M8.2 7L12 3.2 15.8 7" fill="none" stroke="#0072B2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function zeigeAnsicht(){if($('.efrage'))return;clearTimeout(A.auto);const klein=Math.min(screen.width,screen.height)<600;
+  const ov=el('<div class="ov dunkel"><div class="panel efrage platz" role="dialog" aria-label="Mehr Platz"><div class="pkopf"><h2>Mehr Platz</h2></div>'+
+    '<p><b>'+(klein?'Dein Handy':'Dein eigenes iPad')+':</b> Tippe auf '+(klein?'••• oder ':'')+TEILEN+' und wähle „Zum Home-Bildschirm“ (eventuell unter „Mehr anzeigen“), dann „Hinzufügen“. Öffne happymatty ab jetzt mit dem neuen Symbol.</p>'+
+    (klein?'':'<p><b>Ein geliehenes iPad:</b> Tippe ganz links ins Adressfeld und dann weiter unten auf „Symbolleiste ausblenden“.</p>')+
+    '<div class="eknoepfe"><button class="haupt" data-zu>OK</button></div></div></div>');
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-zu]'))ov.remove();});
+  document.body.appendChild(ov);$('.haupt',ov).focus();}
 function startEinzel(id,vonGesamt){S.modus='einzel';S.einzel={id,pkt:0,vollNeu:false,vonGesamt:!!vonGesamt};trainingRahmen();neueAufgabe(true);}
 const offenKey=()=>S.modus==='gesamt'?'gesamt':'einzel-'+S.einzel.id;
 
@@ -5875,7 +5883,7 @@ W.rech=function(){const L=W.L,e=[],box=$('.wrech'),host=$('.wnot');if(!box||L.so
   const key=e.map(x=>x[1]).join('\u0001');box.hidden=!e.length;if(host.dataset.k===key)return;const alt=(host.dataset.k||'').split('\u0001');host.dataset.k=key;
   host.innerHTML=e.map((x,i)=>'<p class="'+x[0]+(x[2]?' '+x[2]:'')+(alt[i]===x[1]?'':' neu')+'">'+x[1]+'</p>').join('');W.ausfuehrlich(host,L.ph,L.sub.falsch);};
 const q5Zeile=s=>W.zeile(s.text?Object.assign({},s,{h:mtext(s.h)}):s);      // eine Zeile mit Wörtern: Mathematik darin in der Textschrift
-const pdfAdresse=n=>(/^https?:$/.test(location.protocol)?THEMA_URL+EINHEIT+'/interaktiv/':'')+n;
+const pdfAdresse=n=>(/^https?:$/.test(location.protocol)?(IOS_APP?'https://www.happymatty.de':'')+THEMA_URL+EINHEIT+'/interaktiv/':'')+n;      // vom Home-Bildschirm unter www.: nur dann zeigt iPadOS eine Leiste mit Schließen (CLAUDE.md der Website)
 W.hilfen=function(){const L=W.L,h=$('.hilfen');if(!h)return;
   if(L.solo){const pdf=(n,t)=>'<a class="hk q5pdf" href="'+pdfAdresse(n)+'" target="_blank" rel="noopener">'+t+'</a>',auf=pdf(L.g.pdf,'Aufgabe als PDF');      // die Lösung als PDF erst nach „Prüfen“ oder „Lösung“ (Lehrkraft 22.12.2026)
     h.innerHTML=L.sub.fertig?auf+pdf(L.g.pdf.replace('.pdf','_Loesung.pdf'),'Lösung als PDF'):'<button class="hk" data-akt="wloesung">Lösung</button>'+auf;return;}
@@ -6744,7 +6752,7 @@ const AKT={
   teile:()=>erklAuf('teile'),
   modell:()=>erklAuf('modell'),
   tafel:()=>{adresse('tafel-runde');zeigeTafel()._ende=()=>adresse('erklaerungen');},
-  voll:b=>{const d=document,w=d.documentElement,an=d.fullscreenElement||d.webkitFullscreenElement,nein=()=>blase(b,'Vollbild ist hier nicht möglich. Am iPad und am Computer geht es, wenn die Seite direkt in Safari oder Chrome geöffnet ist.');
+  voll:b=>{if(IOS)return zeigeAnsicht();const d=document,w=d.documentElement,an=d.fullscreenElement||d.webkitFullscreenElement,nein=()=>blase(b,'Vollbild ist hier nicht möglich. Es geht, wenn die Seite direkt im Browser geöffnet ist.');
     if(!(d.fullscreenEnabled||d.webkitFullscreenEnabled))return nein();
     try{if(an)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const p=(w.requestFullscreen||w.webkitRequestFullscreen).call(w);if(p&&p.catch)p.catch(nein);}}catch(_){nein();}},
   allelevel:()=>{S.filter={q:true,b:true,w:true};const f=$('.kn.auto .fn');if(f)f.textContent=filterName();neueAufgabe();}
