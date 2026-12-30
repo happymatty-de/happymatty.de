@@ -1,30 +1,25 @@
 #!/usr/bin/env python3
-"""Wartet, bis GitHub Pages den aktuellen Stand von main veröffentlicht hat.
-Aufruf nach dem Hochladen:  python3 _werkzeuge/warten_bis_online.py
-Gibt „online“ aus, wenn die Veröffentlichung für den letzten Commit erfolgreich war,
-sonst den Fehler. Wartet höchstens 10 Minuten."""
-import json, subprocess, sys, time
+"""Wartet, bis happymatty.de den aktuellen Stand von main ausliefert.
+Aufruf nach dem Hochladen:  python3 _werkzeuge/warten_bis_online.py [Adresse]
+Der Server holt sich neue Fassungen alle 5 Minuten selbst und schreibt den Commit nach /stand.txt.
+Gibt „online“ aus, sobald dort der eigene oder ein neuerer Commit steht. Wartet höchstens 12 Minuten."""
+import re, subprocess, sys, time, urllib.request
 
-repo = 'happymatty-de/happymatty.de'
-sha = subprocess.run(['git', 'rev-parse', 'origin/main'], capture_output=True, text=True).stdout.strip()
-start = time.time()
-while time.time() - start < 600:
-    out = subprocess.run(['gh', 'api', f'repos/{repo}/actions/runs?per_page=10&head_sha={sha}'],
-                         capture_output=True, text=True).stdout
-    runs = [r for r in json.loads(out or '{}').get('workflow_runs', []) if r.get('name') == 'pages build and deployment']
-    if runs:
-        r = runs[0]
-        if r['status'] == 'completed':
-            dauer = int(time.time() - start)
-            if r['conclusion'] == 'success':
-                print(f'online ({sha[:7]}, nach {dauer} s Wartezeit)'); sys.exit(0)
-            # Manchmal bricht GitHub nur den Nebenauftrag „report-build-status“ ab und meldet dann
-            # „failure“, obwohl die Seite veröffentlicht ist (Anlass 11.11.2026). Maßgeblich ist „deploy“.
-            jobs = subprocess.run(['gh', 'api', f"repos/{repo}/actions/runs/{r['id']}/jobs"],
-                                  capture_output=True, text=True).stdout
-            if any(j.get('name') == 'deploy' and j.get('conclusion') == 'success'
-                   for j in json.loads(jobs or '{}').get('jobs', [])):
-                print(f'online ({sha[:7]}, nach {dauer} s Wartezeit; nur der Statusbericht von GitHub schlug fehl)'); sys.exit(0)
-            print(f"Veröffentlichung {r['conclusion']} ({sha[:7]})"); sys.exit(1)
+seite = (sys.argv[1] if len(sys.argv) > 1 else 'https://happymatty.de').rstrip('/')
+git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True)
+sha = git('rev-parse', 'origin/main').stdout.strip()
+start, fehler = time.time(), ''
+while time.time() - start < 720:
+    try:
+        with urllib.request.urlopen(f'{seite}/stand.txt?{int(time.time())}', timeout=20) as r:
+            online = r.read(100).decode('ascii', 'replace').strip()
+        fehler = ''
+    except Exception as e:
+        online, fehler = '', str(e)
+    if re.fullmatch(r'[0-9a-f]{40}', online):
+        if online != sha:
+            git('fetch', '-q', 'origin', 'main')
+        if online == sha or git('merge-base', '--is-ancestor', sha, online).returncode == 0:
+            print(f'online ({sha[:7]}, nach {int(time.time() - start)} s Wartezeit)'); sys.exit(0)
     time.sleep(10)
-print(f'nach 10 Minuten noch nicht online ({sha[:7]})'); sys.exit(2)
+print(f'nach 12 Minuten noch nicht online ({sha[:7]})' + (f': {fehler}' if fehler else '')); sys.exit(2)

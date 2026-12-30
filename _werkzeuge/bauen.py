@@ -11,7 +11,7 @@ Braucht pikepdf (einmal je Sitzung: pip install pikepdf).
 Beschreibungsdateien (Format: CLAUDE.md, Abschnitt „Beschreibungsdateien“):
     <thema>/_thema.json              Titel, Unterzeile, Reihenfolge, Probeklassenarbeit, Klassenarbeit, Wiederholungsklassenarbeit
     <thema>/<einheit>/_einheit.json  alles über eine Themeneinheit und ihre Dokumente
-Dateien und Ordner mit _ am Anfang liefert GitHub Pages nicht aus.
+Dateien und Ordner mit _ am Anfang liefert der Server nicht aus (.htaccess).
 
 Gebaut werden: Startseite, die Seiten /themen (Themenbereiche) und /trainings (Interaktive
 Trainings), die Seite /ueberblick (Links auf den Aufgabenüberblick jedes Trainings, nirgends verlinkt),

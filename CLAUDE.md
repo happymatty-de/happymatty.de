@@ -1,8 +1,9 @@
 # happymatty.de
 
-Dieses Repository ist die Website `happymatty.de`, ausgeliefert über GitHub Pages: Aufgabenblätter
-(PDF) und interaktive Seiten für den Unterricht, ohne Login per Link erreichbar, unabhängig von
-Claude. **Das Repository ist öffentlich:** Alles hier kann jeder lesen, auch den Git-Verlauf.
+Dieses Repository ist die Website `happymatty.de`: Aufgabenblätter (PDF) und interaktive Seiten für
+den Unterricht, ohne Login per Link erreichbar, unabhängig von Claude. Ausgeliefert wird sie von
+einem Server bei manitu, der sich `main` selbst holt (Abschnitt „Server“). **Das Repository ist
+öffentlich:** Alles hier kann jeder lesen, auch den Git-Verlauf.
 
 Diese Datei regelt die Technik der Website. Wie Claude arbeitet, fragt und meldet, steht im Skill
 `schule`; Grundsätze der interaktiven Seiten im Skill `interaktiv`. Verlauf und Begründungen hält
@@ -10,7 +11,7 @@ das private Backup `happymatty-de/unterrichtsmaterial` fest.
 
 **Wer was liest:** Alle „Wer schreibt“ und „Ablauf bei Änderungen“; für eine neue Version oder eine
 Freigabe dazu „Beschreibungsdateien und Bauskript“ und bei Tests „Tests“; für eine neue Einheit oder
-eine interaktive Seite alles außer „Saison“; wer am Gerüst der Website arbeitet, alles.
+eine interaktive Seite alles außer „Server“ und „Saison“; wer am Gerüst der Website arbeitet, alles.
 
 ## Wer schreibt
 
@@ -72,7 +73,8 @@ Ein Link, der einmal an Schüler ging, muss über Jahre funktionieren.
 
 ## Ablauf bei Änderungen
 
-- Online ist, was auf `main` liegt; hochgeladen wird direkt dorthin, ohne Pull Request.
+- Online ist nach spätestens etwa 5 Minuten, was auf `main` liegt; hochgeladen wird direkt dorthin,
+  ohne Pull Request.
 - Commits tragen `happymatty-de <353878744+happymatty-de@users.noreply.github.com>` (mit
   `git config user.name` und `git config user.email` setzen), **nie eine private Adresse**.
 - Vor der Arbeit `git pull`, vor dem Hochladen `git pull --rebase`; `git commit`,
@@ -84,13 +86,27 @@ Ein Link, der einmal an Schüler ging, muss über Jahre funktionieren.
 - Vor dem Hochladen läuft `python3 _werkzeuge/bauen.py` ohne Fehler. Wer Seitentypen oder
   Gestaltung ändert, sieht sie sich zusätzlich im Browser an (Handy-Ansicht, Links, Schriften;
   Safari und iPad nach Skill `schule`, Standards).
-- Nach dem Hochladen `python3 _werkzeuge/warten_bis_online.py` (braucht `gh`) und erst dann
-  „online“ melden; ohne `gh` „hochgeladen, in wenigen Minuten online“. In Safari danach
+- Nach dem Hochladen `python3 _werkzeuge/warten_bis_online.py` (wartet auf den eigenen Commit in
+  `happymatty.de/stand.txt`, höchstens 12 Minuten) und erst dann „online“ melden; ist die Seite von
+  hier nicht erreichbar, „hochgeladen, in wenigen Minuten online“. In Safari danach
   Wahltaste + Cmd + R.
 - **Vorher fragen:** bevor ein veröffentlichter Link umbenannt oder verschoben wird, bevor etwas
   Neues online geht (neue Einheit, neue Seite, Freigabe einer Lösung oder eines Kurztests) und
   bevor etwas gelöscht wird. **Ohne Frage** gehen online: eine neue Version von bereits
   Freigegebenem und ein Probetest mit Lösung und Notentabelle.
+
+## Server
+
+- **Auslieferung:** Alle 5 Minuten läuft auf dem Server `ausliefern.sh` (Vorlage
+  `_werkzeuge/ausliefern.sh`; wer sie ändert, muss die Kopie auf dem Server mit ersetzen). Es holt
+  `main` und gleicht den Web-Ordner ab; was im Repository gelöscht ist, verschwindet auch dort. Von
+  Hand wird auf dem Server nichts geändert. Schlägt ein Lauf fehl, bleibt die alte Fassung online.
+- **`stand.txt`** (nur auf dem Server) nennt den Commit, der gerade online ist.
+- **`.htaccess`** regelt 404-Seite, Weiterleitung von www, Zwischenspeicher (10 Minuten) und sperrt
+  Interna: alles mit `_` oder `.` am Anfang, `CLAUDE.md`, `README.md`, `CNAME`. Ein Fehler darin
+  legt die ganze Seite lahm; nach jeder Änderung Startseite, eine Einheit und eine falsche Adresse
+  (404) aufrufen.
+- Zugang, Domain, Zertifikate und E-Mail: Skill `schule`, Einzelregeln, Marke Happy Matty.
 
 ## Beschreibungsdateien und Bauskript
 
@@ -182,7 +198,7 @@ Jedes **Dokument**:
 | `beilagen` | nur `interaktiv`, freiwillig: PDFs, die nur die Seite selbst verlinkt, je `titel`, `quelle`, `stand`; sie liegen ohne `_v…` in `interaktiv/`, sind mit der Seite freigegeben, bekommen keine Karte und enthalten eine Lösung nur auf Wort der Lehrkraft (so Level 4 im Korbwurf) |
 
 Was es nicht gibt: `{ "vorhanden": false, "freigegeben": false }`. Die Beschreibungsdateien sind
-auf GitHub öffentlich lesbar (Pages liefert sie nicht aus): nur Titel, Dateinamen, Versionen,
+auf GitHub öffentlich lesbar (die Website liefert sie nicht aus): nur Titel, Dateinamen, Versionen,
 Daten und kurze Hinweise, nie Aufgaben, Lösungen, Punktzahlen oder etwas über Schüler.
 
 ### `_thema.json`
@@ -321,7 +337,8 @@ ab dem 2. Halbjahr 2026/27, DBOS ab 2027/28 schaltet die Werkstatt frei). Bereic
 vorgesehen „Grundlagen“; vor seiner ersten Seite fragt die Werkstatt nach Adresse und Aufbau.
 
 Reservierte Ordner, nie ein Thema: `stil`, `bf1`, `bf2`, `bgy`, `fstm`, `dbos`, `datenschutz`,
-`impressum`, `themen`, `trainings`, `ueberblick`, `uebersicht`. Ordner und Dateien mit `_` veröffentlicht GitHub Pages nicht.
+`impressum`, `themen`, `trainings`, `ueberblick`, `uebersicht`. Ordner und Dateien mit `_`
+am Anfang liefert der Server nicht aus.
 
 ## Gestaltung
 
