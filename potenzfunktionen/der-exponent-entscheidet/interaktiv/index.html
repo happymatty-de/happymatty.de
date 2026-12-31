@@ -38,7 +38,7 @@
   --grau:#6E6E6E;--dgrau:#5B6672;--text:#1F2933;--rand:#D9DFE6;--bg:#F3F5F8;--hand:'Indie Flower',cursive;--satz:'Libertinus Sans',sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(14px,min(1.9vw,2.9vh),21px)}
+html{font-size:clamp(14px,min(1.9vw,2.9vh),21px);font-size:clamp(14px,min(1.9vw,2.9svh),21px)}      /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
 html,body{margin:0;height:100%}
 html{overscroll-behavior-y:none}      /* am iPad lädt ein Strich nach unten die Seite sonst neu, und die Aufgabe ist weg (30.12.2026); am body allein wirkt es in Safari nicht */
 body{font-family:var(--satz);color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -243,7 +243,7 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
    zeigeSchritte() legt Überschrift, Vorspann und Zeilen in .losung (ansicht.js, losungKasten): links ein Balken in Akzentgrün über die ganze Lösung samt Überschrift, 13 px
    vom Kartenrand, der Text 16 px daneben. Die ausführlichen Texte (Feld aus) stehen als .zaus in ihrer Zeile und erscheinen mit .losung.offen (Knopf .lausf). */
 .losung{position:relative;display:flex;flex-direction:column;gap:.5rem;border-left:5px solid var(--gruen);margin-left:calc(13px - 1rem);padding-left:16px}
-.losung:not(:has(.zeilen>*,.vor>*,.wnot>*)){border-left-color:transparent}
+.losung.ohnel{border-left-color:transparent}      /* .ohnel, .ohnez setzt leerZeichen (ansicht.js), nicht :not(:has(…)): daran stürzte Safari im Dauerlauf ab (31.12.2026) */
 .rueck:not([hidden])+.losung{margin-top:.4rem}      /* Kasten und Lösung in derselben Karte: Luft zum Knopf */
 .zl.erg,.wnot p.erg{color:var(--gruen);font-weight:700}
 .lausf[hidden]{display:none}
@@ -1080,6 +1080,7 @@ svg.zieh{touch-action:none}
 .kzeil .zl:first-child .zh{color:var(--text)}      /* die gegebene Gleichung schwarz, erst die neuen Zeilen in Dunkelgrün (Lehrkraft 23.11.2026) */
 .tg{transition:opacity .35s,background-color .4s;border-radius:.3rem}
 .tg.wart{opacity:0}
+.tg.cp .tgx{color:var(--text);font-weight:400}      /* gehört zur Zahl davor, ist aber nicht die Größe selbst (QF3 „Normieren“) */
 .tg.hl{background:#F7DFC4}
 .kfrage{display:flex;flex-direction:column;gap:.35rem}
 .kf{margin:.25rem 0 0;font-size:1.1rem}
@@ -1233,7 +1234,7 @@ svg.zieh{touch-action:none}
 @media (max-width:760px){
 .qf3 .gross-r{font-size:1.3rem}}
 .rktipp .sl{flex:1 1 auto;min-width:0;width:100%;display:flex;align-items:center;gap:.8rem}
-.rktipp input{flex:1 1 auto;min-width:6rem}
+.rktipp input{flex:1 1 auto;min-width:0}      /* der Knopf „nie“ stieß bei 1024 px an die Zeit */
 .rktipp output{min-width:3.6rem;text-align:right;font-weight:700}
 .ein.binb>span{white-space:normal}
 .ein.binb .feld{min-width:2.7rem;height:2.4rem;vertical-align:middle}
@@ -1924,6 +1925,7 @@ sup.cn{font-weight:700}
 .tfvs .tfzch{font-size:.82em}
 /* Würfel, Quadrate und Balken */
 .wkoerper,.wbalken{display:block;width:100%;max-width:25rem;height:auto;margin:0 auto}
+.wkoerper{overflow:visible}      /* die kleinen Würfel und Quadrate fliegen von oben ein und dürfen dabei über den Rand */
 .wf{stroke:#39424C;stroke-width:1.6;stroke-linejoin:round}.wv{fill:#E0EDF8}.wo{fill:#F3F8FB}.wr{fill:#C4DAEC}
 path.wt,.po1w .wt{fill:none;stroke:#39424C;stroke-width:1.2}
 .wkt{font-family:var(--satz);font-size:17px;fill:#1F262E}.wkt.bkw{font-weight:700}
@@ -2110,7 +2112,7 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
 .erks .wrerks{flex-basis:8rem}.erks .wrerks .wr-v,.erks .wrerks .wr-p{font-size:21px}.erks .wrerks .wr-d{font-size:18px}
 /* „Verschieben“ im gemeinsamen Spieler (erksw) */
 .po1vs .erks{--tg:1.15rem}@media (max-width:760px){.po1vs .erks{--tg:1.05rem}}
-@media (min-width:761px) and (max-height:710px){.po1vs .wtry .erkauf{padding-top:.3rem;padding-bottom:.3rem;margin-bottom:0}.po1vs .wtry .nwahl{margin:0}}
+@media (min-width:761px) and (max-height:750px){.po1vs .wtry .erkauf{padding-top:.3rem;padding-bottom:.3rem;margin-bottom:0}.po1vs .wtry .nwahl{margin:0}}
 .po1vs .erks .wsim .schreg{font-size:1.7rem;max-width:24rem;grid-template-columns:auto 1fr 3.2rem;margin-top:.8rem}.po1vs .erks .wtry .schreg{font-size:1.7rem;margin-top:.3rem}.po1vs .erks .schreg output{font-size:1.6rem}
 @media (min-width:761px) and (max-height:780px){.po1vs .erks .wsim .schreg{margin-top:.2rem}}@media (max-width:760px){.po1vs .erks .wsim .schreg,.po1vs .erks .wtry .schreg{margin-top:0}}
 /* „Wie viel mal so groß?“ im gemeinsamen Spieler (erksw): die eigenen Abstände wie bisher */
@@ -2126,6 +2128,7 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
   .watch.po1vs:not(.tafelr) .erks>.bild:not(.text) svg.graph{max-height:60dvh}
   .po1w .erks .wstopp{margin-top:2.05rem;padding:.6rem .75rem .7rem}
 }
+@media (min-width:761px) and (max-height:710px){.po1vs:not(.tafelr) .erks .wstopp{margin-top:1.2rem}}      /* iPad mit Tabs: sonst rollt ein zweizeiliger Hinweis */
 /* Die zwei Umzüge in der Tafel-Runde: Feld und Titel wie vor dem Umzug */
 @media (min-width:761px){
   .tafelr.po1vs .erks .egeg{font-size:1.3rem;line-height:1.2;padding-top:.2rem;padding-bottom:.2rem}
@@ -2133,6 +2136,8 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
   .tafelr.po1vs .erks .egeg+.ex-titel{margin:.57rem 0 .71rem}
   .tafelr.po1mal .erks .egeg+.ex-titel{margin:1.02rem 0 .52rem}
 }
+/* „a aus einem Punkt“ am iPad: Feld etwas flacher, damit auch beim Einsetzen nichts rollt */
+@media (min-width:761px) and (max-height:750px){.po1ap .erks .egeg{padding-top:.1rem;padding-bottom:.1rem}.po1ap .erks .ex-titel{margin-bottom:.1rem}}
 
 /* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): .stfl genau über dem Graphen (zwei Leinwände, Radierring, zwei Griffe),
    darunter die Leiste; das Bild trägt .stbar, solange beide zu sehen sind */
@@ -2351,7 +2356,7 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
 .umsch:not(.wegw).falsch button.an::before{content:'✗';background:var(--rot)}
 /* Leere Lösungskarte: keine Ankündigung, was später wo erscheint. Die Überschrift (Lösung, Rechnung, So geht’s) kommt mit dem Inhalt. */
 .leer:empty{display:none}
-.rechnung:not(:has(.zeilen>*,.ezeilen>*,.vor>*)) h3.lt{display:none}
+.rechnung.ohnel h3.lt{display:none}
 /* Level-Menü: Level, die es im Aufgabentyp nicht gibt */
 .mz.fehlt b{color:#B7BEC7}
 .sw:disabled{background:#E9ECF0;cursor:default}
@@ -2429,7 +2434,7 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
 .ozk:disabled{color:var(--text);transform:none;cursor:default}
 .oflug{position:relative;z-index:5}
 @media (max-width:760px){
-.rechnung.ordr:not(:has(.zeilen>*)){display:none}}
+.rechnung.ordr.ohnez{display:none}}
       /* am Handy steht unter der Aufgabe keine leere Karte, solange die Lösung fehlt */
 @media (hover:hover){
 .oplatz .ozk:hover{background:var(--og)}
@@ -2512,7 +2517,7 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
 .schu .umsch button+button{border-left:.06rem solid #C9D6E2}
 .schu .umsch button.fehlt,.schu .umsch:not(.wegw).falsch button.fehlt{border:.12rem dashed var(--gruen);border-radius:.34rem;padding:calc(.45rem - .12rem) calc(.6rem - .12rem);color:var(--text);background:#fff}
 @media (max-width:760px){
-.rechnung.schr:not(:has(.zeilen>*)){display:none}
+.rechnung.schr.ohnez{display:none}
 .schtx p{font-size:1.05rem}
 .schbild{width:4.6rem}
 .schz{gap:.75rem 1rem}
@@ -2663,6 +2668,7 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
 .erks .schreg output{font-weight:700;font-size:var(--tg);text-align:right}
 .kob,.kob *{color:#1F3DFF;font-weight:700}      /* Signalkobalt: die Größe, um die es gerade geht, wenn sie keine eigene Signalfarbe hat (Matheregeln 5); nie neben einem blauen a oder b */
 text.kob,tspan.kob{fill:#1F3DFF}
+:is(.gpkt,.gbs,.zpkt).pxd{fill:var(--kx)}      /* doppelte Nullstelle: Signalpink */
 .exm[data-fok~=u]{--cu:var(--kx)}.exm[data-fok~=v]{--cv:var(--ky)}
 /* Das Steigungsdreieck wächst (aus LF3 „Gleichung aus zwei Punkten“): .drl waagerecht, .drh senkrecht (pathLength 1), Klasse da lässt sie wachsen; .drspaet (Fläche, Zahlen)
    blendet nach der Höhe ein; .drz.weg blendet eine Zahl aus; .gpkt.auf lässt einen Punkt kurz aufgehen */
@@ -2911,7 +2917,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag vom 30.11.2026 (planung/).
    Das Training kommt vor dem Blatt und führt ein (wie LF3 „Zwei Punkte genügen“): Teile, Tafel-Runde als Faden, Gesamttraining als Mix.
    ===================================================================== */
-const VERSION='v23';
+const VERSION='v23.1';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 · 5 Teil 6 (Das Windrad) · 6 Fordere mich heraus · 7 Gesamttraining (fertig) */
 const STUFE=7;
@@ -3203,7 +3209,7 @@ const AUS=(function(){
     plus:(m,w)=>'Einmal plus: '+zahl(m)+' + '+zahl(w)+' = '+zahl(m+w)+'.',
     minus:(m,w)=>'Einmal minus: '+zahl(m)+' − '+zahl(w)+' = '+zahl(m-w)+'.',
     pm:(m,w)=>A.plus(m,w)+' '+A.minus(m,w),
-    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte, ('+zahl(a)+' + '+kz(b)+') : 2 = '+zahl((a+b)/2)+'.',
+    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte, <span class="br"><span>'+zahl(a)+' + '+kz(b)+'</span><span>2</span></span> = '+zahl((a+b)/2)+'.',
     hoch:(a,n)=>{const vor=n?(n>1?'den Klammern':'der Klammer'):X2;
       return 'Vor '+vor+' steht '+(a<0?'ein Minus: nach unten geöffnet, also ein Hochpunkt.':(n?'kein Minus':'keine negative Zahl')+': nach oben geöffnet, also ein Tiefpunkt.');},
     punkt:(x,y,name)=>(name||'P')+' liegt auf dem Graphen: Setzt man '+zahl(x)+' ein, kommt '+zahl(y)+' heraus.'
@@ -4198,7 +4204,7 @@ const zf=n=>{const w=n.offsetWidth,f=w?n.getBoundingClientRect().width/w:1;retur
 const rechteck=(wz,n)=>{const W=wz.getBoundingClientRect(),r=n.getBoundingClientRect(),f=zf(wz);return {left:(r.left-W.left)/f,top:(r.top-W.top)/f,width:r.width/f,height:r.height/f};};
 /* sofort(n,f): f ändert Klassen, ohne dass etwas überblendet. Beim Aufbau einer Seite, sonst blitzt auf, was erst später kommt */
 const sofort=(n,f)=>{n.classList.add('sofort');f();void n.offsetWidth;n.classList.remove('sofort');};
-const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),n=$('.wsatz',T)||T;n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
+const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),da=$('.wsatz',T),n=da||($('.kern',T)?T.appendChild(el('<span class="wsatz"></span>')):T);n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
 /* Der Kern einer Seite: was man hier verstehen soll, ein Satz oder eine Frage. Er bleibt stehen, nur die Zeile darunter wechselt (Lehrkraft 30.12.2026: „nach 3 Sekunden ist der
    wichtige Satz weg“). Am Anfang ist er weiß und wird kurz größer („im ganzen Trubel“ soll er auffallen); sobald sich etwas bewegt, geht das Weiß dorthin. lesen(t): Zeit zum Lesen,
    so lange bleibt der Kern weiß. anlauf(t): Die erste Bewegung beginnt spätestens nach 1,6 s, auch wenn oben noch Weiß liegt (Lehrkraft 31.12.2026: „da passiert erstmal ein paar
@@ -6067,10 +6073,18 @@ const sinnTeile=(h,f)=>{f=f||mtext;const Z=String(h).split('<br>');if(!Z.every(g
 const satzHTML=h=>{const g=t=>t,S=String(h||'').replace(/([.!?]) /g,'$1\n').split('\n');return S.length>1&&S.every(ganzHTML)?S.map(x=>'<span class="zsatz">'+sinnTeile(x,g)+'</span>').join(' '):sinnTeile(h||'',g);};
 /* Geordnet fürs Auge (Lehrkraft 29.12.2026): Im ausführlichen Text beginnt jeder Satz eine neue Zeile; „z. B.“ und „1. binomische Formel“ trennen nicht */
 const ausHTML=t=>t?'<span class="zaus'+(grauWort(t)?' grauz':'')+'">'+t.replace(/([.!?]) (?!binom)/g,'$1\n').replace(/z\.\nB\.\n/g,'z. B. ').replace(/(bzw|ca)\.\n/g,'$1. ').split('\n').map(x=>'<span class="zsatz">'+sinnTeile(x)+'</span>').join(' ')+'</span>':'';
-function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
+function zeigeSchritte(){const u=$('.ubwerk .buehne'),z=u?$('.zeilen',u):$('.zeilen');if(!z)return;      /* im Überblick nur in der eigenen Bühne: eine Kette hat kein eigenes Feld, sonst landete die Zeile in einer fremden Karte */
+  const s=A.auf.schritte||[];
   for(let i=z.children.length;i<A.gezeigt&&i<s.length;i++)z.appendChild(el(zeileHTML(s[i])));
   if(z.children.length)losungKasten(z,{stark:A.ausfFalsch&&!A.ausfGetippt});
   const l=$('.rechnung .leer');if(l&&A.gezeigt>0)l.hidden=true;if(A.nachZeilen)A.nachZeilen();}
+/* Ist die Rechnungskarte (.rechnung) oder die Lösungskarte (.losung) noch leer? ohnel: weder Zeilen noch Vorspann, ohnez: keine Zeilen. Als Klasse statt mit :not(:has(…)) im CSS:
+   Daran stürzte Safari nach einigen Minuten in einer Seite ab (31.12.2026). Läuft vor dem nächsten Bild, auch für Kopien (Rückblick, Überblick) */
+function leerZeichen(k){const l=k.matches('.losung');k.classList.toggle('ohnel',!k.querySelector(l?'.zeilen>*,.vor>*,.wnot>*':'.zeilen>*,.ezeilen>*,.vor>*'));if(!l)k.classList.toggle('ohnez',!k.querySelector('.zeilen>*'));}
+if(typeof MutationObserver!=='undefined')new MutationObserver(L=>{const K=new Set();      // in den Rechenprüfungen (node) gibt es keinen
+  L.forEach(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;for(let k=t&&t.closest('.rechnung,.losung');k;k=k.parentElement&&k.parentElement.closest('.rechnung,.losung'))K.add(k);
+    r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('.rechnung,.losung'))K.add(n);n.querySelectorAll('.rechnung,.losung').forEach(k=>K.add(k));});});
+  K.forEach(leerZeichen);}).observe(document.documentElement,{childList:true,subtree:true});
 /* Die Lösungskarte: Überschrift (h3.lt), Vorspann (.vor) und die Zeilen z zusammen in .losung (Balken links). Hat eine gezeigte Zeile ein aus, kommt oben rechts der Knopf
    „Ausführlich“, offen „Kurz“, einmal je Kasten; o.stark: auffällig (nach einer falschen Antwort, bis er getippt ist). Gibt den Kasten zurück. Auch für die Anwendung (z = .wnot) */
 function losungKasten(z,o){o=o||{};let box=z.closest('.losung');
@@ -7768,6 +7782,7 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const na
   const weg=()=>{nochmal=null;uhr.neu();warte.neu();};
   return {uhr,warte,
     neu(i){weg();seite=i;const s=SCH[i];if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK&&(s.start||s.anim||s.zeilen&&s.zeilen.length)){const t=(s.kern+(s.text||'')).replace(/<[^>]+>/g,''),ms=SIM.lesen(t),frei=warte.halt('k'+i);uhr.zeit(ms,()=>{SIM.kernAus(wirt);frei();});uhr.vorlauf(SIM.anlauf(t));}
+      else if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK)setTimeout(()=>{if(seite===i)SIM.kernAus(wirt);},SIM.lesen(s.kern));      // nichts bewegt sich (eine Frage steht sofort da): Das Weiß geht trotzdem nach der Lesezeit
       if(STIFTF){const b=$('.wbx',wirt)||$('.bild',wirt);if(b)STIFTF(b,{neu:()=>seite,antwort:()=>!!$('.wstopp .opt.ok',wirt)});}const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});$$('.wstopp',wirt).forEach(n=>{n.style.visibility='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();const g=leiste();if(g)g.classList.add('ruht');},
     zeit:(ms,f)=>uhr.zeit(ms,f),
     ablauf(k,an,ctx,gilt){an(Object.assign({ruhig:RUHIG,zeit:warte.ablauf(k,(ms,f)=>uhr.zeit(ms,()=>{if(gilt())f();})),tween:uhr.tween},ctx));},
@@ -7959,7 +7974,7 @@ function schEx(){
     {fall:'exv',neu:1,id:'verlauf',titel:'Jetzt du',kern:'Wie verläuft der Graph?',get term(){return fn('f',X+koh(vn().n));},K:KGL,bild:()=>vBild(),bildNach:()=>vBild(true),glNach:vGl,
       get stopp(){return vStopp();},startNach:vNach},
     {zu:1,quer:1,id:'blick',titel:'Merke',kern:'Der Exponent entscheidet.',bild:merkBild,htmlBild:true,start:merkLauf},
-    {neu:1,id:'flach',titel:'Größerer Exponent',kern:'Wo ist der Graph flacher als die Normalparabel, wo steiler?',K:KNP,bild:npBild,bildNach:npBild,
+    {neu:1,id:'flach',titel:'Größerer Exponent',kern:'Wo ist der Graph flacher, wo steiler als '+X+HO(2)+'?',K:KNP,bild:npBild,bildNach:npBild,
       gross:SIM.rgHTML([['Bei 0,5: 0,5'+HO(2)+' = 0,25 und 0,5'+HO(4)+' = 0,0625, also flacher.','aus text'],['Bei 2: 2'+HO(2)+' = 4 und 2'+HO(4)+' = 16, also steiler.','aus text']]),start:npLauf,startNach:npNach,
       stopp:{nach:1,kl:'breit3',frage:'Was ist noch kleiner als 0,5'+HO(4)+'?',opts:[{html:'0,5'+HO(2),hinweis:'0,5'+HO(2)+' = 0,25. Das ist größer.'},{html:'0,5'+HO(6),ok:true},{html:'keins von beiden',hinweis:'Jeder weitere Faktor 0,5 halbiert die Zahl.'}],
         gut:'Richtig: 0,5'+HO(6)+' = 0,015625. Zwischen −1 und 1 wird der Graph flacher, außerhalb steiler.'}},
@@ -8112,7 +8127,7 @@ function schAp(){const {ZW,ZS,NA,NN,HI,PKX,PKY}=SIM,rechnung=ERKS.rechnung;
   /* Seite 1: Der Graph sucht den Punkt: erst in die falsche Richtung, dann dorthin */
   const sucheLauf=(bild,K,halt,uhr)=>{const fertig=halt(),q=APV[apV],m=bild.closest('.exm'),P=$('.exp circle',bild);
     SCHAR.scharFahrt(bild,K,uhr,{g:k=>x=>k*Math.pow(x,q.n),von:1,weg:[[q.a<0?2:.3,900,300],[q.a,1700,300]],fertig:()=>{puls(P);uhr.zeit(RUHIG?1:500,fertig);}});};
-  const suche=()=>{const q=APV[apV],y=zg(q.y),x=zg(q.x),O=[{html:AL+' ist '+y+'.',hinweis:y+' ist der y-Wert von P. '+AL+' liest man nur an der Stelle 1 ab, P liegt an der Stelle '+x+'.'},
+  const suche=()=>{const q=APV[apV],y=zg(q.y),x=zg(q.x),O=[{html:AL+' ist '+y+'.',hinweis:y+' ist der y-Wert von P. '+AL+' liest man nur an der Stelle 1 ab.'},
       {html:y+' durch '+x+' teilen.',hinweis:'So wäre es bei '+AL+' · '+X+'. Hier steht '+xn(q.n)+'.'}];O.splice(q.ok,0,{html:'P in die Gleichung einsetzen.',ok:true});
     return {fall:'ap',neu:1,titel:'Welches '+AL+' passt?',kern:'Für welches '+AL+' geht der Graph durch P?',geg:[fn('f',AL+' · '+xn(q.n)),'P('+PKX(x)+' | '+PKY(y)+')'],
       K:KAP,bild:()=>{const k=KAP(),P=punkt(q);return k.svg('','<g class="exp">'+k.pkt(P.x,P.y,'pd',P.t,P.dx,P.dy,P.anker)+'</g>');},start:sucheLauf,

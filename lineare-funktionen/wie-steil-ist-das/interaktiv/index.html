@@ -38,7 +38,7 @@
   --grau:#6E6E6E;--dgrau:#5B6672;--text:#1F2933;--rand:#D9DFE6;--bg:#F3F5F8;--hand:'Indie Flower',cursive;--satz:'Libertinus Sans',sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(14px,min(1.9vw,2.9vh),21px)}
+html{font-size:clamp(14px,min(1.9vw,2.9vh),21px);font-size:clamp(14px,min(1.9vw,2.9svh),21px)}      /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
 html,body{margin:0;height:100%}
 html{overscroll-behavior-y:none}      /* am iPad lädt ein Strich nach unten die Seite sonst neu, und die Aufgabe ist weg (30.12.2026); am body allein wirkt es in Safari nicht */
 body{font-family:var(--satz);color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -243,7 +243,7 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
    zeigeSchritte() legt Überschrift, Vorspann und Zeilen in .losung (ansicht.js, losungKasten): links ein Balken in Akzentgrün über die ganze Lösung samt Überschrift, 13 px
    vom Kartenrand, der Text 16 px daneben. Die ausführlichen Texte (Feld aus) stehen als .zaus in ihrer Zeile und erscheinen mit .losung.offen (Knopf .lausf). */
 .losung{position:relative;display:flex;flex-direction:column;gap:.5rem;border-left:5px solid var(--gruen);margin-left:calc(13px - 1rem);padding-left:16px}
-.losung:not(:has(.zeilen>*,.vor>*,.wnot>*)){border-left-color:transparent}
+.losung.ohnel{border-left-color:transparent}      /* .ohnel, .ohnez setzt leerZeichen (ansicht.js), nicht :not(:has(…)): daran stürzte Safari im Dauerlauf ab (31.12.2026) */
 .rueck:not([hidden])+.losung{margin-top:.4rem}      /* Kasten und Lösung in derselben Karte: Luft zum Knopf */
 .zl.erg,.wnot p.erg{color:var(--gruen);font-weight:700}
 .lausf[hidden]{display:none}
@@ -1044,6 +1044,7 @@ svg.zieh{touch-action:none}
 .kzeil .zl:first-child .zh{color:var(--text)}      /* die gegebene Gleichung schwarz, erst die neuen Zeilen in Dunkelgrün (Lehrkraft 23.11.2026) */
 .tg{transition:opacity .35s,background-color .4s;border-radius:.3rem}
 .tg.wart{opacity:0}
+.tg.cp .tgx{color:var(--text);font-weight:400}      /* gehört zur Zahl davor, ist aber nicht die Größe selbst (QF3 „Normieren“) */
 .tg.hl{background:#F7DFC4}
 .kfrage{display:flex;flex-direction:column;gap:.35rem}
 .kf{margin:.25rem 0 0;font-size:1.1rem}
@@ -1197,7 +1198,7 @@ svg.zieh{touch-action:none}
 @media (max-width:760px){
 .qf3 .gross-r{font-size:1.3rem}}
 .rktipp .sl{flex:1 1 auto;min-width:0;width:100%;display:flex;align-items:center;gap:.8rem}
-.rktipp input{flex:1 1 auto;min-width:6rem}
+.rktipp input{flex:1 1 auto;min-width:0}      /* der Knopf „nie“ stieß bei 1024 px an die Zeit */
 .rktipp output{min-width:3.6rem;text-align:right;font-weight:700}
 .ein.binb>span{white-space:normal}
 .ein.binb .feld{min-width:2.7rem;height:2.4rem;vertical-align:middle}
@@ -1745,6 +1746,10 @@ svg .hoehl.blass,svg .drz.blass,svg .gpkt.blass{opacity:.35}
 .lf1try .sl{grid-template-columns:minmax(2rem,auto) 1fr 4.2rem}
 
 @media (min-width:761px){.zapfsaeule .wbild.stbar .rkszene{flex-basis:8.4rem;max-width:8.4rem}.zapfsaeule .wbild.stbar .rkgraph{max-width:16rem}}      /* Anwendung mit der Leiste des freien Stifts darunter: Zapfsäule und Graph kleiner, damit die Karte nicht mehr rollt als vorher */
+/* „Die Zapfsäule“: Nach der richtigen Antwort weicht die Frage, Karten und Satz bleiben; sonst rollt die Seite am iPad */
+.lf1sit .wstopp:has(.lf1weg .opt.ok) .wsf{display:none}
+/* „Steigung in Prozent“ am iPad: Feld etwas flacher, damit auch beim Einsetzen nichts rollt */
+@media (min-width:761px) and (max-height:750px){.lf1pr .erks .egeg{padding-top:.15rem;padding-bottom:.15rem}}
 
 /* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): .stfl genau über dem Graphen (zwei Leinwände, Radierring, zwei Griffe),
    darunter die Leiste; das Bild trägt .stbar, solange beide zu sehen sind */
@@ -1930,7 +1935,7 @@ svg .hoehl.blass,svg .drz.blass,svg .gpkt.blass{opacity:.35}
 .umsch:not(.wegw).falsch button.an::before{content:'✗';background:var(--rot)}
 /* Leere Lösungskarte: keine Ankündigung, was später wo erscheint. Die Überschrift (Lösung, Rechnung, So geht’s) kommt mit dem Inhalt. */
 .leer:empty{display:none}
-.rechnung:not(:has(.zeilen>*,.ezeilen>*,.vor>*)) h3.lt{display:none}
+.rechnung.ohnel h3.lt{display:none}
 /* Level-Menü: Level, die es im Aufgabentyp nicht gibt */
 .mz.fehlt b{color:#B7BEC7}
 .sw:disabled{background:#E9ECF0;cursor:default}
@@ -1995,7 +2000,7 @@ svg .hoehl.blass,svg .drz.blass,svg .gpkt.blass{opacity:.35}
 .ozk:disabled{color:var(--text);transform:none;cursor:default}
 .oflug{position:relative;z-index:5}
 @media (max-width:760px){
-.rechnung.ordr:not(:has(.zeilen>*)){display:none}}
+.rechnung.ordr.ohnez{display:none}}
       /* am Handy steht unter der Aufgabe keine leere Karte, solange die Lösung fehlt */
 @media (hover:hover){
 .oplatz .ozk:hover{background:var(--og)}
@@ -2078,7 +2083,7 @@ svg .hoehl.blass,svg .drz.blass,svg .gpkt.blass{opacity:.35}
 .schu .umsch button+button{border-left:.06rem solid #C9D6E2}
 .schu .umsch button.fehlt,.schu .umsch:not(.wegw).falsch button.fehlt{border:.12rem dashed var(--gruen);border-radius:.34rem;padding:calc(.45rem - .12rem) calc(.6rem - .12rem);color:var(--text);background:#fff}
 @media (max-width:760px){
-.rechnung.schr:not(:has(.zeilen>*)){display:none}
+.rechnung.schr.ohnez{display:none}
 .schtx p{font-size:1.05rem}
 .schbild{width:4.6rem}
 .schz{gap:.75rem 1rem}
@@ -2206,6 +2211,7 @@ svg .hoehl.blass,svg .drz.blass,svg .gpkt.blass{opacity:.35}
 .erks .schreg output{font-weight:700;font-size:var(--tg);text-align:right}
 .kob,.kob *{color:#1F3DFF;font-weight:700}      /* Signalkobalt: die Größe, um die es gerade geht, wenn sie keine eigene Signalfarbe hat (Matheregeln 5); nie neben einem blauen a oder b */
 text.kob,tspan.kob{fill:#1F3DFF}
+:is(.gpkt,.gbs,.zpkt).pxd{fill:var(--kx)}      /* doppelte Nullstelle: Signalpink */
 .exm[data-fok~=u]{--cu:var(--kx)}.exm[data-fok~=v]{--cv:var(--ky)}
 /* Das Steigungsdreieck wächst (aus LF3 „Gleichung aus zwei Punkten“): .drl waagerecht, .drh senkrecht (pathLength 1), Klasse da lässt sie wachsen; .drspaet (Fläche, Zahlen)
    blendet nach der Höhe ein; .drz.weg blendet eine Zahl aus; .gpkt.auf lässt einen Punkt kurz aufgehen */
@@ -2453,7 +2459,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Planung: planung/LF1_Training_Auftrag.md (09.12.2026).
    ===================================================================== */
-const VERSION='v8';
+const VERSION='v8.1';
 const STUFE=6;      // alles gebaut (Bau in Stufen wie LF3: 1 bis 3 die Teile, 4 die Zapfsäule, 5 Fordere mich heraus, 6 Gesamttraining)
 const EINHEIT='wie-steil-ist-das';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:wie-steil-ist-das:lernstand)
 const TITEL='Wie steil ist das?',KURZ='LF1';
@@ -2716,7 +2722,7 @@ const AUS=(function(){
     plus:(m,w)=>'Einmal plus: '+zahl(m)+' + '+zahl(w)+' = '+zahl(m+w)+'.',
     minus:(m,w)=>'Einmal minus: '+zahl(m)+' − '+zahl(w)+' = '+zahl(m-w)+'.',
     pm:(m,w)=>A.plus(m,w)+' '+A.minus(m,w),
-    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte, ('+zahl(a)+' + '+kz(b)+') : 2 = '+zahl((a+b)/2)+'.',
+    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte, <span class="br"><span>'+zahl(a)+' + '+kz(b)+'</span><span>2</span></span> = '+zahl((a+b)/2)+'.',
     hoch:(a,n)=>{const vor=n?(n>1?'den Klammern':'der Klammer'):X2;
       return 'Vor '+vor+' steht '+(a<0?'ein Minus: nach unten geöffnet, also ein Hochpunkt.':(n?'kein Minus':'keine negative Zahl')+': nach oben geöffnet, also ein Tiefpunkt.');},
     punkt:(x,y,name)=>(name||'P')+' liegt auf dem Graphen: Setzt man '+zahl(x)+' ein, kommt '+zahl(y)+' heraus.'
@@ -3925,7 +3931,7 @@ const zf=n=>{const w=n.offsetWidth,f=w?n.getBoundingClientRect().width/w:1;retur
 const rechteck=(wz,n)=>{const W=wz.getBoundingClientRect(),r=n.getBoundingClientRect(),f=zf(wz);return {left:(r.left-W.left)/f,top:(r.top-W.top)/f,width:r.width/f,height:r.height/f};};
 /* sofort(n,f): f ändert Klassen, ohne dass etwas überblendet. Beim Aufbau einer Seite, sonst blitzt auf, was erst später kommt */
 const sofort=(n,f)=>{n.classList.add('sofort');f();void n.offsetWidth;n.classList.remove('sofort');};
-const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),n=$('.wsatz',T)||T;n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
+const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),da=$('.wsatz',T),n=da||($('.kern',T)?T.appendChild(el('<span class="wsatz"></span>')):T);n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
 /* Der Kern einer Seite: was man hier verstehen soll, ein Satz oder eine Frage. Er bleibt stehen, nur die Zeile darunter wechselt (Lehrkraft 30.12.2026: „nach 3 Sekunden ist der
    wichtige Satz weg“). Am Anfang ist er weiß und wird kurz größer („im ganzen Trubel“ soll er auffallen); sobald sich etwas bewegt, geht das Weiß dorthin. lesen(t): Zeit zum Lesen,
    so lange bleibt der Kern weiß. anlauf(t): Die erste Bewegung beginnt spätestens nach 1,6 s, auch wenn oben noch Weiß liegt (Lehrkraft 31.12.2026: „da passiert erstmal ein paar
@@ -4979,10 +4985,18 @@ const sinnTeile=(h,f)=>{f=f||mtext;const Z=String(h).split('<br>');if(!Z.every(g
 const satzHTML=h=>{const g=t=>t,S=String(h||'').replace(/([.!?]) /g,'$1\n').split('\n');return S.length>1&&S.every(ganzHTML)?S.map(x=>'<span class="zsatz">'+sinnTeile(x,g)+'</span>').join(' '):sinnTeile(h||'',g);};
 /* Geordnet fürs Auge (Lehrkraft 29.12.2026): Im ausführlichen Text beginnt jeder Satz eine neue Zeile; „z. B.“ und „1. binomische Formel“ trennen nicht */
 const ausHTML=t=>t?'<span class="zaus'+(grauWort(t)?' grauz':'')+'">'+t.replace(/([.!?]) (?!binom)/g,'$1\n').replace(/z\.\nB\.\n/g,'z. B. ').replace(/(bzw|ca)\.\n/g,'$1. ').split('\n').map(x=>'<span class="zsatz">'+sinnTeile(x)+'</span>').join(' ')+'</span>':'';
-function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
+function zeigeSchritte(){const u=$('.ubwerk .buehne'),z=u?$('.zeilen',u):$('.zeilen');if(!z)return;      /* im Überblick nur in der eigenen Bühne: eine Kette hat kein eigenes Feld, sonst landete die Zeile in einer fremden Karte */
+  const s=A.auf.schritte||[];
   for(let i=z.children.length;i<A.gezeigt&&i<s.length;i++)z.appendChild(el(zeileHTML(s[i])));
   if(z.children.length)losungKasten(z,{stark:A.ausfFalsch&&!A.ausfGetippt});
   const l=$('.rechnung .leer');if(l&&A.gezeigt>0)l.hidden=true;if(A.nachZeilen)A.nachZeilen();}
+/* Ist die Rechnungskarte (.rechnung) oder die Lösungskarte (.losung) noch leer? ohnel: weder Zeilen noch Vorspann, ohnez: keine Zeilen. Als Klasse statt mit :not(:has(…)) im CSS:
+   Daran stürzte Safari nach einigen Minuten in einer Seite ab (31.12.2026). Läuft vor dem nächsten Bild, auch für Kopien (Rückblick, Überblick) */
+function leerZeichen(k){const l=k.matches('.losung');k.classList.toggle('ohnel',!k.querySelector(l?'.zeilen>*,.vor>*,.wnot>*':'.zeilen>*,.ezeilen>*,.vor>*'));if(!l)k.classList.toggle('ohnez',!k.querySelector('.zeilen>*'));}
+if(typeof MutationObserver!=='undefined')new MutationObserver(L=>{const K=new Set();      // in den Rechenprüfungen (node) gibt es keinen
+  L.forEach(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;for(let k=t&&t.closest('.rechnung,.losung');k;k=k.parentElement&&k.parentElement.closest('.rechnung,.losung'))K.add(k);
+    r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('.rechnung,.losung'))K.add(n);n.querySelectorAll('.rechnung,.losung').forEach(k=>K.add(k));});});
+  K.forEach(leerZeichen);}).observe(document.documentElement,{childList:true,subtree:true});
 /* Die Lösungskarte: Überschrift (h3.lt), Vorspann (.vor) und die Zeilen z zusammen in .losung (Balken links). Hat eine gezeigte Zeile ein aus, kommt oben rechts der Knopf
    „Ausführlich“, offen „Kurz“, einmal je Kasten; o.stark: auffällig (nach einer falschen Antwort, bis er getippt ist). Gibt den Kasten zurück. Auch für die Anwendung (z = .wnot) */
 function losungKasten(z,o){o=o||{};let box=z.closest('.losung');
@@ -6624,6 +6638,7 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const na
   const weg=()=>{nochmal=null;uhr.neu();warte.neu();};
   return {uhr,warte,
     neu(i){weg();seite=i;const s=SCH[i];if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK&&(s.start||s.anim||s.zeilen&&s.zeilen.length)){const t=(s.kern+(s.text||'')).replace(/<[^>]+>/g,''),ms=SIM.lesen(t),frei=warte.halt('k'+i);uhr.zeit(ms,()=>{SIM.kernAus(wirt);frei();});uhr.vorlauf(SIM.anlauf(t));}
+      else if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK)setTimeout(()=>{if(seite===i)SIM.kernAus(wirt);},SIM.lesen(s.kern));      // nichts bewegt sich (eine Frage steht sofort da): Das Weiß geht trotzdem nach der Lesezeit
       if(STIFTF){const b=$('.wbx',wirt)||$('.bild',wirt);if(b)STIFTF(b,{neu:()=>seite,antwort:()=>!!$('.wstopp .opt.ok',wirt)});}const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});$$('.wstopp',wirt).forEach(n=>{n.style.visibility='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();const g=leiste();if(g)g.classList.add('ruht');},
     zeit:(ms,f)=>uhr.zeit(ms,f),
     ablauf(k,an,ctx,gilt){an(Object.assign({ruhig:RUHIG,zeit:warte.ablauf(k,(ms,f)=>uhr.zeit(ms,()=>{if(gilt())f();})),tween:uhr.tween},ctx));},
@@ -6980,7 +6995,7 @@ function bauSit(){const g=ZAP.zahlen(SIT_F[vi('sit')]),abl=zahl(g.a)+' '+g.e+': 
       bild:()=>zapGraphMit(g,{lese:!RUHIG?'baut':true,p1:!RUHIG?'weg':true}),bildNach:()=>zapGraphMit(g,{lese:true,p1:true,p0:true,linie:true,lWeg:true}),
       start:(b,K,halt,uhr)=>{const fertig=halt();if(RUHIG)return fertig();
         kette(uhr,b,[[500,()=>da(b,'.lese.drl')],[900,()=>da(b,'.lese.drh')],[900,()=>{zeigZ(b,'.pp');$('.gpkt.pp',b).classList.add('auf');}],[600]],fertig);},
-      stopp:{frage:'Welcher Punkt liegt sicher auch auf dem Graphen?',nach:1,opts:[[0,1,2],[1,2,0],[2,0,1]][vi('sit')].map(j=>po[j]),gut:'Vor dem Tanken: 0 Liter, 0 €.',punkt:{K:KP,hinweis:(px,py)=>px===nx?'Für '+zahl(nx)+' Liter steht die Ablesung schon da: '+eur(g.y)+'.':py===0?(px===1?'Dann wäre 1':'Dann wären '+zahl(px))+' Liter umsonst.':px===0?'Dann zeigte die Säule schon vor dem Tanken '+zahl(py)+' €.':'Für diese Menge ist der Betrag noch nicht bekannt.'}},
+      stopp:{frage:'Welcher Punkt liegt sicher auch auf dem Graphen?',nach:1,opts:[[0,1,2],[1,2,0],[2,0,1]][vi('sit')].map(j=>po[j]),gut:'Vor dem Tanken: 0 Liter, 0 €.',kl:'lf1weg',punkt:{K:KP,hinweis:(px,py)=>px===nx?'Für '+zahl(nx)+' Liter steht die Ablesung schon da: '+eur(g.y)+'.':py===0?(px===1?'Dann wäre 1':'Dann wären '+zahl(px))+' Liter umsonst.':px===0?'Dann zeigte die Säule schon vor dem Tanken '+zahl(py)+' €.':'Für diese Menge ist der Betrag noch nicht bekannt.'}},
       startNach:(b,K,halt,uhr)=>{SIM.kernAus(b.closest('.exm'));const fertig=halt(),satz='Jeder Liter kostet gleich viel: Der Graph ist eine Ursprungsgerade.';
         if(RUHIG){linie(b);ERKS.ergZeig(b,satz);return fertig();}
         kette(uhr,b,[[400,()=>linie(b)],[1300,()=>ERKS.ergZeig(b,satz)]],fertig);}},

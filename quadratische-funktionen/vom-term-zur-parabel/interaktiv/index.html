@@ -85,7 +85,7 @@
   --grau:#6E6E6E;--dgrau:#5B6672;--text:#1F2933;--rand:#D9DFE6;--bg:#F3F5F8;--hand:'Indie Flower',cursive;--satz:'Libertinus Sans',sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(14px,min(1.9vw,2.9vh),21px);font-size:clamp(14px,min(1.9vw,2.9dvh),21px)}      /* dvh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026) */
+html{font-size:clamp(14px,min(1.9vw,2.9vh),21px);font-size:clamp(14px,min(1.9vw,2.9svh),21px)}      /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
 html,body{margin:0;height:100%}
 html{overscroll-behavior-y:none}      /* am iPad lädt ein Strich nach unten die Seite sonst neu, und die Aufgabe ist weg (30.12.2026); am body allein wirkt es in Safari nicht */
 body{font-family:var(--satz);color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -290,7 +290,7 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
    zeigeSchritte() legt Überschrift, Vorspann und Zeilen in .losung (ansicht.js, losungKasten): links ein Balken in Akzentgrün über die ganze Lösung samt Überschrift, 13 px
    vom Kartenrand, der Text 16 px daneben. Die ausführlichen Texte (Feld aus) stehen als .zaus in ihrer Zeile und erscheinen mit .losung.offen (Knopf .lausf). */
 .losung{position:relative;display:flex;flex-direction:column;gap:.5rem;border-left:5px solid var(--gruen);margin-left:calc(13px - 1rem);padding-left:16px}
-.losung:not(:has(.zeilen>*,.vor>*,.wnot>*)){border-left-color:transparent}
+.losung.ohnel{border-left-color:transparent}      /* .ohnel, .ohnez setzt leerZeichen (ansicht.js), nicht :not(:has(…)): daran stürzte Safari im Dauerlauf ab (31.12.2026) */
 .rueck:not([hidden])+.losung{margin-top:.4rem}      /* Kasten und Lösung in derselben Karte: Luft zum Knopf */
 .zl.erg,.wnot p.erg{color:var(--gruen);font-weight:700}
 .lausf[hidden]{display:none}
@@ -1761,7 +1761,7 @@ span.zsz.geist{opacity:.6}
 .umsch:not(.wegw).falsch button.an::before{content:'✗';background:var(--rot)}
 /* Leere Lösungskarte: keine Ankündigung, was später wo erscheint. Die Überschrift (Lösung, Rechnung, So geht’s) kommt mit dem Inhalt. */
 .leer:empty{display:none}
-.rechnung:not(:has(.zeilen>*,.ezeilen>*,.vor>*)) h3.lt{display:none}
+.rechnung.ohnel h3.lt{display:none}
 /* Level-Menü: Level, die es im Aufgabentyp nicht gibt */
 .mz.fehlt b{color:#B7BEC7}
 .sw:disabled{background:#E9ECF0;cursor:default}
@@ -1888,7 +1888,7 @@ span.zsz.geist{opacity:.6}
 .ozk:disabled{color:var(--text);transform:none;cursor:default}
 .oflug{position:relative;z-index:5}
 @media (max-width:760px){
-.rechnung.ordr:not(:has(.zeilen>*)){display:none}}
+.rechnung.ordr.ohnez{display:none}}
       /* am Handy steht unter der Aufgabe keine leere Karte, solange die Lösung fehlt */
 @media (hover:hover){
 .oplatz .ozk:hover{background:var(--og)}
@@ -1997,7 +1997,7 @@ span.zsz.geist{opacity:.6}
 .schu .umsch button+button{border-left:.06rem solid #C9D6E2}
 .schu .umsch button.fehlt,.schu .umsch:not(.wegw).falsch button.fehlt{border:.12rem dashed var(--gruen);border-radius:.34rem;padding:calc(.45rem - .12rem) calc(.6rem - .12rem);color:var(--text);background:#fff}
 @media (max-width:760px){
-.rechnung.schr:not(:has(.zeilen>*)){display:none}
+.rechnung.schr.ohnez{display:none}
 .schtx p{font-size:1.05rem}
 .schbild{width:4.6rem}
 .schz{gap:.75rem 1rem}
@@ -2373,7 +2373,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v26';
+const VERSION='v26.1';
 const EINHEIT='vom-term-zur-parabel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:vom-term-zur-parabel:lernstand)
 const TITEL='Vom Term zur Parabel',KURZ='QF1';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Strecken &amp; Verschieben'; // Kopfzeile der Startseite, wie _einheit.json
@@ -3792,7 +3792,7 @@ const zf=n=>{const w=n.offsetWidth,f=w?n.getBoundingClientRect().width/w:1;retur
 const rechteck=(wz,n)=>{const W=wz.getBoundingClientRect(),r=n.getBoundingClientRect(),f=zf(wz);return {left:(r.left-W.left)/f,top:(r.top-W.top)/f,width:r.width/f,height:r.height/f};};
 /* sofort(n,f): f ändert Klassen, ohne dass etwas überblendet. Beim Aufbau einer Seite, sonst blitzt auf, was erst später kommt */
 const sofort=(n,f)=>{n.classList.add('sofort');f();void n.offsetWidth;n.classList.remove('sofort');};
-const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),n=$('.wsatz',T)||T;n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
+const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),da=$('.wsatz',T),n=da||($('.kern',T)?T.appendChild(el('<span class="wsatz"></span>')):T);n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
 /* Der Kern einer Seite: was man hier verstehen soll, ein Satz oder eine Frage. Er bleibt stehen, nur die Zeile darunter wechselt (Lehrkraft 30.12.2026: „nach 3 Sekunden ist der
    wichtige Satz weg“). Am Anfang ist er weiß und wird kurz größer („im ganzen Trubel“ soll er auffallen); sobald sich etwas bewegt, geht das Weiß dorthin. lesen(t): Zeit zum Lesen,
    so lange bleibt der Kern weiß. anlauf(t): Die erste Bewegung beginnt spätestens nach 1,6 s, auch wenn oben noch Weiß liegt (Lehrkraft 31.12.2026: „da passiert erstmal ein paar
@@ -4994,6 +4994,13 @@ function zeigeSchritte(){const u=$('.ubwerk .buehne'),z=u?$('.zeilen',u):$('.zei
   for(let i=z.children.length;i<A.gezeigt&&i<s.length;i++)z.appendChild(el(zeileHTML(s[i])));
   if(z.children.length)losungKasten(z,{stark:A.ausfFalsch&&!A.ausfGetippt});
   const l=$('.rechnung .leer');if(l&&A.gezeigt>0)l.hidden=true;if(A.nachZeilen)A.nachZeilen();}
+/* Ist die Rechnungskarte (.rechnung) oder die Lösungskarte (.losung) noch leer? ohnel: weder Zeilen noch Vorspann, ohnez: keine Zeilen. Als Klasse statt mit :not(:has(…)) im CSS:
+   Daran stürzte Safari nach einigen Minuten in einer Seite ab (31.12.2026). Läuft vor dem nächsten Bild, auch für Kopien (Rückblick, Überblick) */
+function leerZeichen(k){const l=k.matches('.losung');k.classList.toggle('ohnel',!k.querySelector(l?'.zeilen>*,.vor>*,.wnot>*':'.zeilen>*,.ezeilen>*,.vor>*'));if(!l)k.classList.toggle('ohnez',!k.querySelector('.zeilen>*'));}
+if(typeof MutationObserver!=='undefined')new MutationObserver(L=>{const K=new Set();      // in den Rechenprüfungen (node) gibt es keinen
+  L.forEach(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;for(let k=t&&t.closest('.rechnung,.losung');k;k=k.parentElement&&k.parentElement.closest('.rechnung,.losung'))K.add(k);
+    r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('.rechnung,.losung'))K.add(n);n.querySelectorAll('.rechnung,.losung').forEach(k=>K.add(k));});});
+  K.forEach(leerZeichen);}).observe(document.documentElement,{childList:true,subtree:true});
 /* Die Lösungskarte: Überschrift (h3.lt), Vorspann (.vor) und die Zeilen z zusammen in .losung (Balken links). Hat eine gezeigte Zeile ein aus, kommt oben rechts der Knopf
    „Ausführlich“, offen „Kurz“, einmal je Kasten; o.stark: auffällig (nach einer falschen Antwort, bis er getippt ist). Gibt den Kasten zurück. Auch für die Anwendung (z = .wnot) */
 function losungKasten(z,o){o=o||{};let box=z.closest('.losung');
@@ -6605,6 +6612,7 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const na
   const weg=()=>{nochmal=null;uhr.neu();warte.neu();};
   return {uhr,warte,
     neu(i){weg();seite=i;const s=SCH[i];if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK&&(s.start||s.anim||s.zeilen&&s.zeilen.length)){const t=(s.kern+(s.text||'')).replace(/<[^>]+>/g,''),ms=SIM.lesen(t),frei=warte.halt('k'+i);uhr.zeit(ms,()=>{SIM.kernAus(wirt);frei();});uhr.vorlauf(SIM.anlauf(t));}
+      else if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK)setTimeout(()=>{if(seite===i)SIM.kernAus(wirt);},SIM.lesen(s.kern));      // nichts bewegt sich (eine Frage steht sofort da): Das Weiß geht trotzdem nach der Lesezeit
       if(STIFTF){const b=$('.wbx',wirt)||$('.bild',wirt);if(b)STIFTF(b,{neu:()=>seite,antwort:()=>!!$('.wstopp .opt.ok',wirt)});}const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});$$('.wstopp',wirt).forEach(n=>{n.style.visibility='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();const g=leiste();if(g)g.classList.add('ruht');},
     zeit:(ms,f)=>uhr.zeit(ms,f),
     ablauf(k,an,ctx,gilt){an(Object.assign({ruhig:RUHIG,zeit:warte.ablauf(k,(ms,f)=>uhr.zeit(ms,()=>{if(gilt())f();})),tween:uhr.tween},ctx));},
