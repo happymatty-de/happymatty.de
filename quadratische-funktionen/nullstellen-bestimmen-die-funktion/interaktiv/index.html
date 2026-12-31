@@ -1836,6 +1836,8 @@ span.zsz.geist{opacity:.6}
 .q4vf .rg .soll{padding:0}      /* die Gleichheitszeichen genau untereinander */
 /* Erkunder */
 .q4vf .wtry .bild svg.graph{max-height:min(62dvh,30rem)}
+.q4vf .q4erk1 .schreg{grid-template-columns:auto minmax(0,1fr) 3.9em}      /* Platz für −0,125 */
+.q4erk1 text.gt[text-anchor=middle]{transform:translateY(5px)}      /* die Zahlen der x-Achse schauen unter den Ziehpunkten hervor */
 .q4erk1 .zpkt.px1{fill:var(--cx1)}
 .q4erk1 .zpkt.px2{fill:var(--cx2)}
 .q4lot line{stroke:var(--cx1);stroke-width:2.5;stroke-dasharray:none}.q4lot line.px2{stroke:var(--cx2)}      /* vom alten Platz der Nullstelle hinauf zum Graphen */
@@ -2642,7 +2644,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF4-Training „Nullstellen bestimmen die Funktion“: Einstellung
    Titel, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v16.5';
+const VERSION='v16.6';
 const EINHEIT='nullstellen-bestimmen-die-funktion';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Nullstellen bestimmen die Funktion',KURZ='QF4';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -7765,19 +7767,20 @@ function zeigeBegriffe(o){o=o||{};const x=X,par=(a,p,q,kl)=>[z=>a*(z-p)*(z-q),kl
   e._karten=B;zeig();if(STIFTF)STIFTF($('.bgb',e),{neu:()=>i});return e;}      /* freier Stift: Die Begriffe blättern ohne seitenLauf */
 
 /* Erkunder 1: Nullstellen zusammenschieben. Die beiden Punkte auf der x-Achse ziehen; treffen sie sich, wird aus zwei Linearfaktoren ein Quadrat,
-   und der Graph berührt die x-Achse. Der Regler für a zeigt: Die Nullstellen bleiben. Ein Term, ein Satz, ein Hinweis (31.12.2026) */
+   und der Graph berührt die x-Achse. Der Regler für a zeigt: Die Nullstellen bleiben; um 0 herum geht er in feinen Stufen, und
+   bei a = 0 bleibt nur die x-Achse (Lehrkraft 31.12.2026). Ein Term, ein Satz, ein Hinweis (31.12.2026) */
 function baueErkunder(e){
-  const x=X,AW=[-2,-1,-0.5,0.5,1,2],k=q4K();
+  const x=X,AW=[-2,-1,-0.5,-0.25,-0.125,0,0.125,0.25,0.5,1,2],k=q4K();
   e.innerHTML='<div class="bild">'+k.svg('<path class="gk gg eg" d=""/>','')+'</div><div class="ext erk"><h2 class="ex-titel">Nullstellen zusammenschieben</h2>'+
     '<div class="ex-gl"></div><p class="ex-text"></p><p class="sinn">Zieh die beiden Punkte auf der '+x+'-Achse zusammen.</p>'+
-    '<label class="schreg">'+QA(V('a'))+'<input type="range" data-p="a" min="0" max="5" step="1" aria-label="a"><output class="q4a" data-p="a"></output></label></div>';
+    '<label class="schreg">'+QA(V('a'))+'<input type="range" data-p="a" min="0" max="'+(AW.length-1)+'" step="1" aria-label="a"><output class="q4a" data-p="a"></output></label></div>';
   e.className='wtry q4erk1';
   const svg=$('svg.graph',e),kv=$('.gk.eg',e),mk2=$('.marken',e),w={a:1,x1:2,x2:4};let zieh=null;svg.classList.add('zieh');SCHAR.ruhig(e);
   const zeig=()=>{const f=parabel(w.a,w.x1,w.x2),p=Math.min(w.x1,w.x2),dop=w.x1===w.x2,vor=w.a===1?'':w.a===-1?'−':zahl(w.a)+MAL;kv.setAttribute('d',k.pfad(f));
     const punktZ=(n,v)=>'<circle class="zpkt '+(dop?'pxd':'p'+n)+'" data-p="'+n+'" cx="'+k.x(v)+'" cy="'+k.y(0)+'" r="11"/>';
     mk2.innerHTML=punktZ('x1',w.x1)+(dop?'':punktZ('x2',w.x2));
     $('.ex-gl',e).innerHTML=SIM.rgHTML([[fx((vor?QA(vor):'')+(dop?PKX(lf(p)+Q):Q1(lf(w.x1))+MAL+Q2(lf(w.x2))))]]);
-    $('.ex-text',e).innerHTML=dop?'Der Graph berührt die '+x+'-Achse.<br>Die Nullstelle '+PKX(zahl(p))+' ist doppelt.':'Der Graph schneidet die '+x+'-Achse zweimal.';
+    $('.ex-text',e).innerHTML=!w.a?'Von der Parabel bleibt nur die '+x+'-Achse.<br>'+V('f')+' ist für '+QA(V('a')+' = 0')+' nicht mehr quadratisch.':dop?'Der Graph berührt die '+x+'-Achse.<br>Die Nullstelle '+PKX(zahl(p))+' ist doppelt.':'Der Graph schneidet die '+x+'-Achse zweimal.';
     $('output',e).textContent=zahl(w.a);};
   const inp=$('input',e);inp.value=AW.indexOf(w.a);inp.addEventListener('input',()=>{w.a=AW[+inp.value];zeig();});
   const stelle=ev=>Math.max(0,Math.min(6,k.tipp(svg,ev,1).x));
