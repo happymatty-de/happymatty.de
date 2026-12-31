@@ -38,7 +38,7 @@
   --grau:#6E6E6E;--dgrau:#5B6672;--text:#1F2933;--rand:#D9DFE6;--bg:#F3F5F8;--hand:'Indie Flower',cursive;--satz:'Libertinus Sans',sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(14px,min(1.9vw,2.9vh),21px)}
+html{font-size:clamp(14px,min(1.9vw,2.9vh),21px);font-size:clamp(14px,min(1.9vw,2.9svh),21px)}      /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
 html,body{margin:0;height:100%}
 html{overscroll-behavior-y:none}      /* am iPad lädt ein Strich nach unten die Seite sonst neu, und die Aufgabe ist weg (30.12.2026); am body allein wirkt es in Safari nicht */
 body{font-family:var(--satz);color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -243,10 +243,26 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
    zeigeSchritte() legt Überschrift, Vorspann und Zeilen in .losung (ansicht.js, losungKasten): links ein Balken in Akzentgrün über die ganze Lösung samt Überschrift, 13 px
    vom Kartenrand, der Text 16 px daneben. Die ausführlichen Texte (Feld aus) stehen als .zaus in ihrer Zeile und erscheinen mit .losung.offen (Knopf .lausf). */
 .losung{position:relative;display:flex;flex-direction:column;gap:.5rem;border-left:5px solid var(--gruen);margin-left:calc(13px - 1rem);padding-left:16px}
-.losung:not(:has(.zeilen>*,.vor>*,.wnot>*)){border-left-color:transparent}
+.losung.ohnel{border-left-color:transparent}      /* .ohnel, .ohnez setzt leerZeichen (ansicht.js), nicht :not(:has(…)): daran stürzte Safari im Dauerlauf ab (31.12.2026) */
 .rueck:not([hidden])+.losung{margin-top:.4rem}      /* Kasten und Lösung in derselben Karte: Luft zum Knopf */
 .zl.erg,.wnot p.erg{color:var(--gruen);font-weight:700}
 .lausf[hidden]{display:none}
+/* „Probe“ und „Auch richtig“ ganz in Grau, auch ihre farbigen Teile und der Haken, mit eigenem grauem Balken an der Stelle des grünen; davor und danach eine Lücke, in der der
+   Kartengrund durchscheint (--grund, falls eine Karte nicht weiß ist). Eine Folgezeile (.grauf) hängt ohne Lücke daran (ansicht.js, grauWort) */
+.zl.grauz,.zl.grauz *,.wnot p.grauz,.wnot p.grauz *{color:#5C6773!important}
+.zl.erg.grauz,.wnot p.erg.grauz{font-weight:400}
+.losung .zl.grauz,.losung .wnot p.grauz{position:relative;margin-top:.45rem;margin-bottom:.45rem}
+.losung .zl.grauz::before,.losung .wnot p.grauz::before{content:"";position:absolute;left:-21px;width:5px;top:0;bottom:0;background:#8D97A2;box-shadow:0 -.45rem 0 var(--grund,#fff),0 .45rem 0 var(--grund,#fff)}
+.losung .zl.grauz+.zl.grauz,.losung .wnot p.grauz+p.grauz{margin-top:0}
+.losung .zl.grauz:has(+.grauf),.losung .wnot p.grauz:has(+.grauf){margin-bottom:0}
+.losung .zl.grauz:has(+.grauf)::before,.losung .wnot p.grauz:has(+.grauf)::before{box-shadow:0 -.45rem 0 var(--grund,#fff)}
+.losung .zl.grauz.grauf::before,.losung .wnot p.grauz.grauf::before{box-shadow:0 .45rem 0 var(--grund,#fff)}
+.losung .zl.grauf:has(+.grauf)::before,.losung .wnot p.grauf:has(+.grauf)::before{box-shadow:none}
+.losung .zl.grauz:last-child,.losung .wnot p.grauz:last-child{margin-bottom:0}
+.tf-zeilen .zl.grauz{border-left:5px solid #8D97A2;padding-left:.6rem;margin-top:.45rem}      /* Tafel-Runde: ohne grünen Balken, der graue steht für sich */
+.tf-zeilen .zl.grauz+.zl.grauf{margin-top:0}
+.rueck small.grauz{border-left:5px solid #8D97A2;padding-left:.5rem;margin-top:.45rem;color:#5C6773}      /* „Auch richtig“ unter „Richtig.“ (Weg bauen) */
+.rueck small.grauz *{color:#5C6773!important}
 .zl.erg>span:first-child *,.wnot p.erg>span:first-child *{color:inherit;font-weight:inherit}      /* das Ergebnis einheitlich, auch die Parameter darin */
 .zl.erg .op{font-weight:400}
 .zaus{display:none}
@@ -255,6 +271,7 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
 .zsatz{display:block}      /* jeder Satz eine neue Zeile */
 .steil{display:inline-block}      /* Sinnabschnitt eines Satzes, bricht nur an seiner Grenze um (sinnTeile, ansicht.js) */
 .zaus *{color:inherit!important;font-weight:400!important}
+.losung.offen .zaus.grauz{border-left:5px solid #8D97A2;padding-left:.55rem}      /* ein ausführlicher Text, der mit „Probe“ oder „Auch richtig“ beginnt */
 .zaus .mtx{font-size:1em}
 .losung.offen .wnot .zaus{font-size:.98rem}
 .zaus i,.zaus .mtx i{font-style:italic}
@@ -384,6 +401,7 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
 .gk.gg{stroke:var(--gruen)}      /* der gegebene Graph in Akzentgrün wie bei der Zielparabel (QF1 „Term und Graph“, Level 1; Lehrkraft 23.11.2026) */
 @keyframes zeichne{to{stroke-dashoffset:0}}
 .gpkt{fill:var(--blau);stroke:#fff;stroke-width:2}
+.vorp{fill:var(--blau);opacity:.4;pointer-events:none}      /* blasser Punkt vor dem Setzen (ansicht.js, vorPunkt) */
 .gbs{font-family:var(--satz);font-size:14px;fill:var(--blau);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 
 /* Leiste unten */
@@ -1026,6 +1044,7 @@ svg.zieh{touch-action:none}
 .kzeil .zl:first-child .zh{color:var(--text)}      /* die gegebene Gleichung schwarz, erst die neuen Zeilen in Dunkelgrün (Lehrkraft 23.11.2026) */
 .tg{transition:opacity .35s,background-color .4s;border-radius:.3rem}
 .tg.wart{opacity:0}
+.tg.cp .tgx{color:var(--text);font-weight:400}      /* gehört zur Zahl davor, ist aber nicht die Größe selbst (QF3 „Normieren“) */
 .tg.hl{background:#F7DFC4}
 .kfrage{display:flex;flex-direction:column;gap:.35rem}
 .kf{margin:.25rem 0 0;font-size:1.1rem}
@@ -1220,7 +1239,7 @@ svg.zieh{touch-action:none}
 @media (max-width:760px){
 .qf3 .gross-r{font-size:1.3rem}}
 .rktipp .sl{flex:1 1 auto;min-width:0;width:100%;display:flex;align-items:center;gap:.8rem}
-.rktipp input{flex:1 1 auto;min-width:6rem}
+.rktipp input{flex:1 1 auto;min-width:0}      /* der Knopf „nie“ stieß bei 1024 px an die Zeit */
 .rktipp output{min-width:3.6rem;text-align:right;font-weight:700}
 .ein.binb>span{white-space:normal}
 .ein.binb .feld{min-width:2.7rem;height:2.4rem;vertical-align:middle}
@@ -1701,14 +1720,7 @@ span.zsz.geist{opacity:.6}
 .ein.satz .umsch.q5drei button{padding:.3rem .45rem}}
 
 /* ---------- Erklärungen ---------- */
-.q5e .gr-z p{flex-wrap:wrap}
-.q5e .gross-r{font-size:1.7rem}
-.watch.q5e .bild .gross-r .rg{font-size:1.45rem;min-height:0}
-/* In Bewegung: der fliegende Ball, die steigende Linie, was wegfällt, was entfällt (Klammern) */
-.gpkt.q5ball{fill:#D55E00;stroke:#fff;stroke-width:2}
-.q5live{margin:.2rem 0 0;font-size:1.15rem;min-height:1.6em;text-align:center}
-.q5fall .zl.unsicht{visibility:hidden}
-.q5lin.q5blass,.gpkt.q5blass{opacity:.35}
+.gpkt.q5ball{fill:var(--gruen);stroke:#fff;stroke-width:2}
 .q5fort{opacity:.45;text-decoration:line-through;text-decoration-thickness:.1em}
 .q5kl{opacity:0;transition:opacity .7s}
 .q5kl.an{opacity:1}
@@ -1717,29 +1729,51 @@ span.zsz.geist{opacity:.6}
 .q5gj{display:flex;flex-direction:column;align-items:center;min-height:8.6rem}      /* darunter die Rechnung zur wechselnden Zahl */
 .q5gj .matl{font-size:2rem}.q5gj .mrech{font-size:1.45rem}
 @media (max-width:760px){.q5gj .matl{font-size:1.45rem}.q5gj .mrech{font-size:1.15rem}}
-.watch.q5teile .rg .zl.text{color:inherit;font-size:1.2rem}
-.q5stelle .wz{font-size:1.35rem}
-.watch.q5e .ext>.wz:empty{min-height:0}
 .q5neu{animation:rein .45s}
-.q5e .ex-text b{color:inherit}
 .wtry:not([hidden]){display:contents}      /* Seite zum Ausprobieren in einer Erklärung: Ihre Kinder sind Bild und Text der Seite */
 .q5erk .sl{grid-template-columns:3.6rem 1fr 5.4rem}
 .q5erk .sl output{white-space:nowrap}
 .q5nw{white-space:nowrap}
 .q5erk .ex-pq{font-size:1.15rem;margin:.1rem 0 .7rem}
 .q5erk .ex-text{min-height:4.5rem}
+/* die Seiten auf dem Spieler erklseite: Zeilen unter dem Satz, Zahlen an den Achsen, Balken, Tabelle */
+.q5e .exm{position:relative}
+.q5e .q5live{margin:.2rem 0 0;font-family:var(--satz);font-size:var(--tg);min-height:1.6em;text-align:center}
+.q5e .q5zeil{margin:.35rem 0 0;font-family:var(--satz);font-size:var(--tg);line-height:1.45;color:var(--text)}
+.q5e .q5def{margin:.8rem 0 0;font-family:var(--satz);font-size:var(--eg);color:var(--text)}
+.q5e .q5unsicht{visibility:hidden}
+.q5az{font-family:var(--satz);font-size:15px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px;animation:rein .45s}
+text.q5az.q5ts,.gbs .q5ts{fill:var(--q5s)}
+text.q5az.q5th,.gbs .q5th{fill:var(--q5h)}
+.q5lin.q5str{stroke-dasharray:5 5;stroke-width:2}
+.q5ringt{font-family:var(--satz);font-size:14px;fill:#39424C}
+.q5e .eterm span{transition:color .4s}
+.q5e .schreg{grid-template-columns:auto 1fr 4.4rem}
+.q5e .schreg output{white-space:nowrap}
+.q5e .q5regz{margin:.3rem 0 0;font-family:var(--satz);font-size:var(--tg);min-height:1.4em;color:var(--text)}
+.q5e .q5schritt{margin:.1rem 0 0;line-height:1.35}
+.q5e .q5nacherg{margin:.55rem 0 0;font-family:var(--satz);font-size:var(--tg);line-height:1.4;color:var(--text)}
+.q5luecke .q5lq{display:inline-block;min-width:8rem;text-align:center;background:#fff;border:1px solid #8D97A2;border-radius:.3em}
+.q5balken{max-width:24rem;margin:2.5rem auto 0;font-family:var(--satz);font-size:var(--tg)}
+.q5bk{display:flex;align-items:center;justify-content:center;min-height:3rem;border:2px solid #39424C;border-radius:.4rem;background:#fff;white-space:nowrap}
+.q5geteilt{display:flex;gap:0;margin-top:1rem;transition:gap .8s ease-in-out}
+.q5geteilt.auf{gap:1rem}
+.q5geteilt .q5eink{flex:4;background:#E3E6EA}
+.q5geteilt .q5rest{flex:6}
+.q5tab{margin:.3rem auto 0;border-collapse:collapse;font-family:var(--satz);font-size:var(--tg);line-height:1.5}
+.q5tab th,.q5tab td{padding:.15rem .9rem;text-align:right;border-bottom:1px solid #C9CFD6}
+.q5tab .q5d{border:0;text-align:left;color:var(--grau);min-width:3rem}
+.q5tab tr.q5u{visibility:hidden;opacity:0}
+.q5tab tr.q5pkt td{text-align:center;border-bottom:0}
+.q5tab tr{transition:opacity .45s}
+@media (min-width:761px){.erks.exm>.bild:has(.q5live) svg.graph{max-height:50dvh}
+.erks .wbx svg.graph.q5nah{width:min(100%,23rem);height:auto}
+.erks .q5erk .bild svg.graph{max-height:58dvh}}
+.q5gross{fill:var(--gruen);fill-opacity:.25;stroke:var(--gruen);stroke-width:2}
+.q5neu1{display:inline-block}
 @media (max-width:760px){
-.q5e .gross-r{font-size:1.25rem}
-.q5live{font-size:1rem}
-.watch.q5e .wbx svg.graph{max-height:28vh}
-.watch.q5zahlen .wbx svg.graph,.watch.q5stelle .wbx svg.graph,.watch.q5punkte .wbx svg.graph{max-height:23vh}
-.watch.q5e .exm{gap:.5rem}
-.watch.q5e .exm .ext{gap:.35rem}
-.watch.q5e .wz{font-size:1.15rem}
-.watch.q5e .wz .zl{padding:.06rem 0}
-.watch.q5e .bild .gross-r .rg{font-size:1.15rem}
-.q5stelle .wz{font-size:1.15rem}
-.q5erk .ex-pq{font-size:1rem}}
+.q5erk .ex-pq{font-size:1rem}
+.q5deuten .erks .rg .op{white-space:normal}}
 
 /* ---------- Die Fälle ---------- */
 .q5frage{display:block;margin-top:.3rem;color:#1F2933;font-size:1.05rem}
@@ -1941,7 +1975,7 @@ span.zsz.geist{opacity:.6}
 .q5punkte .q5gj .mrech{font-size:var(--tg)}
 .q5punkte .q5gj .matl .mw{visibility:hidden}
 .q5punkte .q5ab{display:flex;gap:2rem;margin:.6rem 0 0;font-family:var(--satz);font-size:var(--eg);visibility:hidden}
-.q5punkte .q5flz{position:absolute;z-index:3;pointer-events:none;white-space:nowrap;line-height:1.2;font-family:var(--satz);color:var(--text);transform:translate(-50%,-50%);background:#fff;border-radius:.25em;padding:0 .1em}
+.q5punkte .q5flz,.q5e .q5flz{position:absolute;z-index:3;pointer-events:none;white-space:nowrap;line-height:1.2;font-family:var(--satz);color:var(--text);transform:translate(-50%,-50%);background:#fff;border-radius:.25em;padding:0 .1em}
 @media (min-width:761px){.q5punkte .erks>.bild.text{justify-self:stretch;margin-top:2rem}.q5punkte .q5gj{width:max-content;max-width:100%;margin:0 auto}
   .q5punkte .q5gj .matl{font-size:2.2rem}.q5punkte .q5gj .mops>div{min-width:5em}.q5punkte .q5ab{align-self:flex-start;padding-left:.4rem}}      /* links groß die Matrix */
 
@@ -2067,7 +2101,7 @@ span.zsz.geist{opacity:.6}
 .umsch:not(.wegw).falsch button.an::before{content:'✗';background:var(--rot)}
 /* Leere Lösungskarte: keine Ankündigung, was später wo erscheint. Die Überschrift (Lösung, Rechnung, So geht’s) kommt mit dem Inhalt. */
 .leer:empty{display:none}
-.rechnung:not(:has(.zeilen>*,.ezeilen>*,.vor>*)) h3.lt{display:none}
+.rechnung.ohnel h3.lt{display:none}
 /* Level-Menü: Level, die es im Aufgabentyp nicht gibt */
 .mz.fehlt b{color:#B7BEC7}
 .sw:disabled{background:#E9ECF0;cursor:default}
@@ -2181,7 +2215,7 @@ span.zsz.geist{opacity:.6}
 .ozk:disabled{color:var(--text);transform:none;cursor:default}
 .oflug{position:relative;z-index:5}
 @media (max-width:760px){
-.rechnung.ordr:not(:has(.zeilen>*)){display:none}}
+.rechnung.ordr.ohnez{display:none}}
       /* am Handy steht unter der Aufgabe keine leere Karte, solange die Lösung fehlt */
 @media (hover:hover){
 .oplatz .ozk:hover{background:var(--og)}
@@ -2264,7 +2298,7 @@ span.zsz.geist{opacity:.6}
 .schu .umsch button+button{border-left:.06rem solid #C9D6E2}
 .schu .umsch button.fehlt,.schu .umsch:not(.wegw).falsch button.fehlt{border:.12rem dashed var(--gruen);border-radius:.34rem;padding:calc(.45rem - .12rem) calc(.6rem - .12rem);color:var(--text);background:#fff}
 @media (max-width:760px){
-.rechnung.schr:not(:has(.zeilen>*)){display:none}
+.rechnung.schr.ohnez{display:none}
 .schtx p{font-size:1.05rem}
 .schbild{width:4.6rem}
 .schz{gap:.75rem 1rem}
@@ -2410,8 +2444,24 @@ span.zsz.geist{opacity:.6}
 .erks .rg:not(.mess) .gll{transition:min-width .4s}
 .erks .werg{margin:.65rem 0 0;font-family:var(--satz);font-size:var(--tg);line-height:1.45;color:var(--text);transition:opacity .4s}
 .erks .werg.aus{opacity:0}
-.erks .schreg{margin-top:1rem;font-size:var(--tg);max-width:none;grid-template-columns:auto 1fr 2.6rem}
-.erks .schreg output{font-size:var(--tg)}
+.erks .schreg{display:grid;align-items:center;gap:.7rem;margin-top:1rem;font-size:var(--tg);max-width:none;grid-template-columns:auto 1fr 2.6rem}
+.erks .schreg input{width:100%;accent-color:var(--ca)}
+.erks .schreg output{font-weight:700;font-size:var(--tg);text-align:right}
+.kob,.kob *{color:#1F3DFF;font-weight:700}      /* Signalkobalt: die Größe, um die es gerade geht, wenn sie keine eigene Signalfarbe hat (Matheregeln 5); nie neben einem blauen a oder b */
+text.kob,tspan.kob{fill:#1F3DFF}
+:is(.gpkt,.gbs,.zpkt).pxd{fill:var(--kx)}      /* doppelte Nullstelle: Signalpink */
+.exm[data-fok~=u]{--cu:var(--kx)}.exm[data-fok~=v]{--cv:var(--ky)}
+/* Das Steigungsdreieck wächst (aus LF3 „Gleichung aus zwei Punkten“): .drl waagerecht, .drh senkrecht (pathLength 1), Klasse da lässt sie wachsen; .drspaet (Fläche, Zahlen)
+   blendet nach der Höhe ein; .drz.weg blendet eine Zahl aus; .gpkt.auf lässt einen Punkt kurz aufgehen */
+.erks .gpkt.auf{transform-box:fill-box;transform-origin:center;animation:gpauf .7s ease-in-out}
+@keyframes gpauf{45%{transform:scale(1.8)}}
+.erks :is(.drl,.drh){stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease-in-out}
+.erks :is(.drl,.drh).da{stroke-dashoffset:0}
+.erks .drspaet{opacity:0;transition:opacity .6s .5s}
+.erks .bild:has(.drh.da) .drspaet{opacity:1}
+.erks .drz{transition:opacity .4s}
+.erks .drz.weg{opacity:0}
+@media (max-width:760px){.erks .wsopts:not(.lang){display:flex;flex-wrap:wrap;gap:.45rem}.erks .wsopts:not(.lang) .opt{flex:1 1 auto}}      /* am Handy brechen Antworten mit langem Text in Zeilen um, statt über den Rand zu ragen */
 .erks .schrh{margin:.25rem 0 0;font-size:var(--tg);line-height:1.4;color:var(--grau);transition:opacity .4s}
 .erks .schrh.aus{opacity:0}      /* erst wenn der Regler frei ist */
 .erks .schreg input:disabled{opacity:.5}
@@ -2442,7 +2492,6 @@ span.zsz.geist{opacity:.6}
 /* der Punkt, den man ins Bild setzt, und der Hinweis darunter */
 svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
 .gpkt.vstp{transform-box:fill-box;transform-origin:center;pointer-events:none}
-.gpkt.vstp.vor{fill:var(--blau);opacity:.4}
 .gpkt.vstp.gut{fill:var(--gruen);animation:vstpgut .6s ease-in-out .05s}
 .gpkt.vstp.schlecht{fill:var(--rot);animation:vstpnein .5s ease-in-out,vstpweg .3s ease-in 1.7s both}
 @keyframes vstpgut{40%{transform:scale(1.7)}}
@@ -2647,7 +2696,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF5-Training „Der Korbwurf“ (Anwendungstraining „Modellierung“): Einstellung
    Titel, Kopfzeile, Aufgabentypen, Fälle und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v16.2';
+const VERSION='v17';
 const EINHEIT='der-korbwurf';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Der Korbwurf',KURZ='QF5';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -2957,7 +3006,7 @@ const AUS=(function(){
     plus:(m,w)=>'Einmal plus: '+zahl(m)+' + '+zahl(w)+' = '+zahl(m+w)+'.',
     minus:(m,w)=>'Einmal minus: '+zahl(m)+' − '+zahl(w)+' = '+zahl(m-w)+'.',
     pm:(m,w)=>A.plus(m,w)+' '+A.minus(m,w),
-    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte, ('+zahl(a)+' + '+kz(b)+') : 2 = '+zahl((a+b)/2)+'.',
+    mitte:(a,b,art)=>'Die Parabel ist symmetrisch: Der '+(art||'Hochpunkt')+' liegt in der Mitte, <span class="br"><span>'+zahl(a)+' + '+kz(b)+'</span><span>2</span></span> = '+zahl((a+b)/2)+'.',
     hoch:(a,n)=>{const vor=n?(n>1?'den Klammern':'der Klammer'):X2;
       return 'Vor '+vor+' steht '+(a<0?'ein Minus: nach unten geöffnet, also ein Hochpunkt.':(n?'kein Minus':'keine negative Zahl')+': nach oben geöffnet, also ein Tiefpunkt.');},
     punkt:(x,y,name)=>(name||'P')+' liegt auf dem Graphen: Setzt man '+zahl(x)+' ein, kommt '+zahl(y)+' heraus.'
@@ -3571,6 +3620,7 @@ function herausAbgeben(ok,hinweis,art){if(A.gewertet)return;
      Denkanstöße haben am iPad nicht zusammen Platz (die Bühne rollte) */
   A.denk=0;{const d=$('.buehne .denk');if(d){d.hidden=true;d.innerHTML='';}}      // der Hilfeknopf bietet ihn danach wieder an
   if(!ok&&!sah)A.ausfFalsch=true;
+  if(sah&&A.loesRein)A.loesRein();      // nach „Lösung“ steht die Antwort an ihrer Stelle, wie in den Aufgaben (ansicht.js, abgeben)
   if(A.sperre)A.sperre();
   if(A.auf.schritte){A.gezeigt=A.auf.schritte.length;zeigeSchritte();}
   const gl=A.gl||A.auf.gl;if(gl)zeigeGl(typeof gl==='function'?gl():gl);
@@ -3980,12 +4030,13 @@ const zf=n=>{const w=n.offsetWidth,f=w?n.getBoundingClientRect().width/w:1;retur
 const rechteck=(wz,n)=>{const W=wz.getBoundingClientRect(),r=n.getBoundingClientRect(),f=zf(wz);return {left:(r.left-W.left)/f,top:(r.top-W.top)/f,width:r.width/f,height:r.height/f};};
 /* sofort(n,f): f ändert Klassen, ohne dass etwas überblendet. Beim Aufbau einer Seite, sonst blitzt auf, was erst später kommt */
 const sofort=(n,f)=>{n.classList.add('sofort');f();void n.offsetWidth;n.classList.remove('sofort');};
-const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),n=$('.wsatz',T)||T;n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
+const exText=(b,t)=>{const T=$('.ex-text',b.closest('.exm')),da=$('.wsatz',T),n=da||($('.kern',T)?T.appendChild(el('<span class="wsatz"></span>')):T);n.innerHTML=RUHIG?t:'<span class="auf">'+t+'</span>';};      // der Satz neben der Rechnung, wechselt mit ihr
 /* Der Kern einer Seite: was man hier verstehen soll, ein Satz oder eine Frage. Er bleibt stehen, nur die Zeile darunter wechselt (Lehrkraft 30.12.2026: „nach 3 Sekunden ist der
    wichtige Satz weg“). Am Anfang ist er weiß und wird kurz größer („im ganzen Trubel“ soll er auffallen); sobald sich etwas bewegt, geht das Weiß dorthin. lesen(t): Zeit zum Lesen,
-   bevor sich etwas bewegt. Jede Seite kann s.kern tragen: Der Spieler zeigt text(s,f) (f: wie er Text setzt), das Warten regelt seitenLauf (teile/ebene.js) */
+   so lange bleibt der Kern weiß. anlauf(t): Die erste Bewegung beginnt spätestens nach 1,6 s, auch wenn oben noch Weiß liegt (Lehrkraft 31.12.2026: „da passiert erstmal ein paar
+   Sekunden nichts“). Jede Seite kann s.kern tragen: Der Spieler zeigt text(s,f) (f: wie er Text setzt), das Warten regelt seitenLauf (teile/ebene.js) */
 const kern=(k,t,kl)=>k?'<span class="kern an '+(kl||'')+'">'+k+'</span><span class="wsatz">'+(t||'&nbsp;')+'</span>':t,
-  lesen=t=>400+36*t.replace(/<[^>]+>|&nbsp;/g,'').length,kernAus=wirt=>$$('.kern',wirt).forEach(n=>n.classList.remove('an')),
+  lesen=t=>400+36*t.replace(/<[^>]+>|&nbsp;/g,'').length,anlauf=t=>Math.min(1600,lesen(t)),kernAus=wirt=>$$('.kern',wirt).forEach(n=>n.classList.remove('an')),
   text=(s,f)=>{f=f||(t=>t);const t=s.text?f(s.text):'';return s.kern?kern(f(s.kern),t):t;};
 /* „ist nicht gleich“: das Gleichheitszeichen, in Signalrot durchgestrichen, dahinter der Blitz (UGL()+…+BLITZ). UGL(false): noch ein gewöhnliches =, das die Klasse nein durchstreicht */
 const UGL=ja=>ja===false?'<span class="ugl">=</span>':'<span class="ugl nein" role="img" aria-label="ungleich">=</span>',
@@ -4182,7 +4233,7 @@ function rechnung(o){
         if(H.satz)exText(bild,H.satz);uhr.zeit(2600,()=>stoppInsBild(R[0],bild));uhr.zeit(700,()=>[wert,...O].forEach(n=>n.classList.add('an')));uhr.zeit(1300,()=>hoch(wz,wert,O,H.H,2400)(uhr,()=>{
           const w=$('.wdl.wird',R[0]);if(!w)return uhr.zeit(700,weiter);uhr.zeit(1100,()=>uhr.zeit(930,wandle(wz,w,900)));uhr.zeit(2700,weiter);}));},
       los=()=>{if(RUHIG){alles();return fertig();}schritte=(typeof o.S==='function'?o.S(bild,R):o.S)||[];
-        rechne(wz,bild,uhr,!zug?[{ms:lesen((o.kern||'')+(o.text||''))},{tu:kurz,ms:300}].concat(schritte):schritte,hinauf);};
+        rechne(wz,bild,uhr,!zug?[{ms:anlauf((o.kern||'')+(o.text||''))}].concat(schritte):schritte,hinauf);if(!zug&&o.kern)uhr.zeit(lesen((o.kern||'')+(o.text||'')),kurz);};
     if(!zug)return los();
     if(!RUHIG&&o.kern)uhr.zeit(lesen(o.kern),kurz);
     if(von)return zug({m,wz,R,bild,uhr},los);
@@ -4201,7 +4252,7 @@ function rechnung(o){
         fertig:()=>{const nach=()=>{flucht(wz);opFlucht();};nach();if(RUHIG)return los();uhr.zeit(480,nach);uhr.zeit(930,nach);uhr.zeit(1000,los);}});};      // die Buchstaben sind weg: noch einmal ausrichten, und wenn die Kästchen ganz geschrumpft sind (0,85 s), endgültig
     if(RUHIG)return zieh();uhr.zeit(900,zieh);};
   return s;}
-return {ort:'',sofort,exText,kern,lesen,kernAus,text,UGL,BLITZ:WBLITZ,PKX,PKY,ZW,ZS,GS,zsInnen,zsHTML,setzZug,ERST,LI,BRU,OPZ,GL,GLH,GLM,HI,NA,NN,NEU,flucht,wandle,wirf,rutschVon,lauf1,treffen,rechne,hoch,boegen,rgHTML,matrixHTML,matrixLauf,zeigErg,rechnung};
+return {ort:'',sofort,exText,kern,lesen,anlauf,kernAus,text,UGL,BLITZ:WBLITZ,PKX,PKY,ZW,ZS,GS,zsInnen,zsHTML,setzZug,ERST,LI,BRU,OPZ,GL,GLH,GLM,HI,NA,NN,NEU,flucht,wandle,wirf,rutschVon,lauf1,treffen,rechne,hoch,boegen,rgHTML,matrixHTML,matrixLauf,zeigErg,rechnung};
 })();
 const ERKS=(()=>{
 /* ---------- Eine Frage, die auch im Bild beantwortet wird (Lehrkraft 31.12.2026: „dass er den richtigen Punkt auch im Koordinatensystem anklicken kann“) ----------
@@ -4211,29 +4262,30 @@ const ERKS=(()=>{
 const TIPPZ='<svg class="tippz" viewBox="3 0 22.5 31.5" aria-hidden="true"><path d="M5.2 12.2A7.2 7.2 0 1 1 18.8 12.2"/><path class="tzh" d="M9.7 21.5V11.3a2.3 2.3 0 0 1 4.6 0v6.9l7 1.5a3.4 3.4 0 0 1 2.7 3.8l-.6 3.8a3.4 3.4 0 0 1-3.3 2.9h-5.6a4 4 0 0 1-3-1.4l-5.2-6a2 2 0 0 1 2.9-2.8z"/></svg>';
 function punktSetz(bild,st,p,kl){const svg=$('svg.graph',bild),K=st.punkt.K();if(!svg)return;$$('.vstp',svg).forEach(c=>c.replaceWith());
   const c=document.createElementNS('http://www.w3.org/2000/svg','circle');if(!p)return;
-  [['class','gpkt vstp '+kl],['cx',K.x(p[0])],['cy',K.y(p[1])],['r',kl==='vor'?6:7]].forEach(([k,v])=>c.setAttribute(k,v));
+  [['class','gpkt vstp '+kl],['cx',K.x(p[0])],['cy',K.y(p[1])],['r',7]].forEach(([k,v])=>c.setAttribute(k,v));
   const m=$('.marken',svg);if(kl==='gut')m.prepend(c);else m.append(c);
   if(kl==='schlecht')setTimeout(()=>c.replaceWith(),2000);}
 function punktStopp(bild,st,tippe){const svg=$('svg.graph',bild),K=st.punkt.K();svg.classList.add('tippbar');svg.insertAdjacentHTML('afterend','<p class="vstiph">'+TIPPZ+'<span>Tippe direkt in die Grafik.</span></p>');
   const h=$('.vstiph',bild),lage=()=>{const M=svg.isConnected&&svg.getScreenCTM();if(M){h.style.marginLeft=Math.max(0,Math.round(M.a*K.x(K.X[0])+M.e-bild.getBoundingClientRect().left))+'px';h.style.width=Math.round(M.a*(K.x(K.X[1])-K.x(K.X[0])))+'px';}};lage();if(window.ResizeObserver)new ResizeObserver(lage).observe(svg);
   const ort=ev=>{const p=K.tipp(svg,ev);return p.x>=K.X[0]&&p.x<=K.X[1]&&p.y>=K.Y[0]&&p.y<=K.Y[1]?[p.x+0,p.y+0]:null;};
-  svg.addEventListener('pointermove',ev=>{if(ev.pointerType!=='touch'&&!$('.vstp.schlecht',svg))punktSetz(bild,st,ort(ev),'vor');});
-  svg.addEventListener('pointerleave',()=>{if($('.vstp.vor',svg))punktSetz(bild,st,null);});
+  vorPunkt(svg,ev=>{const p=ort(ev);return p&&[K.x(p[0]),K.y(p[1])];},()=>!!$('.vstp.schlecht',svg));
   svg.addEventListener('click',ev=>{ev.stopPropagation();const p=ort(ev);if(p)tippe(p);});}
 /* ---------- Kleine Teile ----------
    chip(t,kl): weiße Markierung um das x oder die eingesetzte Zahl („Weiß ist, wo wir gerade sind“); kl 'xk' für kleine Buchstaben, 'still' ohne Puls; Zahlen auf 1 bekommen ihr e1 von selbst.
-   reglerHTML/regler: Regler mit „Bewege a selbst.“; o: {p (Buchstabe als HTML), min, max, step, wert, name}. regler(wirt,start,zeig,setz): zeig(z) die Zahlen sofort, setz(x,halt) das Bild, es gleitet hin */
+   reglerHTML/regler: Regler mit „Bewege a selbst.“; o: {p (Buchstabe als HTML), min, max, step, wert, name, satz (statt „Bewege a selbst.“)};
+   statt min, max, step auch werte:[…], eine Liste mit feineren Stufen um 0: der Regler läuft über ihre Plätze, dazwischen gleitet er. regler(wirt,start,zeig,setz): zeig(z) die Zahlen sofort, setz(x,halt) das Bild, es gleitet hin */
 const chip=(t,kl)=>'<span class="xchip '+(kl||'')+(/1$/.test(String(t).replace(/<[^>]+>/g,''))?' e1':'')+'">'+t+'</span>',
-  reglerHTML=o=>'<label class="schreg">'+o.p+'<input type="range" min="'+o.min+'" max="'+o.max+'" step="'+(o.step||1)+'" value="'+o.wert+'" aria-label="'+(o.name||String(o.p).replace(/<[^>]+>/g,''))+'" disabled><output></output></label><p class="schrh aus">Bewege '+o.p+' selbst.</p>';
-function regler(wirt,start,zeig,setz){const input=$('.wsim input',wirt);let w=start,tw=null;
+  reglerHTML=o=>{const W=o.werte;return '<label class="schreg">'+o.p+'<input type="range"'+(W?' data-werte="'+W.join(' ')+'"':'')+' min="'+(W?0:o.min)+'" max="'+(W?W.length-1:o.max)+'" step="'+(W?1:o.step||1)+'" value="'+(W?W.indexOf(o.wert):o.wert)+'" aria-label="'+(o.name||String(o.p).replace(/<[^>]+>/g,''))+'" disabled><output></output></label><p class="schrh aus">'+(o.satz||'Bewege '+o.p+' selbst.')+'</p>';};
+function regler(wirt,start,zeig,setz){const input=$('.wsim input',wirt),W=input.dataset.werte?input.dataset.werte.split(' ').map(Number):null;let w=start,tw=null;
+  const platz=x=>!W?x:W.reduce((b,y,j)=>Math.abs(y-x)<Math.abs(W[b]-x)?j:b,0);
   const gleite=z=>{if(tw)tw.cancel();const von=w;zeig(z);if(RUHIG){w=z;return setz(z,true);}
     tw=tween(250,q=>{if(!input.isConnected)return;w=von+(z-von)*q;setz(w,false);},easeInOut);tw.onDone=()=>{if(!input.isConnected)return;w=z;setz(z,true);};};
-  input.addEventListener('input',()=>gleite(+input.value));
+  input.addEventListener('input',()=>gleite(W?W[+input.value]:+input.value));
   input.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))e.stopPropagation();});      // die Pfeiltasten gehören hier dem Regler, nicht dem Blättern
-  return {stand(x){w=x;input.value=x;},frei(x){w=x;input.value=x;input.disabled=false;$('.wsim .schrh',wirt).classList.remove('aus');}};}
+  return {stand(x){w=x;input.value=platz(x);},frei(x){w=x;input.value=platz(x);input.disabled=false;$('.wsim .schrh',wirt).classList.remove('aus');}};}
 const ergZeig=(b,h)=>SIM.zeigErg(b.closest('.exm'),h);      // der Ergebnissatz unter der Rechnung; h ersetzt ihn (am Regler)
 /* ---------- Der Spieler ----------
-   SCH: Seiten {neu:1 (beginnt einen Inhaltspunkt) oder zu:1 (gehört zur Seite davor, unten ein Ring „2/3“), id, fall (Beispiel mit Varianten), titel, text, th (so viele Textzeilen
+   SCH: Seiten {neu:1 (beginnt einen Inhaltspunkt) oder zu:1 (gehört zur Seite davor, unten ein Ring „2/3“), id, fall (Beispiel mit Varianten), titel, text, fok ('u', 'v', 'u v': diese Größen in Signalfarbe, .exm[data-fok]), th (so viele Textzeilen
    bleiben frei, damit darunter nichts rückt), geg (Liste oder HTML: das Feld mit dem Gegebenen; ohne Angabe SCH.geg; false: keins), term (die eine große Zeile), bild() SVG oder HTML, htmlBild, K (für start),
    gl() Schilder am Graphen, zeilen [{h,op,text}] mit tempo und nachZeile(bild,j), sim (HTML des Reglers), erg (Ergebnissatz, erscheint zuletzt), start(bild,K,halt,uhr): Bewegung,
    stopp {frage, opts [{html, ok, hinweis, pkt}], lang, gut, punkt, nach:1 (erscheint erst, wenn start fertig ist)}, bildNach/glNach/startNach: nach der richtigen Antwort, erkunder(e), quer (Bild über die ganze Breite)}.
@@ -4262,7 +4314,7 @@ function spieler(wirt,SCH,o){o=o||{};let i=0,lauf=0;const antw={},L=seitenLauf(w
   /* ein Punkt im Bild: steht er auf einer Karte, zählt er wie ein Tipp auf sie */
   const tippe=p=>{if(antw[i]!==undefined)return;const st=SCH[i].stopp,b=$$('.opt',sp)[st.opts.findIndex(x=>x.pkt&&x.pkt[0]===p[0]&&x.pkt[1]===p[1])];if(b&&!b.disabled)return b.click();
     stoppFalsch(document.createElement('button'),sp,mtext(st.punkt.hinweis(p[0],p[1])));punktSetz(bild,st,p,'schlecht');};
-  const zeig=()=>{const s=SCH[i],nr=++lauf,gilt=()=>nr===lauf&&wirt.isConnected,g=s.geg===undefined?SCH.geg:s.geg,wx=$(':scope > .ext',wirt),nachher=!!s.stopp&&antw[i]!==undefined,k=i;L.neu(i);$$('.zjflug').forEach(n=>n.remove());
+  const zeig=()=>{const s=SCH[i],nr=++lauf;wirt.dataset.fok=s.fok||'';const gilt=()=>nr===lauf&&wirt.isConnected,g=s.geg===undefined?SCH.geg:s.geg,wx=$(':scope > .ext',wirt),nachher=!!s.stopp&&antw[i]!==undefined,k=i;L.neu(i);$$('.zjflug').forEach(n=>n.remove());
     wirt.classList.toggle('quer',!!(s.quer||SCH.quer)&&!s.erkunder);wirt.style.setProperty('--th',s.th||1);
     /* der Erkunder als letzte Seite: er baut sich in .wtry statt Bild und Text */
     wt.hidden=!s.erkunder;bild.hidden=wx.hidden=!!s.erkunder;if(s.erkunder){wt.innerHTML='';wt._erk=s.erkunder(wt);}else if(wt.innerHTML)wt.innerHTML='';
@@ -4295,7 +4347,7 @@ const ringSVG=(n,m)=>{const C=2*Math.PI*17;return '<svg viewBox="0 0 44 44" aria
 function watch(titel,SCH,kl,o){o=o||{};
   const kopf=j=>{while(SCH[j].zu)j--;return j;},teile=j=>{let n=1;while(SCH[j+n]&&SCH[j+n].zu)n++;return n;};
   const e=ebene(titel,'<main class="exm wt erks">'+INNEN(SCH.tryKl)+'</main><footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><button class="hk wneu" hidden>Zurücksetzen</button><div class="punkte">'+
-    SCH.map((x,j)=>x.zu?'':'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+(SCH.slice(j,j+teile(j)).some(y=>y.stopp)?' data-stopp="1"':'')+tryMarke(x)+' aria-label="Schritt '+(j+1)+': '+String(x.titel).replace(/<[^>]+>/g,'')+'"><i></i></button>').join('')+
+    SCH.map((x,j)=>x.zu?'':'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+(SCH.slice(j,j+teile(j)).some(y=>y.stopp)?' data-stopp="1"':'')+(typeof tryMarke==='function'?tryMarke(x):'')+' aria-label="Schritt '+(j+1)+': '+String(x.titel).replace(/<[^>]+>/g,'')+'"><i></i></button>').join('')+
     '</div><button class="haupt" data-s="1">Weiter</button></footer>');
   e.classList.add('watch','erksw',...(kl||'').split(' ').filter(Boolean));
   const P=spieler($('.exm',e),SCH,{melde:()=>{const i=P.i,last=i===SCH.length-1;
@@ -4368,6 +4420,7 @@ const PQS='| '+V('p')+','+V('q');
 const svgI=s=>'<tspan class="q5v">'+s+'</tspan>';        // Variable in einer Beschriftung im Bild (kursiv in SVG nur mit tspan, nie mit <i>)
 const idx=(v,i)=>v+'<sub>'+i+'</sub>';
 const nw=h=>'<span class="q5nw">'+h+'</span>';
+const geteilt=(o,u)=>'<span class="br"><span>'+o+'</span><span>'+u+'</span></span>';      // o durch u als Bruch
 const eBruch=(o,u,w)=>'<span class="br einh" role="img" aria-label="'+w+'"><span>'+o+'</span><span>'+u+'</span></span>';
 const KMH=eBruch('km','h','Kilometer pro Stunde'),eB=e=>e==='km/h'?KMH:e,mEB=(z,e)=>zahl(z)+'&nbsp;'+eB(e);      // Zahl und Einheit, km/h als Bruch; in ganzen Sätzen, an Achsen und in Szenen bleibt „km/h“
 const zz=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -4447,7 +4500,7 @@ const SIT={
     paare:[[0.2,1.6],[0.4,1]],ko:{X:[-0.2,0.8],Y:[0,2],ex:300,ey:110,sx:.2,sy:.5,lx:.2,ly:.5},at:['Entfernung '+svgI('x')+' [m]','Höhe '+svgI('F')+'('+svgI('x')+') [m]']}
 };
 /* wo das Modell endet, in einem Satz (für „Modell prüfen“) */
-const GRENZE={korb:'Bei '+X+' ≈ 4,24 fällt der Ball durch den Ring.',feuer:'Nach etwa 16,6 m trifft der Strahl auf den Boden.',anhalte:'',tank:'Nach 20 Minuten ist der Tank leer.',ticket:'Bei '+X+' € Eintritt kommen 500 − 50'+X+' Gäste.',
+const GRENZE={korb:'Bei '+nw(X+' ≈ 4,24')+' fällt der Ball durch den Ring.',feuer:'Nach etwa 16,6 m trifft der Strahl auf den Boden.',anhalte:'',tank:'Nach 20 Minuten ist der Tank leer.',ticket:'Bei '+X+' € Eintritt kommen 500 − 50'+X+' Gäste.',
   bruecke:'Die Pylone stehen 400 m auseinander.',turm:'Nach 1,5 Sekunden taucht sie ins Wasser ein.',band:'Nach 0,6 m trifft das Paket auf den Boden.'};
 Object.keys(SIT).forEach(id=>{const s=SIT[id];s.id=id;s.f=x=>r4(s.a*x*x+s.b*x+s.c);s.T=polyV(s.a,s.b,s.c,V(s.v));s.F=arg=>V(s.fn)+'('+arg+')';s.FT=s.F(V(s.v))+' = '+s.T;});
 /* Die Situation steht als kleines Band über der Frage, wie das Situationsband der Blätter */
@@ -4635,7 +4688,7 @@ function ansatzGanz(nr){
     schritte.push(erg(zt('⇒ '+G.kurz(L))));
     einH=G.zwei?sz(G.ant[0],FELD('a'),G.ant[1],FELD('b'),G.ant[2]):sz(G.ant[0],FELD('a'),G.ant[1]);}
   const alle=W?[]:stellen(s,z);
-  return {form:'eingabe',frage:mitLage(s,G.frage(z)),term:s.FT,ein:einH,einKl:'satz',schritte,erkl:W?'stelle':'stelle:hoehe',denk:DENK.ansatz,denk2:W?'Setze die Stelle für '+v+' ein.':'Setze den Term gleich '+zahl(z)+'.',art:G.art,sit:s.id,z,L,
+  return {form:'eingabe',frage:mitLage(s,G.frage(z)),term:s.FT,ein:einH,einKl:'satz',schritte,erkl:W?'stelle':'stelle:hoehe',denk:DENK.ansatz,denk2:W?'Setze die Stelle für '+v+' ein.':'Setze den Term gleich '+zahl(z)+'.',art:G.art,sit:s.id,z,L,richtig:G.zwei?{a:zahl(L[0]),b:zahl(L[1])}:{a:zahl(L[0])},
     pruefe(w){const e=['a','b'].map(i=>w[i]).filter(x=>x!==undefined&&x!=='').map(num),ok=u=>L.some(l=>Math.abs(l-u)<0.006),F=[];
       /* der rote Kasten: nur, was eingetippt wurde und warum es nicht passt */
       const wortK={bruecke:'die Länge des Seils'}[s.id]||wortW[s.id],eingesetzt=()=>'Du hast '+zahl(z)+' eingesetzt. '+zahl(z)+' '+s.eW+' ist aber '+wortK+', keine Stelle.';
@@ -4659,20 +4712,20 @@ function ansatzGanz(nr){
    ===================================================================== */
 const WEGE=[
   {id:'feuerMax',s:'feuer',frage:'Wie hoch kommt der Strahl höchstens?',
-    karten:[{id:'g',html:'Zwei gleich hohe Stellen bestimmen: '+V('F')+'('+X+') = 1',aus:'1 m ist als Höhe bekannt: So hoch ist der Strahl am Strahlrohr.'},{id:'n',html:'Nullstellen bestimmen: '+V('F')+'('+X+') = 0'},{id:'m',html:'Mitte der beiden Stellen',aus:'Zwei gleich hohe Stellen: In ihrer Mitte liegt der höchste Punkt.'},{id:'e',html:'Mitte in '+V('F')+' einsetzen',aus:'So erhält man die größte Höhe.'},
-      {id:'x1',html:V('F')+'(0) berechnen',hinweis:V('F')+'(0) = 1 ist die Höhe am Strahlrohr, nicht die größte Höhe.'},{id:'x2',html:V('F')+'('+X+') = 9 lösen',hinweis:'Die größte Höhe ist nicht bekannt. Eine geratene Höhe hilft nicht weiter.'}],
-    wege:[['g','m','e'],['n','m','e']],auch:'Auch richtig: die Nullstellen statt der Stellen mit '+V('F')+'('+X+') = 1.'},
+    karten:[{id:'g',html:'Zwei gleich hohe Stellen bestimmen: '+nw(V('F')+'('+X+') = 1'),aus:'1 m ist als Höhe bekannt: So hoch ist der Strahl am Strahlrohr.'},{id:'n',html:'Nullstellen bestimmen: '+nw(V('F')+'('+X+') = 0')},{id:'m',html:'Mitte der beiden Stellen',aus:'Zwei gleich hohe Stellen: In ihrer Mitte liegt der höchste Punkt.'},{id:'e',html:'Mitte in '+V('F')+' einsetzen',aus:'So erhält man die größte Höhe.'},
+      {id:'x1',html:V('F')+'(0) berechnen',hinweis:V('F')+'(0) = 1 ist die Höhe am Strahlrohr, nicht die größte Höhe.'},{id:'x2',html:nw(V('F')+'('+X+') = 9')+' lösen',hinweis:'Die größte Höhe ist nicht bekannt. Eine geratene Höhe hilft nicht weiter.'}],
+    wege:[['g','m','e'],['n','m','e']],auch:'Auch richtig: Du kannst mit '+nw(V('F')+'('+X+') = 1')+' oder mit den Nullstellen beginnen.'},
   {id:'ticketMax',s:'ticket',frage:'Wie groß ist der Gewinn höchstens?',
-    karten:[{id:'n',html:'Nullstellen bestimmen: '+V('G')+'('+X+') = 0',aus:'Dort ist der Gewinn 0.'},{id:'m',html:'Mitte der beiden Stellen',aus:'Zwei gleich hohe Stellen: In ihrer Mitte liegt der höchste Punkt.'},{id:'e',html:'Mitte in '+V('G')+' einsetzen',aus:'So erhält man den größten Wert.'},
-      {id:'x1',html:V('G')+'(0) berechnen',hinweis:V('G')+'(0) = −800 ist der Verlust ohne Eintritt, nicht der größte Gewinn.'},{id:'x2',html:V('G')+'('+X+') = 600 lösen',hinweis:'Der größte Gewinn ist nicht bekannt. Ein geratener Gewinn hilft nicht weiter.'},{id:'x3',html:'Term aufstellen',hinweis:'Der Term steht schon da.'}],
+    karten:[{id:'n',html:'Nullstellen bestimmen: '+nw(V('G')+'('+X+') = 0'),aus:'Dort ist der Gewinn 0.'},{id:'m',html:'Mitte der beiden Stellen',aus:'Zwei gleich hohe Stellen: In ihrer Mitte liegt der höchste Punkt.'},{id:'e',html:'Mitte in '+V('G')+' einsetzen',aus:'So erhält man den größten Wert.'},
+      {id:'x1',html:V('G')+'(0) berechnen',hinweis:V('G')+'(0) = −800 ist der Verlust ohne Eintritt, nicht der größte Gewinn.'},{id:'x2',html:nw(V('G')+'('+X+') = 600')+' lösen',hinweis:'Der größte Gewinn ist nicht bekannt. Ein geratener Gewinn hilft nicht weiter.'},{id:'x3',html:'Term aufstellen',hinweis:'Der Term steht schon da.'}],
     wege:[['n','m','e']],auch:'Auch richtig: zwei andere gleich hohe Stellen statt der Nullstellen.'},
   {id:'ticketGanz',s:'ticket',ohneTerm:true,frage:'Bei 4 € Eintritt kommen 300 Gäste, je Euro mehr 50 weniger. Raum und Musik kosten 800 €. Wie groß ist der Gewinn höchstens?',
     karten:[{id:'t',html:'Term für den Gewinn aufstellen',aus:'Gewinn = Einnahmen − Kosten.'},{id:'n',html:'Nullstellen bestimmen',aus:'Dort ist der Gewinn 0.'},{id:'m',html:'Mitte der beiden Stellen',aus:'Zwei gleich hohe Stellen: In ihrer Mitte liegt der höchste Punkt.'},{id:'e',html:'Mitte in den Term einsetzen',aus:'So erhält man den größten Wert.'},
       {id:'x1',html:'Gewinn bei 4 € berechnen',hinweis:'Das ist der Gewinn bei 4 € Eintritt. Ob er der größte ist, zeigt erst die Mitte der Nullstellen.',kasten:'Das ist der Gewinn bei 4 € Eintritt. Er muss nicht der größte sein.'},{id:'x2',html:'300 · 4 − 800 rechnen',hinweis:'Das ist der Gewinn bei 4 € Eintritt. Ob er der größte ist, zeigt erst die Mitte der Nullstellen.',kasten:'Das ist der Gewinn bei 4 € Eintritt. Er muss nicht der größte sein.'}],
-    wege:[['t','n','m','e']],auch:'So geht jede Aufgabe „Wie groß ist … höchstens?“: Term, zwei gleich hohe Stellen, Mitte, einsetzen.'},
+    wege:[['t','n','m','e']]},
   {id:'korbTrifft',s:'korb',frage:'Der Ring hängt 3,05 m hoch und reicht von '+X+' = 4,075 bis '+X+' = 4,525. Trifft Lea?',
     karten:[{id:'g',html:V('F')+'('+X+') = 3,05 lösen',aus:'3,05 m ist eine Höhe, also ein Wert.'},{id:'w',html:'Die Lösung nehmen, bei der der Ball fällt',aus:'Nur von oben fällt der Ball in den Ring.'},{id:'r',html:'Prüfen, ob sie im Ring liegt',aus:'Der Ring reicht von '+X+' = 4,075 bis '+X+' = 4,525.'},
-      {id:'x1',html:V('F')+'(4,3) berechnen',hinweis:V('F')+'(4,3) ≈ 2,93 heißt nicht „zu tief“: Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.',kasten:V('F')+'(4,3) ≈ 2,93 heißt nicht „zu tief“: Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein.'},
+      {id:'x1',html:V('F')+'(4,3) berechnen',hinweis:V('F')+'(4,3) = 2,93 heißt nicht „zu tief“: Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.',kasten:V('F')+'(4,3) = 2,93 heißt nicht „zu tief“: Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein.'},
       {id:'x2',html:V('F')+'('+X+') = 0 lösen',hinweis:'Das wäre der Boden. Der Ring hängt in 3,05 m Höhe.'},{id:'x3',html:'Mitte der beiden Stellen',hinweis:'Die Mitte führt zum höchsten Punkt. Gefragt ist, wo der Ball in Ringhöhe ist.',kasten:'Die Mitte führt zum höchsten Punkt. Danach ist nicht gefragt.'}],
     wege:[['g','w','r']]},
   {id:'korbTerm',s:'korb',ohneTerm:true,frage:'Der Ball fliegt durch (0 | 2,5), (2 | 5) und (4 | 3,5). Bestimme den Term '+V('F')+'('+X+') = '+V('a')+X+Q+' + '+V('b')+X+' + '+V('c')+'.',
@@ -4773,6 +4826,7 @@ function deutenSatz(id){const F=deutFall(id||pick(DEUT_SATZ)),D=F.D,Z=D.satz,L=Z
   const grund=Z.gilt==='beide'?'beide Lösungen gelten':zahl(Z.gilt==='a'?L[1]:L[0])+' entfällt';
   const bereich=Z.ah!==undefined;      // Lücke „a“ ist dann die Grenze, bis zu der das Modell gilt
   return {form:'eingabe',frage:F.lageH.replace('</span>',(Z.mehr?' '+Z.mehr:'')+'</span>')+F.frage+' Fülle die Lücken.',term:F.rech,ein:sz('Es gilt:',um)+Z.zeile(),einKl:'satz',rtitel:'Lösung',rleer:'',erkl:deutErkl(D),denk:DENK.deuten,fall:D.id,sit:D.s||D.id,L,
+    richtig:Object.assign({g:Z.gilt,a:zahl(loesA)},Z.b!==undefined?{b:zahl(Z.b)}:{},Z.e?{e:Z.e}:{}),
     schritte:[zt(grund,Z.warum),erg(zt('⇒ '+ok))].concat(Z.ah?[zt(Z.ah,Z.ahAus)]:[]),
     pruefe(w){const Fa=[];let hin=null;const sag=t=>{if(!hin)hin=t;},a=num(w.a),b=num(w.b);
       if(w.g!==Z.gilt){Fa.push('g');sag(Z.gilt==='beide'?'Auch die andere Lösung ergibt hier einen Sinn.':w.g==='beide'?'Eine der beiden Lösungen ergibt hier keinen Sinn.':'Diese Lösung ergibt hier keinen Sinn.');}
@@ -4788,7 +4842,7 @@ function deutenSatz(id){const F=deutFall(id||pick(DEUT_SATZ)),D=F.D,Z=D.satz,L=Z
 const POOL_L='<b>Der Pool.</b> Ein Pool ist 6 m lang und 4 m breit. Ringsum liegt ein Plattenrand der Breite '+X+' (in m).';
 const LIGA_L='<b>Die Liga.</b> '+V('n')+' Vereine spielen jeder gegen jeden: einmal zu Hause, einmal auswärts.';
 const TICKET_L='<b>Der Ticketpreis.</b> Die Stufe plant eine Party. Bei 4 € Eintritt kommen 300 Gäste, je Euro mehr 50 weniger. Raum und Musik kosten 800 €.';
-const ANH_L='<b>Der Anhalteweg.</b> Faustformeln der Fahrschule für '+V('v')+' km/h: Reaktionsweg ('+V('v')+' : 10) · 3, Bremsweg ('+V('v')+' : 10) · ('+V('v')+' : 10), beide in m.';
+const ANH_L='<b>Der Anhalteweg.</b> Faustformeln der Fahrschule für '+V('v')+' km/h: Reaktionsweg '+geteilt(V('v'),'10')+' · 3, Bremsweg '+geteilt(V('v'),'10')+' · '+geteilt(V('v'),'10')+', beide in m.';
 const band_=h=>'<span class="q5lage">'+h+'</span>';
 /* Pool von oben: das Becken blau, der Rand hell, mit seinen Maßen */
 function poolBild(){return '<svg class="q5skizze" viewBox="0 0 250 180" role="img" aria-label="Pool mit Plattenrand von oben"><rect class="q5rand" x="15" y="15" width="220" height="150" rx="3"/><rect class="q5becken" x="50" y="50" width="150" height="80" rx="2"/>'+
@@ -4811,7 +4865,7 @@ function termWahl(art0,sid){const art=art0||pick(['pool','liga','gaeste','gewinn
       {html:'(6 + 2'+X+') · (4 + 2'+X+')',hinweis:'Das ist die Fläche von Pool und Rand zusammen. Die Fläche des Pools, 6 · 4 = 24, wird abgezogen.'},{html:'6 · 4 + 2'+X,hinweis:'Das ist keine Fläche des Rands: Außen misst das Rechteck (6 + 2'+X+') mal (4 + 2'+X+').'}];}
   else if(art==='liga'){frage=band_(LIGA_L)+'Welcher Term gibt die Zahl der Spiele an?';bild=ligaBild();
     opts=[{html:V('n')+' · ('+V('n')+' − 1)',ok:true},{html:V('n')+' · '+V('n'),hinweis:'Kein Verein spielt gegen sich selbst: Jeder hat '+V('n')+' − 1 Gegner.'},
-      {html:V('n')+' · ('+V('n')+' − 1) : 2',hinweis:'Das wäre ohne Rückspiel. Hier gibt es A gegen B zu Hause bei A und zu Hause bei B.'},{html:'2 · '+V('n'),hinweis:'Jeder Verein hat '+V('n')+' − 1 Heimspiele, nicht 2. Im Bild: 4 Vereine, je 3 Heimspiele.'}];}
+      {html:geteilt(V('n')+' · ('+V('n')+' − 1)','2'),hinweis:'Das wäre ohne Rückspiel. Hier gibt es A gegen B zu Hause bei A und zu Hause bei B.'},{html:'2 · '+V('n'),hinweis:'Jeder Verein hat '+V('n')+' − 1 Heimspiele, nicht 2. Im Bild: 4 Vereine, je 3 Heimspiele.'}];}
   else if(art==='gaeste'){denk='Wie viele Gäste kämen bei 0 € Eintritt?';frage=band_(TICKET_L)+'Welcher Term gibt die Zahl der Gäste bei '+X+' € Eintritt an?';
     opts=[{html:'500 − 50'+X,ok:true},{html:'300 − 50'+X,hinweis:'300 Gäste kommen bei 4 €, nicht bei 0 €: 300 − 50 · 4 wären nur 100. Bei 0 € wären es 300 + 4 · 50 = 500.'},
       {html:'500 + 50'+X,hinweis:'Je Euro mehr kommen 50 Gäste weniger: minus.'},{html:'300 − 4'+X,hinweis:'Je Euro kommen 50 Gäste weniger, nicht 4. Die 4 € gehören zu den 300 Gästen.'}];}
@@ -4819,8 +4873,8 @@ function termWahl(art0,sid){const art=art0||pick(['pool','liga','gaeste','gewinn
     opts=[{html:X+' · (500 − 50'+X+') − 800',ok:true},{html:'(500 − 50'+X+') − 800',hinweis:'Der Eintritt fehlt: Einnahmen sind Eintritt mal Gäste.'},
       {html:X+' · (500 − 50'+X+')',hinweis:'Das sind nur die Einnahmen. Die Kosten von 800 € werden abgezogen.'},{html:X+' · (500 − 50'+X+' − 800)',hinweis:'Die Kosten hängen nicht vom Eintritt ab: Sie werden am Ende abgezogen, nicht in der Klammer.'}];}
   else if(art==='anhalte'){denk='Rechne jeden der beiden Wege für sich aus.';frage=band_(ANH_L)+'Welcher Term gibt den Anhalteweg an?';
-    opts=[{html:'0,01'+V('v')+Q+' + 0,3'+V('v'),ok:true},{html:'0,1'+V('v')+Q+' + 0,3'+V('v'),hinweis:'('+V('v')+' : 10) · ('+V('v')+' : 10) = '+V('v')+Q+' : 100 = 0,01'+V('v')+Q+'.'},
-      {html:'0,01'+V('v')+Q+' + 3'+V('v'),hinweis:'('+V('v')+' : 10) · 3 = 0,3'+V('v')+'.'},{html:'0,01'+V('v')+Q+' · 0,3'+V('v'),hinweis:'Reaktionsweg und Bremsweg liegen hintereinander: Sie werden addiert.'}];}
+    opts=[{html:'0,01'+V('v')+Q+' + 0,3'+V('v'),ok:true},{html:'0,1'+V('v')+Q+' + 0,3'+V('v'),hinweis:''+geteilt(V('v'),'10')+' · '+geteilt(V('v'),'10')+' = '+geteilt(V('v')+Q,'100')+' = 0,01'+V('v')+Q+'.'},
+      {html:'0,01'+V('v')+Q+' + 3'+V('v'),hinweis:''+geteilt(V('v'),'10')+' · 3 = 0,3'+V('v')+'.'},{html:'0,01'+V('v')+Q+' · 0,3'+V('v'),hinweis:'Reaktionsweg und Bremsweg liegen hintereinander: Sie werden addiert.'}];}
   else{const D=dreiFall(sid),s=D.s,v=V(s.v);sit=s.id;erkl=art==='punkt'?'punkte:gleichung':'punkte';denk=art==='punkt'?'Setze die erste Zahl des Punkts für '+v+' ein.':'Setze 0 für '+v+' ein: Was bleibt übrig?';bild=dreiBild(D).svg;
     if(art==='param'){frage=mitLage(s,'Der Graph geht durch '+pktT(...D.P0)+', '+pktT(...D.P1)+' und '+pktT(...D.P2)+'. Welchen Parameter liest du ohne Rechnung ab?');term=allgF(s);
       const gr=s.F('0')+' = '+V('a')+' · 0'+Q+' + '+V('b')+' · 0 + '+V('c')+' = '+V('c')+': Der Punkt '+pktT(...D.P0)+' liefert '+V('c')+'.';
@@ -4849,10 +4903,10 @@ function termBau(art0){const art=art0||pick(['ticket','ticket','pool','liga','an
     teile=mk([n,'('+n+' − 1)',n,'('+n+' + 1)','2']);loes=[[0,1],[1,0]];
     fehler=(i,j,zu)=>j===3?'So hätte jeder Verein mehr Gegner, als es gibt.':j===4?'Hin- und Rückspiel sind schon mitgezählt.':j===0||j===2?'So würde jeder Verein auch gegen sich selbst spielen.':WO;
     schritte=[zt('Spiele = Vereine · Heimspiele','Jeder hat gegen jeden anderen ein Heimspiel: '+n+' − 1.'),zt('Im Bild: 4 Vereine · 3 Heimspiele = 12'),erg(zl('Zahl der Spiele: '+n+' · ('+n+' − 1)'))];}
-  else{const v=V('v');lageH=band_(ANH_L+' '+V('W')+'('+v+') ist der Anhalteweg.');vorlage=V('W')+'('+v+') = ('+v+' : 10) · '+PS(0)+' + ('+v+' : 10) · '+PS(1);
-    teile=mk(['3','('+v+' : 10)',v,'10','('+v+' : 3)']);loes=[[0,1]];
+  else{const v=V('v');lageH=band_(ANH_L+' '+V('W')+'('+v+') ist der Anhalteweg.');vorlage=V('W')+'('+v+') = '+geteilt(v,'10')+' · '+PS(0)+' + '+geteilt(v,'10')+' · '+PS(1);
+    teile=mk(['3',''+geteilt(v,'10')+'',v,'10',''+geteilt(v,'3')+'']);loes=[[0,1]];
     fehler=(i,j)=>'Das ist nicht der '+(i===0?'Reaktionsweg':'Bremsweg')+' aus dem Text.';
-    schritte=[zt('Anhalteweg =<br>Reaktionsweg + Bremsweg','Beide Wege liegen hintereinander.'),zl(V('W')+'('+v+') = ('+v+' : 10) · 3 + ('+v+' : 10) · ('+v+' : 10)',null,false,'('+v+' : 10) · ('+v+' : 10) ergibt '+v+Q+' : 100, also 0,01'+v+Q+'.'),erg(zl(V('W')+'('+v+') = 0,3'+v+' + 0,01'+v+Q))];}
+    schritte=[zt('Anhalteweg =<br>Reaktionsweg + Bremsweg','Beide Wege liegen hintereinander.'),zl(V('W')+'('+v+') = '+geteilt(v,'10')+' · 3 + '+geteilt(v,'10')+' · '+geteilt(v,'10')+'',null,false,''+geteilt(v,'10')+' · '+geteilt(v,'10')+' ergibt '+geteilt(v+Q,'100')+', also 0,01'+v+Q+'.'),erg(zl(V('W')+'('+v+') = 0,3'+v+' + 0,01'+v+Q))];}
   return {form:'bauen',frage:lageH+frage,vorlage,teile,loes,fehler,schritte,bild,rtitel:'So entsteht der Term',notiz:'Tippe ein Kärtchen an: Es kommt in das blaue Feld.',erkl:'teile',denk:DENK.term,art,sit:art};}
 /* Gauß-Jordan mit zwei Unbekannten wie auf den Blättern: erweiterte Koeffizientenmatrix mit runden Klammern und Trennstrich */
 const matrix=M=>'<span class="q5mat">'+M.map(z=>'<span class="q5mz">'+z.map((x,i)=>'<span'+(i===2?' class="q5mr"':'')+'>'+zahl(x)+'</span>').join('')+'</span>').join('')+'</span>';
@@ -4927,7 +4981,7 @@ const TEIL_W=[
     f:(a,b,c)=>b===300?'So kämen 300 Gäste bei 0 €, nicht bei 4 €.':c===0?'Du hast die Kosten nicht abgezogen.':a===50?'So kämen mehr Gäste, je teurer es wird.':null},
   {id:'ticket2',lage:'<b>Das Schulkonzert.</b> Bei 5 € Eintritt kommen 300 Gäste, je Euro mehr 60 weniger. Die Technik kostet 540 €.',fn:'G',v:'x',frage:'Bestimme den Term für den Gewinn bei '+X+' € Eintritt.',abc:[-60,600,-540],z:()=>[zt('Gäste: 600 − 60'+X,'Bei 5 € kommen 300 Gäste, bei 0 € wären es 600.'),zl(V('G')+'('+X+') = '+X+' · (600 − 60'+X+') − 540',null,false,'Einnahmen: Eintritt mal Gäste. Davon die Kosten abziehen.'),erg(zl('= −60'+X+Q+' + 600'+X+' − 540'))],
     f:(a,b,c)=>b===300?'So kämen 300 Gäste bei 0 €, nicht bei 5 €.':c===0?'Du hast die Kosten nicht abgezogen.':a===60?'So kämen mehr Gäste, je teurer es wird.':null},
-  {id:'anhalte',lage:ANH_L,fn:'W',v:'v',frage:'Bestimme den Term für den Anhalteweg.',abc:[0.01,0.3,0],z:()=>[zl(V('W')+'('+V('v')+') = ('+V('v')+' : 10) · 3 + ('+V('v')+' : 10) · ('+V('v')+' : 10)',null,false,'Anhalteweg: Reaktionsweg plus Bremsweg.'),zl('= 0,3'+V('v')+' + 0,01'+V('v')+Q,null,false,'('+V('v')+' : 10) · ('+V('v')+' : 10) ergibt '+V('v')+Q+' : 100, also 0,01'+V('v')+Q+'.'),erg(zl('= 0,01'+V('v')+Q+' + 0,3'+V('v')))],
+  {id:'anhalte',lage:ANH_L,fn:'W',v:'v',frage:'Bestimme den Term für den Anhalteweg.',abc:[0.01,0.3,0],z:()=>[zl(V('W')+'('+V('v')+') = '+geteilt(V('v'),'10')+' · 3 + '+geteilt(V('v'),'10')+' · '+geteilt(V('v'),'10')+'',null,false,'Anhalteweg: Reaktionsweg plus Bremsweg.'),zl('= 0,3'+V('v')+' + 0,01'+V('v')+Q,null,false,''+geteilt(V('v'),'10')+' · '+geteilt(V('v'),'10')+' ergibt '+geteilt(V('v')+Q,'100')+', also 0,01'+V('v')+Q+'.'),erg(zl('= 0,01'+V('v')+Q+' + 0,3'+V('v')))],
     f:(a,b,c)=>a===0.1?'Beim Bremsweg hast du nur einmal durch 10 geteilt.':b===3?'Beim Reaktionsweg fehlt das Teilen durch 10.':a===0.3&&b===0.01?'Du hast Reaktionsweg und Bremsweg vertauscht.':null},
   {id:'liga',lage:LIGA_L,fn:null,v:'n',frage:'Bestimme den Term für die Zahl der Spiele.',abc:[1,-1,0],z:()=>[zl('Zahl der Spiele: '+V('n')+' · ('+V('n')+' − 1)',null,false,'Jeder hat gegen jeden anderen ein Heimspiel: '+V('n')+' − 1.'),erg(zl('= '+V('n')+Q+' − '+V('n')))],
     f:(a,b,c)=>b===0?'So würde jeder Verein auch gegen sich selbst spielen.':b===1?'So hätte jeder Verein mehr Gegner, als es gibt.':null}
@@ -4939,7 +4993,7 @@ function teilProbe(T,e){const v=V(T.v),w=(k,x)=>k[0]*x*x+k[1]*x+k[2];
 function termEin(art0,id){const art=art0||pick(['punkte','punkte','teile']),einF=(vor,v)=>'<span class="q5t">'+vor+'</span>'+FELD('a')+'<span>'+v+Q+' +</span>'+FELD('b')+'<span>'+v+' +</span>'+FELD('c');
   if(art==='punkte'){const D=dreiFall(id),s=D.s,v=V(s.v),R=gaussZeilen(D);
     return {form:'eingabe',frage:mitLage(s,'Der Graph geht durch '+pktT(...D.P0)+', '+pktT(...D.P1)+' und '+pktT(...D.P2)+'. Bestimme den Funktionsterm. Benutze das Gauß-Jordan-Verfahren.'),ein:einF(s.F(v)+' =',v),einKl:'q5term',bild:dreiBild(D).svg,
-      schritte:R.z,erkl:'punkte',denk:DENK.punkte,denk2:'Setze die beiden anderen Punkte ein.',art,sit:s.id,D,loesung:[s.a,s.b,s.c],notiz:'Ein Minus tippst du mit ins Feld.',
+      schritte:R.z,erkl:'punkte',denk:DENK.punkte,denk2:'Setze die beiden anderen Punkte ein.',art,sit:s.id,D,loesung:[s.a,s.b,s.c],richtig:{a:zahl(s.a),b:zahl(s.b),c:zahl(s.c)},notiz:'Ein Minus tippst du mit ins Feld.',
       pruefe(w){const e=['a','b','c'].map(i=>num(w[i])),so=[s.a,s.b,s.c],F=['a','b','c'].filter((i,j)=>!gleich(e[j],so[j]));if(!F.length)return {ok:true};
         /* der rote Kasten: was aus dem eigenen Term folgt */
         const eigen=x=>e[0]*x*x+e[1]*x+e[2],daneben=[D.P1,D.P2].find(p=>KASTEN.lesbar(eigen(p[0]),1e5)&&!gleich(eigen(p[0]),p[1]));
@@ -4948,7 +5002,7 @@ function termEin(art0,id){const art=art0||pick(['punkte','punkte','teile']),einF
         return {ok:false,falsch:F,hinweis:h};},
       nach(w,m){const B=sitBild(s,{pkt:[D.P0,D.P1,D.P2].map(p=>[p[0],p[1],'q5mp'])});const b=$('.bild',m);if(b)b.innerHTML=B.svg;}};}
   const T=id?TEIL_W.find(t=>t.id===id):pick(TEIL_W),v=V(T.v);
-  return {form:'eingabe',frage:band_(T.lage)+T.frage+' Multipliziere aus.',ein:einF(T.fn?V(T.fn)+'('+v+') =':'Zahl der Spiele:',v),einKl:'q5term',schritte:T.z(),rtitel:'Rechnung',erkl:'teile',denk:DENK.term,art,sit:T.id,teil:T.id,loesung:T.abc,notiz:'Ein Minus tippst du mit ins Feld. Fehlt ein Glied, tippe 0.',
+  return {form:'eingabe',frage:band_(T.lage)+T.frage+' Multipliziere aus.',ein:einF(T.fn?V(T.fn)+'('+v+') =':'Zahl der Spiele:',v),einKl:'q5term',schritte:T.z(),rtitel:'Rechnung',erkl:'teile',denk:DENK.term,art,sit:T.id,teil:T.id,loesung:T.abc,richtig:{a:zahl(T.abc[0]),b:zahl(T.abc[1]),c:zahl(T.abc[2])},notiz:'Ein Minus tippst du mit ins Feld. Fehlt ein Glied, tippe 0.',
     pruefe(w){const e=['a','b','c'].map(i=>num(w[i])),F=['a','b','c'].filter((i,j)=>!gleich(e[j],T.abc[j]));if(!F.length)return {ok:true};return {ok:false,falsch:F,hinweis:T.f(...e)||teilProbe(T,e)};}};}
 
 /* =====================================================================
@@ -4984,7 +5038,7 @@ const MOD_AUS={
     ['Bei 4 € und bei 6 € ist der Gewinn gleich groß.',true]],
   korb:[['Vor dem Abwurf, für '+X+' &lt; 0, gilt das Modell nicht.',true],['Der höchste eingezeichnete Punkt (2 | 5) ist der Hochpunkt.',false,'Der höchste Punkt liegt in der Mitte von zwei gleich hohen Stellen: bei '+X+' = 2,25.'],['Im Modell ist der Ball ein Punkt ohne Durchmesser.',true],
     [V('F')+'(0) = 2,5: Der Ball verlässt Leas Hände in 2,5 m Höhe.',true],['Eine Probe mit einem Punkt, aus dem der Term stammt, genügt.',false,'Diese Punkte erfüllt jeder richtig gerechnete Term von selbst. Erst ein neuer Punkt prüft alles.'],
-    ['Die Lösung −0,92 von '+V('F')+'('+X+') = 0 gehört zur Antwort.',false,'−0,92 liegt vor dem Abwurf und nicht im Definitionsbereich.'],[V('F')+'(4,3) ≈ 2,93: Lea trifft den Ring in 3,05 m Höhe nicht.',false,'Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.']],
+    ['Die Lösung −0,92 von '+V('F')+'('+X+') = 0 gehört zur Antwort.',false,'−0,92 liegt vor dem Abwurf und nicht im Definitionsbereich.'],[V('F')+'(4,3) = 2,93: Lea trifft den Ring in 3,05 m Höhe nicht.',false,'Bei '+X+' = 4,3 kann der Ball schon durch den Ring gefallen sein. Entscheidend ist, wo er 3,05 m hoch ist.']],
   bruecke:[[V('S')+'(0) = 45: Am ersten Pylon ist das Seil 45 m lang.',true],['Das kürzeste Seil hängt in der Mitte, bei '+X+' = 200.',true],['Das Modell gilt für alle '+X+'.',false,'Es gilt nur zwischen den Pylonen: von 0 bis 400.'],
     ['Die Seile bei '+X+' = 100 und bei '+X+' = 300 sind gleich lang.',true],['Bei '+X+' = 100 ist das Seil halb so lang wie am ersten Pylon.',false,V('S')+'(100) = 15: Das ist nur ein Drittel von 45 m.'],
     [V('S')+'('+X+') = 0 hat keine Lösung: Kein Seil hat die Länge 0 m.',true],['Je weiter weg vom ersten Pylon, desto kürzer das Seil.',false,'Nur bis zur Mitte bei 200 m. Danach werden die Seile wieder länger.']],
@@ -5071,7 +5125,7 @@ const fhAuf=(z,d)=>Math.ceil(z/d-1e-9)*d,fhAb=(z,d)=>Math.floor(z/d+1e-9)*d;
 const FH_UM=[['k','kleiner'],['g','gleich'],['r','größer']],FH_WORT={k:'kleiner',g:'gleich',r:'größer'};
 const fhAnt=(a,n)=>Math.abs(a-n)<1e-6?'g':n<a?'k':'r';
 const fhWert=(z,e,d)=>{const r=rund(z,d===undefined?2:d);return (Math.abs(r-z)>1e-9?'rund ':'')+fhE(r,e);};
-const fhPaarW=(a,n,e,d)=>{d=d===undefined?2:d;const ra=rund(a,d),rn=rund(n,d);return (Math.abs(ra-a)>1e-9||Math.abs(rn-n)>1e-9?'rund ':'')+fhE(ra,e)+' → '+fhE(rn,e);};      // „rund 2 € → 2,76 €“: rund steht einmal vorn
+const fhPaarW=(a,n,e,d)=>{d=d===undefined?2:d;const ra=rund(a,d),rn=rund(n,d),ua=Math.abs(ra-a)>1e-9,un=Math.abs(rn-n)>1e-9;return (ua?'rund ':'')+fhE(ra,e)+' → '+(un&&!ua?'rund ':'')+fhE(rn,e);};      // „2 € → rund 2,76 €“: rund steht einmal, vor der ersten gerundeten Zahl
 const FH_FE2=fhMit(FH_FE,{c:3}),FH_AN2=fhMit(FH_AN,{b:0.6}),FH_TA2=fhMit(FH_TA,{a:1,b:-20,c:100,D:[0,10]}),FH_TI2=fhMit(FH_TI,{c:-1000}),FH_TI3=fhMit(FH_TI,{b:600,D:[0,12]});
 const fhF=(s,a)=>s.F(zahl(a));
 const FH_AE=[
@@ -5187,7 +5241,7 @@ function fhTank(F0){const F=fhTankFall(F0),{M,T,t0,t2,rest,H,h0,k}=F,tt=V('t'),M
     :fhNah(Hx,ohneR,.01)?'Du hast so viel abgezogen, wie der volle Tank verliert. Deiner verliert weniger.'
     :fhNah(Hx,lin,.06)?'So wäre es nur, wenn das Wasser gleichmäßig sinken würde.'
     :'Die Höhe nach '+Mn(k)+' stimmt nicht.';
-  return {form:'eingabe',einKl:'satz',fall:F,sig:F.nr+'/'+h0+'/'+k,
+  return {form:'eingabe',einKl:'satz',fall:F,sig:F.nr+'/'+h0+'/'+k,richtig:{a:zahl(rest),b:zahl(H)},
     frage:lage(M,'<span class="q5nw">'+M.FT+'</span>')+'<span class="fhbreit" hidden></span><span class="fhneu">Voll steht das Wasser 100&nbsp;cm hoch. Am nächsten Tag steht es am Anfang nur '+fhE(h0,'cm')+' hoch, der Hahn ist derselbe.</span>'+
       '<b class="fhauf">Bestimme, wann der Tank jetzt leer ist und wie hoch das Wasser nach '+Mn(k)+' steht.</b>',
     ein:fhSatz('Der Tank ist nach',fhPaar(FELD('a'),'Minuten leer.'))+fhSatz('Nach '+Mn(k)+' steht es',fhPaar(FELD('b'),'cm hoch.')),folgt:{b:['a']},rtitel:'Lösung',rleer:'',
@@ -5233,14 +5287,14 @@ function fhBar(B0){const B=fhBarFall(B0),{N,k,K,s,Gb,G0,xs,gs,x0,g0,ende}=B,GN=V
   const h2=g=>fhNah(g,G0(xs),.006)||fhNah(g,g0,.006)?'Das ist der Gewinn ohne Bar.'
     :fhNah(g,gs+K,.006)?'Du hast die Kosten nicht abgezogen.'
     :'Das ist nicht der Gewinn bei deinem Eintritt.';
-  return {form:'eingabe',einKl:'satz',fall:B,sig:N+'/'+k+'/'+K+'/'+s,
+  return {form:'eingabe',einKl:'satz',fall:B,sig:N+'/'+k+'/'+K+'/'+s,richtig:{a:zahl(xs),b:zahl(gs)},
     frage:'<span class="q5lage"><b>'+SIT.ticket.name+'.</b> Die Stufe plant eine Party. Bei '+X+' € Eintritt kommen '+zahl(N)+' − '+zahl(k)+X+' Gäste, die Kosten sind '+fhE(K,'€')+'. Gewinn ohne Bar: <span class="q5nw">'+GN+' = '+fhProd(N,k,K)+'</span></span>'+
       '<span class="fhneu">Neu: An der Bar verdient die Stufe im Schnitt '+fhE(s,'€')+' je Gast.</span><b class="fhauf">Bestimme den Eintritt, bei dem der Gewinn jetzt am größten ist, und den größten Gewinn.</b>',
     ein:fhSatz('Bester Eintritt:',fhPaar(FELD('a'),'€'))+fhSatz('Größter Gewinn:',fhPaar(FELD('b'),'€')),folgt:{b:['a']},rtitel:'Lösung',rleer:'',
     denk:'Was bringt ein Gast jetzt insgesamt?',denk2:'Wo wird der Gewinn ohne die Kosten null?',
     schritte:[zt('ein Gast bringt '+X+' + '+fhE(s,'€'),'Eintritt und '+fhE(s,'€')+' Gewinn an der Bar.'),zl(GN+' = '+fhProd(N,k,K,s)),
       zt('ohne Kosten null bei '+X+' = −'+zahl(s)+' und '+X+' = '+zahl(ende)),
-      zt('Mitte: (−'+zahl(s)+' + '+zahl(ende)+') : 2 = '+xS,'Die Kosten schieben die Kurve nur nach unten: Die Mitte bleibt.'),
+      zt('Mitte: '+geteilt('−'+zahl(s)+' + '+zahl(ende),'2')+' = '+xS,'Die Kosten schieben die Kurve nur nach unten: Die Mitte bleibt.'),
       zl(V('G')+'('+xS+') = ('+xS+' + '+zahl(s)+') · ('+zahl(N)+' − '+zahl(k)+' · '+xS+') − '+zahl(K)),zl('= '+zahl(xs+s)+' · '+zahl(N-k*xs)+' − '+zahl(K)+' = '+zahl(gs)),
       erg(zt(fhE(xs,'€')+' Eintritt, '+fhE(gs,'€')+' Gewinn','Ohne Bar: '+fhE(x0,'€')+' und '+fhE(g0,'€')+'.'))],
     /* typische Fehler beim Eintritt: wie ohne Bar · (N/k + s) : 2; beim Gewinn: ohne Bar beim richtigen Eintritt · ohne die Kosten · mit Bar beim alten Eintritt · der alte größte Gewinn */
@@ -5281,7 +5335,7 @@ function fhGefahr(G0){const G=fhGefahrFall(G0),{s,vN,vx,vr,neg,dr,dx}=G,v=V('v')
     :x>vx&&KASTEN.lesbar(x)?zuGross(x)
     :x<vx?'Mit '+kmh(x)+' bräuchte das Auto nur '+weg(x)+'. Es kann schneller fahren.'
     :'Das Tempo stimmt nicht.';
-  return {form:'eingabe',einKl:'satz',fall:G,sig:String(s),
+  return {form:'eingabe',einKl:'satz',fall:G,sig:String(s),richtig:{a:zahl(vr),b:zahl(vr-vN)},
     frage:'<span class="q5lage"><b>'+FH_AN.name+'.</b> Der Anhalteweg ist Reaktionsweg plus Bremsweg: <span class="q5nw">'+FH_AN.FT+'</span> ('+v+' in km/h, '+W+' in m; Faustformeln der Fahrschule).</span>'+
       '<span class="fhklein" hidden></span><span class="fhneu">Bei einer Gefahrbremsung ist der Bremsweg nur halb so lang. Vor dir ist die Straße nur '+fhE(s,'m')+' weit zu sehen.</span>'+
       '<b class="fhauf">Bestimme, wie schnell ein Auto mit Gefahrbremsung höchstens fahren kann, um innerhalb der '+fhE(s,'m')+' zu halten.</b>',notiz:'Runde auf ganze km/h.',
@@ -5516,7 +5570,12 @@ const rechnungKarte=(titel,leer)=>'<section class="karte rechnung"><h3 class="lt
 /* Eine Zeile der Lösung. s: {h, op, text, kl, aus}. In Sätzen stehen Zahlen und Terme in der Textschrift (mtext, Lehrkraft 23.11.2026). aus (freiwillig, Lehrkraft 29.12.2026):
    der ausführliche Text zur Zeile, dieselbe Schreibweise wie die Zeile; er steht in der Zeile (.zaus) und erscheint mit dem Knopf „Ausführlich“, so zählt die Zeile weiter als eine.
    kl 'erg' setzt das Training von Hand an die Ergebniszeile (fett und grün) */
-const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+'"><span>'+(s.text?satzTeile(s.h):/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
+/* „Probe“ und „Auch richtig“ stehen ganz in Grau mit eigenem grauem Balken (Lehrkraft 31.12.2026; Matheregeln 4, „Jedes Wort hat seinen eigenen Balken“). Grau ist eine
+   Zeile, die (Tags weggedacht) so beginnt oder probe:1 trägt. grauz: die graue Zeile; grauf: eine Folgezeile (probe:1, ohne eigenes Wort) hängt ohne Lücke an der
+   grauen Zeile davor. Aussehen: rahmen.css bei .losung. Auch für Tafel-Runde, Faden und Anwendung */
+const grauWort=h=>/^(Probe|Auch richtig)(?![A-Za-zÄÖÜäöüß])/.test(String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim()),
+  grauKl=s=>grauWort(s.h)?' grauz':s.probe?' grauz grauf':'';
+const zeileHTML=s=>'<div class="zl'+(s.text?' text':'')+(s.kl?' '+s.kl:'')+grauKl(s)+'"><span>'+(s.text?satzTeile(s.h):/\bzul\b/.test(s.kl||'')?mtext(s.h):glieder(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+
   ausHTML(s.aus)+'</div>';
 /* Sätze (s.text) brechen an einer Sinngrenze um (sinnTeile, unten). Mit einer Folgerung („a = −1: negativ ⇒ nach unten geöffnet“) zuerst vor „⇒“ (30.12.2026); nur auf oberster Ebene, ein „⇒“ am Anfang trennt nicht */
 function satzTeile(h){const Z=String(h).split('<br>');return Z.length>1&&Z.every(ganzHTML)?Z.map(satzStueck).join('<br>'):satzStueck(h);}
@@ -5555,11 +5614,19 @@ const sinnTeile=(h,f)=>{f=f||mtext;const Z=String(h).split('<br>');if(!Z.every(g
     return L.length>1?L.map(t=>'<span class="steil">'+f(t)+'</span>').join(' '):f(z);}).join('<br>');};
 const satzHTML=h=>{const g=t=>t,S=String(h||'').replace(/([.!?]) /g,'$1\n').split('\n');return S.length>1&&S.every(ganzHTML)?S.map(x=>'<span class="zsatz">'+sinnTeile(x,g)+'</span>').join(' '):sinnTeile(h||'',g);};
 /* Geordnet fürs Auge (Lehrkraft 29.12.2026): Im ausführlichen Text beginnt jeder Satz eine neue Zeile; „z. B.“ und „1. binomische Formel“ trennen nicht */
-const ausHTML=t=>t?'<span class="zaus">'+t.replace(/([.!?]) (?!binom)/g,'$1\n').replace(/z\.\nB\.\n/g,'z. B. ').replace(/(bzw|ca)\.\n/g,'$1. ').split('\n').map(x=>'<span class="zsatz">'+sinnTeile(x)+'</span>').join(' ')+'</span>':'';
-function zeigeSchritte(){const z=$('.zeilen');if(!z)return;const s=A.auf.schritte||[];
+const ausHTML=t=>t?'<span class="zaus'+(grauWort(t)?' grauz':'')+'">'+t.replace(/([.!?]) (?!binom)/g,'$1\n').replace(/z\.\nB\.\n/g,'z. B. ').replace(/(bzw|ca)\.\n/g,'$1. ').split('\n').map(x=>'<span class="zsatz">'+sinnTeile(x)+'</span>').join(' ')+'</span>':'';
+function zeigeSchritte(){const u=$('.ubwerk .buehne'),z=u?$('.zeilen',u):$('.zeilen');if(!z)return;      /* im Überblick nur in der eigenen Bühne: eine Kette hat kein eigenes Feld, sonst landete die Zeile in einer fremden Karte */
+  const s=A.auf.schritte||[];
   for(let i=z.children.length;i<A.gezeigt&&i<s.length;i++)z.appendChild(el(zeileHTML(s[i])));
   if(z.children.length)losungKasten(z,{stark:A.ausfFalsch&&!A.ausfGetippt});
   const l=$('.rechnung .leer');if(l&&A.gezeigt>0)l.hidden=true;if(A.nachZeilen)A.nachZeilen();}
+/* Ist die Rechnungskarte (.rechnung) oder die Lösungskarte (.losung) noch leer? ohnel: weder Zeilen noch Vorspann, ohnez: keine Zeilen. Als Klasse statt mit :not(:has(…)) im CSS:
+   Daran stürzte Safari nach einigen Minuten in einer Seite ab (31.12.2026). Läuft vor dem nächsten Bild, auch für Kopien (Rückblick, Überblick) */
+function leerZeichen(k){const l=k.matches('.losung');k.classList.toggle('ohnel',!k.querySelector(l?'.zeilen>*,.vor>*,.wnot>*':'.zeilen>*,.ezeilen>*,.vor>*'));if(!l)k.classList.toggle('ohnez',!k.querySelector('.zeilen>*'));}
+if(typeof MutationObserver!=='undefined')new MutationObserver(L=>{const K=new Set();      // in den Rechenprüfungen (node) gibt es keinen
+  L.forEach(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;for(let k=t&&t.closest('.rechnung,.losung');k;k=k.parentElement&&k.parentElement.closest('.rechnung,.losung'))K.add(k);
+    r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('.rechnung,.losung'))K.add(n);n.querySelectorAll('.rechnung,.losung').forEach(k=>K.add(k));});});
+  K.forEach(leerZeichen);}).observe(document.documentElement,{childList:true,subtree:true});
 /* Die Lösungskarte: Überschrift (h3.lt), Vorspann (.vor) und die Zeilen z zusammen in .losung (Balken links). Hat eine gezeigte Zeile ein aus, kommt oben rechts der Knopf
    „Ausführlich“, offen „Kurz“, einmal je Kasten; o.stark: auffällig (nach einer falschen Antwort, bis er getippt ist). Gibt den Kasten zurück. Auch für die Anwendung (z = .wnot) */
 function losungKasten(z,o){o=o||{};let box=z.closest('.losung');
@@ -5575,7 +5642,7 @@ function losungKasten(z,o){o=o||{};let box=z.closest('.losung');
 function ausfKlick(b){const box=b.closest('.losung');if(!box)return;const auf=!box.classList.contains('offen');box.classList.toggle('offen',auf);b.setAttribute('aria-expanded',auf?'true':'false');b.classList.remove('stark');
   if(!S.rueckblick)A.ausfGetippt=true;}
 function zeigeRueck(kl,txt,klein,regel){const r=$('.rueck');if(!r)return;r.hidden=false;r.className='rueck '+kl;
-  r.innerHTML='<span class="z">'+(kl==='gut'?'✓':kl==='schlecht'?'✗':'i')+'</span><span>'+txt+(regel?'<small class="regel">'+regel+'</small>':'')+(klein?'<small>'+klein+'</small>':'')+'</span>';
+  r.innerHTML='<span class="z">'+(kl==='gut'?'✓':kl==='schlecht'?'✗':'i')+'</span><span>'+txt+(regel?'<small class="regel">'+regel+'</small>':'')+(klein?'<small'+(grauWort(klein)?' class="grauz"':'')+'>'+klein+'</small>':'')+'</span>';
   r.scrollIntoView({block:'nearest',behavior:'smooth'});}
 
 /* ---------- Gleichung am Graphen (Lehrkraft 22.11.2026) ----------
@@ -5640,6 +5707,21 @@ function glKurve(k,html,f,kl,o){o=o||{};const P=[],H=[],X=k.X,Y=k.Y,dx=(X[1]-X[0
   (o.andere||[]).forEach(a=>H.push(...kurvenPunkte(k,a,X[0],X[1],dx*2)));
   (o.frei||[]).forEach(q=>H.push([k.x(q[0]),k.y(q[1])]));
   return {html,kl:kl||'',pkt:P,rahmen:[k.x(X[0]),k.y(Y[1]),k.x(X[1]),k.y(Y[0])],hind:H,spaet:!!o.spaet,sel:o.sel,namen:o.namen};}
+/* Blasser Punkt vor dem Setzen (Seitengestaltung, Abschnitt 3): Mit Maus oder schwebendem Stift zeigt ein kleiner hellblauer Punkt, wohin der Tipp käme; der Finger setzt direkt.
+   ort(ev): Koordinaten in der viewBox des SVG, auf die auch das Antippen einrastet, als [x,y], oder null. aus() (freiwillig): jetzt keinen Punkt zeigen; ohne Angabe
+   zählt in einer Aufgabe A.fertig, anderswo (Tafel-Runde, Erklärung) nichts. Zurück: weg(), für den Augenblick, in dem die Aufgabe fertig ist (in A.sperre rufen) */
+function vorPunkt(svg,ort,aus){let c=null;const inAufgabe=!!svg.closest('.buehne'),zu=aus||(()=>inAufgabe&&!!A.fertig),
+    weg=()=>{if(c){c.remove();c=null;}};
+  svg.addEventListener('pointermove',ev=>{const p=ev.pointerType==='touch'||zu()?null:ort(ev);if(!p)return weg();
+    if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','vorp');c.setAttribute('r',6);}
+    c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);if(c.parentNode!==svg)svg.appendChild(c);});
+  svg.addEventListener('pointerleave',weg);
+  return {weg};}
+/* Pfeile statt − und + an den Knöpfen eines Reglers, wo sein Wert den Graphen verschiebt (Training, Abschnitt 5; Formen zielgraph und ziel). art: 'lr' (links, rechts) oder
+   'uo' (unten, oben); knoepfe: erst „kleiner“, dann „größer“; name für die Vorlesehilfe */
+const PFEILE={l:'M20 12H5M11 5.5 4.5 12l6.5 6.5',r:'M4 12h15M13 5.5l6.5 6.5-6.5 6.5',u:'M12 4v15M5.5 13l6.5 6.5 6.5-6.5',o:'M12 20V5M5.5 11 12 4.5l6.5 6.5'};
+function pfeilTasten(knoepfe,art,name){knoepfe.forEach((b,i)=>{b.innerHTML='<svg class="stpf" viewBox="0 0 24 24" aria-hidden="true"><path d="'+PFEILE[art[i]]+'"/></svg>';
+  b.setAttribute('aria-label',name+' um 1 nach '+{l:'links',r:'rechts',u:'unten',o:'oben'}[art[i]]);});}
 
 /* Feldinhalt: „2/3“ als Bruch mit Strich, auch halb fertig („2/“) */
 const feldHTML=v=>{if(!v||!v.includes('/'))return v||'';const t=v.split('/'),n=t[0].startsWith('−');return (n?'−':'')+'<span class="br fbr"><span>'+(t[0].replace('−','')||'&nbsp;')+'</span><span>'+(t[1]||'&nbsp;')+'</span></span>';};
@@ -5696,6 +5778,7 @@ const FORM={
     $$('.opt',m).forEach(b=>b.addEventListener('click',()=>{if(A.gewertet)return;const o=auf.opts[+b.dataset.i];
       $$('.opt',m).forEach((x,i)=>{x.disabled=true;x.classList.add(x===b?(o.ok?'ok':'falsch'):auf.opts[i].ok?'fehlt':'uebrig');});
       abgeben(!!o.ok,o.hinweis||null);if(auf.nach)auf.nach(o,m);}));
+    A.loesRein=()=>{$$('.opt',m).forEach((x,i)=>{x.disabled=true;x.classList.add(auf.opts[i].ok?'fehlt':'uebrig');});const o=auf.opts.find(x=>x.ok);if(auf.nach&&o)auf.nach(o,m);};      // nach „Lösung“ ist die richtige Antwort grün gestrichelt
     setHaupt('weiter',false);
   },
   /* Write: Zahl mit dem eigenen Ziffernfeld. Einstellungen der Aufgabe: bruch (Taste a/b), bild (links Frage und Bild, rechts Eingabe und Rechnung), keineText (Knopf
@@ -5756,7 +5839,10 @@ const FORM={
       ums.forEach(u=>u.classList.add(urt(u.dataset.w)));return r;};
     /* Nach „Lösung“ steht jede richtige Zahl in ihrem Feld (Lehrkraft 31.12.2026), wie eine ausgelassene richtige Antwort weiß mit grün gestricheltem Rand. Die Aufgabe nennt sie
        in richtig ({a:'100', d:'n0'}, Felder und Umschalter); ohne richtig bleibt das Feld leer. Eigenes, das nicht geprüft wurde, macht Platz */
-    A.loesRein=()=>{const L=auf.richtig;if(!L||w.keine)return;felder.forEach(f=>{const id=f.dataset.f;if(!L[id])return;w[id]=String(L[id]);f.innerHTML=inhalt(id);f.classList.add('loesg');});
+    A.loesRein=()=>{const L=auf.richtig;
+      if(kb&&(L&&L.keine||auf.loes&&auf.loes.keine||auf.pruefe({keine:true}).ok)){Object.keys(w).forEach(k=>delete w[k]);ums.forEach(u=>$$('button',u).forEach(b=>b.classList.remove('an')));
+        zeig();felder.forEach(f=>f.classList.add('matt'));kb.classList.add('fehlt');return;}      // „keine Lösung“ ist richtig
+      if(!L)return;if(w.keine){w.keine=false;zeig();}felder.forEach(f=>{const id=f.dataset.f;if(!L[id])return;w[id]=String(L[id]);f.innerHTML=inhalt(id);f.classList.add('loesg');});
       ums.forEach(u=>{const id=u.dataset.w;if(!L[id])return;$$('button',u).forEach(b=>{b.classList.remove('an');b.classList.toggle('loesg',b.dataset.v===String(L[id]));});});};
     A.sperre=()=>{$$('.karte',m).forEach(k=>k.classList.add('gesperrt'));felder.forEach(f=>f.classList.remove('aktiv'));if(kb)kb.disabled=true;const n=$('.notiz',m);if(n)n.hidden=true;if(auf.nach)auf.nach(w,m);};      // die Notiz zur Bedienung („Brüche mit der Taste a/b.“) verschwindet mit dem Ziffernfeld
     A.w=w;A.zeig=zeig;
@@ -5779,6 +5865,7 @@ const FORM={
       kn.forEach(b=>{const bj=b.dataset.w==='1';b.disabled=true;b.classList.remove('ziel');b.classList.add(bj===ja?(ok?'ok':'falsch'):'uebrig');});
       abgeben(ok,ok?null:auf.hinweis);};
     kn.forEach(b=>b.addEventListener('click',()=>A.wisch(b.dataset.w==='1')));
+    A.loesRein=()=>kn.forEach(b=>{b.disabled=true;b.classList.remove('ziel');b.classList.add((b.dataset.w==='1')===!!auf.stimmt?'fehlt':'uebrig');});      // nach „Lösung“ ist die richtige Antwort grün gestrichelt
     k.addEventListener('pointerdown',e=>{if(A.gewertet)return;x0=e.clientX;dx=0;k.style.transition='none';try{k.setPointerCapture(e.pointerId);}catch(_){}});
     k.addEventListener('pointermove',e=>{if(x0===null||A.gewertet)return;dx=e.clientX-x0;k.style.transform='translateX('+dx+'px) rotate('+(dx/24)+'deg)';
       kn[1].classList.toggle('ziel',dx>40);kn[0].classList.toggle('ziel',dx<-40);});      // beim Ziehen leuchtet die Antwort auf, zu der es geht
@@ -5894,6 +5981,7 @@ const FORM={
       return n===AU.length?{ok:true}:{ok:false,hinweis:n+' von '+AU.length+'. Die Aufgabe zählt nur, wenn alle '+(ZW[AU.length]||AU.length)+' stimmen.'};};
     A.naechste=wahr=>{const i=w.findIndex(x=>x===null);if(i>=0)A.wahl(i,wahr);};      // Tasten W und F: die nächste Aussage ohne Wahl
     A.sperre=()=>$('.ausliste',m).classList.add('fertig');
+    A.loesRein=()=>$$('.ausz',m).forEach((z,i)=>$$('.umsch button',z).forEach(b=>{b.classList.remove('an');b.classList.toggle('loesg',(b.dataset.v==='w')===!!AU[i].wahr);}));      // nach „Lösung“ ist je Zeile das richtige Wort grün gestrichelt
     setHaupt('pruefen',false);
   },
   /* Build: Ansatz bauen (QF5, neu). Eine Vorlage mit Plätzen fester Bedeutung, etwa F(☐) = ☐: in der Klammer die Stelle, rechts die Höhe; für das Gesuchte gibt es
@@ -6074,20 +6162,24 @@ let runterHand=0;      // zuletzt von Hand gerollt (Finger, Rad, Tipp auf die La
 ['touchmove','wheel'].forEach(t=>document.addEventListener(t,()=>{runterHand=Date.now();},{passive:true,capture:true}));
 /* was der Pfeil gerade zeigen würde: Aufgabe bzw. Seite der Erklärung und die Höhe des Inhalts */
 const runterStand=w=>{const t=$('.ex-titel',w);return {k:(w.dataset.nr||'')+'|'+(t?t.textContent:''),h:w.scrollHeight};};
-document.addEventListener('scroll',e=>{const w=e.target;if(w&&w.nodeType===1&&w.matches('.buehne,.exm')&&w.scrollTop>8&&Date.now()-runterHand<1500)w._gerollt=runterStand(w);},{passive:true,capture:true});
-function runterVerdeckt(w){const u=w.getBoundingClientRect().bottom;
-  for(const x of w.querySelectorAll('*')){if(x.closest('.nzfl')&&!x.closest('.nzreihe')||x.parentElement.closest('svg'))continue;
+document.addEventListener('scroll',e=>{const w=e.target;if(w&&w.nodeType===1&&w.matches('.buehne,.exm,.ebene')&&w.scrollTop>8&&Date.now()-runterHand<1500)w._gerollt=runterStand(w);},{passive:true,capture:true});
+/* Der wirklich rollende Kasten: in einer Erklärung .exm, am Handy die ganze Ebene (31.12.2026). Rollt die Ebene, endet das Sichtbare über ihrer klebenden Leiste */
+function runterWirt(){const e=$$('.ebene').pop();if(!e)return $('.buehne');const x=$('.exm',e);
+  return !x||x.scrollHeight-x.clientHeight>8&&/auto|scroll/.test(getComputedStyle(x).overflowY)?x:e;}
+function runterRand(w){const f=w.matches('.ebene')&&$('.leiste.ex',w),u=w.getBoundingClientRect().bottom;return f?Math.min(u,f.getBoundingClientRect().top):u;}
+function runterVerdeckt(w){const u=runterRand(w),ganz=w.matches('.ebene');
+  for(const x of w.querySelectorAll('*')){if(x.closest('.nzfl')&&!x.closest('.nzreihe')||x.parentElement.closest('svg')||ganz&&x.closest('.leiste'))continue;
     const bild=x.matches('svg,img,canvas');if(!bild&&!x.matches('button,input')&&![...x.childNodes].some(n=>n.nodeType===3&&n.data.trim()))continue;
     const r=x.getBoundingClientRect();if(r.bottom<=u+4||!r.width||!r.height||getComputedStyle(x).visibility==='hidden')continue;
     if(r.bottom-u>Math.min(r.height/2,bild?40:20))return true;}
   return false;}
-function runterPruefe(){const eb=$$('.ebene'),wirt=eb.length?$('.exm',eb[eb.length-1]):$('.buehne');let k=$('.runter');
-  const da=wirt&&wirt.isConnected&&wirt.offsetParent!==null&&!$('.ov')&&!(!eb.length&&$('.nzblatt.auf'))&&wirt.scrollHeight-wirt.clientHeight-wirt.scrollTop>8,
+function runterPruefe(){const eb=$$('.ebene'),wirt=runterWirt();let k=$('.runter');
+  const da=wirt&&wirt.isConnected&&wirt.getClientRects().length>0&&!$('.ov')&&!(!eb.length&&$('.nzblatt.auf'))&&wirt.scrollHeight-wirt.clientHeight-wirt.scrollTop>8,
     g=da&&wirt._gerollt,s=g&&runterStand(wirt);
   if(!da||(g&&g.k===s.k&&s.h-g.h<40)||!runterVerdeckt(wirt)){if(k)k.remove();return;}
   if(!k){k=el('<button class="runter" type="button" aria-label="Weiter unten geht es weiter">'+RUNTER+'</button>');document.body.appendChild(k);
     k.addEventListener('click',()=>{const z=k._wirt;runterHand=Date.now();if(z&&z.isConnected)z.scrollBy({top:Math.round(z.clientHeight*.75),behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
-  k._wirt=wirt;const r=wirt.getBoundingClientRect();k.style.left=Math.round(r.left+r.width/2)+'px';k.style.top=Math.round(r.bottom-k.offsetHeight)+'px';}
+  k._wirt=wirt;const r=wirt.getBoundingClientRect();k.style.left=Math.round(r.left+r.width/2)+'px';k.style.top=Math.round(runterRand(wirt)-k.offsetHeight)+'px';}
 setInterval(runterPruefe,400);
 /* ---------- Rückblick: die letzte gewertete Aufgabe noch einmal ansehen (Lehrkraft 21.11.2026) ----------
    Verlässt man eine gewertete Aufgabe, bleibt ein Bild ihrer Bühne stehen: eine Kopie, eingefroren, nichts antippbar, nichts zählt.
@@ -6282,8 +6374,8 @@ function fGegeben(s,typ,z,o){o=o||{};const w=FW[s.id],v=V(s.v);let opts,notiz,de
 /* ---------- Schritt 1, zweite Frage: die Größen. Anhalteweg und Ticketpreis: der Term aus seinen Teilen ---------- */
 function fGroessen(fall,nr){const s=SIT[FSIT[fall]],v=V(s.v);
   if(fall==='anhalteweg')return {frage:'Welcher Term gibt den Anhalteweg an?',text:'Der Anhalteweg ist Reaktionsweg plus Bremsweg.',denk:'Rechne die beiden Wege einzeln aus.',notiz:s.FT,
-    opts:shuffle([{html:V('W')+'('+v+') = 0,01'+v+Q+' + 0,3'+v,ok:true},{html:V('W')+'('+v+') = 0,1'+v+Q+' + 0,3'+v,hinweis:'('+v+' : 10) · ('+v+' : 10) = '+v+Q+' : 100 = 0,01'+v+Q+'.'},
-      {html:V('W')+'('+v+') = 0,01'+v+Q+' + 3'+v,hinweis:'('+v+' : 10) · 3 = 0,3'+v+'.'},{html:V('W')+'('+v+') = 0,01'+v+Q+' · 0,3'+v,hinweis:'Reaktionsweg und Bremsweg liegen hintereinander: Sie werden addiert.'}])};
+    opts:shuffle([{html:V('W')+'('+v+') = 0,01'+v+Q+' + 0,3'+v,ok:true},{html:V('W')+'('+v+') = 0,1'+v+Q+' + 0,3'+v,hinweis:''+geteilt(v,'10')+' · '+geteilt(v,'10')+' = '+geteilt(v+Q,'100')+' = 0,01'+v+Q+'.'},
+      {html:V('W')+'('+v+') = 0,01'+v+Q+' + 3'+v,hinweis:''+geteilt(v,'10')+' · 3 = 0,3'+v+'.'},{html:V('W')+'('+v+') = 0,01'+v+Q+' · 0,3'+v,hinweis:'Reaktionsweg und Bremsweg liegen hintereinander: Sie werden addiert.'}])};
   if(fall==='ticketpreis')return {frage:'Welcher Term gibt den Gewinn an?',text:'Gewinn = Eintritt · Gäste − Kosten.',denk:'Wie viele Gäste kämen bei 0 € Eintritt?',notiz:V('G')+'('+X+') = '+TICKET_P,
     opts:shuffle([{html:V('G')+'('+X+') = '+TICKET_P,ok:true},{html:V('G')+'('+X+') = '+X+' · (300 − 50'+X+') − 800',hinweis:'300 Gäste kommen bei 4 €, nicht bei 0 €. Bei 0 € wären es 300 + 4 · 50 = 500: (500 − 50'+X+').'},
       {html:V('G')+'('+X+') = '+X+' · (500 − 50'+X+')',hinweis:'Das sind nur die Einnahmen. Die Kosten von 800 € werden abgezogen.'},{html:V('G')+'('+X+') = (500 − 50'+X+') − 800',hinweis:'Der Eintritt fehlt: Einnahmen sind Eintritt mal Gäste.'}])};
@@ -6352,7 +6444,7 @@ function fRechnen(s,typ,z,o){o=o||{};const w=FW[s.id],v=V(s.v),vor=s.id==='ticke
   const hoch=s.id==='ticket'?0:s.c,R=loeseZeilen(s,hoch),L=R.L,mit=r4((L[0]+L[1])/2),mx=s.f(mit),einM=s.id==='ticket'?zl(s.F(zahl(mit))+' = '+zahl(mit)+' · (500 − 50 · '+zahl(mit)+') − 800 = '+zahl(mx)):einsetzZeile(s,mit,false);
   return {text:'Rechne mit Stift: zwei gleich hohe Stellen, ihre Mitte, dann einsetzen.',frage:'Bestimme den höchsten Punkt.',term:(s.id==='ticket'?TICKET_P:s.T)+' '+SOLL+' '+zahl(hoch),
     ein:F2(idx(v,1),'a')+F2(idx(v,2),'b')+F2('Mitte','m')+F2(s.F('Mitte'),'h'),ids:['a','b','m','h'],denk:s.id==='ticket'?'Löse zuerst '+s.F(v)+' = 0.':'Zieh zuerst auf beiden Seiten '+zahl(hoch)+' ab.',
-    schritte:letzteErg(vor.concat(R.z,[zt('Mitte: ('+zahl(L[0])+' + '+zahl(L[1])+') : 2 = '+zahl(mit),HOCH_AUS),einM])),
+    schritte:letzteErg(vor.concat(R.z,[zt('Mitte: '+geteilt(zahl(L[0])+' + '+zahl(L[1]),'2')+' = '+zahl(mit),HOCH_AUS),einM])),
     pruefe(x){const a=num(x.a),b=num(x.b),m=num(x.m),h=num(x.h),F=[];const paar=isFinite(a)&&isFinite(b),gleichHoch=paar&&!nah(a,b)&&nah(s.f(a),s.f(b),.06);
       if(!(gleichHoch&&nah((a+b)/2,mit,.06)))F.push('a','b');
       if(!nah(m,mit,.011))F.push('m');if(!nah(h,mx,.011))F.push('h');if(!F.length)return {ok:true};
@@ -6460,7 +6552,7 @@ const FRAGEN={feuerwehr:[],anhalteweg:[],regentank:[],ticketpreis:[]};
     geg:{opts:[{html:'Gegeben: die Zeit 10 min, die halbe Zeit<br>Gesucht: die Füllhöhe',ok:true},{html:'Gegeben: die Füllhöhe 50 cm, die halbe Höhe<br>Gesucht: die Zeit',hinweis:'Das ginge auch, aber die Zahlen werden krumm. Die Frage nennt die halbe Zeit: Sie steht fest.'},
         {html:'Gegeben: die Zeit 20 min<br>Gesucht: die Füllhöhe',hinweis:'Nach 20 Minuten ist der Tank leer: Das steht schon da. Gefragt ist nach der halben Zeit.'}],notiz:'Gegeben: Zeit 10 min. Gesucht: Füllhöhe.',denk:'Ist die halbe Zeit eine Stelle oder ein Wert?'},
     weg:{karten:[{id:'h',html:'Halbe Zeit bestimmen'},{id:'e',html:'Halbe Zeit in den Term einsetzen'},{id:'v',html:'Mit der halben Füllhöhe vergleichen'},
-        {id:'x1',html:'100 : 2 rechnen und fertig',hinweis:'Das wäre nur richtig, wenn das Wasser gleichmäßig sinkt. Ob es das tut, zeigt erst die Rechnung.'},{id:'x2',html:'Nullstellen bestimmen',hinweis:'Wann der Tank leer ist, steht schon im Text: nach 20 Minuten.'}],wege:[['h','e','v']],
+        {id:'x1',html:geteilt('100','2')+' rechnen und fertig',hinweis:'Das wäre nur richtig, wenn das Wasser gleichmäßig sinkt. Ob es das tut, zeigt erst die Rechnung.'},{id:'x2',html:'Nullstellen bestimmen',hinweis:'Wann der Tank leer ist, steht schon im Text: nach 20 Minuten.'}],wege:[['h','e','v']],
       opts:[{html:V('F')+'(10) = ?',ok:true},{html:V('F')+'('+tt+') '+SOLL+' 10',hinweis:'10 ist die halbe Zeit, also eine Stelle: Sie gehört in die Klammer.'},{html:V('F')+'(50) = ?',hinweis:'50 cm wäre die halbe Füllhöhe: ein Wert, keine Zeit.'}],
       notiz:V('F')+'(10) = ?',wdenk:'Was weißt du: die halbe Zeit oder die Füllhöhe dann?',adenk:'Sind 10 Minuten eine Stelle oder ein Wert?'},
     rech:()=>fRechnen(ta,'wert',10),
@@ -6574,7 +6666,7 @@ function fallMarken(g){const s=g.s,d=g._r||(g._r=g.s2b());
   return [];}
 const FLAGE={
   feuerwehr:g=>'Ein Trupp löscht von der Straße aus; das Strahlrohr ist 1 m über dem Boden. '+g.s.FT+' gibt an, wie hoch der Strahl in '+X+' m Entfernung vom Strahlrohr ist (in m).',
-  anhalteweg:g=>'Faustformeln der Fahrschule für '+V('v')+' km/h: Reaktionsweg ('+V('v')+' : 10) · 3, Bremsweg ('+V('v')+' : 10) · ('+V('v')+' : 10), beide in m. '+V('W')+'('+V('v')+') ist der Anhalteweg bei '+V('v')+' km/h.',
+  anhalteweg:g=>'Faustformeln der Fahrschule für '+V('v')+' km/h: Reaktionsweg '+geteilt(V('v'),'10')+' · 3, Bremsweg '+geteilt(V('v'),'10')+' · '+geteilt(V('v'),'10')+', beide in m. '+V('W')+'('+V('v')+') ist der Anhalteweg bei '+V('v')+' km/h.',
   regentank:g=>'Ein Regentank ist 100 cm hoch gefüllt. Unten wird der Hahn geöffnet. '+g.s.FT+' gibt an, wie hoch das Wasser nach '+V('t')+' Minuten steht (in cm).',
   ticketpreis:g=>'Die Stufe plant eine Party. Bei 4 € Eintritt kommen 300 Gäste, je Euro mehr 50 weniger. Raum und Musik kosten 800 €. '+V('G')+'('+X+') ist der Gewinn bei '+X+' € Eintritt.'
 };
@@ -6753,14 +6845,14 @@ function einmal(Z){const da=new Set();return Z.map(z=>{if(!z.aus)return z;if(da.
         {typ:'stelle',text:'b) '+was[1],ein:FE('b1','m oder')+FE('b2','m'),ids:['b1','b2'],soll:L,sort:true,eigen:E=>E.st(k)},
         {typ:'max',text:'c) größte Höhe des Strahls',ein:FE('c1','m'),ids:['c1'],soll:[mx],eigen:E=>[E.ys]}],
       schritte:()=>[L4K('a) Funktionsterm')].concat(gaussZeilen({s,P0:P[0],P1:P[1],P2:P[2]}).z,[L4K('b) '+hk)],loeseZeilen(s,k).z,[zt('beide Stellen gelten','Beide liegen zwischen Strahlrohr und Boden.'),erg(zt('⇒ '+zahl(L[0])+' m oder '+zahl(L[1])+' m')),L4K('c) größte Höhe')],
-        loeseZeilen(s,s.c).z,[zt('Mitte: ('+zahl(stellen(s,s.c)[0])+' + '+zahl(stellen(s,s.c)[1])+') : 2 = '+zahl(mit),HOCH_AUS),erg(einsetzZeile(s,mit,false))]),
+        loeseZeilen(s,s.c).z,[zt('Mitte: '+geteilt(zahl(stellen(s,s.c)[0])+' + '+zahl(stellen(s,s.c)[1]),'2')+' = '+zahl(mit),HOCH_AUS),erg(einsetzZeile(s,mit,false))]),
       marken:[[L[0],k,zahl(L[0])],[mit,mx,zahl(mx)],[L[1],k,zahl(L[1])]]});};
   FASSUNGEN.feuerwehr.push(feuer(0,fe,[[0,1],[4,5.8],[12,5.8]],7,[6,10],'Fenster in 7 m Höhe',['Ein Fenster liegt in 7 m Höhe.','Fenster in 7 m Höhe: Entfernung zur Hauswand'],{wand:10,fenster:7,wand2:6}));
   const feB=sitMit(fe,{b:1.2,c:1.5,D:[0,13.14]});
   FASSUNGEN.feuerwehr.push(feuer(1,feB,[[0,1.5],[2,3.5],[10,3.5]],4.7,[4,8],'Balkon in 4,7 m Höhe',['Ein Balkon liegt in 4,7 m Höhe.','Balkon in 4,7 m Höhe: Entfernung zur Hauswand'],{wand:8,fenster:4.7,wand2:4}));
   /* --- Der Anhalteweg: Term aus den Faustformeln, ein Weg mit einer Lösung, die entfällt, dazu ein Wert oder ein Unterschied --- */
-  const anL='Faustformeln der Fahrschule für '+v+' km/h: Reaktionsweg ('+v+' : 10) · 3, Bremsweg ('+v+' : 10) · ('+v+' : 10), beide in m. '+V('W')+'('+v+') ist der Anhalteweg bei '+v+' km/h. ';
-  const anT={typ:'term',text:'a) Term für den Anhalteweg',ein:termFelder(an,false),ids:['ta','tb'],soll:[.01,.3]},anS=[L4K('a) Term'),zl(V('W')+'('+v+') = ('+v+' : 10) · 3 + ('+v+' : 10) · ('+v+' : 10)',null,false,'Beide Wege liegen hintereinander. ('+v+' : 10) · ('+v+' : 10) ergibt 0,01'+v+Q+'.'),erg(zl(an.FT))];
+  const anL='Faustformeln der Fahrschule für '+v+' km/h: Reaktionsweg '+geteilt(v,'10')+' · 3, Bremsweg '+geteilt(v,'10')+' · '+geteilt(v,'10')+', beide in m. '+V('W')+'('+v+') ist der Anhalteweg bei '+v+' km/h. ';
+  const anT={typ:'term',text:'a) Term für den Anhalteweg',ein:termFelder(an,false),ids:['ta','tb'],soll:[.01,.3]},anS=[L4K('a) Term'),zl(V('W')+'('+v+') = '+geteilt(v,'10')+' · 3 + '+geteilt(v,'10')+' · '+geteilt(v,'10')+'',null,false,'Beide Wege liegen hintereinander. '+geteilt(v,'10')+' · '+geteilt(v,'10')+' ergibt 0,01'+v+Q+'.'),erg(zl(an.FT))];
   const nichtNeg=(neg,max)=>[zt(zahl(neg)+' entfällt','Ein negatives Tempo gibt es hier nicht.'),erg(zt('⇒ höchstens '+mEB(max,'km/h')))];
   FASSUNGEN.anhalteweg.push(()=>mkFassung({fall:'anhalteweg',nr:0,s:an,typ:'stelle',z:40,sz:{v:[50],ziel:40,art:'nebel'},lage:anL+'Im Nebel siehst du nur 40 m weit. Auf der Landstraße fährst du sonst 100 km/h.',
     teile:[anT,{typ:'stelle',text:'b) Nebel, Sicht 40 m: höchstes Tempo',ein:FE('b1',KMH),ids:['b1'],soll:[50],eigen:E=>{const r=E.st(40);return r.length?[r[r.length-1]]:null;}},
@@ -6785,13 +6877,13 @@ function einmal(Z){const da=new Set();return Z.map(z=>{if(!z.aus)return z;if(da.
   const tiMax=(mx)=>({typ:'max',text:'b) größter Gewinn, bei welchem Eintritt',ein:FE('b1','€ bei')+FE('b2','€'),ids:['b1','b2'],soll:[mx,5],eigen:E=>[E.ys,E.xs]});
   FASSUNGEN.ticketpreis.push(()=>mkFassung({fall:'ticketpreis',nr:0,s:ti,typ:'max',z:null,sz:{zeig:4},lage:FLAGE.ticketpreis(),
     teile:[tiT(ti),tiMax(450),{typ:'bereich',text:'c) kein Verlust: Eintritt von … bis …',ein:FE('c1','€ bis')+FE('c2','€'),ids:['c1','c2'],soll:[2,8],sort:true,eigen:E=>E.st(0)}],
-    schritte:()=>[L4K('a) Term'),zt('Gäste: 500 − 50'+X,'Bei 4 € kommen 300 Gäste, bei 0 € wären es 500.'),zl(V('G')+'('+X+') = '+TICKET_P,null,false,'Einnahmen: Eintritt mal Gäste. Davon die Kosten abziehen.'),erg(zl(ti.FT)),L4K('b) größter Gewinn')].concat(loeseZeilen(ti,0).z,[zt('Mitte: (2 + 8) : 2 = 5',HOCH_AUS),erg(einsetzZeile(ti,5,false)),L4K('c) kein Verlust'),zt('zwischen 2 € und 8 €: Gewinn','Zum Beispiel ist '+V('G')+'(5) = 450, also positiv.'),erg(zt('⇒ von 2 € bis 8 €'))]),
+    schritte:()=>[L4K('a) Term'),zt('Gäste: 500 − 50'+X,'Bei 4 € kommen 300 Gäste, bei 0 € wären es 500.'),zl(V('G')+'('+X+') = '+TICKET_P,null,false,'Einnahmen: Eintritt mal Gäste. Davon die Kosten abziehen.'),erg(zl(ti.FT)),L4K('b) größter Gewinn')].concat(loeseZeilen(ti,0).z,[zt('Mitte: '+geteilt('2 + 8','2')+' = 5',HOCH_AUS),erg(einsetzZeile(ti,5,false)),L4K('c) kein Verlust'),zt('zwischen 2 € und 8 €: Gewinn','Zum Beispiel ist '+V('G')+'(5) = 450, also positiv.'),erg(zt('⇒ von 2 € bis 8 €'))]),
     marken:[[2,0,'2'],[5,450,'450'],[8,0,'8']]}));
   const tiB=sitMit(ti,{a:-60,b:600,c:-540,name:'Das Schulkonzert'});
   FASSUNGEN.ticketpreis.push(()=>mkFassung({fall:'ticketpreis',nr:1,s:tiB,typ:'max',z:null,sz:{g0:600,je:60,ko:540,zeig:4},ko:{Y:[-600,1000],ey:.13},
     lage:'Die Schulband plant ein Konzert. Bei 4 € Eintritt kommen 360 Gäste, je Euro mehr 60 weniger. Die Technik kostet 540 €. '+V('G')+'('+X+') ist der Gewinn bei '+X+' € Eintritt.',
     teile:[tiT(tiB),tiMax(960),{typ:'stelle',text:'c) 420 € Gewinn: Eintritt',ein:FE('c1','€ oder')+FE('c2','€'),ids:['c1','c2'],soll:[2,8],sort:true,eigen:E=>E.st(420)}],
-    schritte:()=>[L4K('a) Term'),zt('Gäste: 600 − 60'+X,'Bei 4 € kommen 360 Gäste, bei 0 € wären es 600.'),zl(V('G')+'('+X+') = '+X+' · (600 − 60'+X+') − 540',null,false,'Einnahmen: Eintritt mal Gäste. Davon die Kosten abziehen.'),erg(zl(tiB.FT)),L4K('b) größter Gewinn')].concat(loeseZeilen(tiB,0).z,[zt('Mitte: (1 + 9) : 2 = 5',HOCH_AUS),erg(einsetzZeile(tiB,5,false)),L4K('c) 420 € Gewinn')],loeseZeilen(tiB,420).z,[zt('beide Preise gelten','Bei beiden Preisen kommen noch Gäste.'),erg(zt('⇒ 2 € oder 8 €'))]),
+    schritte:()=>[L4K('a) Term'),zt('Gäste: 600 − 60'+X,'Bei 4 € kommen 360 Gäste, bei 0 € wären es 600.'),zl(V('G')+'('+X+') = '+X+' · (600 − 60'+X+') − 540',null,false,'Einnahmen: Eintritt mal Gäste. Davon die Kosten abziehen.'),erg(zl(tiB.FT)),L4K('b) größter Gewinn')].concat(loeseZeilen(tiB,0).z,[zt('Mitte: '+geteilt('1 + 9','2')+' = 5',HOCH_AUS),erg(einsetzZeile(tiB,5,false)),L4K('c) 420 € Gewinn')],loeseZeilen(tiB,420).z,[zt('beide Preise gelten','Bei beiden Preisen kommen noch Gäste.'),erg(zt('⇒ 2 € oder 8 €'))]),
     marken:[[2,420,'2'],[5,960,'960'],[8,420,'8']]}));
 })();
 /* Urteil je Feld: ok, falsch oder folge (mit dem eigenen Term richtig weitergerechnet) */
@@ -6863,10 +6955,11 @@ W.balken=function(){if(STIFTF)stiftAnwendung();const L=W.L,b=$('.eb i');if(b)b.s
 /* Lösungszeilen der Anwendung (Lehrkraft 29.12.2026). W.rech des Trainings setzt jede Zeile als <p class="d"> mit dem Inhalt W.zeile(s) (s wie in den Aufgaben: h, op, aus)
    und s.kl als Klasse ('erg': Ergebnis), dann W.ausfuehrlich(host,station,falsch): host das Element mit den Zeilen (.wnot) unter <h3 class="lt">. Es setzt Balken und
    Knopf „Ausführlich“; wechselt die Station, ist der Kasten wieder zu; falsch: die Eingabe war falsch (Knopf auffällig) */
-W.zeile=s=>'<span>'+glieder(s.h)+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+ausHTML(s.aus);
+W.zeile=s=>'<span'+(s.probe?' data-probe':'')+'>'+glieder(s.h)+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+ausHTML(s.aus);
 W.ausfuehrlich=function(host,station,falsch){let box=host.closest('.losung');
   if(box&&box.dataset.station!==String(station)){box.classList.remove('offen');const k=$('.lausf',box);if(k)k.setAttribute('aria-expanded','false');A.ausfGetippt=false;}
   $$(':scope>p.n',host).forEach(n=>{n.hidden=W.istDoppelt(host,n);});
+  $$(':scope>p',host).forEach(p=>{const z=p.firstElementChild||p,w=grauWort(z.innerHTML),f=!w&&z.hasAttribute('data-probe');p.classList.toggle('grauz',w||f);p.classList.toggle('grauf',f);});      // „Probe“ und „Auch richtig“ grau (ansicht.js, grauWort)
   box=losungKasten(host,{stark:!!falsch&&!A.ausfGetippt});box.dataset.station=String(station);};
 /* Keine Zeile zweimal (29.12.2026): Eine Notiz (p.n) bleibt verborgen, solange eine Schrittzeile (p.d) dasselbe sagt, verglichen als Text ohne Tags, ohne ein „⇒“ davor
    und ohne die Umformung am Rand; das „!“ über dem Gleichheitszeichen ist nur CSS. Mit dem nächsten Schritt stehen die Schrittzeilen nicht mehr da, die Notiz also wieder */
@@ -7062,11 +7155,11 @@ function knopfStand(kn,k){const [t,d]=KNOPF_ZEICHEN[k];kn.hidden=false;if(kn.dat
    zeit, tween; gilt(): gehört der Zeitgeber noch zu diesem Zeigen?), am Ende knopf(nochmal,anim) und beim Schließen halt().
    Der Knopf: Hat die Seite ihren eigenen (RL_NOCH) und einen Ablauf s.anim (anim), bleibt er dort. Sonst setzt die Uhr ihn rechts in die Zeile der Überschrift,
    sobald ein Ablauf mindestens 3 s dauert; die Überschrift wird dafür notfalls kleiner, damit sie nicht umbricht. Ohne Bewegung kein Knopf.
-    Trägt eine Seite s.kern und bewegt sich etwas (s.start, s.anim, s.zeilen), wartet die Bewegung die Lesezeit ab, dann geht das Weiß vom Kernsatz; s.warten===false: nicht.
+    Trägt eine Seite s.kern und bewegt sich etwas (s.start, s.anim, s.zeilen), bleibt der Kernsatz die Lesezeit über weiß; die Bewegung beginnt spätestens nach 1,6 s (SIM.anlauf); s.warten===false: nicht.
    Vorspulen (Lehrkraft 30.12.2026) steht unten rechts vor „Weiter“, immer wenn etwas von selbst abläuft (ab 1,2 s), auch beim ersten Ansehen: Niemand wird gezwungen, eine
    Simulation ganz anzusehen; dass „Weiter“ noch grau ist, zeigt genug, dass noch etwas kommt. Am Ende des Ablaufs wird „Weiter“ frei wie sonst auch. */
 const LAUF_AB=3000;
-function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const name=SCH.map(s=>String(s.titel).replace(/<[^>]+>/g,'')).join('|'),alle=seitenLauf.lang||(seitenLauf.lang={}),lang=alle[name]||(alle[name]=new Set()),kurz=new Set();
+function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const name=String(SCH[0].kern||'')+'|'+SCH.map(s=>(s.id||'')+String(s.titel).replace(/<[^>]+>/g,'')).join('|'),alle=seitenLauf.lang||(seitenLauf.lang={}),lang=alle[name]||(alle[name]=new Set()),kurz=new Set();
   const uhr=ablaufUhr(wirt,()=>knopf(),()=>knopf()),
     warte=weiterWarte(melde,{uhr,name});
   const titel=()=>$('.ex-titel',wirt),
@@ -7094,7 +7187,8 @@ function seitenLauf(wirt,SCH,melde){let seite=0,nochmal=null,anim=false;const na
       try{return nochmal();}finally{seitenLauf.wieder=false;}}if(uhr.steht)uhr.weiter();else uhr.halt();knopf();};}
   const weg=()=>{nochmal=null;uhr.neu();warte.neu();};
   return {uhr,warte,
-    neu(i){weg();seite=i;const s=SCH[i];if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK&&(s.start||s.anim||s.zeilen&&s.zeilen.length)){const ms=SIM.lesen((s.kern+(s.text||'')).replace(/<[^>]+>/g,'')),frei=warte.halt('k'+i);uhr.zeit(ms,()=>{SIM.kernAus(wirt);frei();});uhr.vorlauf(ms);}
+    neu(i){weg();seite=i;const s=SCH[i];if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK&&(s.start||s.anim||s.zeilen&&s.zeilen.length)){const t=(s.kern+(s.text||'')).replace(/<[^>]+>/g,''),ms=SIM.lesen(t),frei=warte.halt('k'+i);uhr.zeit(ms,()=>{SIM.kernAus(wirt);frei();});uhr.vorlauf(SIM.anlauf(t));}
+      else if(s&&s.kern&&s.warten!==false&&!RUHIG&&!window.UEBK)setTimeout(()=>{if(seite===i)SIM.kernAus(wirt);},SIM.lesen(s.kern));      // nichts bewegt sich (eine Frage steht sofort da): Das Weiß geht trotzdem nach der Lesezeit
       if(STIFTF){const b=$('.wbx',wirt)||$('.bild',wirt);if(b)STIFTF(b,{neu:()=>seite,antwort:()=>!!$('.wstopp .opt.ok',wirt)});}const h=titel();if(h)h.style.fontSize='';$$('.ex-text,.wz',wirt).forEach(n=>{n.style.minHeight='';});$$('.wstopp',wirt).forEach(n=>{n.style.visibility='';});const a=$('.rlnoch.auto',wirt);if(a)a.remove();const g=leiste();if(g)g.classList.add('ruht');},
     zeit:(ms,f)=>uhr.zeit(ms,f),
     ablauf(k,an,ctx,gilt){an(Object.assign({ruhig:RUHIG,zeit:warte.ablauf(k,(ms,f)=>uhr.zeit(ms,()=>{if(gilt())f();})),tween:uhr.tween},ctx));},
@@ -7114,124 +7208,180 @@ function erklAdresse(h){if(ADRESSEN[h])return {k:ADRESSEN[h]};const m=/^(.+)-(\d
 function erklAuf(k,seite){const a=Object.keys(ADRESSEN).find(h=>ADRESSEN[h]===k);adresse(a);ERKL[k]({adr:a,seite})._ende=()=>adresse('erklaerungen');}
 
 /* =====================================================================
-   Erklärungen QF5: zu jedem Aufgabentyp eine. Alle rechnen am Korbwurf des Blatts, F(x) = −0,5x² + 2,25x + 2,5; „Term aus Teilen“ am Foodtruck aus QF4.
+   Erklärungen QF5: zu jedem Aufgabentyp eine. Alle rechnen am Korbwurf des Blatts, F(x) = −0,5x² + 2,25x + 2,5; „Term aus Teilen“ am Foodtruck.
    Watch: Was die Zahlen bedeuten (5.1) · Stelle oder Höhe? (5.2) · Weg planen (5.3) · Ergebnis deuten (5.4) · Term aus drei Punkten (5.5) ·
    Term aus Teilen (5.5) · Modell prüfen (5.6). Zum Ausprobieren: „Beide Linien ziehen“, die letzte Seite von „Stelle oder Höhe?“.
-   Das Kernbild des Trainings: die senkrechte Linie (die Stelle ist gegeben, lila: einsetzen) und die waagerechte (die Höhe ist gegeben, pink: Gleichung
-   lösen). Die Linien kehren in „Ansatz bauen“ und in jedem Fall wieder. Das Modell ist grün, Messpunkte sind blau, Lösungen grün.
+   Alle auf dem Spieler erklseite des Rahmens (seit v17, 31.12.2026).
+   Das Kernbild des Trainings: die senkrechte Linie (Stelle, pink: einsetzen) und die waagerechte (Höhe, lila: Gleichung lösen). Die Linien kehren in
+   „Ansatz bauen“ und in jedem Fall wieder. Das Modell ist grün, Messpunkte sind blau, Lösungen grün.
    ===================================================================== */
-const ZEIT=700;
-const {ZW,ZS,NA,NN,GL,HI,PKX,PKY,rechnung,matrixLauf,exText}=SIM;
+const {ZW,ZS,NA,NN,GL,BRU,HI,PKX,PKY,matrixLauf,exText}=SIM;
+const rechnung=o=>ERKS.rechnung(o);
 const TS=t=>'<span class="q5ts">'+t+'</span>',TH=t=>'<span class="q5th">'+t+'</span>';
-const KORB=SIT.korb,KF=V('F'),KFX=KF+'('+X+')';
-/* Watch: Schritte mit Titel, Text, Zeilen und Bild. Jede neue Zeile erscheint nach einer kurzen Pause; Weiter springt zum nächsten Schritt.
-   Das Bild hat beschriftete Achsen (achsen); eine Kurve mit ab: n erscheint erst mit der n-ten Zeile. Alles, was von selbst abläuft, geht über die Uhr
-   (seitenLauf in teile/ebene.js): „Pause“, und „Weiter“ ist bei schon Gesehenem sofort frei. s.anim(c): ein Ablauf (Einsetzen), mit s.zeilenZiel stehen die Zeilen
-   davor sofort, neue kommen in .wz oder in .setzort. o.seite: Nummer oder id der ersten Seite, o.adr: die Adresse, die beim Blättern mitwandert */
-const zlHTML=(r,neu,leer)=>'<div class="zl'+(r.text?' text':'')+(neu?' neu':'')+'"'+(leer?' style="visibility:hidden"':'')+'><span>'+(r.text?sinnTeile(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</div>';
-function watch(titel,SCH,kl,o){o=o||{};
-  const e=ebene(titel,'<main class="exm wt"><div class="bild wbx"></div><div class="ext"><h2 class="ex-titel"></h2><p class="ex-text"></p><div class="zeilen wz"></div><div class="wfeld" hidden></div></div><div class="wtry" hidden></div></main>'+
-    '<footer class="leiste ex"><button class="hk" data-s="-1">Zurück</button><div class="punkte">'+SCH.map((x,j)=>'<button type="button" data-j="'+j+'"'+(x.neu&&j?' class="neu"':'')+tryMarke(x)+' aria-label="Schritt '+(j+1)+': '+String(x.titel).replace(/<[^>]+>/g,'')+'"><i></i></button>').join('')+'</div><button class="haupt" data-s="1">Weiter</button></footer>');
-  e.classList.add('watch',...kl.split(' '));let i=0,lauf=0,K=null;const wirt=$('.exm',e),L=seitenLauf(wirt,SCH,()=>{if(e.isConnected)$('.haupt',e).disabled=false;}),warte=L.warte;
-  const bild=$('.wbx',e),wz=$('.wz',e);
-  const zeigZeilen=(s,j)=>{const z=s.nurBild?[]:(s.zeilen||[]);wz.innerHTML=(s.platz?z:z.slice(0,j)).map((r,n)=>zlHTML(r,n===j-1&&!s.zeilenZiel,n>=j)).join('');      // s.platz: Die Zeilen haben ihren Platz von Anfang an
-    if(K){$$('.gk[data-ab]',bild).forEach(c=>c.classList.toggle('weg',j<+c.dataset.ab));if(s.marken)$('.marken',bild).innerHTML=s.marken(K,j);}
-    if(s.nachZeile)s.nachZeile(bild,K,j);};
-  const zeig=()=>{const s=SCH[i],nr=++lauf,gilt=()=>nr===lauf&&e.isConnected,her=s.holt&&!RUHIG&&$(s.holt,wirt),von=her&&her.getBoundingClientRect();L.neu(i);      // s.holt: die Zeile der Seite davor, die an die erste Stelle wandert
-    /* s.erkunder: eine Seite zum Ausprobieren am Ende einer Erklärung; sie baut sich in .wtry statt Bild und Text (wie LF1 bis LF3) */
-    const wt=$('.wtry',e),wx=$(':scope > .ext',wirt);wt.hidden=!s.erkunder;bild.hidden=wx.hidden=!!s.erkunder;wt.innerHTML='';if(s.erkunder)s.erkunder(wt);
-    $('.ex-titel',e).innerHTML=s.titel;$('.ex-text',e).innerHTML=SIM.text(s,satzHTML);const wf=$('.wfeld',e);wf.innerHTML=s.feld||'';wf.hidden=!s.feld;      // s.feld: HTML unter den Zeilen
-    if(s.html){K=null;bild.innerHTML=s.html();bild.classList.add('text');}
-    else if(s.kurven){bild.classList.remove('text');      // ohne s.X und s.win das Koordinatensystem des Korbwurfs
-      if(s.X||s.win){const F=s.X?{X:s.X,Y:s.Y,o:s.o}:fenster(s.win,{breite:330,hoehe:310});K=koord(F.X,F.Y,F.o);}
-      else{const c=Object.assign({},KORB.ko,s.ko||{});K=achsen(c.X,c.Y,Object.assign({at:s.at||KORB.at,label:'Der Korbwurf'},c));}
-      bild.innerHTML=K.svg(s.kurven.map(c2=>'<path class="gk '+(c2.kl||(s.X||s.win?'':'q5mod'))+(RUHIG||c2.ab?'':' neu')+'" pathLength="1"'+(c2.ab?' data-ab="'+c2.ab+'"':'')+' d="'+K.pfad(c2.f||KORB.f,c2.von,c2.bis)+'"/>').join(''),'');}
-    const n=(s.zeilen||[]).length,sofort=RUHIG||s.zeilenZiel;zeigZeilen(s,sofort?n:0);if(von)SIM.rutschVon($('.zl>span',wz),von);if(s.start)s.start(bild,K,()=>warte.halt('s'+i),L.uhr);
-    if(!sofort){for(let j=1;j<=n;j++)L.zeit(350+j*ZEIT,()=>{if(gilt())zeigZeilen(s,j);});warte.bis(i,n?650+n*ZEIT:0);}
-    $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});
-    $('[data-s="-1"]',e).disabled=i===0;const h=$('.haupt',e);h.textContent=i===SCH.length-1?ebeneEndeText(e):'Weiter';
-    if(s.anim){const ort=$('.setzort',bild);L.ablauf(i,s.anim,{bild,wirt,K,ort,zeileHTML:r=>zlHTML(r),zeile:r=>{(ort||wz).insertAdjacentHTML('beforeend',zlHTML(r,true));if(s.zeilenZiel)stoppInsBild(ort||wz,bild);}},gilt);}
-    warte.bild('b'+i,bild);h.disabled=warte.zu();L.knopf(zeig,s.anim);adresseSeite(e,o,i);};
-  /* Letzter Knopf (Lehrkraft 02.12.2026, in allen Trainings): statt „Von vorn“ schließt er die Erklärung, „Zu den Erklärungen“ oder „Zurück zur Aufgabe“ (ebeneEndeText im Rahmen) */
-  e._schritt=d=>{if(d>0&&warte.zu())return;if(d>0&&i===SCH.length-1)return e._zu();i=Math.max(0,Math.min(SCH.length-1,i+d));zeig();};
-  $$('[data-s]',e).forEach(b=>b.addEventListener('click',()=>e._schritt(+b.dataset.s)));
-  $$('.punkte button',e).forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.j;zeig();}));
-  bildTipp(e,bild);
-  const zu=e._zu;e._zu=()=>{lauf++;L.halt();zu();};
-  i=seitenNr(SCH,o.seite||1);zeig();return e;}
-/* Rechnung groß in der Mitte, ohne Bild: Die Zeilen erscheinen nacheinander, mit Umformungsstrich */
-function grossR(s){s.html=()=>'<div class="gross-r">'+(s.kopf||'')+'<div class="gr-z"></div></div>';s.nurBild=true;
-  s.nachZeile=(b,K,j)=>{const g=$('.gr-z',b);if(g)g.innerHTML=(s.zeilen||[]).slice(0,j).map((r,n)=>'<p class="'+(r.text?'t':'')+(n===j-1?' neu':'')+'"><span>'+(r.text?sinnTeile(r.h):r.h)+'</span>'+(r.op?'<span class="op">'+r.op+'</span>':'')+'</p>').join('');};return s;}
-const ohneBild=SCH=>{SCH.forEach(s=>{if(!s.kurven&&!s.html&&!s.erkunder)grossR(s);});return SCH;};
-const KW=[{von:0,bis:4.24}];                                    // die Flugbahn von Leas Händen bis zum Ring
-const kpkt=(k,x,y,kl,t,dx,dy,an)=>k.pkt(x,y,kl,t||'',dx===undefined?9:dx,dy===undefined?-9:dy,an);
-const fuenf=k=>[[0,2.5],[1,4.25],[2,5],[3,4.75],[4,3.5]].map(p=>k.pkt(p[0],p[1],'q5mp')).join('');
+const KOB=t=>'<span class="kob">'+t+'</span>';
+const KORB=SIT.korb,KF=V('F'),KFX=KF+'('+X+')',KFL=KF+'  ';      // KFL: F vor einem Wort, das schräge F ragt sonst in den Abstand
+/* das Koordinatensystem des Korbwurfs, seine Kurve und der Ring */
+const q5K=()=>achsen(KORB.ko.X,KORB.ko.Y,Object.assign({at:KORB.at,label:'Der Korbwurf'},KORB.ko));
+const q5Kurve=(k,von,bis,kl)=>'<path class="gk '+(kl||'q5mod')+'" pathLength="1" d="'+k.pfad(KORB.f,von,bis)+'"/>';
+const q5Ring=k=>k.waag(3.05,'q5ring',4.075,4.525);
+/* Flugbahn (grün, hinter dem Wurf gestrichelt), ring: mit Ring; unter: Linien, die hinter Ring und Punkten liegen */
+const q5Bahn=o=>{o=o||{};const k=q5K();return k.svg(q5Kurve(k,0,4.24)+(o.bis?q5Kurve(k,4.24,o.bis,'q5mod q5aus'):''),'<g class="q5unter">'+(o.unter?o.unter(k):'')+'</g>'+(o.ring===false?'':q5Ring(k))+(o.mk?o.mk(k):''));};
+/* Tipp ins Bild: springt auf den nächsten Punkt aus L (bis 24 px), sonst auf halbe Schritte */
+const q5KH=(kf,L)=>()=>{const k=kf();return Object.assign({},k,{tipp(svg,ev){const M=svg.getScreenCTM(),pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(M.inverse());
+  let best=null,d0=24;(L||[]).forEach(p=>{const d=Math.hypot(k.x(p[0])-q.x,k.y(p[1])-q.y)*M.a;if(d<d0){d0=d;best=p;}});if(best)return {x:best[0],y:best[1]};
+  const r=v=>Math.round(v*2)/2+0;return {x:r((q.x-k.x(0))/k.ex),y:r((k.y(0)-q.y)/k.ey)};}});};
+/* Zahlen an den Achsen, die an die Stelle einer Gitterzahl treten; die graue Zahl darunter weicht */
+const q5AX=(k,x,kl,t)=>'<text class="q5az '+kl+'" x="'+k.x(x)+'" y="'+(k.y(0)+18)+'" text-anchor="middle">'+(t||zahl(x))+'</text>';
+const q5AY=(k,y,kl,t)=>'<text class="q5az '+kl+'" x="'+(k.x(0)-8)+'" y="'+(k.y(y)+5)+'" text-anchor="end">'+(t||zahl(y))+'</text>';
+const q5Frei=(bd,k,x,y)=>$$('text.gt',bd).forEach(t=>{const tx=+t.getAttribute('x'),ty=+t.getAttribute('y');
+  if(x!==null&&Math.abs(tx-k.x(x))<18&&Math.abs(ty-k.y(0)-17)<3||y!==null&&Math.abs(tx-k.x(0)+8)<2&&Math.abs(ty-k.y(y)-4.5)<13)t.style.opacity=0;});
+/* eine Linie wächst von von nach nach, in der Gruppe g */
+function q5zieh(g,k,von,nach,kl,uhr,ms,dann){g.insertAdjacentHTML('beforeend','<line class="q5lin '+kl+'" x1="'+k.x(von[0])+'" y1="'+k.y(von[1])+'" x2="'+k.x(von[0])+'" y2="'+k.y(von[1])+'"/>');
+  const l=g.lastElementChild,setz=p=>{l.setAttribute('x2',k.x(von[0]+(nach[0]-von[0])*p));l.setAttribute('y2',k.y(von[1]+(nach[1]-von[1])*p));};
+  if(RUHIG||!uhr){setz(1);if(dann)dann();return;}uhr.tween(ms,setz,easeInOut).onDone=()=>{if(dann)dann();};}
+/* Schritte nacheinander über die Uhr der Seite: [[Pause davor, f], …]; ohne Bewegung sofort alle */
+function q5folge(uhr,L){if(RUHIG)return L.forEach(x=>x[1]());let t=0;L.forEach(([ms,f])=>{t+=ms;uhr.zeit(t,f);});}
+/* Varianten („Neue Aufgabe“): Seiten mit fall:'name'; Q5EV merkt sich je Fall, welche dran ist. N: Zahl der Varianten je Fall */
+const Q5EV={},q5vi=f=>Q5EV[f]||0;
+function q5Faelle(bau,N){const S=bau();S.wechsel={};Object.keys(N).forEach(f=>{S.wechsel[f]=()=>{Q5EV[f]=(q5vi(f)+1)%N[f];bau().forEach((s,j)=>{if(s.fall===f)S[j]=s;});};});return S;}
+/* die richtige Karte an ihren Platz (1, 2, 3) */
+const q5ord=(platz,ok,a,b)=>{const L=[a,b];L.splice(platz-1,0,ok);return L;};
+const q5Z=(t,kl)=>'<p class="q5zeil '+(kl||'')+'">'+t+'</p>';
+/* nach der Antwort eines Stopps, wo der Platz knapp ist: die falschen Karten weichen, die richtige und ihr Urteil bleiben, der Merksatz steht darunter. ganz: auch Frage und richtige Karte gehen (die Antwort steht dann schon woanders) */
+const q5nach=(bd,erg,ganz)=>{const sp=$('.wstopp',bd.closest('.exm'));$$(ganz?'.wsf,.wsopts':'.wsopts.lang .uebrig',sp).forEach(z=>{z.style.display='none';});
+  if(erg&&!$('.q5nacherg',sp))sp.insertAdjacentHTML('beforeend','<p class="q5nacherg">'+erg+'</p>');stoppInsBild(sp,bd);};
 
-/* 5.1 Was die Zahlen bedeuten: x und F(x); F(0) = 2,5; F(2) = 5; F(x) = 3,05 */
-/* Der Ball fliegt erst die ganze Bahn, x und F(x) laufen mit; dann zurück an den Anfang, und bei 2 bleibt er stehen. Unterwegs sind die Werte gerundet (≈) und passen zusammen:
-   F(x) wird aus dem gerundeten x gerechnet */
-function flug(bd,K,halt,uhr){
-  bd.insertAdjacentHTML('beforeend','<p class="q5live">&nbsp;</p>');const live=$('.q5live',bd),fertig=halt(),r=z=>zahl(Math.round(z*10)/10),satz='In 2 m Entfernung ist der Ball 5 m hoch.';
-  $('svg',bd).insertAdjacentHTML('beforeend','<g class="q5flug"></g>');const g=$('.q5flug',bd);
-  const T=$('.ex-text',bd.closest('.exm'));if(innerWidth>760)T.style.minHeight=T.offsetHeight+'px';      // die Spalte steht mittig: Der kürzere Schlusssatz lässt die Überschrift so nicht springen
-  const setz=(v,ruht)=>{const y=KORB.f(v),x=Math.round(v*10)/10;g.innerHTML=K.senk(v,'q5st',0,y)+K.waag(y,'q5ho',0,v)+K.pkt(v,y,'q5ball');$('.q5ball',g).setAttribute('r',8);
-    live.innerHTML=TS(X+(ruht?' = ':' ≈ ')+r(v)+' m')+' &nbsp;&nbsp; '+TH((ruht?KF+'('+r(v)+') = ':KFX+' ≈ ')+r(KORB.f(x))+' m');};
-  if(RUHIG){setz(2,true);exText(bd,satz);return fertig();}
-  const fahrt=(a,b,ms,dann)=>{uhr.tween(ms,p=>setz(a+(b-a)*p),easeInOut).onDone=dann;};
-  setz(0,true);uhr.zeit(2400,()=>fahrt(0,4.24,3400,()=>uhr.zeit(1200,()=>fahrt(4.24,0,1400,()=>uhr.zeit(500,()=>fahrt(0,2,2000,()=>{setz(2,true);exText(bd,satz);fertig();}))))));}
-function zeigeZahlen(o){
-  const SCH=ohneBild([
-    {neu:1,titel:'Zwei Größen',kern:'Was bedeutet '+KF+'(2) = 5?',text:'Lea wirft auf den Korb. Jeder Punkt der Flugbahn hat zwei Zahlen: die Entfernung von Lea und die Höhe des Balls.',kurven:KW,
-      zeilen:[zl(KORB.FT),zt(TS(X)+': Entfernung von Lea in Metern, die '+TS('Stelle')),zt(TH(KFX)+': Höhe des Balls in Metern, der '+TH('Wert'))],marken:k=>fuenf(k),start:flug,platz:1},
-    {id:'punkt',titel:KF+'(0) = 2,5',text:'In der Klammer steht die Stelle, rechts der Wert an dieser Stelle.',kurven:KW,
-      zeilen:[zl(KF+'('+TS('0')+') = '+TH('2,5')),zt('An der Stelle 0, beim Abwurf, ist der Ball 2,5 m hoch.')],marken:(k,j)=>j>=1?kpkt(k,0,2.5,'q5st','',0,0):''},
-    {titel:KF+'(2) = 5',text:'Beide Zahlen stehen da: Das ist eine Aussage über einen Punkt der Flugbahn.',kurven:KW,
-      zeilen:[zl(KF+'('+TS('2')+') = '+TH('5')),zt('In 2 m Entfernung ist der Ball 5 m hoch.'),zt('Der Punkt (2 | 5) liegt auf dem Graphen.')],marken:(k,j)=>(j>=1?k.senk(2,'q5st',0,5)+k.waag(5,'q5ho',0,2):'')+(j>=1?kpkt(k,2,5,'q5mp','(2 | 5)',9,-9):'')},
-    {neu:1,id:'gleichung',titel:KFX+' = 3,05',text:'Jetzt steht in der Klammer keine Zahl: Die Höhe steht fest, die Stelle ist gesucht.',kurven:KW,
-      zeilen:[zl(KF+'('+TS(X)+') = '+TH('3,05')),zt('Der Ring hängt 3,05 m hoch.'),zt('Frage: In welcher Entfernung ist der Ball so hoch?')],marken:(k,j)=>j>=1?k.waag(3.05)+(j>=3?kpkt(k,.26,3.05,'q5ho','',0,0)+kpkt(k,4.24,3.05,'q5ho','',0,0):''):''},
-    {neu:1,id:'frage',titel:'Aussage oder Frage',text:'Lies genau, was in der Klammer steht und was rechts.',
-      zeilen:[zl(KF+'(2) = 5'),zt('Aussage: In 2 m Entfernung ist der Ball 5 m hoch.'),zl(KFX+' = 5'),zt('Frage nach der Stelle: Wo ist der Ball 5 m hoch?'),zl(KF+'(5) = ?'),zt('Frage nach dem Wert: Wie hoch ist der Ball in 5 m Entfernung?')]}]);
-  return watch('Was die Zahlen bedeuten',SCH,'q5e q5zahlen',o);}
+/* 5.1 Was die Zahlen bedeuten: x und F(x); F(a) = b, F(x) = b und F(a) = ? als Satz über den Ball */
+const Q5ZP=[      // [a, b, Platz, richtig, vertauscht, dritte Karte, ihr Hinweis]
+  [0,2.5,2,'Beim Abwurf ist der Ball 2,5 m hoch.','In 2,5 m Entfernung ist der Ball auf dem Boden.','Der Ball fliegt höchstens 2,5 m hoch.','2,5 gehört nur zur Stelle 0. Sieh im Bild, wie es danach weitergeht.'],
+  [4,3.5,1,'In 4 m Entfernung ist der Ball 3,5 m hoch.','In 3,5 m Entfernung ist der Ball 4 m hoch.','Nach 4 Sekunden ist der Ball 3,5 m hoch.',0],
+  [1,4.25,3,'In 1 m Entfernung ist der Ball 4,25 m hoch.','In 4,25 m Entfernung ist der Ball 1 m hoch.','Nach 1 Sekunde ist der Ball 4,25 m hoch.',0],
+  [3,4.75,2,'In 3 m Entfernung ist der Ball 4,75 m hoch.','In 4,75 m Entfernung ist der Ball 3 m hoch.','Nach 3 Sekunden ist der Ball 4,75 m hoch.',0]];
+const Q5ZF=[      // [Angabe, Platz, richtig, falsch 1, Hinweis, falsch 2, Hinweis, gut]
+  [[null,'5'],3,'In welcher Entfernung ist der Ball 5 m hoch?','Wie hoch ist der Ball in 5 m Entfernung?','Dann stünde die 5 in der Klammer.','Nichts: Beide Zahlen sind da.','In der Klammer steht noch keine Zahl.','Die Höhe ist gegeben, die Entfernung gesucht.'],
+  [['3','4,75'],1,'Nichts: Beide Zahlen sind da.','In welcher Entfernung ist der Ball 4,75 m hoch?','Sieh in die Klammer: Dort steht schon eine Zahl.','Wie hoch ist der Ball in 3 m Entfernung?','Sieh nach rechts: Dort steht schon eine Zahl.','In 3 m Entfernung ist der Ball 4,75 m hoch.'],
+  [['1',null],2,'Wie hoch ist der Ball in 1 m Entfernung?','In welcher Entfernung ist der Ball 1 m hoch?','Dann stünde die 1 rechts.','Nichts: Beide Zahlen sind da.','Rechts steht noch ein Fragezeichen.','Die Entfernung ist gegeben, die Höhe gesucht.'],
+  [[null,'4,25'],1,'In welcher Entfernung ist der Ball 4,25 m hoch?','Wie hoch ist der Ball in 4,25 m Entfernung?','Dann stünde die 4,25 in der Klammer.','Nichts: Beide Zahlen sind da.','In der Klammer steht noch keine Zahl.','Die Höhe ist gegeben, die Entfernung gesucht.']];
+function bauZahlen(){const K=q5K;
+  /* 1: Der Ball fliegt die ganze Bahn, x und F(x) laufen mit; dann zurück, bei 2 bleibt er stehen, und die 2 und die 5 fliegen in F( ) = */
+  const eins={neu:1,titel:'Zwei Größen',kern:'Was bedeutet '+KF+'(2) = 5?',text:'Lea wirft auf den Korb. Verfolge den Ball.',th:2,geg:false,K,
+    gross:q5Z(TS(X)+': Entfernung von Lea in m, die '+TS('Stelle'))+q5Z(TH(KFX)+': Höhe des Balls in m, der '+TH('Wert'))+
+      '<p class="q5def" style="visibility:hidden">'+KF+'(<span class="q5ph q5zx">'+TS('2')+'</span>) = <span class="q5ph q5zy">'+TH('5')+'</span></p>',
+    bild:()=>q5Bahn({mk:()=>'<g class="q5flug"></g>'})+'<p class="q5live">&nbsp;</p>',
+    start(bd,k,halt,uhr){const m=bd.closest('.exm'),g=$('.q5flug',bd),live=$('.q5live',bd),def=$('.q5def',m),ph=$$('.q5ph',m),fertig=halt(),r=z=>zahl(Math.round(z*10)/10);
+      SCHAR.ruhig(bd);ph.forEach(n=>{n.style.visibility='hidden';});
+      const setz=(v,ruht)=>{const y=KORB.f(v),x=Math.round(v*10)/10;g.innerHTML=k.senk(v,'q5st',0,y)+k.waag(y,'q5ho',0,v)+k.pkt(v,y,'q5ball');$('.q5ball',g).setAttribute('r',8);
+        live.innerHTML=TS(X+(ruht?' = ':' ≈ ')+r(v)+' m')+' &nbsp;&nbsp; '+TH((ruht?KF+'('+r(v)+') = ':KFX+' ≈ ')+r(KORB.f(x))+' m');};
+      const steht=()=>{setz(2,true);q5Frei(bd,k,2,5);g.insertAdjacentHTML('beforeend',q5AX(k,2,'q5ts')+q5AY(k,5,'q5th'));};
+      const ende=()=>{ERKS.ergZeig(bd);fertig();};
+      const flieg=()=>{def.style.visibility='';live.style.visibility='hidden';const A=$$('.q5az',g);q5flieg(m,uhr,A,ph,1100,ende);};
+      if(RUHIG){steht();def.style.visibility='';ph.forEach(n=>{n.style.visibility='visible';});live.style.visibility='hidden';return ende();}
+      const fahrt=(a,b,ms,dann)=>{uhr.tween(ms,p=>setz(a+(b-a)*p),easeInOut).onDone=dann;};
+      setz(0,true);uhr.zeit(200,()=>fahrt(0,4.24,3400,()=>uhr.zeit(800,()=>fahrt(4.24,0,1200,()=>fahrt(0,2,1800,()=>{steht();uhr.zeit(900,flieg);})))));},
+    erg:KF+'(2) = 5: In '+TS('2 m')+' Entfernung ist der Ball '+TH('5 m')+' hoch.'};
+  /* 2: Welcher Satz passt? */
+  const [a,b,pl,ok,tausch,dritt,hd]=Q5ZP[q5vi('punkt')],angabe=KF+'('+TS(zahl(a))+') = '+TH(zahl(b));
+  const linien=(bd,k,uhr,fertig)=>{const g=$('.q5unter',bd),mk=$('.marken',bd);
+    const punkt=()=>{mk.insertAdjacentHTML('beforeend','<g class="q5neu">'+k.pkt(a,b,'q5lsg')+'<text class="gbs q5lsg" x="'+(k.x(a)+9)+'" y="'+(k.y(b)+(a===1?20:-9))+'">(<tspan class="q5ts">'+zahl(a)+'</tspan> | <tspan class="q5th">'+zahl(b)+'</tspan>)</text></g>');};
+    if(!a){punkt();return fertig();}
+    q5zieh(g,k,[a,0],[a,b],'q5st',uhr,800,()=>{punkt();q5zieh(g,k,[a,b],[0,b],'q5ho',uhr,800,fertig);});};
+  const zwei={zu:1,id:'punkt',fall:'punkt',titel:'Zwei Größen',kern:'Was bedeutet '+angabe+'?',text:'In der Klammer steht die Stelle, rechts der Wert.',th:2,geg:false,K,
+    bild:()=>q5Bahn(),
+    stopp:{frage:'Welcher Satz passt?',lang:1,gut:'Der Punkt ('+zahl(a)+' | '+zahl(b)+') liegt auf der Flugbahn.',
+      opts:q5ord(pl,{html:ok,ok:true},{html:tausch,hinweis:'Vertauscht: Sieh nach, welche Zahl in der Klammer steht.'},{html:dritt,hinweis:hd||'Lies noch einmal, was '+X+' bedeutet: Es ist keine Zeit.'})},
+    startNach(bd,k,halt,uhr){const fertig=halt();SCHAR.ruhig(bd);linien(bd,k,uhr,fertig);}};
+  /* 3: die Höhe steht fest */
+  const S1='Rechts steht die Höhe: Der Ring hängt 3,05 m hoch.',S2='In der Klammer steht '+X+': Die Entfernung fehlt.';
+  const drei={neu:1,id:'gleichung',titel:'Die Höhe steht fest',kern:'Was bedeutet '+KFX+' = 3,05?',text:S1,th:3,geg:false,K,
+    term:KF+'(<span class="q5stl">'+X+'</span>) = <span class="q5hoh">3,05</span>',bild:()=>q5Bahn(),
+    start(bd,k,halt,uhr){const m=bd.closest('.exm'),g=$('.q5unter',bd),mk=$('.marken',bd),fertig=halt(),L=[.26,4.24];SCHAR.ruhig(bd);
+      const hoehe=()=>{$('.q5hoh',m).classList.add('q5th');},punkte=()=>mk.insertAdjacentHTML('beforeend','<g class="q5neu">'+L.map(x=>k.pkt(x,3.05,'q5ho')).join('')+'</g>'),
+        stelle=()=>{exText(bd,S2);$('.q5stl',m).classList.add('q5ts');},
+        lote=()=>{L.forEach(x=>q5zieh(g,k,[x,3.05],[x,0],'q5st q5str',uhr,900,null));mk.insertAdjacentHTML('beforeend','<g class="q5neu">'+L.map(x=>'<text class="q5az q5ts" x="'+(k.x(x)+10)+'" y="'+(k.y(0)-7)+'" text-anchor="middle">?</text>').join('')+'</g>');},
+        ende=()=>{ERKS.ergZeig(bd);fertig();};
+      q5folge(uhr,[[0,hoehe],[900,()=>q5zieh(g,k,[0,3.05],[6,3.05],'q5ho',uhr,1400,null)],[1500,punkte],[1200,stelle],[900,lote],[1100,ende]]);},
+    erg:'In welcher Entfernung ist der Ball 3,05 m hoch?'};
+  /* 4: gegeben oder gesucht? */
+  const vi=q5vi('frage'),[[fx,fy],fp,fok,f1,h1,f2,h2,gut]=Q5ZF[vi],term=KF+'('+TS(fx===null?X:fx)+') = '+TH(fy===null?'?':fy);
+  const nach=(bd,k,uhr,fertig)=>{const g=$('.q5unter',bd),mk=$('.marken',bd),pk=L=>mk.insertAdjacentHTML('beforeend','<g class="q5neu">'+L.map(p=>k.pkt(p[0],p[1],p[2])).join('')+'</g>');
+    if(vi===1){q5zieh(g,k,[3,0],[3,4.75],'q5st',uhr,800,()=>{pk([[3,4.75,'q5lsg']]);q5zieh(g,k,[3,4.75],[0,4.75],'q5ho',uhr,800,fertig);});}
+    else if(vi===2){q5zieh(g,k,[1,0],[1,4.25],'q5st',uhr,800,()=>{pk([[1,4.25,'q5lsg']]);q5zieh(g,k,[1,4.25],[0,4.25],'q5ho q5str',uhr,800,()=>{mk.insertAdjacentHTML('beforeend','<text class="q5az q5th" x="'+(k.x(0)+9)+'" y="'+(k.y(4.25)-6)+'">?</text>');fertig();});});}
+    else{const y=vi?4.25:5;q5zieh(g,k,[-1,y],[6,y],'q5ho',uhr,1200,()=>{pk((vi?[1,3.5]:[2,2.5]).map(x=>[x,y,'q5ho']));fertig();});}};
+  const vier={neu:1,id:'frage',fall:'frage',titel:'Gegeben oder gesucht?',kern:'Was fehlt hier: '+term,text:'Achte auf die Klammer und auf die rechte Seite.',th:2,geg:false,K,bild:()=>q5Bahn(),
+    stopp:{frage:'Was ist gesucht?',lang:1,gut,opts:q5ord(fp,{html:fok,ok:true},{html:f1,hinweis:h1},{html:f2,hinweis:h2})},
+    startNach(bd,k,halt,uhr){const fertig=halt();SCHAR.ruhig(bd);nach(bd,k,uhr,fertig);}};
+  return [eins,zwei,drei,vier];}
+function zeigeZahlen(o){return ERKS.watch('Was die Zahlen bedeuten',q5Faelle(bauZahlen,{punkt:4,frage:4}),'q5e q5neuer q5zahlen',o);}
 
 /* 5.2 Stelle oder Höhe? Senkrechte Linie: einsetzen. Waagerechte Linie: Gleichung lösen, zwei Stellen, eine oder keine */
 const XS=v=>ZS('x',X,v,'kx');                                     // Platz für die Stelle
 const TERM=v=>NA('a1','−0,5 · '+XS(v)+Q)+' + '+NA('b1','2,25 · '+XS(v))+' + 2,5';
-const stelleZug=(v,hilfe,dann)=>({hilfe,werte:{x:{w:hilfe?PKX(v):v,b:X,name:'der '+X+'-Wert'}},dann});
-/* die waagerechte Linie steigt: zwei Stellen, eine, keine */
-function steigt(bd,K,halt,uhr){
-  bd.insertAdjacentHTML('beforeend','<p class="q5live">&nbsp;</p>');const m=bd.closest('.exm'),P=$$('.q5fall .zl',m),live=$('.q5live',bd),mk=$('.marken',bd),fertig=halt(),oben=5.03125;SCHAR.ruhig(bd);
-  const setz=(b,da)=>{const L=Math.abs(b-oben)<.004?[2.25]:stellen(KORB,b).filter(z=>z>=0&&z<=4.5);
-    mk.innerHTML=da.map(v=>K.waag(v,'q5ho q5blass')).join('')+(da.indexOf(oben)>=0&&Math.abs(b-oben)>.004?K.pkt(2.25,oben,'q5ho q5blass'):'')+K.waag(b)+L.map(z=>K.pkt(z,b,'q5ho')).join('');
-    live.innerHTML=TH('Höhe: '+zahl(Math.round(b*100)/100)+' m');},zeig=n=>{P[n].classList.remove('unsicht');stoppInsBild(P[n],bd);};
-  if(RUHIG){setz(5.5,[3.05,oben]);P.forEach(n=>n.classList.remove('unsicht'));return fertig();}
-  const fahrt=(a,b,ms,da,dann)=>{uhr.tween(ms,p=>setz(a+(b-a)*p,da),easeInOut).onDone=dann;};
-  setz(3.05,[]);uhr.zeit(SIM.lesen($('.ex-text',m).textContent),()=>{zeig(0);uhr.zeit(2200,()=>fahrt(3.05,oben,2800,[3.05],()=>{setz(oben,[3.05]);zeig(1);
-    uhr.zeit(2600,()=>fahrt(oben,5.5,1500,[3.05,oben],()=>{setz(5.5,[3.05,oben]);zeig(2);fertig();}));}));});}
-function zeigeStelle(o){
-  const punkt=(bild,K)=>$('.marken',bild).insertAdjacentHTML('beforeend','<g class="q5neu">'+kpkt(K,4,3.5,'q5st','3,5',9,-9)+'</g>');
-  const SCH=ohneBild([
-    rechnung({titel:'Die Stelle ist gegeben',kern:'Einsetzen oder Gleichung lösen?',text:'Wie hoch ist der Ball in 4 m Entfernung? Die Stelle steht fest: eine '+TS('senkrechte Linie')+'.',
-      seite:{kurven:KW,marken:k=>k.senk(4)},
-      Z:[[KFX+' = −0,5'+X+Q+' + 2,25'+X+' + 2,5'],
-         [X+' = '+ZW('x','4','kx')],
-         [GL(KF+'(4)',TERM('4')),'aus'],
-         [GL('',NN('a','−8')+' + '+NN('b','9')+' + 2,5'),'aus'],
-         [GL('',NN('y',TH('3,5'))),'aus']],
-      zug:stelleZug('4',1,'Jetzt ausrechnen.'),
-      S:[{r:3,neu:1,aus:[[['a1'],'a'],[['b1'],'b']]},{r:4,aus:[[['a','b'],'y']]}],
-      dann:({bild,K,uhr,fertig})=>{punkt(bild,K);uhr.zeit(700,fertig);},
-      schluss:'Der Ball ist dort '+TH('3,5 m')+' hoch.',ende:(R,bild,K)=>{if(RUHIG)punkt(bild,K);}}),
-    {neu:1,id:'hoehe',titel:'Die Höhe ist gegeben',text:'In welcher Entfernung ist der Ball 3,05 m hoch? Die Höhe steht fest: eine '+TH('waagerechte Linie')+'.',kurven:KW,
-      zeilen:[zl(KFX+' '+SOLL+' '+TH('3,05')),zt('Gleichung lösen'),zl(idx(X,1)+' ≈ 0,26, &nbsp;'+idx(X,2)+' ≈ 4,24'),zt('Zwei Stellen: Bei 0,26 steigt der Ball, bei 4,24 fällt er.')],marken:(k,j)=>k.waag(3.05)+(j>=3?kpkt(k,.26,3.05,'q5ho','0,26',8,16)+kpkt(k,4.24,3.05,'q5ho','4,24',-8,16,'end'):'')},
-    {titel:'Zwei Stellen, eine oder keine',text:'Eine waagerechte Linie trifft die Flugbahn<br>zweimal, einmal oder gar nicht.',kurven:[{von:0,bis:4.5}],nurBild:true,
-      feld:'<div class="zeilen wz q5fall">'+[KFX+' = 3,05: zwei Stellen',KFX+' ≈ 5,03: eine Stelle, der höchste Punkt',KFX+' = 5,5: keine Stelle'].map(h=>'<div class="zl unsicht"><span>'+h+'</span></div>').join('')+'</div>',
-      marken:()=>'',start:steigt},
-    {neu:1,id:'fehler',titel:'Der typische Fehler',text:'Trifft Lea? Der Ring hängt 3,05 m hoch, seine Mitte liegt bei '+X+' = 4,3.',
-      zeilen:[zl(KF+'(4,3) ≈ 2,93'),zt('Eingesetzt statt gelöst. Das sagt nur: Bei 4,3 m ist der Ball schon unter dem Ring.'),zl(KFX+' '+SOLL+' 3,05'),zt('3,05 m ist eine Höhe, also der Wert: Er steht rechts.'),zl(idx(X,2)+' ≈ 4,24'),zt('Dort fällt der Ball durch die Ringhöhe: im Ring.')]},
-    {neu:1,titel:'Merke',text:'Erst entscheiden, dann rechnen.',
-      zeilen:[zt('Die '+TS('Stelle')+' ist gegeben: einsetzen.'),zl(KF+'('+TS('4')+') = ?'),zt('Die '+TH('Höhe')+' ist gegeben: Gleichung lösen.'),zl(KFX+' '+SOLL+' '+TH('3,05'))]},
-    {neu:1,titel:'Beide Linien ziehen',erkunder:baueLinien}]);
-  return watch('Stelle oder Höhe?',SCH,'q5e q5stelle',o);}
+const Q5LI=[      // [Höhe, richtig, Platz]
+  [5.5,'keine',2],[4,'zwei',1],[6,'keine',3],[4.5,'zwei',2]];
+const q5Lstellen=b=>Math.abs(b-5.03125)<.004?[2.25]:stellen(KORB,b).filter(z=>z>=0&&z<=4.5);
+function bauStelle(){const K=q5K;
+  /* 1: die Stelle ist gegeben */
+  const ende1=(bd)=>{if($('.q5erg4',bd))return;const k=K();$('.q5unter',bd).insertAdjacentHTML('beforeend',k.waag(3.5,'q5ho q5erg4',0,4));
+    $('.marken',bd).insertAdjacentHTML('beforeend','<g class="q5neu">'+k.pkt(4,3.5,'q5lsg')+q5AY(k,3.5,'q5th','3,5')+'</g>');};
+  const eins=rechnung({titel:'Die Stelle ist gegeben',kern:'Einsetzen oder Gleichung lösen?',text:'Wie hoch ist der Ball in 4 m Entfernung?',
+    seite:{geg:[X+' = '+ZW('x','4','kx')],th:3,K,bild:()=>q5Bahn(),start(bd,k,halt,uhr){q5zieh($('.q5unter',bd),k,[4,0],[4,3.5],'q5st',uhr,800,null);}},
+    Z:[[GL(KFX,'−0,5'+X+Q+' + 2,25'+X+' + 2,5')],
+       [GL(KF+'('+XS('4')+')',TERM('4')),'aus'],
+       [GL('',NN('a','−8')+' + '+NN('b','9')+' + 2,5'),'aus'],
+       [GL('',NN('y',TH('3,5'))),'aus']],
+    zug:{hilfe:1,werte:{x:{w:PKX('4'),b:X,name:'der '+X+'-Wert'}},dann:'Jetzt ausrechnen.'},schluss:'Wie hoch ist der Ball in 4 m Entfernung?',
+    S:[{r:2,neu:1,aus:[[['1:a1'],'a'],[['1:b1'],'b']]},{r:3,aus:[[['a','b'],'y']]}],
+    dann:({bild,uhr,fertig})=>{ende1(bild);uhr.zeit(900,fertig);},ende:(R,bild)=>ende1(bild),
+    erg:'Stelle gegeben: einsetzen.<br>Der Ball ist dort '+TH('3,5 m')+' hoch.'});
+  /* 2: die Höhe ist gegeben */
+  const PT=[[.26,'0,26'],[4.24,'4,24']];
+  const stelleDa=(bd,i)=>{if($('.q5s'+i,bd))return;const k=K(),[x,t]=PT[i];$('.q5unter',bd).insertAdjacentHTML('beforeend',k.senk(x,'q5st q5str q5s'+i,0,3.05));
+    $('.marken',bd).insertAdjacentHTML('beforeend','<g class="q5neu">'+k.pkt(x,3.05,'q5ho')+'<text class="gbs q5ho" x="'+(k.x(x)+(i?-7:7))+'" y="'+(k.y(3.05)+19)+'"'+(i?' text-anchor="end"':'')+'>'+t+'</text></g>');};
+  let U=null;
+  const zeig=(bd,i)=>{$$('.q5x'+i,bd.closest('.exm')).forEach(n=>n.classList.remove('q5unsicht'));stelleDa(bd,i-1);};
+  const zwei=rechnung({id:'hoehe',titel:'Die Höhe ist gegeben',kern:'Einsetzen oder Gleichung lösen?',text:'In welcher Entfernung ist der Ball 3,05 m hoch?',
+    seite:{geg:[KORB.FT],th:2,K,bild:()=>q5Bahn({mk:k=>'<text class="q5az q5th q5h3" x="'+(k.x(6)-3)+'" y="'+(k.y(3.05)-7)+'" text-anchor="end">3,05</text>'}),
+      start(bd,k,halt,uhr){U=uhr;q5zieh($('.q5unter',bd),k,[-1,3.05],[6,3.05],'q5ho',uhr,1200,null);}},
+    Z:[[GL(NA('f',KFX),'').replace(/ = $/,'')+' '+SOLL+' '+NN('h',TH('3,05')),'aus'],
+       [GL(NN('t','−0,5'+X+Q+' + 2,25'+X+' + 2,5'),NN('h1','3,05')),'aus'],
+       ['Umformen, dann die p,q-Formel:','text aus'],
+       ['<span class="q5x1 q5unsicht">'+idx(X,1)+' ≈ 0,26,</span> &nbsp;<span class="q5x2 q5unsicht">'+idx(X,2)+' ≈ 4,24</span>','aus']],
+    S:(bild)=>[{r:0,aus:[[['b:q5h3'],'h']]},{r:1,aus:[[['f'],'t'],[['h'],'h1']]},{r:2,f:.75},{r:3},{tu:()=>zeig(bild,1),ms:1300},{tu:()=>zeig(bild,2),ms:1300}],
+    ende:(R,bild)=>{zeig(bild,1);zeig(bild,2);},
+    erg:'Höhe gegeben: Gleichung lösen.<br>Bei etwa 0,26 m steigt er, bei etwa 4,24 m fällt er.'});
+  /* 3: die Linie steigt */
+  const [hh,richtig,platz]=Q5LI[q5vi('linie')],hz=zahl(hh);
+  const hw={zwei:'Zwei waren es bei 3,05 m. Vergleiche '+hz+' m mit dem höchsten Punkt.',eine:'Eine Stelle gibt es nur am höchsten Punkt.',keine:'Vergleiche '+hz+' m mit dem höchsten Punkt.'};
+  const karte=w=>w===richtig?{html:w,ok:true}:{html:w,hinweis:hw[w]},[n1,n2]=['zwei','eine','keine'].filter(w=>w!==richtig);
+  const opts=q5ord(platz,karte(richtig),karte(n1),karte(n2));
+  const linie=(k,b)=>k.waag(b)+q5Lstellen(b).map(x=>k.pkt(x,b,'q5ho')).join('');
+  const EINE='Am höchsten Punkt ist es nur noch eine Stelle.',hoehe=b=>TH('Höhe: '+zahl(Math.round(b*100)/100)+' m');
+  const bild3=b=>()=>{const k=K();return k.svg(q5Kurve(k,0,4.24)+q5Kurve(k,4.24,4.5,'q5mod q5aus'),'<g class="q5lg">'+linie(k,b)+'</g>')+'<p class="q5live">'+hoehe(b)+'</p>';};
+  const fahr=(bd,k,uhr,von,nach,ms,dann)=>{const g=$('.q5lg',bd),live=$('.q5live',bd),setz=b=>{g.innerHTML=linie(k,b);live.innerHTML=hoehe(b);};SCHAR.ruhig(bd);
+    if(RUHIG){setz(nach);return dann();}uhr.tween(ms,p=>setz(von+(nach-von)*p),easeInOut).onDone=()=>{setz(nach);dann();};};
+  const drei={zu:1,fall:'linie',titel:'Die Höhe ist gegeben',kern:'Gibt es immer zwei Stellen?',text:'Die waagerechte Linie steigt.',th:2,geg:false,K,
+    bild:bild3(3.05),bildNach:bild3(5.03125),
+    start(bd,k,halt,uhr){const fertig=halt();SCHAR.ruhig(bd);const da=()=>{exText(bd,EINE);fertig();};
+      if(RUHIG)return fahr(bd,k,uhr,3.05,5.03125,0,da);
+      uhr.zeit(600,()=>fahr(bd,k,uhr,3.05,5.03125,2600,()=>uhr.zeit(500,da)));},
+    stopp:{nach:1,frage:'Wie viele Stellen gibt es bei '+hz+' m Höhe?',gut:richtig==='keine'?'So hoch fliegt der Ball nie.':'Einmal steigt der Ball, einmal fällt er.',opts},
+    startNach(bd,k,halt,uhr){const fertig=halt();exText(bd,EINE);fahr(bd,k,uhr,5.03125,hh,1400,()=>{ERKS.ergZeig(bd,'Nein: Es gibt zwei Stellen, eine oder keine.');fertig();});}};
+  /* 4: der typische Fehler */
+  const FK=()=>achsen([3.5,5],[2.25,4.5],{at:KORB.at,label:'Ausschnitt am Ring',kl:'q5nah',ex:150,ey:150,sx:.25,sy:.25,lx:.5,ly:.5});
+  const bild4=()=>{const k=FK();return k.svg(q5Kurve(k,3.5,5,'q5mod q5aus'),'<g class="q5unter"></g>'+q5Ring(k)+'<text class="q5ringt" x="'+k.x(4.525)+'" y="'+(k.y(3.05)+20)+'" text-anchor="end">Ring</text><g class="q5flug"></g>');};
+  const FALSCH='Viele berechnen '+KF+'(4,3) = 2,93.<br>Dort ist der Ball aber schon unter dem Ring.';
+  const vierte={neu:1,id:'fehler',titel:'Typischer Fehler',kern:'Trifft Lea den Korb?',text:'Der Ring hängt 3,05 m hoch. Er reicht von '+X+' = 4,075 bis '+X+' = 4,525.',th:2,geg:false,K:FK,bild:bild4,
+    gross:'<p class="q5zeil q5x2" hidden>'+idx(X,2)+' ≈ 4,24</p>',
+    stopp:{frage:'Welche Rechnung hilft?',lang:1,gut:'3,05 m ist eine Höhe: Gleichung lösen.',
+      opts:[{html:KF+'(4,3) berechnen',hinweis:'Dort ist der Ball schon tiefer als der Ring. War er vorher drin?'},{html:KFX+' = 3,05 lösen',ok:true},{html:KF+'(3,05) berechnen',hinweis:'3,05 m ist keine Entfernung.'}]},
+    startNach(bd,k,halt,uhr){const m=bd.closest('.exm'),fertig=halt(),g=$('.q5flug',bd),ku=$('.kurven',bd);SCHAR.ruhig(bd);exText(bd,FALSCH);const x2=()=>{$('.q5x2',m).hidden=false;};
+      q5nach(bd);ku.insertAdjacentHTML('beforeend','<path class="gk q5mod q5spur" d=""/>');const L=ku.lastElementChild,
+        setz=v=>{L.setAttribute('d',k.pfad(KORB.f,3.5,v));g.innerHTML=k.pkt(v,KORB.f(v),'q5ball');$('.q5ball',g).setAttribute('r',8);},
+        ende=()=>{$('.q5unter',bd).insertAdjacentHTML('beforeend',k.senk(4.24,'q5st',2.25,3.05));$('.marken',bd).insertAdjacentHTML('beforeend','<text class="q5az q5ts" x="'+(k.x(4.24)-6)+'" y="'+(k.y(2.25)-8)+'" text-anchor="end">4,24</text>');
+          q5nach(bd,'Ja: 4,24 liegt zwischen 4,075 und 4,525. Der Ball fällt in den Ring.');fertig();};
+      if(RUHIG){x2();setz(4.24);return ende();}setz(3.5);uhr.zeit(1900,()=>{x2();uhr.tween(2000,p=>setz(3.5+.74*p),easeInOut).onDone=ende;});}};
+  return [eins,zwei,drei,vierte,{neu:1,titel:'Beide Linien ziehen',erkunder:baueLinien}];}
+function zeigeStelle(o){const S=q5Faelle(bauStelle,{linie:4});S.tryKl='q5erk';return ERKS.watch('Stelle oder Höhe?',S,'q5e q5neuer q5stelle',o);}
 
 /* Try: Stelle oder Höhe? Beide Linien ziehen. F(4) = 3,5; F(x) = 3,05 ⇒ x₁ ≈ 0,26, x₂ ≈ 4,24; über 5,03 m keine Stelle */
 function baueLinien(e){
@@ -7240,12 +7390,12 @@ function baueLinien(e){
     '<div class="regler3"><div class="sr"><label class="sl"><span class="q5ts">Stelle</span><input type="range" min="0" max="5.4" step="0.1" data-w="a" aria-label="Stelle"><output class="q5ts"></output></label><p class="ex-pq q5la"></p></div>'+
     '<div class="sr"><label class="sl"><span class="q5th">Höhe</span><input type="range" min="0" max="6" step="0.05" data-w="b" aria-label="Höhe"><output class="q5th"></output></label><p class="ex-pq q5lb"></p></div></div><p class="ex-text"></p></div>';
   e.className='wtry q5erk';
-  SCHAR.ruhig(e);const mk=$('.marken',e),ia=$('input[data-w="a"]',e),ib=$('input[data-w="b"]',e),w={a:4,b:3.05},r2=z=>zahl(Math.round(z*100)/100);let zuletzt='a';
-  const zeig=()=>{const ya=s.f(w.a),oben=Math.abs(w.b-5.03125)<.03,L=oben?[2.25]:stellen(s,w.b).filter(x=>x>=-1e-9&&x<=5.43);
-    mk.innerHTML=k.senk(w.a)+k.waag(w.b)+k.pkt(w.a,ya,'q5st')+L.map(x=>k.pkt(x,w.b,'q5ho')).join('');
-    $('output.q5ts',e).textContent=zahl(w.a)+' m';$('output.q5th',e).textContent=zahl(w.b)+' m';
+  SCHAR.ruhig(e);const mk=$('.marken',e),ia=$('input[data-w="a"]',e),ib=$('input[data-w="b"]',e),w={a:4,b:3.05},r2=z=>zahl(Math.round(z*100)/100),gz=z=>gleich(z*100,Math.round(z*100))?' = ':' ≈ ';let zuletzt='a';
+  const zeig=()=>{const ya=s.f(w.a),oben=Math.abs(w.b-5.03125)<.03,h=oben?5.03125:w.b,L=oben?[2.25]:stellen(s,w.b).filter(x=>x>=-1e-9&&x<=5.43);
+    mk.innerHTML=k.senk(w.a)+k.waag(h)+k.pkt(w.a,ya,'q5st')+L.map(x=>k.pkt(x,h,'q5ho')).join('');
+    $('output.q5ts',e).textContent=zahl(w.a)+' m';$('output.q5th',e).textContent=r2(h)+' m';
     $('.q5la',e).innerHTML='Stelle gegeben, einsetzen: &nbsp;'+KF+'('+TS(zahl(w.a))+') '+(Number.isInteger(Math.round(ya*1000)/10)?'=':'≈')+' '+r2(ya);
-    $('.q5lb',e).innerHTML='Höhe gegeben, Gleichung lösen: &nbsp;<span class="q5nw">'+KFX+' = '+TH(zahl(w.b))+'</span><br><span class="q5nw">⇒&nbsp; '+(L.length===2?idx(X,1)+' ≈ '+r2(L[0])+', &nbsp;'+idx(X,2)+' ≈ '+r2(L[1]):L.length===1?X+' ≈ '+r2(L[0]):'keine Stelle')+'</span>';
+    $('.q5lb',e).innerHTML='Höhe gegeben, Gleichung lösen: &nbsp;<span class="q5nw">'+KFX+' = '+TH(r2(h))+'</span><br><span class="q5nw">⇒&nbsp; '+(L.length===2?idx(X,1)+gz(L[0])+r2(L[0])+', &nbsp;'+idx(X,2)+gz(L[1])+r2(L[1]):L.length===1?X+(oben?' ≈ ':gz(L[0]))+r2(L[0]):'keine Stelle')+'</span>';
     $('.ex-text',e).innerHTML=zuletzt==='a'?'Die '+TS('senkrechte Linie')+' trifft genau einmal:<br>Zu jeder Stelle gehört ein Wert.'
       :L.length===2?'Die '+TH('waagerechte Linie')+' trifft zweimal:<br>beim Steigen und beim Fallen.':L.length===1&&oben?'Die '+TH('waagerechte Linie')+' berührt nur noch:<br>am höchsten Punkt.':L.length===1?'Die '+TH('waagerechte Linie')+' trifft nur noch einmal:<br>Der Wurf beginnt erst bei Lea.':'<b>Keine Stelle:</b> So hoch fliegt der Ball nie.<br>Der höchste Punkt liegt bei etwa 5,03 m.';};
   ia.value=w.a;ib.value=w.b;
@@ -7253,58 +7403,141 @@ function baueLinien(e){
   e._setze=(a,b,z)=>{w.a=a;w.b=b;ia.value=a;ib.value=b;zuletzt=z||'b';zeig();};      // für die Prüfläufe
   zeig();}
 
-/* 5.3 Weg planen: der höchste Punkt, erst als Plan ohne Zahlen, dann mit Zahlen (Aufgabe 3 des Blatts) */
-function zeigeWeg(o){const MITTE='Die Mitte ist die Stelle des höchsten Punkts. Die Höhe dort liefert der Term.',q='−0,5'+X+Q+' + 2,25'+X;
+/* 5.3 Weg planen: der höchste Punkt. Erst das Bild (die Mitte bleibt), dann der Plan, dann die Rechnung in drei Schritten (Aufgabe 3 des Blatts) */
+const Q5WG=[2.5,3,3.5,4,4.5,4.75,5],Q5M=5.03125;
+const q5Gleich=(k,b)=>{const L=stellen(KORB,b).filter(z=>z>=-1e-9&&z<=4.5);return k.waag(b,'q5ho')+L.map(x=>k.pkt(x,b,'q5ho')).join('');};
+const Q5PLAN=['Zwei gleich hohe Stellen bestimmen','Mitte der beiden Stellen','Mitte in '+KFL+'einsetzen'];
+const Q5PF=[      // [fehlender Schritt, Platz, falsch 1, Hinweis, falsch 2, Hinweis, gut]
+  [2,1,KF+'(0) berechnen','Das ist die Höhe beim Abwurf.','Antwort: Die Mitte ist die Höhe.','Auf der '+X+'-Achse stehen Stellen, keine Höhen.','Die Mitte ist eine Stelle. Die Höhe liefert der Term.'],
+  [1,3,KFX+' = 6 lösen','Geraten: Die größte Höhe ist nicht bekannt.','Beide Stellen in '+KFL+'einsetzen','Dort ist der Ball nur 2,5 m hoch.','In der Mitte liegt der höchste Punkt.'],
+  [0,2,KFX+' = 6 lösen','Geraten: Die größte Höhe ist nicht bekannt.',KF+'(2) berechnen','Das ist eine Höhe von vielen: Ist sie die größte?','Zwischen ihnen liegt der höchste Punkt.']];
+function bauWeg(){const K=q5K,bahn=o=>q5Bahn(Object.assign({ring:false,bis:4.5},o));
+  /* 1: gleich hoch, die Mitte, die Linie steigt */
+  const S1='Beim Abwurf ist der Ball 2,5 m hoch.<br>So hoch wäre er noch einmal.',S2='Dazwischen liegt die Mitte.',S3='Die Linie steigt: Die Stellen rücken zusammen,<br>die Mitte bleibt.';
+  const eins={neu:1,titel:'Der höchste Punkt',kern:'Wie hoch fliegt der Ball höchstens?',text:S1,th:4,geg:false,K,
+    sim:ERKS.reglerHTML({p:TH('Höhe'),wert:4.5,werte:Q5WG,name:'Höhe',satz:'Bewege die Höhe selbst.'}),
+    bild:()=>bahn({mk:()=>'<g class="q5lg"></g>'}),
+    start(bd,k,halt,uhr){const m=bd.closest('.exm'),u=$('.q5unter',bd),g=$('.q5lg',bd),fertig=halt(),R=ERKS.regler(m,4.5,z=>{$('.schreg output',m).textContent=zahl(z)+' m';},x=>{g.innerHTML=q5Gleich(k,x);});SCHAR.ruhig(bd);
+      const mitte=ms=>q5zieh(u,k,[2.25,0],[2.25,Q5M],'q5st',ms?uhr:null,ms,null);
+      const ende=()=>{$('.schreg output',m).textContent='4,5 m';R.frei(4.5);ERKS.ergZeig(bd);fertig();};
+      R.stand(4.5);
+      if(RUHIG){mitte(0);g.innerHTML=q5Gleich(k,4.5);exText(bd,S3);return ende();}
+      let l=null;
+      q5folge(uhr,[[0,()=>{q5zieh(g,k,[0,2.5],[6,2.5],'q5ho',uhr,1100,()=>{g.innerHTML=q5Gleich(k,2.5);});}],
+        [2300,()=>{exText(bd,S2);mitte(1000);}],
+        [2000,()=>{exText(bd,S3);uhr.zeit(700,()=>{uhr.tween(2400,p=>{g.innerHTML=q5Gleich(k,2.5+2*p);},easeInOut).onDone=ende;});}]]);},
+    erg:'Der höchste Punkt liegt in der Mitte von zwei gleich hohen Stellen.'};
+  /* 2: erst der Plan */
+  const [fehlt,fp,f1,h1,f2,h2,gut]=Q5PF[q5vi('plan')];
+  const zwei={zu:1,fall:'plan',titel:'Der höchste Punkt',kern:'Wie hoch fliegt der Ball höchstens?',text:'',geg:false,K,
+    gross:Q5PLAN.map((t,i)=>q5Z((i+1)+'. '+(i===fehlt?'<span class="q5luecke"><span class="q5lq">?</span></span>':t),'q5schritt')).join(''),
+    bild:()=>bahn({mk:k=>'<g class="q5lg">'+q5Gleich(k,2.5)+'</g>'}),
+    stopp:{frage:'Welcher Schritt fehlt im Plan?',lang:1,gut,opts:q5ord(fp,{html:Q5PLAN[fehlt],ok:true},{html:f1,hinweis:h1},{html:f2,hinweis:h2})},
+    startNach(bd,k,halt,uhr){const m=bd.closest('.exm'),fertig=halt(),L=$('.q5luecke',m);SCHAR.ruhig(bd);
+      L.innerHTML='<span class="q5neu1">'+Q5PLAN[fehlt]+'</span>';const z=L.firstChild;
+      const bild=()=>{q5nach(bd,null,true);q5zieh($('.q5unter',bd),k,[2.25,0],[2.25,Q5M],'q5st',uhr,900,()=>{$('.marken',bd).insertAdjacentHTML('beforeend','<g class="q5neu">'+k.pkt(2.25,Q5M,'q5lsg')+'</g>');fertig();});};
+      if(RUHIG)return bild();z.style.visibility='hidden';q5flieg(m,uhr,[$('.wstopp .opt.ok',m)],[z],900,bild);}};
+  /* 3 bis 5: die drei Schritte gerechnet */
+  const q='−0,5'+X+Q+' + 2,25'+X;
   const fort=R=>$$('[data-n="c"],[data-n="d"]',R[1]).forEach(n=>n.classList.add('q5fort'));
-  const SCH=ohneBild([
-    {neu:1,titel:'Erst der Plan',kern:'Wie hoch fliegt der Ball höchstens?',text:'Bevor du rechnest: Welche Schritte brauchst du?',
-      zeilen:[zt('1. Zwei gleich hohe Stellen bestimmen'),zt('2. Mitte der beiden Stellen'),zt('3. Mitte in den Term einsetzen'),zt('4. Antwort mit Einheit')]},
-    {titel:'Warum die Mitte?',text:'Eine Parabel ist symmetrisch. Zwei gleich hohe Stellen: Genau in ihrer Mitte liegt der höchste Punkt.',kurven:[{von:0,bis:4.5}],
-      zeilen:[zt('gleich hoch wie beim Abwurf: bei 0 und bei 4,5'),zt('Mitte: 2,25')],marken:(k,j)=>(j>=1?k.waag(2.5,'q5ho',0,4.5)+kpkt(k,0,2.5,'q5ho','',0,0)+kpkt(k,4.5,2.5,'q5ho','',0,0):'')+(j>=2?k.senk(2.25,'q5st',0,5.03)+kpkt(k,2.25,5.03,'q5lsg','',0,0):'')},
-    rechnung({id:'rechnen',titel:'1. Zwei gleich hohe Stellen',text:'Am bequemsten ist die Höhe beim Abwurf: Dann fällt die 2,5 weg, und du kannst '+X+' ausklammern.',
-      Z:[[KFX+' '+SOLL+' 2,5'],
-         [NA('t',q)+' + '+NA('c','2,5')+' = '+NA('d','2,5'),'aus','− 2,5'],
-         [NN('u','−0,5'+NA('p',X)+Q+' + 2,25'+NA('r',X))+' = '+NN('z','0'),'aus'],
-         [NN('f',X)+' · ('+NN('g','−0,5'+X+' + 2,25')+') = 0','aus'],
-         [NN('a',X+' = 0')+' &nbsp;oder&nbsp; '+NN('b','−0,5'+X+' + 2,25 = 0'),'aus'],
-         [NN('v',idx(X,1)+' = 0')+', &nbsp;'+NN('w',idx(X,2)+' = 4,5'),'aus']],
-      S:[{r:1},{op:1,an:['c','d']},{tu:fort,ms:800},{r:2,aus:[[['t'],'u'],[['c','d'],'z']]},{r:3,neu:1,aus:[[['p','r'],'f'],[['u'],'g']]},
-         {r:4,aus:[[['f'],'a'],[['g'],'b']]},{r:5,aus:[[['a'],'v'],[['b'],'w']]}],
-      ende:R=>fort(R)}),
-    rechnung({zu:1,titel:'2. Die Mitte',text:'Die Mitte von zwei Zahlen: addieren, durch 2 teilen.',
-      Z:[[idx(X,1)+' = '+NA('u','0')+', &nbsp;'+idx(X,2)+' = '+NA('v','4,5')],
-         ['('+NN('a','0')+' + '+NN('b','4,5')+') : 2 = '+NN('m','2,25'),'aus']],
-      S:[{r:1,neu:1,aus:[[['u'],'a'],[['v'],'b']]},{r:1,aus:[[['1:a','1:b'],'m']]}]}),
-    rechnung({zu:1,titel:'3. Einsetzen',text:MITTE,
-      Z:[[KFX+' = −0,5'+X+Q+' + 2,25'+X+' + 2,5'],
-         ['Mitte: '+X+' = '+ZW('x','2,25','kx')],
-         [GL(KF+'(2,25)',NA('w',TERM('2,25'))),'aus'],
-         ['<span class="gll"></span> ≈ '+NN('y',TH('5,03')),'aus']],
-      zug:stelleZug('2,25',0,'Jetzt ausrechnen.'),
-      S:[{r:3,neu:1,aus:[[['w'],'y']]}],
-      schluss:'Der Ball fliegt höchstens etwa '+TH('5,03 m')+' hoch,<br>in '+TS('2,25 m')+' Entfernung.'}),
-    {neu:1,titel:'Zwei Fallen',text:'Beide führen nicht zum höchsten Punkt.',
-      zeilen:[zt('(2 | 5) ist nur der höchste gezeichnete Punkt, nicht der höchste Punkt der Bahn.'),zt('Eine Höhe raten und die Gleichung lösen: Die größte Höhe kennst du ja noch nicht.'),zt('Richtig: etwa 5,03 m hoch, in 2,25 m Entfernung.')]}]);
-  return watch('Weg planen',SCH,'q5e q5weg',o);}
+  const punkte=bd=>{if($('.q5p25',bd))return;const k=K();$('.marken',bd).insertAdjacentHTML('beforeend','<g class="q5neu q5p25">'+k.pkt(0,2.5,'q5ho')+k.pkt(4.5,2.5,'q5ho')+'</g>');};
+  const drei=rechnung({id:'rechnen',titel:'Den Plan ausführen',kern:'Wie hoch fliegt der Ball höchstens?',text:'Schritt 1: Am bequemsten ist die Höhe beim Abwurf, 2,5 m.',
+    seite:{geg:[KORB.FT],th:2,K,bild:()=>bahn({unter:k=>k.waag(2.5,'q5ho')})},
+    Z:[['<span class="gll">'+KFX+'</span> '+SOLL+' 2,5'],
+       [GL(NA('t',q)+' + '+NA('c','2,5'),NA('d','2,5')),'aus','− 2,5'],
+       [GL(NN('u','−0,5'+NA('p',X)+Q+' + 2,25'+NA('r',X)),NN('z','0')),'aus'],
+       [GL(NN('f',X)+' · ('+NN('g','−0,5'+X+' + 2,25')+')','0'),'aus'],
+       [NN('a',X+' = 0')+' &nbsp;oder&nbsp; '+NN('b','−0,5'+X+' + 2,25 = 0'),'aus'],
+       [NN('v',idx(X,1)+' = 0')+', &nbsp;'+NN('w',idx(X,2)+' = 4,5'),'aus']],
+    S:(bild,R)=>[{r:1},{op:1,an:['c','d']},{tu:()=>fort(R),ms:800},{r:2,aus:[[['t'],'u'],[['c','d'],'z']]},{r:3,neu:1,aus:[[['p','r'],'f'],[['u'],'g']]},
+       {r:4,aus:[[['f'],'a'],[['g'],'b']]},{r:5,aus:[[['a'],'v'],[['b'],'w']]},{tu:()=>punkte(bild),ms:900}],
+    schluss:'Bei 0 und bei 4,5 ist die Höhe gleich.',ende:(R,bild)=>{fort(R);punkte(bild);}});
+  const unten=bd=>{if($('.q5m225',bd))return;const k=K();q5Frei(bd,k,2,null);$('.marken',bd).insertAdjacentHTML('beforeend','<text class="q5az q5ts q5m225" x="'+(k.x(2.25))+'" y="'+(k.y(0)+18)+'" text-anchor="middle">2,25</text>');};
+  const nullen=k=>'<text class="gbs q5ho" x="'+(k.x(0)+7)+'" y="'+(k.y(2.5)-9)+'">0</text><text class="gbs q5ho" x="'+(k.x(4.5)+5)+'" y="'+(k.y(2.5)-9)+'">4,5</text>';
+  const vier=rechnung({zu:1,titel:'Den Plan ausführen',kern:'Wie hoch fliegt der Ball höchstens?',text:'Schritt 2: Die Mitte von zwei Zahlen ist ihre Summe durch 2.',
+    seite:{geg:false,th:2,K,bild:()=>bahn({unter:k=>k.waag(2.5,'q5ho'),mk:k=>k.pkt(0,2.5,'q5ho')+k.pkt(4.5,2.5,'q5ho')+nullen(k)})},
+    Z:[[idx(X,1)+' = '+NA('u','0')+', &nbsp;'+idx(X,2)+' = '+NA('v','4,5')],
+       [GL('Mitte',BRU(NN('a','0')+' + '+NN('b','4,5'),'2')),'aus'],
+       [GL('',NN('m','2,25')),'aus']],
+    S:(bild)=>[{r:1,neu:1,aus:[[['u'],'a'],[['v'],'b']]},{r:2,aus:[[['a','b'],'m']]},{tu:()=>{q5zieh($('.q5unter',bild),K(),[2.25,0],[2.25,Q5M],'q5st',V_.uhr,900,()=>unten(bild));},ms:1100}],
+    ende:(R,bild)=>{if(!$('.q5unter .q5st',bild))q5zieh($('.q5unter',bild),K(),[2.25,0],[2.25,Q5M],'q5st',null,0,null);unten(bild);},
+    erg:'Bei '+X+' = 2,25 ist der Ball am höchsten.'});
+  const V_={uhr:null},vierStart=vier.start;vier.start=(bd,k,halt,uhr)=>{V_.uhr=uhr;vierStart(bd,k,halt,uhr);};
+  const hoch=bd=>{if($('.q5h503',bd))return;const k=K();q5Frei(bd,k,null,5);$('.q5unter',bd).insertAdjacentHTML('beforeend',k.waag(Q5M,'q5ho q5h503',0,2.25));
+    $('.marken',bd).insertAdjacentHTML('beforeend',q5AY(k,Q5M,'q5th','5,03'));};
+  const fuenf=rechnung({zu:1,titel:'Den Plan ausführen',kern:'Wie hoch fliegt der Ball höchstens?',text:'Schritt 3: Setze die Mitte ein.',
+    seite:{geg:[X+' = '+ZW('x','2,25','kx')],th:3,K,bild:()=>bahn({unter:k=>k.senk(2.25,'q5st',0,Q5M),mk:k=>k.pkt(2.25,Q5M,'q5lsg')})},
+    Z:[[GL(KFX,q+' + 2,5')],
+       [GL(KF+'('+XS('2,25')+')',NA('w',TERM('2,25'))),'aus'],
+       ['<span class="gll"></span> ≈ '+NN('y',TH('5,03')),'aus']],
+    zug:{werte:{x:{w:'2,25',b:X,name:'der '+X+'-Wert'}},dann:'Jetzt ausrechnen.'},schluss:'Schritt 3: Setze die Mitte ein.',
+    S:[{r:2,neu:1,aus:[[['w'],'y']]}],
+    dann:({bild,uhr,fertig})=>{hoch(bild);uhr.zeit(900,fertig);},ende:(R,bild)=>hoch(bild),
+    erg:'Der Ball fliegt höchstens etwa '+TH('5,03 m')+' hoch,<br>in '+TS('2,25 m')+' Entfernung.'});
+  return [eins,zwei,drei,vier,fuenf];}
+function zeigeWeg(o){return ERKS.watch('Weg planen',q5Faelle(bauWeg,{plan:3}),'q5e q5neuer q5weg',o);}
 
-/* 5.4 Ergebnis deuten: F(x) = 0 liefert −0,92 und 5,42 (Aufgabe 4); Definitionsbereich, Lösung in Klammern, Antwort mit Einheit */
-function zeigeDeuten(o){const L=[{h:KFX+' '+SOLL+' 0',op:''}].concat(loeseZeilen(KORB,0).z.slice(0,-1).map(r=>({h:r.h,op:String(r.op||'').replace(/^\| /,'')})),[{h:idx(X,1)+' ≈ −0,92, &nbsp;'+idx(X,2)+' ≈ 5,42',op:''}]);
-  const S=[];L.forEach((r,i)=>{if(i)S.push({r:i,aus:[[['r'+(i-1)],'r'+i]],neu:i===L.length-1?1:0});if(r.op)S.push({op:i,an:'r'+i});});
-  const weg=(R,bild)=>{$$('.q5kl',R[1]).forEach(n=>n.classList.add('an'));$('.q5minus',bild).classList.add('blass');};
+/* 5.4 Ergebnis deuten: F(x) = 0 liefert −0,92 und 5,42 (Aufgabe 4); jede Lösung an der Sache prüfen */
+/* Korbwurf ohne Korb bis zum Boden; weg: die Lösung vor dem Abwurf verblasst, die andere wird voll */
+const q5Boden=(k,weg)=>({ku:q5Kurve(k,0,5.42)+'<g class="q5minus'+(weg?' blass':'')+'">'+q5Kurve(k,-.92,0,'q5mod q5aus')+'</g>',
+  mk:'<g class="q5minus'+(weg?' blass':'')+'">'+k.pkt(-.92,0,'q5lsg q5hohl')+'<text class="gbs q5lsg" x="'+k.x(-.92)+'" y="'+(k.y(0)-11)+'" text-anchor="middle">−0,92</text></g>'+
+    k.pkt(5.42,0,weg?'q5lsg':'q5lsg q5hohl')+'<text class="gbs q5lsg" x="'+(k.x(5.42)+5)+'" y="'+(k.y(0)-9)+'">5,42</text>'});
+const q5BodenBild=weg=>()=>{const k=q5K(),B=q5Boden(k,weg);return k.svg(B.ku,B.mk);};
+const Q5NI=[      // [Text, Lösungen, Karten [html, ok, Hinweis], gut]
+  ['Ein Regentank läuft aus. Wann steht das Wasser 25 cm hoch?',idx(V('t'),1)+' = 10, &nbsp;'+idx(V('t'),2)+' = 30',
+    [['nur 30',0,'Sieh ins Bild: Wann ist der Tank leer?'],['beide',0,'Beide sind positiv. Wann ist der Tank aber leer?'],['nur 10',1]],'Nach 20 Minuten ist der Tank leer. 30 entfällt, obwohl es positiv ist.'],
+  ['In welcher Entfernung ist der Ball 3,05 m hoch?',idx(X,1)+' ≈ 0,26, &nbsp;'+idx(X,2)+' ≈ 4,24',
+    [['beide',1],['nur 0,26',0,'Fliegt der Ball bei 4,24 noch?'],['nur 4,24',0,'Hat Lea bei 0,26 schon geworfen?']],'Einmal steigt der Ball, einmal fällt er.'],
+  ['In welcher Entfernung ist der Ball 6 m hoch?',idx(X,'1,2')+' = 2,25 ± '+wurzel('−1,9375')+' '+SIM.BLITZ,
+    [['nur 2,25',0,'Sieh unter die Wurzel.'],['keine',1],['beide',0,'Trifft die Linie die Flugbahn?']],'Unter der Wurzel steht eine negative Zahl: So hoch fliegt der Ball nie.'],
+  ['Du siehst 40 m weit. Wie schnell darfst du höchstens fahren?',idx(V('v'),1)+' = −80, &nbsp;'+idx(V('v'),2)+' = 50',
+    [['beide',0,'Was hieße ein Tempo von −80 km/h?'],['nur 50',1],['nur −80',0,'Was hieße ein Tempo von −80 km/h?']],'Ein negatives Tempo gibt es hier nicht. −80 entfällt.']];
+const q5Koord=(s,ko)=>achsen(ko&&ko.X||s.ko.X,s.ko.Y,Object.assign({at:s.at,label:s.name},s.ko,ko||{}));
+const q5Teil=(k,s,von,bis,kl)=>kurveHTML(k,s.f,kl||'q5mod',von,bis);
+function bauDeuten(){const K=q5K;
+  /* 1: die Gleichung für den Boden; der Ball fliegt, die Rechnung liefert zwei Lösungen */
+  let U=null;
+  const links=bd=>{const k=K(),B=q5Boden(k,false);$('.kurven',bd).innerHTML=B.ku;$('.marken',bd).innerHTML=B.mk;};
+  const flug=bd=>{const k=K(),ku=$('.kurven',bd),mk=$('.marken',bd);SCHAR.ruhig(bd);ku.innerHTML='<path class="gk q5mod" d=""/>';const L=ku.firstChild,
+    setz=v=>{L.setAttribute('d',k.pfad(KORB.f,0,v));mk.innerHTML=k.pkt(v,Math.max(0,KORB.f(v)),'q5ball');$('.q5ball',mk).setAttribute('r',8);};
+    U.tween(2400,p=>setz(5.42*p),easeInOut).onDone=()=>{setz(5.42);mk.innerHTML='';};};
+  const eins=rechnung({titel:'Zwei Lösungen',kern:'Welche Lösung passt zum Wurf?',text:'Stell dir vor, der Korb wäre nicht da: Wo käme der Ball auf dem Boden auf?',
+    seite:{geg:[KORB.FT],th:3,K,bild:()=>K().svg('',''),start(bd,k,halt,uhr){U=uhr;}},
+    Z:[['<span class="gll">'+KFX+'</span> '+SOLL+' 0','aus'],[GL('−0,5'+X+Q+' + 2,25'+X+' + 2,5','0'),'aus'],['Umformen, dann die p,q-Formel:','text aus'],
+       [NN('x1',idx(X,1)+' ≈ −0,92')+', &nbsp;'+NN('x2',idx(X,2)+' ≈ 5,42'),'aus']],
+    S:(bild,R)=>[{tu:()=>flug(bild),ms:2600},{r:0,f:.75},{r:1,f:.75},{r:2,f:.75},{r:3},{tu:()=>{$$('[data-n="x1"],[data-n="x2"]',R[3]).forEach(n=>n.classList.remove('frei'));links(bild);},ms:1100}],
+    schluss:'Die Gleichung hat zwei Lösungen. Der Ball kommt nur einmal auf.',ende:(R,bild)=>links(bild)});
+  /* 2: die Frage, auch im Bild */
+  const zwei={zu:1,titel:'Zwei Lösungen',kern:'Welche Lösung passt zum Wurf?',text:'Vergleiche beide Stellen mit dem Wurf.',th:2,geg:false,K,
+    term:idx(X,1)+' ≈ −0,92, &nbsp;'+idx(X,2)+' ≈ 5,42',bild:q5BodenBild(false),bildNach:q5BodenBild(false),
+    stopp:{frage:'Wo käme der Ball auf?',lang:1,gut:'Der Wurf beginnt bei '+X+' = 0. −0,92 liegt davor.',
+      punkt:{K:q5KH(q5K,[[-.92,0],[5.42,0]]),hinweis:()=>'Tippe einen der beiden Punkte an.'},
+      opts:[{html:'bei −0,92 m',hinweis:'Lea wirft nach rechts: Wo steht sie?',pkt:[-.92,0]},{html:'an beiden Stellen',hinweis:'Ein Ball, ein Wurf: Wo beginnt er?'},{html:'bei 5,42 m',ok:true,pkt:[5.42,0]}]},
+    startNach(bd,k,halt,uhr){q5nach(bd);const fertig=halt(),weg=()=>{$$('.q5minus',bd).forEach(n=>n.classList.add('blass'));$$('.gpkt.q5hohl:not(.vstp)',bd).forEach(n=>{if(+n.getAttribute('cx')>k.x(1))n.classList.remove('q5hohl');});};
+      if(RUHIG){weg();return fertig();}uhr.zeit(700,()=>{weg();uhr.zeit(900,fertig);});}};
+  /* 3: so schreibt man es auf */
   const KL=t=>'<span class="q5kl">'+t+'</span>';
-  const SCH=ohneBild([
-    rechnung({titel:'Zwei Lösungen',kern:'Welche Lösung passt zum Wurf?',text:'Stell dir vor, der Korb wäre nicht da: Wo käme der Ball auf dem Boden auf?',
-      Z:L.map((r,i)=>[i?NN('r'+i,r.h):NA('r0',r.h),i?'aus':'',r.op]),S}),
-    rechnung({titel:'Prüfen an der Sache',text:'Der Wurf beginnt bei '+X+' = 0, in Leas Händen. −0,92 liegt davor: Dort gibt es den Wurf nicht.',
-      seite:{kurven:[{von:0,bis:5.42},{kl:'q5mod q5aus',von:-1,bis:0}],marken:k=>'<g class="q5minus">'+kpkt(k,-.92,0,'q5lsg q5hohl','−0,92',0,-12,'middle')+'</g>'+kpkt(k,5.42,0,'q5lsg','5,42',0,-12,'middle')},
-      Z:[['Definitionsbereich: vom Abwurf bis zum Boden','text'],
-         [KL('(')+idx(X,1)+' ≈ −0,92'+KL(')')+', &nbsp;'+idx(X,2)+' ≈ 5,42'],
-         ['Die Lösung, die entfällt, steht in Klammern.','text aus']],
-      S:(bild,R)=>[{tu:()=>weg(R,bild),ms:1500},{r:2}],ende:(R,bild)=>weg(R,bild)}),
-    {titel:'Antwort mit Einheit',text:'Zur Antwort gehören Zahl, Einheit und Sache.',zeilen:[zl(LM+' ≈ {5,42}'),zt('Der Ball käme etwa 5,42 m von Lea entfernt<br>auf dem Boden auf.')]},
-    {neu:1,id:'nicht',titel:'Welche Lösung entfällt?',text:'Prüfe jede Lösung an der Sache, nicht am Vorzeichen.',
-      zeilen:[zt('Beide gelten: Bei 0,26 m und bei 4,24 m<br>ist der Ball in Ringhöhe.'),zt('Eine positive entfällt: Ein Tank ist nach 20 Minuten leer, 30 liegt nicht mehr im Modell.'),zt('Keine Lösung: 6 m hoch fliegt der Ball nie.'),zt('Beim Wurf bis zum Boden passt nur 5,42.')]}]);
-  return watch('Ergebnis deuten',SCH,'q5e q5deuten',o);}
+  const klammern=R=>$$('.q5kl',R[0]).forEach(n=>n.classList.add('an'));
+  const drei=rechnung({zu:1,titel:'Zwei Lösungen',kern:'Welche Lösung passt zum Wurf?',text:'So schreibst du es auf.',seite:{geg:false,th:2,K,bild:q5BodenBild(true)},
+    Z:[[KL('(')+NA('k',idx(X,1)+' ≈ −0,92')+KL(')')+', &nbsp;'+idx(X,2)+' ≈ 5,42','','Definitionsbereich beachten'],[LM+' ≈ {5,42}','aus']],
+    S:(bild,R)=>[{op:0,an:'k'},{tu:()=>klammern(R),ms:1200},{r:1}],ende:(R)=>klammern(R),
+    erg:'Der Ball käme etwa 5,42 m von Lea entfernt auf dem Boden auf.'});
+  /* 4: entfällt immer die negative? */
+  const vi=q5vi('nicht'),[text,loes,karten,gut]=Q5NI[vi];
+  const bild4=()=>{
+    if(vi===0){const s=SIT.tank,k=q5Koord(s);return k.svg(q5Teil(k,s,0,32)+k.waag(25),'<g class="q5p1">'+k.pkt(10,25,'q5ho')+'</g><g class="q5p2">'+k.pkt(30,25,'q5ho')+'</g>');}
+    if(vi===3){const s=SIT.anhalte,k=q5Koord(s);return k.svg(q5Teil(k,s,0,110)+k.waag(40),k.pkt(0,0,'q5nix'));}
+    const k=q5K(),y=vi===1?3.05:6;return k.svg(q5Kurve(k,0,4.24)+k.waag(y),q5Ring(k)+(vi===1?k.pkt(.26,3.05,'q5ho')+k.pkt(4.24,3.05,'q5ho'):''));};
+  const vier={neu:1,id:'nicht',fall:'nicht',titel:'Lösungen prüfen',kern:'Entfällt immer die negative Lösung?',text,th:2,geg:false,term:loes,bild:bild4,
+    stopp:{frage:'Welche Lösungen passen?',gut,opts:karten.map(([h,ok,hw])=>ok?{html:h,ok:true}:{html:h,hinweis:hw})},
+    startNach(bd,k0,halt,uhr){const fertig=halt(),ende=()=>{q5nach(bd,vi===3?'Hier ja, aber nicht immer: Prüfe an der Sache.':'Nein: Prüfe jede Lösung an der Sache.');fertig();};SCHAR.ruhig(bd);$('.wsf',bd.closest('.exm')).style.display='none';
+      const tu=()=>{const ku=$('.kurven',bd),mk=$('.marken',bd);
+        if(vi===0){const s=SIT.tank,k=q5Koord(s);$('.gk',ku).setAttribute('d',k.pfad(s.f,0,20));ku.insertAdjacentHTML('beforeend',q5Teil(k,s,20,32,'q5mod q5aus'));$('.q5p2',mk).style.opacity=.3;}
+        else if(vi===2){const k=q5K();mk.insertAdjacentHTML('beforeend','<g class="q5neu">'+k.pkt(2.25,Q5M,'q5lsg')+'</g>');}
+        else if(vi===3){const s=SIT.anhalte,k=q5Koord(s);ku.insertAdjacentHTML('beforeend',k.senk(50,'q5st',0,40));mk.insertAdjacentHTML('beforeend','<g class="q5neu">'+k.pkt(50,40,'q5lsg')+'<text class="gbs q5lsg" x="'+(k.x(50)-7)+'" y="'+(k.y(40)-9)+'" text-anchor="end">(<tspan class="q5ts">50</tspan> | <tspan class="q5th">40</tspan>)</text></g>');}};
+      if(RUHIG){tu();return ende();}uhr.zeit(500,()=>{tu();uhr.zeit(900,ende);});}};
+  return [eins,zwei,drei,vier];}
+function zeigeDeuten(o){return ERKS.watch('Ergebnis deuten',q5Faelle(bauDeuten,{nicht:4}),'q5e q5neuer q5deuten',o);}
 
 /* 5.5 Term aus drei Punkten: c ablesen, zu jedem Punkt eine Gleichung, Gauß-Jordan in einer Matrix, Probe an einem neuen Punkt (Aufgabe 2) */
 /* 5.5 Term aus drei Punkten (neu am 31.12.2026 mit dem Baustein erklseite). Die drei Punkte stehen oben im Feld; c wird abgelesen, je Punkt entsteht eine Gleichung,
@@ -7322,12 +7555,12 @@ function q5flieg(m,uhr,von,nach,ms,dann){
 function zeigePunkte(o){const a=V('a'),b=V('b'),c=V('c'),Y=V('y'),A=PA(a),B=PB(b),C=PC(c),G=gauss({s:KORB,P0:Q5P[0],P1:Q5P[1],P2:Q5P[2]});
   const FT=A+X+Q+' + '+B+X+' + '+C,FN=PA('−0,5')+X+Q+' + '+PB('2,25')+X+' + '+PC('2,5');
   /* das Koordinatensystem der Erklärung; KH zählt für den Tipp ins Bild in halben Schritten */
-  const K=()=>achsen(KORB.ko.X,KORB.ko.Y,Object.assign({at:KORB.at,label:'Der Korbwurf'},KORB.ko)),
+  const K=q5K,
     KH=()=>{const k=K();return Object.assign({},k,{tipp(svg,ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),r=v=>Math.round(v*2)/2+0;
       return {x:r((q.x-k.x(0))/k.ex),y:r((k.y(0)-q.y)/k.ey)};}});},
     punkte=(k,kl)=>Q5P.map((p,i)=>k.pkt(p[0],p[1],'q5mp q5p'+i+(kl||''))).join(''),
     ring=(k,i)=>'<circle class="q5ring2" cx="'+k.x(Q5P[i][0])+'" cy="'+k.y(Q5P[i][1])+'" r="10.5"/>',
-    modell=(k,neu)=>'<path class="gk q5mod'+(neu&&!RUHIG?' neu':'')+'" pathLength="1" d="'+k.pfad(KORB.f,0,4.24)+'"/>',
+    modell=(k,neu)=>q5Kurve(k,0,4.24,'q5mod'+(neu&&!RUHIG?' neu':'')),
     bild=(i,graph)=>()=>{const k=K();return k.svg(graph?modell(k):'',(i===undefined?'':ring(k,i))+punkte(k));};
   const feld=(j,x,y)=>Q5P.map((p,n)=>n===j?'('+ZW('x',x,'kx')+' | '+ZW('y',y,'ky')+')':'(<span data-n="x'+n+'">'+zahl(p[0])+'</span> | <span data-n="y'+n+'">'+zahl(p[1])+'</span>)');
   const gP=['(0 | 2,5)','(2 | 5)','(4 | 3,5)'];
@@ -7424,41 +7657,136 @@ function zeigePunkte(o){const a=V('a'),b=V('b'),c=V('c'),Y=V('y'),A=PA(a),B=PB(b
   const SCH=[viele,welcher,ablesen,eins,zwei,gj,steht,probe,falsch];SCH.geg=gP;
   return ERKS.watch('Term aus drei Punkten',SCH,'q5punkte q5neuer',o);}
 
-/* 5.5 Term aus Teilen: Preis mal Menge minus Kosten, am Foodtruck aus QF4 (Aufgabe 5): G(x) = (x − 3) · (200 − 10x) */
-function zeigeTeile(o){const G=V('G');
-  const SCH=ohneBild([
-    {neu:1,titel:'Erst in Worten',kern:'Wie wird aus dem Text ein Term?',text:'Der Foodtruck aus QF4: Im Einkauf kostet ein Burger 3 €. Bei 10 € verkauft er 100 Burger am Tag, je Euro mehr 10 weniger.',
-      zeilen:[zt('Gewinn am Tag ='),zt('Gewinn je Burger · Anzahl der Burger')]},
-    rechnung({zu:1,titel:'Gewinn je Burger',text:'Vom Preis '+X+' geht der Einkauf ab.',
-      Z:[['Verkaufspreis: '+NA('x',X)+' €','text'],['Einkauf: '+NA('d','3')+' €','text'],['Preis minus Einkauf:','text aus'],[NN('z',X)+' − '+NN('w','3'),'aus']],
-      S:[{r:2},{r:3,neu:1,aus:[[['0:x'],'z'],[['1:d'],'w']]}]}),
-    rechnung({id:'gaeste',titel:'Was ändert sich, wenn '+X+' um 1 steigt?',text:'Die Anzahl der Burger sinkt mit jedem Euro um 10.',
-      Z:[[X+' = 10: &nbsp;'+NA('n1','100')+' Burger'],[X+' = 11: &nbsp;'+NA('n2','90')+' Burger','aus'],[X+' = 12: &nbsp;'+NA('n3','80')+' Burger','aus'],
-         ['Je Euro 10 weniger: '+NN('m','−10'+X),'text aus'],['Bei 0 € wären es 100 + 10 · 10 = '+NN('h','200')+'.','text aus'],[NN('p','200')+' − '+NN('q','10'+X),'aus']],
-      S:[{r:1},{r:2},{r:3,aus:[[['0:n1','1:n2','2:n3'],'m']]},{r:4,aus:[[['0:n1'],'h']]},{r:5,neu:1,aus:[[['h'],'p'],[['3:m'],'q']]}]}),
-    rechnung({titel:'Der Term',text:'Die Teile zusammensetzen<br>und mit einer Zahl aus dem Text prüfen.',
-      Z:[['Gewinn je Burger: '+NA('p',X+' − 3'),'text'],['Anzahl der Burger: '+NA('q','200 − 10'+X),'text'],
-         [G+'('+X+') = ('+NN('a',X+' − 3')+') · ('+NN('b','200 − 10'+X)+')','aus'],['Probe mit '+X+' = 10:','text aus'],[G+'(10) = '+NN('s','7')+' · '+NN('h','100'),'aus'],[G+'(10) = '+NN('y','700'),'aus']],
-      S:[{r:2,neu:1,aus:[[['0:p'],'a'],[['1:q'],'b']]},{r:3},{r:4,aus:[[['2:a'],'s'],[['2:b'],'h']]},{r:5,aus:[[['s','h'],'y']]}]}),
-    {neu:1,titel:'Derselbe Bau beim Ticketpreis',text:'Bei 4 € Eintritt kommen 300 Gäste, je Euro mehr 50 weniger. Raum und Musik kosten 800 €.',
-      zeilen:[zt('Gewinn = Eintritt · Gäste − Kosten'),zt('Gäste: 300 bei 4 €, also 500 bei 0 €.'),zl(G+'('+X+') = '+TICKET_P)]},
-    {neu:1,titel:'Typischer Fehler',text:'Die 100 Burger gehören zum Preis 10 €,<br>nicht zu 0 €.',
-      zeilen:[zl('100 − 10'+X),zt('wäre falsch: Bei 10 € blieben 0 Burger.'),zl('200 − 10'+X),zt('passt: Bei 10 € sind es 100 Burger.'),zt('Jeden Teil mit einer Zahl aus dem Text prüfen.')]}]);
-  return watch('Term aus Teilen',SCH,'q5e q5teile',o);}
+/* 5.5 Term aus Teilen: Gewinn je Stück mal Anzahl, einmalige Kosten am Ende, am Foodtruck (Aufgabe 5 aus QF4): G(x) = (x − 3) · (200 − 10x) */
+const q5Tab=(Z,kl)=>'<table class="q5tab '+(kl||'')+'"><thead><tr><th>Preis '+X+' [€]</th><th>'+KOB('Anzahl')+'</th><th class="q5d"></th></tr></thead><tbody>'+
+  Z.map(([p,n,d,cl])=>'<tr class="'+(cl||'')+'"><td>'+p+'</td><td>'+(n===''?'':'<span class="q5n'+p+'">'+n+'</span>')+'</td><td class="q5d">'+(d?'<span class="q5d'+p+'">'+d+'</span>':'')+'</td></tr>').join('')+'</tbody></table>';
+const Q5AN=[      // [Text, Preis, Anzahl, Start bei 0, je Euro, Platz, Hinweis Startfehler, Hinweis Vorzeichen]
+  ['Bei 6 € verkauft ein Stand 90 Pizzen am Tag, je Euro mehr 5 weniger.',6,90,120,5,2,'Rechne nach: Bei 6 € wären das nur 60 Pizzen.','So würden es mit jedem Euro mehr.'],
+  ['Bei 3 € verkauft die Stufe 80 Waffeln, je Euro mehr 20 weniger.',3,80,140,20,3,'Rechne nach: Bei 3 € wären das nur 20 Waffeln.','So würden es mit jedem Euro mehr.'],
+  ['Bei 5 € Eintritt kommen 200 Gäste, je Euro mehr 30 weniger.',5,200,350,30,1,'Rechne nach: Bei 5 € wären das nur 50 Gäste.','So kämen mit jedem Euro mehr Gäste.'],
+  ['Bei 8 € verkauft ein Imbiss 60 Burger, je Euro mehr 5 weniger.',8,60,100,5,2,'Rechne nach: Bei 8 € wären das nur 20 Burger.','So würden es mit jedem Euro mehr.']];
+const Q5KO=[      // [Text, richtig, falsche Stelle, Hinweis, nur Einnahmen, Platz, gut]
+  ['Bei '+X+' € Eintritt kommen 350 − 30'+X+' Gäste. Die Band kostet 400 €.',X+' · (350 − 30'+X+') − 400','('+X+' − 400) · (350 − 30'+X+')','So ginge die Band bei jedem Gast ab.',X+' · (350 − 30'+X+')',2,'Die Band wird einmal bezahlt: am Ende abziehen.'],
+  ['Bei '+X+' € verkauft die Stufe 140 − 20'+X+' Waffeln. Eine Waffel kostet in der Herstellung 1 €.','('+X+' − 1) · (140 − 20'+X+')',X+' · (140 − 20'+X+') − 1','So ginge der Euro nur ein einziges Mal ab.',X+' · (140 − 20'+X+')',1,'1 € je Waffel: vom Preis abziehen.'],
+  ['Bei '+X+' € verkauft ein Stand 120 − 5'+X+' Pizzen am Tag. Der Platz kostet 150 € am Tag.',X+' · (120 − 5'+X+') − 150','('+X+' − 150) · (120 − 5'+X+')','So ginge der Platz bei jeder Pizza ab.',X+' · (120 − 5'+X+')',3,'Der Platz wird einmal bezahlt: am Ende abziehen.'],
+  ['Bei '+X+' € verkauft ein Imbiss 100 − 5'+X+' Burger am Tag. Der Einkauf kostet 4 € je Burger.','('+X+' − 4) · (100 − 5'+X+')',X+' · (100 − 5'+X+') − 4','So gingen die 4 € nur ein einziges Mal ab.',X+' · (100 − 5'+X+')',2,'4 € je Burger: vom Preis abziehen.']];
+function bauTeile(){const G=V('G'),JE='Gewinn je Burger',GANZ='Gewinn = '+JE+' · '+KOB('Anzahl');
+  /* 1: erst in Worten */
+  const balken=()=>'<div class="q5balken"><div class="q5bk"><span>Preis <span class="q5bx">'+X+'</span></span></div><div class="q5geteilt"><div class="q5bk q5eink"><span>Einkauf <span class="q5b3">3</span> €</span></div><div class="q5bk q5rest"><span>Gewinn</span></div></div></div>';
+  const trenn=bd=>$('.q5geteilt',bd).classList.add('auf');
+  const eins=rechnung({titel:'Erst in Worten',kern:'Wie wird aus dem Text ein Term?',text:'Im Einkauf kostet ein Burger 3 €. Bei 10 € verkauft der Foodtruck 100 Burger am Tag, je Euro mehr 10 weniger.',
+    seite:{geg:false,th:3,bild:balken,htmlBild:true},
+    Z:[['Gewinn = '+JE+' · '+KOB('Anzahl'),'text aus'],[GL(JE,'Preis − Einkauf'),'text aus'],[GL('',NN('x',X)+' − '+NN('d','3')),'aus']],
+    S:(bild)=>[{r:0,f:.8},{r:1,f:.8},{tu:()=>trenn(bild),ms:1100},{r:2,neu:1,aus:[[['b:q5bx'],'x'],[['b:q5b3'],'d']]}],
+    ende:(R,bild)=>trenn(bild),erg:'Ein Burger bringt '+X+' − 3 € Gewinn.'});
+  /* 2: die Anzahl */
+  const Z=[[0,200,'','q5u q5z0'],['⋮','','','q5pkt'],[8,120,'+10','q5u q5z8'],[9,110,'+10','q5u q5z9'],[10,100,'',''],[11,90,'−10','q5u q5z11'],[12,80,'−10','q5u q5z12']];
+  const da=(bd,p)=>{const r=$('.q5z'+p,bd);if(r)r.classList.remove('q5u');},alle=bd=>$$('.q5u',bd).forEach(n=>n.classList.remove('q5u'));
+  const zwei=rechnung({id:'gaeste',titel:'Was ändert sich je Euro?',kern:'Wie viele Burger sind es beim Preis '+X+'?',text:'Je Euro mehr sind es 10 weniger.',
+    seite:{geg:false,th:3,bild:()=>q5Tab(Z),htmlBild:true},
+    Z:[['Bei 0 €: 100 + 10 · 10 = 200','aus'],[GL(KOB('Anzahl'),NN('p','200')+' '+NN('q','− 10'+X)),'aus']],
+    S:(bild)=>[{tu:()=>da(bild,11),ms:700},{tu:()=>da(bild,12),ms:300},
+      {satz:'Je Euro weniger sind es 10 mehr.',lies:900},{tu:()=>da(bild,9),ms:700},{tu:()=>da(bild,8),ms:300},
+      {satz:'Zurück bis 0 €: 10-mal 10 mehr.',lies:1100},{r:0,f:.75},{tu:()=>da(bild,0),ms:900},{r:1,neu:1,aus:[[['b:q5n0'],'p'],[['b:q5d11'],'q']]}],
+    ende:(R,bild)=>alle(bild),erg:'Start bei 200, je Euro 10 weniger: 200 − 10'+X+'.'});
+  /* 3: selbst */
+  const [text,p,n,null0,je,platz,hs,hv]=Q5AN[q5vi('anzahl')],term=(a,z)=>a+' '+z+' '+je+X;
+  const drei={zu:1,fall:'anzahl',titel:'Was ändert sich je Euro?',kern:'Welcher Term passt zum Text?',text,th:2,geg:false,
+    bild:()=>q5Tab([[0,null0,'','q5u q5z0'],['⋮','','','q5pkt'],[p,n,'','']]),htmlBild:true,
+    stopp:{frage:'Welcher Term gibt die Anzahl beim Preis '+X+' an?',lang:1,gut:'Probe: '+null0+' − '+je+' · '+p+' = '+n+'.',
+      opts:q5ord(platz,{html:term(null0,'−'),ok:true},{html:term(n,'−'),hinweis:hs},{html:term(null0,'+'),hinweis:hv})},
+    startNach(bd){q5nach(bd);$('.q5z0',bd).classList.remove('q5u');}};
+  /* 4: die Teile zusammensetzen und mit 10 € prüfen */
+  const PR='Probe mit '+ZW('x','10','kx')+' € aus dem Text:';
+  const x10=()=>ZS('x',X,'10','kx');
+  const zug=({m,wz,R,bild,uhr},los)=>{const zieh=()=>{[R[1],R[2]].forEach(r=>r.classList.remove('aus'));wz.classList.add('bereit');stoppInsBild(R[2],bild);exText(bild,GANZ+'<br>Zieh die 10 an ihre Plätze.');
+      SIM.setzZug(m,uhr,{satz:(k,rest)=>{if(rest)exText(bild,'Das '+X+' steht zweimal da.<br>Zieh die 10 an jede Stelle.');else exText(bild,'Jetzt ausrechnen.');},
+        fertig:()=>{SIM.flucht(wz);if(RUHIG)return los();uhr.zeit(1000,()=>{SIM.flucht(wz);los();});}});};
+    if(RUHIG){R[0].classList.remove('aus');$$('.frei',R[0]).forEach(n=>n.classList.remove('frei'));return zieh();}
+    SIM.rechne(wz,bild,uhr,[{ms:600},{r:0,neu:1,aus:[[['g:gb'],'a'],[['g:an'],'b']]}],()=>uhr.zeit(700,zieh));};
+  zug.hilfe=1;
+  const vier=rechnung({titel:'Die Teile zusammensetzen',kern:'Wie wird aus dem Text ein Term?',text:GANZ,
+    seite:{geg:['je Burger: <span data-n="gb">'+X+' − 3</span>',KOB('Anzahl')+': <span data-n="an">'+KOB('200 − 10'+X)+'</span>'],th:3},
+    Z:[[GL(G+'('+X+')',NN('a','('+X+' − 3)')+' · '+NN('b','(200 − 10'+X+')')),'aus'],[PR,'text aus'],
+       [GL(G+'('+x10()+')','('+NA('c',x10()+' − 3')+') · ('+NA('d','200 − 10 · '+x10())+')'),'aus'],
+       [GL('',NN('s','7')+' · '+NN('h','100')+' <span class="hinten aus"> = </span>'+NN('y','700')),'aus']],
+    zug,S:[{r:3,neu:1,aus:[[['c'],'s'],[['d'],'h']]},{r:3,aus:[[['3:s','3:h'],'y']]}],schluss:GANZ,
+    erg:'Bei 10 €: 100 Burger, je 7 € Gewinn. Der Term passt zum Text.'});
+  /* 5: die Kosten */
+  const [kt,ok,falsch,hf,einn,kp,kg]=Q5KO[q5vi('kosten')];
+  const fuenf={neu:1,fall:'kosten',titel:'Wohin gehören die Kosten?',kern:'Je Stück oder nur einmal?',text:kt,th:2,geg:false,quer:1,
+    stopp:{frage:'Welcher Term gibt den Gewinn an?',lang:1,gut:kg,opts:q5ord(kp,{html:ok,ok:true},{html:falsch,hinweis:hf},{html:einn,hinweis:'Nur die Einnahmen: Welche Kosten nennt der Text?'})},
+    startNach(bd){q5nach(bd,'Kosten je Stück gehen vom Preis ab, einmalige Kosten am Ende.');}};
+  return [eins,zwei,drei,vier,fuenf];}
+function zeigeTeile(o){return ERKS.watch('Term aus Teilen',q5Faelle(bauTeile,{anzahl:4,kosten:4}),'q5e q5neuer q5teile',o);}
 
-/* 5.6 Modell prüfen: Wo beschreibt F den Wurf nicht? Vor dem Abwurf, hinter dem Ring, und der Ball ist kein Punkt (Aufgabe 7). Die Grenzen im Bild erscheinen mit ihrem Satz */
-function zeigeModell(o){
-  const SCH=ohneBild([
-    {neu:1,titel:'Ein Modell hat Grenzen',kern:'Wo beschreibt '+KF+' den Wurf, wo nicht?',text:'Die Parabel läuft nach links und rechts immer weiter. Der Wurf nicht.',kurven:[{von:-1,bis:6}],zeilen:[zl(KORB.FT)]},
-    {titel:'Vor dem Abwurf',text:'Vor '+X+' = 0 hält Lea den Ball noch in den Händen.',kurven:[{von:0,bis:6},{kl:'q5mod q5aus',von:-1,bis:0,ab:2}],
-      zeilen:[zt('Das Modell beginnt bei '+X+' = 0.'),zt('Die Lösung −0,92 liegt davor und entfällt.')],marken:(k,j)=>(j>=1?kpkt(k,0,2.5,'q5mp','',0,0):'')+(j>=2?kpkt(k,-.92,0,'q5lsg q5hohl','−0,92',0,-12,'middle'):'')},
-    {titel:'Hinter dem Ring',text:'Bei '+X+' ≈ 4,24 fällt der Ball durch den Ring. Danach fliegt er nicht mehr frei.',kurven:[{von:0,bis:4.24},{kl:'q5mod q5aus',von:4.24,bis:6,ab:1},{kl:'q5mod q5aus',von:-1,bis:0,ab:2}],
-      zeilen:[zt('Das Modell endet am Ring.'),zl('𝔻 ≈ {'+X+' ∈ ℝ | 0 ≤ '+X+' ≤ 4,24}')],marken:(k,j)=>(j>=1?kpkt(k,4.24,3.05,'q5mp','',0,0)+k.waag(3.05,'q5ring',4.075,4.525):'')+(j>=2?kpkt(k,0,2.5,'q5mp','',0,0):'')},
-    {neu:1,titel:'Der Ball ist kein Punkt',text:'Im Modell ist der Ball ein Punkt ohne Durchmesser. Ein Ball der Größe 6 ist 23 cm breit.',
-      zeilen:[zt('Von der Mitte bis zum Rand sind es 11,5 cm.'),zt('In Ringhöhe muss die Mitte<br>zwischen 4,19 und 4,41 liegen.'),zt('4,24 liegt dazwischen: Vorn bleiben nur rund 5 cm.')]},
-    {neu:1,titel:'Modell prüfen heißt fragen',text:'Drei Fragen passen zu jedem Modell.',
-      zeilen:[zt('Wo beginnt der Vorgang, wo endet er?<br>Beim Korbwurf: vom Abwurf bis zum Ring.'),zt('Welche Zahlen kann die Größe annehmen?'),zt('Was lässt das Modell weg?')]}]);
-  return watch('Modell prüfen',SCH,'q5e q5modell',o);}
+/* 5.6 Modell prüfen: Wo beschreibt F den Wurf? Vom Abwurf bis zum Ring; der Ball ist kein Punkt (Aufgabe 7) */
+const Q5MO=[      // [Situation, Text, Fenster, von, bis, Karten (richtig zuerst), Platz, Hinweise, gut]
+  ['tank','Ein Regentank läuft aus. '+V('F')+'('+V('t')+') ist die Füllhöhe nach '+V('t')+' Minuten.',[0,32],0,20,['von 0 bis 20 Minuten','von 0 bis 32 Minuten','für jede Zeit'],2,['Steigt das Wasser von allein wieder?','Was war, bevor der Hahn offen war?'],'Nach 20 Minuten ist der Tank leer.'],
+  ['feuer','Die Feuerwehr löscht. '+V('F')+'('+X+') ist die Höhe des Strahls in '+X+' m Entfernung.',[-2,18],0,16.6,['von 0 m bis etwa 16,6 m','von −0,6 m bis 16,6 m','von 0 m bis 8 m'],1,['Wo beginnt der Strahl?','Endet der Strahl an seinem höchsten Punkt?'],'Am Boden ist der Strahl zu Ende.'],
+  ['ticket','Bei '+X+' € Eintritt kommen 500 − 50'+X+' Gäste. '+V('G')+'('+X+') ist der Gewinn.',[0,10.5],0,10,['von 0 € bis 10 €','von 2 € bis 8 €','für jeden Eintritt'],3,['Auch ein Verlust gehört zum Modell.','Wie viele Gäste kämen bei 12 €?'],'Bei 10 € kommt niemand mehr.'],
+  ['bruecke','Eine Brücke hängt an zwei Pylonen, 400 m auseinander. '+V('S')+'('+X+') ist die Seillänge '+X+' m hinter dem ersten Pylon.',[0,420],0,400,['von 0 m bis 400 m','von 0 m bis 200 m','für alle '+X],2,['Hört die Brücke in der Mitte auf?','Hängt hinter dem zweiten Pylon noch ein Seil?'],'Am zweiten Pylon ist die Brücke zu Ende.']];
+function bauModell(){const K=q5K;
+  /* 1: die ganze Parabel läuft, der Wurf nicht */
+  const gestr=k=>q5Kurve(k,-1,6,'q5mod q5aus q5ganz');
+  const bild1=()=>{const k=K();return k.svg(gestr(k),'<g class="q5flug"></g>'+q5Ring(k));};
+  const wurf=(bd,k,v)=>{let L=$('.q5spur',bd);if(!L){$('.kurven',bd).insertAdjacentHTML('beforeend','<path class="gk q5mod q5spur" d=""/>');L=$('.q5spur',bd);}L.setAttribute('d',k.pfad(KORB.f,0,v));
+    const g=$('.q5flug',bd);g.innerHTML=k.pkt(v,KORB.f(v),'q5ball');$('.q5ball',g).setAttribute('r',8);};
+  const eins={neu:1,titel:'Ein Modell hat Grenzen',kern:'Wo beschreibt '+KFL+'den Wurf?',text:'Die Parabel läuft nach links und rechts immer weiter.',th:2,geg:false,K,bild:bild1,bildNach:bild1,
+    start(bd,k,halt,uhr){const fertig=halt(),L=$('.q5ganz',bd);if(RUHIG)return fertig();SCHAR.ruhig(bd);L.setAttribute('d','');uhr.tween(1600,p=>L.setAttribute('d',k.pfad(KORB.f,-1,-1+7*p)),easeInOut).onDone=fertig;},
+    stopp:{nach:1,frage:'Wo endet der Wurf?',lang:1,gut:'Dort fällt der Ball durch den Ring.',
+      punkt:{K:q5KH(q5K,[[4.24,3.05],[5.42,0]]),hinweis:()=>'Tippe auf eine Stelle der Parabel, an der etwas passiert.'},
+      opts:[{html:'am Boden',hinweis:'Trifft der Ball vorher etwas?',pkt:[5.42,0]},{html:'am Ring',ok:true,pkt:[4.24,3.05]},{html:'nirgends',hinweis:'Die Parabel läuft weiter. Der Ball auch?'}]},
+    startNach(bd,k,halt,uhr){const fertig=halt(),ende=()=>{q5nach(bd,KFL+'gilt nur vom Abwurf bis zum Ring.');fertig();};SCHAR.ruhig(bd);q5nach(bd);
+      if(RUHIG){wurf(bd,k,4.24);return ende();}uhr.zeit(500,()=>{uhr.tween(2400,p=>wurf(bd,k,4.24*p),easeInOut).onDone=ende;});}};
+  /* 2: die Grenzen, am Regler nachsehen */
+  const MW=[-.5,0,1,2,3,4,4.24,5],gilt=v=>v<-1e-9?'Vor dem Abwurf gilt das Modell nicht.':v>4.24+1e-9?'Hinter dem Ring gilt das Modell nicht.':'Das Modell gilt.';
+  const VOR=KF+'(−0,5) = 1,25.<br>Aber hier hat Lea noch nicht geworfen.';
+  const zwei={zu:1,titel:'Ein Modell hat Grenzen',kern:'Wo beschreibt '+KFL+'den Wurf?',text:VOR,th:4,geg:false,K,
+    gross:'<p class="q5zeil q5db q5unsicht">𝔻 ≈ {'+X+' ∈ ℝ | 0 ≤ '+X+' ≤ 4,24}</p>',
+    sim:ERKS.reglerHTML({p:X,wert:2,werte:MW,name:'x'})+'<p class="q5regz">&nbsp;</p>',
+    bild:()=>{const k=K();return k.svg(gestr(k)+q5Kurve(k,0,4.24),'<g class="q5ab4"></g>'+q5Ring(k)+'<g class="q5pz"></g>');},
+    start(bd,k,halt,uhr){const m=bd.closest('.exm'),P=$('.q5pz',bd),db=$('.q5db',m),z=$('.q5regz',m),fertig=halt();SCHAR.ruhig(bd);
+      const punkt=v=>{P.innerHTML=k.pkt(v,KORB.f(v),v<0||v>4.24?'q5lsg q5hohl':'q5lsg');},aus=v=>{$('.schreg output',m).textContent=zahl(v);},
+        R=ERKS.regler(m,2,aus,(v,ruht)=>{punkt(v);if(ruht)z.innerHTML=X+' = '+zahl(v)+': '+gilt(v);});
+      const AUSSEN=KF+'(−0,5) und '+KF+'(5) gehören nicht zum Wurf.';
+      const strecke=()=>{db.classList.remove('q5unsicht');$('.q5ab4',bd).innerHTML='<line class="q5lin q5st" x1="'+k.x(0)+'" y1="'+k.y(0)+'" x2="'+k.x(4.24)+'" y2="'+k.y(0)+'"/>';};
+      const ende=()=>{aus(2);punkt(2);z.innerHTML=X+' = 2: '+gilt(2);R.frei(2);ERKS.ergZeig(bd);fertig();};
+      R.stand(2);
+      if(RUHIG){strecke();exText(bd,AUSSEN);return ende();}
+      q5folge(uhr,[[0,()=>punkt(-.5)],
+        [2300,()=>{punkt(5);exText(bd,KF+'(5) = 1,25.<br>Aber hier ist der Ball schon durch den Ring.');}],
+        [2300,()=>{P.innerHTML='';strecke();exText(bd,AUSSEN);}],[1500,ende]]);},
+    erg:'Außerhalb liefert der Term Zahlen, aber keinen Wurf.'};
+  /* 3: der Ball ist kein Punkt */
+  const BK=()=>achsen([3.9,4.7],[2.75,3.35],{at:KORB.at,label:'Ausschnitt am Ring',kl:'q5nah',ex:400,ey:400,sx:.1,sy:.1,lx:.2,ly:.2}),r=.115;
+  const BW=[4.1,4.15,4.2,4.24,4.3,4.35,4.4,4.45,4.5],passt=v=>v>=4.2-1e-9&&v<=4.4+1e-9;
+  const ball=(k,v,q)=>'<circle class="q5gross" cx="'+k.x(v)+'" cy="'+k.y(3.05)+'" r="'+(5.5+(r*k.ex-5.5)*q).toFixed(1)+'"/>'+k.pkt(v,3.05,'q5lsg');
+  const mass=k=>{const a=k.x(4.075),b=k.x(4.24-r),y=k.y(2.89);return '<g class="q5neu q5massg"><path class="q5mass" d="M'+a+' '+k.y(3.05)+'V'+(y+5)+'M'+b+' '+k.y(3.05)+'V'+(y+5)+'M'+a+' '+y+'H'+b+'"/><text class="q5bt" x="'+((a+b)/2)+'" y="'+(y+19)+'" text-anchor="middle">5 cm</text></g>';};
+  const drei={neu:1,titel:'Der Ball ist kein Punkt',kern:'Was lässt das Modell weg?',text:'Im Modell ist der Ball ein Punkt.',th:3,geg:false,K:BK,
+    gross:'<p class="q5zeil q5vorn q5unsicht">Vorn bleiben 4,24 − 4,075 − 0,115 ≈ 0,05, also 5 cm.</p>',
+    sim:ERKS.reglerHTML({p:'Ballmitte',wert:4.24,werte:BW,name:'Ballmitte',satz:'Bewege den Ball selbst.'})+'<p class="q5regz">&nbsp;</p>',
+    bild:()=>{const k=BK();return k.svg('','<g class="q5pz">'+k.pkt(4.24,3.05,'q5lsg')+'</g><g class="q5mz4"></g>'+q5Ring(k));},
+    start(bd,k,halt,uhr){const m=bd.closest('.exm'),P=$('.q5pz',bd),M=$('.q5mz4',bd),z=$('.q5regz',m),vorn=$('.q5vorn',m),fertig=halt();SCHAR.ruhig(bd);
+      const setz=v=>{P.innerHTML=ball(k,v,1);M.innerHTML=Math.abs(v-4.24)<.001?mass(k):'';},aus=v=>{$('.schreg output',m).textContent=zahl(v);},
+        R=ERKS.regler(m,4.24,aus,(v,ruht)=>{setz(v);if(ruht)z.innerHTML=passt(v)?'Der Ball passt durch.':'Der Ball stößt an den Ring.';});
+      const ende=()=>{aus(4.24);z.innerHTML='Der Ball passt durch.';R.frei(4.24);ERKS.ergZeig(bd);fertig();};
+      R.stand(4.24);
+      if(RUHIG){setz(4.24);vorn.classList.remove('q5unsicht');exText(bd,'In echt reicht er 0,115 m nach jeder Seite.');return ende();}
+      q5folge(uhr,[[1700,()=>{exText(bd,'In echt reicht er 0,115 m nach jeder Seite.');uhr.tween(1000,q=>{P.innerHTML=ball(k,4.24,q);},easeInOut);}],
+        [1900,()=>{M.innerHTML=mass(k);}],[1000,()=>vorn.classList.remove('q5unsicht')],[1200,ende]]);},
+    erg:'Das Modell kennt die Breite des Balls nicht. Auf 5 cm kommt es hier aber an.'};
+  /* 4: andere Modelle */
+  const [sid,text,win,von,bis,karten,platz,hw,gut]=Q5MO[q5vi('modelle')],s=SIT[sid];
+  const fenster=()=>q5Koord(s,{X:win});
+  const vier={neu:1,fall:'modelle',titel:'Andere Modelle',kern:'Wo beginnt der Vorgang, wo endet er?',text,th:3,geg:false,
+    bild:()=>{const k=fenster();return k.svg(q5Teil(k,s,win[0],win[1]),'');},
+    stopp:{frage:'Von wo bis wo gilt das Modell?',lang:1,gut,opts:q5ord(platz,{html:karten[0],ok:true},{html:karten[1],hinweis:hw[0]},{html:karten[2],hinweis:hw[1]})},
+    startNach(bd,k0,halt,uhr){const fertig=halt(),k=fenster(),ku=$('.kurven',bd);
+      q5nach(bd);const tu=()=>{ku.innerHTML=(von>win[0]?q5Teil(k,s,win[0],von,'q5mod q5aus'):'')+q5Teil(k,s,von,bis)+(bis<win[1]?q5Teil(k,s,bis,win[1],'q5mod q5aus'):'')+k.senk(von,'q5st')+k.senk(bis,'q5st');};
+      if(RUHIG){tu();return fertig();}uhr.zeit(500,()=>{tu();uhr.zeit(700,fertig);});}};
+  return [eins,zwei,drei,vier];}
+function zeigeModell(o){return ERKS.watch('Modell prüfen',q5Faelle(bauModell,{modelle:4}),'q5e q5neuer q5modell',o);}
 
 const ERKL={zahlen:zeigeZahlen,stelle:zeigeStelle,weg:zeigeWeg,wegplan:zeigeWeg,deuten:zeigeDeuten,punkte:zeigePunkte,teile:zeigeTeile,modell:zeigeModell};      // die Erklärungen mit Seiten
 
@@ -7500,11 +7828,11 @@ const TF_FEHLER={
     z:[zl(V('F')+'('+V('t')+') '+SOLL+' 25'),zl(V('t')+Q+' − 40'+V('t')+' + 300 = 0',PQS),zl(idx(V('t'),1)+' = 10, &nbsp;'+idx(V('t'),2)+' = 30'),zt('Nach 10 Minuten und nach 30 Minuten.')],
     hinweis:'30 ist positiv und entfällt trotzdem:<br>Nach 20 Minuten ist der Tank leer und bleibt leer.',r:[zt('('+idx(V('t'),2)+' = 30) entfällt.'),zt('Das Wasser steht nach 10 Minuten 25 cm hoch.')]}),
   mitte:()=>({s:SIT.ticket,frage:'Wie groß ist der Gewinn höchstens?',i:3,
-    z:[zl(V('G')+'('+X+') '+SOLL+' 0'),zl(idx(X,1)+' = 2, &nbsp;'+idx(X,2)+' = 8'),zl('Mitte: (2 + 8) : 2 = 5'),zt('Der Gewinn ist höchstens 5 €.')],
+    z:[zl(V('G')+'('+X+') '+SOLL+' 0'),zl(idx(X,1)+' = 2, &nbsp;'+idx(X,2)+' = 8'),zl('Mitte: '+geteilt('2 + 8','2')+' = 5'),zt('Der Gewinn ist höchstens 5 €.')],
     hinweis:'5 ist die Stelle, also der Eintritt.<br>Die Mitte muss noch eingesetzt werden.',r:[zl(V('G')+'(5) = 5 · (500 − 250) − 800 = 450'),zt('Der Gewinn ist höchstens 450 €, bei 5 € Eintritt.')]}),
   messpunkt:()=>({s:SIT.feuer,frage:'Der Strahl geht durch (0 | 1), (4 | 5,8) und (12 | 5,8). Wie hoch kommt er höchstens?',i:0,
     z:[zt('Der höchste Messpunkt ist 5,8 m hoch.'),zt('Der Strahl kommt höchstens 5,8 m hoch.')],hinweis:'Die Messpunkte sind nur einzelne Stellen.<br>Zwei sind gleich hoch: Der höchste Punkt liegt in ihrer Mitte.',
-    r:[zl('Mitte: (4 + 12) : 2 = 8'),einsetzZeile(SIT.feuer,8),zt('Der Strahl kommt höchstens 7,4 m hoch.')]}),
+    r:[zl('Mitte: '+geteilt('4 + 12','2')+' = 8'),einsetzZeile(SIT.feuer,8),zt('Der Strahl kommt höchstens 7,4 m hoch.')]}),
   einheit:()=>({s:SIT.anhalte,frage:'Wie lang ist der Anhalteweg bei 100 km/h?',i:1,
     z:[zl(V('W')+'(100) = 0,01 · 100'+Q+' + 0,3 · 100 = 130'),zt('Der Anhalteweg ist 130 km/h lang.')],hinweis:V('W')+'('+V('v')+') ist ein Weg in Metern.<br>km/h ist die Einheit des Tempos.',r:[zt('Der Anhalteweg ist 130 m lang.')]})
 };
@@ -7582,7 +7910,7 @@ function zeigeTafel(){
     $('[data-k="-1"]',e).disabled=i===0;$('.haupt',e).textContent=i===N-1?ebeneEndeText(e):'Weiter';
     $$('.punkte button',e).forEach((p,j)=>{p.classList.toggle('an',j<=i);p.classList.toggle('jetzt',j===i);});};
   const nw=h=>String(h).replace(/(<i>[A-Z]<\/i>)?\((−?[\d,]+) \| (−?[\d,]+)\)/g,'<span class="nw">$1($2 | $3)</span>').replace(/(−?[\d,]+) und (−?[\d,]+)/g,'<span class="nw">$1 und $2</span>');      // Punkte und Zahlenpaare brechen nicht um
-  const zeile=s=>'<div class="zl'+(s.text?' text':'')+'"><span>'+(s.text?sinnTeile(nw(s.h)):nw(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</div>';
+  const zeile=s=>'<div class="zl'+(s.text?' text':'')+grauKl(s)+'"><span>'+(s.text?sinnTeile(nw(s.h)):nw(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</div>';
   const zeig=()=>{const d=K[i],t=TAFEL[i];
     $('.tf-was',e).innerHTML='<b>'+(i+1)+' von '+N+'</b> · '+t.typ+'<span class="mk tf-form">'+t.form+'</span>';
     $('.tf-frage',e).innerHTML=d.frage;$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
