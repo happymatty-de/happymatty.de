@@ -349,7 +349,7 @@ Die Seiten sehen aus wie die Aufgabenblätter (Skill `mathe`: Farben in Mathereg
 Gestaltung); ändert sich dort etwas davon, zieht die Website nach. Maße und Klassen stehen in `stil/basis.css`.
 
 - **Farben:** ein Grau `#6E6E6E` für allen grauen Text; Blau `#0072B2`; Grün `#26870C` (Thema,
-  interaktive Seiten); Akzentlila `#85609E`, Füllung `#EBE5EF` (Teilthema, Kennzeichen, Kacheln der
+  interaktive Seiten); Akzentlila `#8C57AE`, Füllung `#EBE5EF` (Teilthema, Kennzeichen, Kacheln der
   Bildungsgänge, Tests); Orange `#D55E00` (Lösungen); Hellblau `#59A3CD`, Füllung `#F3F8FB`
   (Notentabellen); Aufgabenblatt-Füllung `#E0EDF8`; Gesperrtes grau gestrichelt, Titel `#9A9A9A`.
   Aufhellen in OKLCH, nicht mit Weiß mischen. Kacheln tragen ihre Füllung immer und werden beim
