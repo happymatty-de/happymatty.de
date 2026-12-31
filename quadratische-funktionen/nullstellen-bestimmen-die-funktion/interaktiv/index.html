@@ -1813,21 +1813,26 @@ span.zsz.geist{opacity:.6}
 /* Merke: zwei gleich große Karten; ihr Satz kommt, wenn der Punkt gelaufen ist */
 .q4merk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;width:100%}
 .q4merk figure{margin:0;padding:.4rem .9rem .6rem;background:#fff;border:1.5px solid var(--rand);border-radius:.8rem;transition:opacity .5s}
-.q4merk svg.graph{max-height:min(34dvh,17rem)}
+.q4merk svg.graph{max-height:min(27.5dvh,16rem)}
 .q4merk figcaption{margin-top:.2rem;font-family:var(--satz);font-size:var(--tg);line-height:1.45;text-align:center;color:var(--text);transition:opacity .4s}
 .q4merk figcaption p{margin:0}
 .q4vf .q4x{color:#1F3DFF;font-weight:700}      /* Signalkobalt (Lehrkraft; Orange hob sich vom Pink zu wenig ab): wie oft ein Linearfaktor vorkommt, also Exponent und Vielfachheit */
 .q4merk sup.q4x{display:inline-block;font-size:.78em;line-height:1;vertical-align:.55em;margin-left:.08em;top:auto;position:static}
 .q4merk :is(.q4pot,.q4s){transition:opacity .4s}.q4merk figure.ohne .q4pot,.q4merk figure.stumm .q4s{opacity:0}
-.q4merk .q4fk{position:relative;display:inline-block}
-.q4merk .q4z{position:absolute;left:0;right:0;top:100%;font-style:normal;text-align:center;line-height:1.3;opacity:0;transition:opacity .25s}.q4merk .q4z.an{opacity:1}
+.q4merk figcaption p:first-child{margin-bottom:1.65em}      /* Platz für die liegenden Klammern */
+.q4merk .q4fk{position:relative;display:inline-block}.q4merk :is(.q4kl,.q4e){display:inline-block;white-space:pre}
+.q4merk .q4un{position:absolute;left:0;right:0;top:100%;text-align:center;line-height:1.15;margin-top:-.12em}
+.q4merk .q4un svg{display:block;width:100%;height:.5em;overflow:visible}.q4merk .q4un path{fill:none;stroke:var(--grau);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.q4merk .q4un :is(svg,.q4e){transition:opacity .35s}.q4merk .q4un .weg{opacity:0}
 .q4merk .gpkt{transform-box:fill-box;transform-origin:center}
 .q4merk .gpkt.q4lauf{fill:var(--blau)}
 .q4vf .bild:has(.q4merk)>.stfl,.q4vf .bild:has(.q4merk)+.stleiste,.q4vf .bild:has(.q4merk)>.stleiste{display:none}      /* zwei Graphen nebeneinander: kein freier Stift */
 /* der Graph wandert: d in Petrol (frei; Lila und Pink sind die Nullstellen) */
-.q4vf .q4d,.q4vf .wsim output{color:#1F3DFF;font-weight:700}      /* d steht hier im Mittelpunkt: Signalkobalt */
-.q4vf .wsim input::-webkit-slider-thumb{background:#1F3DFF}
-.q4vf .wsim input::-moz-range-thumb{background:#1F3DFF}
+.q4vf{--dsig:#FFC400}      /* d steht hier im Mittelpunkt: Signalgelb als Kärtchen hinter dunkler Schrift (Kobalt gehört schon der Vielfachheit, Lehrkraft 31.12.2026) */
+.q4vf .q4d,.q4vf .wsim output{color:var(--text);font-weight:700}.q4vf .q4d{position:relative;isolation:isolate;display:inline-block;line-height:1.1;margin:0 .2em}
+.q4vf .q4d::before{content:'';position:absolute;z-index:-1;inset:-.02em -.17em -.02em -.17em;background:var(--dsig);border-radius:.22em}
+.q4vf .wsim input::-webkit-slider-thumb{background:var(--dsig)}
+.q4vf .wsim input::-moz-range-thumb{background:var(--dsig)}
 /* der weiß markierte Exponent: die Ziffer steht ganz im Feld */
 .q4vf sup .xchip{margin:0 .1em 0 .2em}
 .q4vf sup .xchip::before{top:-.08em;bottom:-.04em}
@@ -2644,7 +2649,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF4-Training „Nullstellen bestimmen die Funktion“: Einstellung
    Titel, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v16.7';
+const VERSION='v16.8';
 const EINHEIT='nullstellen-bestimmen-die-funktion';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Nullstellen bestimmen die Funktion',KURZ='QF4';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -7337,7 +7342,7 @@ function weiterWarte(melde,o){o=o||{};const alle=weiterWarte.alle||(weiterWarte.
    dauer: wie lange der laufende Ablauf insgesamt dauert, in ms (beginnt neu, wenn nichts mehr lief). vor(): spult bis zum Ende vor, alles läuft SPUL-mal so schnell, auch die
    CSS-Bewegungen; danach wieder normal. zeit(ms,f,still): still zählt nicht als Ablauf (ein Wink, solange der Schüler dran ist)
    vorlauf(ms): Alles, was jetzt gleich eingeplant wird (bis der laufende Aufruf zurückkehrt), beginnt um ms später (die Lesezeit eines Kernsatzes). */
-const SPUL=10;
+const SPUL=15;      // 10, seit 31.12.2026 anderthalbmal so schnell (Lehrkraft)
 function ablaufUhr(wirt,melde,dazu){const Z=new Set(),F=new Set();let steht=false,drin=0,t0=0,seit=0,dauer=0,css=[],T=1,plus=0;
   const viel=()=>F.size>0||[...Z].some(z=>!z.still),leer=()=>{if(viel())return;if(T!==1)tempo(1);melde();},
     tempo=t=>{const s=steht;if(!s)U.halt();T=t;if(!s)U.weiter();if(t!==1)spult();},
@@ -7555,28 +7560,31 @@ function zeigeInfo2(o){const x=X,F=V('f')+'('+x+')',K=q4K(),zw=d=>parabel(1,3-d,
       ende:(R,bild,K)=>{$('.marken',bild).innerHTML=pk(K,0)+SEITEN.map(w=>lot(K,w)).join('');}});
 
   /* 2 und 3, ein Inhaltspunkt (Lehrkraft 31.12.2026: Der Merksatz kam zu plötzlich, „Linearfaktor“ war hier nicht eingeführt): zwei Karten nebeneinander, die auf beiden Seiten stehen bleiben;
-     nur der Satz darunter wechselt. Erst werden die Klammern gezählt, jede zusammen mit ihrer Nullstelle; die Anzahl wird der Exponent (Signalkobalt). Danach der Merksatz, je Karte ein Punkt auf dem Graphen */
+     nur der Satz darunter wechselt. Erst werden die Klammern gezählt, jede zusammen mit ihrer Nullstelle; die Anzahl wird der Exponent (Signalkobalt). Gleiche Linearfaktoren fasst eine
+     liegende geschweifte Klammer zusammen, darunter 1 + 1 (Lehrkraft): So sieht man, woher die 2 kommt. Danach der Merksatz, je Karte ein Punkt auf dem Graphen */
   const mini=()=>koord([-1,7],[-2,4],{ex:34,ey:30}),KL=mini(),KR=mini(),hz=n=>'<sup class="q4x">'+n+'</sup>',nz=n=>'<span class="q4x">'+n+'</span>',
-    fk=(q,z)=>'<span class="q4fk">'+q(lf(z))+'<i class="q4z q4x"></i></span>',pot=h=>'<span class="q4pot">&nbsp;= '+h+'</span>',
+    kl=(q,z)=>'<span class="q4kl">'+q(lf(z))+'</span>',
+    unter=(h,n,b)=>'<span class="q4fk">'+h+'<span class="q4un"><svg viewBox="0 0 '+b+' 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0Q1 5 6 5H'+(b/2-5)+'Q'+b/2+' 5 '+b/2+' 10Q'+b/2+' 5 '+(b/2+5)+' 5H'+(b-6)+'Q'+(b-1)+' 5 '+(b-1)+' 0"/></svg>'+
+      '<span class="q4x"><span class="q4e">1</span>'+(n>1?'<span class="q4e"> + 1</span>':'')+'</span></span></span>',pot=h=>'<span class="q4pot">&nbsp;= '+h+'</span>',
     karte=(k,f,mk,a,b)=>'<figure>'+k.svg(pfad(k,f),mk+'<circle class="gpkt q4lauf" r="7.5" cx="0" cy="0" style="display:none"/>')+'<figcaption><p><b>'+a+'</b></p><p class="q4s">'+b+'</p></figcaption></figure>',
-    karten=(a,b)=>'<div class="q4merk">'+karte(KL,parabel(1,2,4),pk(KL,1),fk(Q1,2)+MAL+fk(Q2,4)+pot(Q1(lf(2))+hz(1)+MAL+Q2(lf(4))+hz(1)),a)+karte(KR,g3,pk(KR,0),fk(PKX,3)+MAL+fk(PKX,3)+pot(PKX(lf(3))+hz(2)),b)+'</div>',
+    karten=(a,b)=>'<div class="q4merk">'+karte(KL,parabel(1,2,4),pk(KL,1),unter(kl(Q1,2),1,76)+MAL+unter(kl(Q2,4),1,76)+pot(Q1(lf(2))+hz(1)+MAL+Q2(lf(4))+hz(1)),a)+karte(KR,g3,pk(KR,0),unter(kl(PKX,3)+MAL+kl(PKX,3),2,168)+pot(PKX(lf(3))+hz(2)),b)+'</div>',
     puls=n=>{if(n.animate)n.animate([{transform:'none'},{transform:'scale(1.35)',offset:.4},{transform:'none'}],{duration:800,easing:'ease-in-out'});},
     zaehlen={neu:1,quer:1,titel:'Linearfaktoren zählen',kern:'Wie oft kommt jede Klammer vor?',text:'So eine Klammer heißt <b>Linearfaktor</b>.',htmlBild:true,
       bild:()=>karten('Jeder Linearfaktor kommt '+nz('ein')+'mal vor.','Derselbe Linearfaktor kommt '+nz('zwei')+'mal vor.'),
       start(bild,_,halt,uhr){const fertig=halt(),[L,R]=$$('figure',bild);if(RUHIG)return fertig();
-        [L,R].forEach(n=>n.classList.add('ohne','stumm'));
-        const lauf=(n,zahlen,dann)=>{const F=$$('.q4fk',n),P=$$('.gpkt:not(.q4lauf)',n);
-          F.forEach((f,j)=>uhr.zeit(1200*j,()=>{puls(f);puls(P[j]||P[0]);const z=$('.q4z',f);z.textContent=zahlen[j];z.classList.add('an');}));
-          uhr.zeit(2700,()=>{n.classList.remove('ohne');$$('sup.q4x',n).forEach(puls);uhr.zeit(1300,()=>{$$('.q4z',n).forEach(z=>z.classList.remove('an'));uhr.zeit(250,()=>{n.classList.remove('stumm');uhr.zeit(1700,dann);});});});};
-        uhr.zeit(SIM.lesen('Wie oft kommt jede Klammer vor? So eine Klammer heißt Linearfaktor.'),()=>{SIM.kernAus(bild.closest('.exm'));lauf(L,[1,1],()=>lauf(R,[1,2],fertig));});}},
-    merke={zu:1,quer:1,titel:'Merke',kern:'Der Exponent am Linearfaktor heißt Vielfachheit der Nullstelle.',text:'Er zählt, wie oft der Linearfaktor vorkommt.',htmlBild:true,
+        [L,R].forEach(n=>{n.classList.add('ohne','stumm');$$('.q4un svg,.q4e',n).forEach(z=>z.classList.add('weg'));});
+        const auf=n=>n&&n.classList.remove('weg'),lauf=(n,dann)=>{const F=$$('.q4kl',n),P=$$('.gpkt:not(.q4lauf)',n),B=$$('.q4un svg',n),E=$$('.q4e',n);
+          F.forEach((f,j)=>uhr.zeit(1300*j,()=>{auf(B[j]);puls(f);puls(P[j]||P[0]);uhr.zeit(350,()=>auf(E[j]));}));
+          uhr.zeit(3000,()=>{n.classList.remove('ohne');[...E,...$$('sup.q4x',n)].forEach(puls);uhr.zeit(1600,()=>{n.classList.remove('stumm');uhr.zeit(1700,dann);});});};
+        /* die Lesezeit zum Kern wartet der Spieler ab */lauf(L,()=>lauf(R,fertig));}},
+    merke={zu:1,quer:1,titel:'Merke',kern:'Der Exponent am Linearfaktor heißt Vielfachheit der Nullstelle.',text:'Er zählt, wie oft der Linearfaktor vorkommt.',htmlBild:true,warten:false,
       bild:()=>karten('<b>Vielfachheit '+nz(1)+':</b> Der Graph schneidet die '+x+'-Achse.','<b>Vielfachheit '+nz(2)+':</b> Der Graph berührt die '+x+'-Achse.'),
       start(bild,_,halt,uhr){const [L,R]=$$('figure',bild),fertig=halt();if(RUHIG)return fertig();
         [L,R].forEach(n=>n.classList.add('stumm'));
         const lauf=(n,k,f,von,bis,ms,dann)=>{const c=$('.q4lauf',n),stell=z=>{c.setAttribute('cx',k.x(z));c.setAttribute('cy',k.y(f(z)));};stell(von);c.style.display='';
           uhr.zeit(500,()=>{uhr.tween(ms,p=>stell(von+(bis-von)*p),easeInOut).onDone=()=>uhr.zeit(400,()=>{c.style.display='none';n.classList.remove('stumm');dann();});});};
-        uhr.zeit(SIM.lesen('Der Exponent am Linearfaktor heißt Vielfachheit der Nullstelle. Er zählt, wie oft der Linearfaktor vorkommt.'),()=>{SIM.kernAus(bild.closest('.exm'));
-          lauf(L,KL,parabel(1,2,4),.9,5.1,3000,()=>uhr.zeit(1600,()=>lauf(R,KR,g3,1,5,3000,()=>uhr.zeit(600,fertig))));});}};
+        /* der Punkt läuft schon, während der Merksatz noch weiß unterlegt ist: sonst steht die Seite sekundenlang still (Lehrkraft 31.12.2026) */
+        uhr.zeit(3600,()=>SIM.kernAus(bild.closest('.exm')));uhr.zeit(700,()=>lauf(L,KL,parabel(1,2,4),.9,5.1,3000,()=>uhr.zeit(1600,()=>lauf(R,KR,g3,1,5,3000,()=>uhr.zeit(600,fertig)))));}};
 
   /* 3: Jetzt du */
   const du=()=>{const [p,a,vor,perm]=[[-1,1,'',[1,0,2]],[2,-1,'−',[2,1,0]],[-3,.5,'0,5'+MAL,[0,2,1]],[1,-.5,'−0,5'+MAL,[1,2,0]]][q4be],K5=koord([-5,5],[-5,5],{ex:34,ey:34}),
@@ -7587,7 +7595,7 @@ function zeigeInfo2(o){const x=X,F=V('f')+'('+x+')',K=q4K(),zw=d=>parabel(1,3-d,
       stopp:{frage:'Wo berührt der Graph die '+x+'-Achse?',opts:perm.map(j=>alle[j]).map(w=>({html:x+' = '+zahl(w.v),ok:w.ok,hinweis:w.hinweis,pkt:[w.v,0]})),
         gut:'Für '+x+' = '+zahl(p)+' wird die Klammer null.',punkt:{K:()=>K5,hinweis:(z,y)=>y?'Dieser Punkt liegt nicht auf der '+x+'-Achse.':satz(z,kla(z))}}};};
 
-  /* 4: h(x) = (x − 3)² + d; d fährt von −1 nach 0 und bleibt dort; was darüber passiert, findet der Schüler selbst heraus (Lehrkraft 31.12.2026). d in Signalkobalt: Hier geht es genau um d, und Petrol lag zu nah am grünen Graphen (Lehrkraft) */
+  /* 4: h(x) = (x − 3)² + d; d fährt von −1 nach 0 und bleibt dort; was darüber passiert, findet der Schüler selbst heraus (Lehrkraft 31.12.2026). d auf Signalgelb: Hier geht es genau um d, Petrol lag zu nah am grünen Graphen, Kobalt gehört der Vielfachheit (Lehrkraft) */
   const hd=d=>z=>(z-3)*(z-3)+d,r2=z=>Math.round(z*100)/100,
     hW=d=>Math.sqrt(-r1(d)),hPk=(K,d)=>r1(d)>0?'':!r1(d)?pktS(K,3,0,'pxd','3',0,-12,'middle'):pktS(K,3-hW(d),0,'px1',zahl(r2(3-hW(d))),-8,-9,'end')+pktS(K,3+hW(d),0,'px2',zahl(r2(3+hW(d))),8,-9,'start'),
     hTerm=d=>{const v=r1(d);return '('+x+' − 3)'+Q+(v?' '+q4d((v<0?'− ':'+ ')+zahl(Math.abs(v))):'');},
@@ -7603,7 +7611,7 @@ function zeigeInfo2(o){const x=X,F=V('f')+'('+x+')',K=q4K(),zw=d=>parabel(1,3-d,
           fahr=(von,bis,dann)=>uhr.tween(2200,p=>{const d=von+(bis-von)*p;R.stand(d);$('.q4null',m).classList.toggle('aus',p<1);$('.wsim output',m).textContent=zahl(Math.round(d*10)/10);setz(d);zeig(d);},easeInOut).onDone=dann;
         input.addEventListener('input',()=>{$('.wsim output',m).textContent=zahl(+input.value);});$('.wsim output',m).textContent='−1';input.step='any';      // während der Fahrt gleitet der Knopf; die Nullstellen stehen nur da, wo der Graph anhält
         if(RUHIG){setz(0);zeig(0);return ende();}
-        uhr.zeit(1200,()=>{SIM.kernAus(m);fahr(-1,0,()=>{zeig(0);setz(0);uhr.zeit(700,ende);});});}};
+        uhr.zeit(200,()=>{fahr(-1,0,()=>{zeig(0);setz(0);uhr.zeit(700,ende);});});}};
 
   /* 4, zweiter Schritt: die Rechnung dazu. Unter der Funktionsgleichung steht der Ansatz mit dem Ausrufezeichen, dann wird der Term eingesetzt (Lehrkraft 31.12.2026) */
   const rechnen=ERKS.rechnung({zu:1,titel:'Ohne Nullstellen',kern:'Hat '+V('h')+' für '+q4d(V('d')+' = 1')+' Nullstellen?',erg:'Quadrate können nicht negativ sein.<br>'+V('h')+' hat keine Nullstelle.',seite:{K:()=>K,bild:()=>K.svg(pfad(K,hd(1)),''),
@@ -7613,7 +7621,7 @@ function zeigeInfo2(o){const x=X,F=V('f')+'('+x+')',K=q4K(),zw=d=>parabel(1,3-d,
       [GL(NN('h',V('h')+'('+x+')'),NN('n','0')).replace(' = ',' '+SOLL+' '),'aus'],
       [GL(NN('q','('+x+' − 3)'+Q)+' '+NN('b',q4d('+ 1')),'0'),'aus','− 1'],
       [GL(NN('m','('+x+' − 3)'+Q),NN('e','−1')+NN('z',SIM.BLITZ)),'aus']],
-    S:[{r:1,aus:[[['0:h'],'h']]},{tu:R=>$('[data-n="n"]',R[1]).classList.remove('frei'),ms:1500},
+    S:[{r:1,aus:[[['0:h'],'h']]},{tu:R=>$('[data-n="n"]',R[1]).classList.remove('frei'),ms:800},
       {r:2,aus:[[['0:q'],'q'],[['0:b'],'b']]},{op:2,an:'b'},{r:3,aus:[[['q'],'m'],[['b'],'e']]},{tu:R=>$('[data-n="z"]',R[3]).classList.remove('frei'),ms:1100}]});
 
   const SCH=[lage,warum,zaehlen,merke,du(),hoehe,rechnen,{neu:1,titel:'Nullstellen zusammenschieben',erkunder:baueErkunder}];
