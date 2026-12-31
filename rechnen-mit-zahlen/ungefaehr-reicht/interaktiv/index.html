@@ -38,7 +38,7 @@
   --grau:#6E6E6E;--dgrau:#5B6672;--text:#1F2933;--rand:#D9DFE6;--bg:#F3F5F8;--hand:'Indie Flower',cursive;--satz:'Libertinus Sans',sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(14px,min(1.9vw,2.9vh),21px);font-size:clamp(14px,min(1.9vw,2.9svh),21px)}      /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
+html{font-size:clamp(14px,min(1.9vw,2.6vh),21px);font-size:clamp(14px,min(1.9vw,2.6svh),21px)}      /* 2,6 statt 2,9: Am iPad quer in Safari (1180 × 735) passten nur 35 Zeilenhöhen auf den Schirm, bei 1024 × 768, wofür alles eingerichtet ist, 39; Aufgaben rollten nach der Lösung (31.12.2026). */ /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
 html,body{margin:0;height:100%}
 html{overscroll-behavior-y:none}      /* am iPad lädt ein Strich nach unten die Seite sonst neu, und die Aufgabe ist weg (30.12.2026); am body allein wirkt es in Safari nicht */
 body{font-family:var(--satz);color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -279,6 +279,12 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
 .loskopf>h3{margin:0;min-width:0}
 .lausf{flex:none;display:inline-grid;align-items:center;justify-items:center;min-height:44px;margin:-.45rem 0 -.45rem auto;padding:.2rem .85rem;border:1.5px solid #A9D39E;border-radius:.7rem;background:#fff;color:var(--loes);font-family:var(--satz);font-size:1rem;font-weight:700;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .loskopf>.lausf:only-child{margin:0 0 -.25rem auto}
+/* Steht keine Überschrift da, steht der Knopf neben den ersten Zeilen statt darüber: eine Zeile weniger, die Lösung passt am iPad eher auf den Bildschirm. Nicht, wenn rechts Rechenschritte stehen */
+@media (min-width:761px){
+.losung:has(>.loskopf>.lausf:only-child)>.loskopf{position:absolute;top:0;right:0;z-index:1}
+.losung:has(>.loskopf>.lausf:only-child)>:is(.zeilen,.wnot,.vor)>:nth-child(-n+2){padding-right:9.4rem}
+.losung:has(>.loskopf>.lausf:only-child):has(.op)>.loskopf{position:static}
+.losung:has(>.loskopf>.lausf:only-child):has(.op)>:is(.zeilen,.wnot,.vor)>:nth-child(-n+2){padding-right:0}}
 .lausf>span{grid-area:1/1}      /* beide Aufschriften übereinander: So ist der Knopf in beiden Ständen gleich breit */
 .lausf>span+span,.lausf[aria-expanded=true]>span:first-child{visibility:hidden}
 .lausf[aria-expanded=true]>span+span{visibility:visible}
@@ -2270,7 +2276,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Aufbau wie Zahlenjagd (Teile, Angebot der Erklärung, Tafel-Runde als Faden, Gesamttraining als Mix), aber nur drei Teile mit je einem Aufgabentyp und
    nur die Formen wahl, wisch, eingabe. Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v13.3';
+const VERSION='v13.4';
 const EINHEIT='ungefaehr-reicht';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:ungefaehr-reicht:lernstand)
 const TITEL='Ungefähr reicht!',KURZ='UR';      // KURZ nur intern (Abschnitte in rahmen.css, Prüfläufe); das Blatt trägt keine Kennung
 const FACH='Mathematik',THEMA='Rechnen mit Zahlen',THEMA_URL='/rechnen-mit-zahlen/',TEILTHEMA='Überschlagen und Schätzen';      // Kopfzeile der Startseite, wie _einheit.json
@@ -4973,7 +4979,7 @@ function tafelPass(e,d,zeile,ist){const main=$('.exm',e),x=main&&$('.ext',main),
     const n=z.childElementCount,oben=e.scrollTop;z.insertAdjacentHTML('beforeend',d.schritte.slice(n).map(zeile).join(''));
     if(roll()>1){stil('height:0;min-height:0;margin:0;padding:0;overflow:hidden');let u=roll();
       if(ganz&&u>1&&b&&!b.hidden&&$('svg',b)){const w=b.clientWidth;for(let k=.94;k>.51&&roll()>1;k-=.06)b.style.maxWidth=Math.floor(w*k)+'px';      // das Bild allein ist zu hoch
-        if(roll()>u-20)b.style.maxWidth='';u=roll();}
+        if(roll()>1&&roll()>u-20)b.style.maxWidth='';u=roll();}
       stil('');for(let k=.96;k>.67&&roll()>Math.max(1,u);k-=.04)stil('zoom:'+k.toFixed(2));}
     while(z.childElementCount>n)z.lastElementChild.remove();e.scrollTop=oben;};
   lauf(false);[60,400].forEach(ms=>setTimeout(()=>{if(x.isConnected&&ist())lauf(true);},ms));}

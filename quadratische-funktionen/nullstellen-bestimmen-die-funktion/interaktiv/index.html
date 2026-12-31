@@ -38,7 +38,7 @@
   --grau:#6E6E6E;--dgrau:#5B6672;--text:#1F2933;--rand:#D9DFE6;--bg:#F3F5F8;--hand:'Indie Flower',cursive;--satz:'Libertinus Sans',sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{font-size:clamp(14px,min(1.9vw,2.9vh),21px);font-size:clamp(14px,min(1.9vw,2.9svh),21px)}      /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
+html{font-size:clamp(14px,min(1.9vw,2.6vh),21px);font-size:clamp(14px,min(1.9vw,2.6svh),21px)}      /* 2,6 statt 2,9: Am iPad quer in Safari (1180 × 735) passten nur 35 Zeilenhöhen auf den Schirm, bei 1024 × 768, wofür alles eingerichtet ist, 39; Aufgaben rollten nach der Lösung (31.12.2026). */ /* svh: Am iPad mit Tabs ist 100vh höher als das Fenster (763 statt 688), die Schrift wurde zu groß, und Erklärseiten rollten (31.12.2026). Nicht dvh: Klappt Safari beim Rollen seine Leiste ein, spränge die Schrift */
 html,body{margin:0;height:100%}
 html{overscroll-behavior-y:none}      /* am iPad lädt ein Strich nach unten die Seite sonst neu, und die Aufgabe ist weg (30.12.2026); am body allein wirkt es in Safari nicht */
 body{font-family:var(--satz);color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -279,6 +279,12 @@ html:has(#app.tr),html:has(#app.tr) body{overflow:hidden}      /* in der Aufgabe
 .loskopf>h3{margin:0;min-width:0}
 .lausf{flex:none;display:inline-grid;align-items:center;justify-items:center;min-height:44px;margin:-.45rem 0 -.45rem auto;padding:.2rem .85rem;border:1.5px solid #A9D39E;border-radius:.7rem;background:#fff;color:var(--loes);font-family:var(--satz);font-size:1rem;font-weight:700;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .loskopf>.lausf:only-child{margin:0 0 -.25rem auto}
+/* Steht keine Überschrift da, steht der Knopf neben den ersten Zeilen statt darüber: eine Zeile weniger, die Lösung passt am iPad eher auf den Bildschirm. Nicht, wenn rechts Rechenschritte stehen */
+@media (min-width:761px){
+.losung:has(>.loskopf>.lausf:only-child)>.loskopf{position:absolute;top:0;right:0;z-index:1}
+.losung:has(>.loskopf>.lausf:only-child)>:is(.zeilen,.wnot,.vor)>:nth-child(-n+2){padding-right:9.4rem}
+.losung:has(>.loskopf>.lausf:only-child):has(.op)>.loskopf{position:static}
+.losung:has(>.loskopf>.lausf:only-child):has(.op)>:is(.zeilen,.wnot,.vor)>:nth-child(-n+2){padding-right:0}}
 .lausf>span{grid-area:1/1}      /* beide Aufschriften übereinander: So ist der Knopf in beiden Ständen gleich breit */
 .lausf>span+span,.lausf[aria-expanded=true]>span:first-child{visibility:hidden}
 .lausf[aria-expanded=true]>span+span{visibility:visible}
@@ -723,6 +729,12 @@ input[type=range]::-moz-range-thumb{width:1.8rem;height:1.8rem;border-radius:50%
 .tafelr main.exm .tf-leg,.tafelr main.exm .tf-wer{zoom:1.0833}
 .tafelr main.exm .tf-bild:has(svg.tippbar){zoom:.8333;max-width:36rem}
 .tafelr main.exm.fd-try .fdk,.tafelr main.exm.fd-spiel .fdk,.tafelr main.exm .wtry{zoom:.8333}}
+/* Erklärungen auf niedrigen Bildschirmen (Laptop, iPad quer) so groß wie für sich allein geöffnet, dafür sind sie eingerichtet; vergrößert rollten sie */
+@media (min-width:761px) and (max-height:960px){
+.tafelr main.exm.fd-erkl{zoom:1.1}}
+@media (min-width:761px) and (max-height:820px){
+.tafelr main.exm.fd-erkl,.tafelr main.exm.fd-erkl .tf-was{zoom:1}
+.tafelr main.exm.fd-erkl .wbx:has(svg.tippbar) svg.graph{max-height:calc(100dvh - 320px)}}
 .tafelr main.exm .tf-notiz{font-size:1.3rem}
 /* Damit trotz Vergrößerung wenig rollt: engere Abstände, die Textspalte breiter (das Bild dafür schmaler), die Leiste gedrängter; „Auflösen“ hat eine feste Breite für die längste Aufschrift */
 @media (min-width:761px){
@@ -1976,6 +1988,10 @@ span.zsz.geist{opacity:.6}
 .tafelr main.exm .tf-bild.stbar svg.graph{max-height:74.4vh}      /* die Höhengrenzen deshalb mal 1,2 */
 .tafelr main.exm .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem)}
 .tafelr main.exm .stbar .glg{font-size:1.44rem}}
+@media (min-width:761px) and (max-height:960px){.tafelr main.exm.fd-erkl .wbx.stbar{zoom:.9091}}
+@media (min-width:761px) and (max-height:820px){.tafelr main.exm.fd-erkl .wbx.stbar{zoom:1}}
+/* Erklärung in der Tafel-Runde, Bild mit Stift: Kopf, Kartenzeile, Stiftleiste und Fußleiste brauchen zusammen knapp 300 px */
+@media (min-width:761px){.tafelr main.exm.fd-erkl .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem,100dvh - 298px)}}
 /* Gerade oder Parabel ziehen (Form „ziehen“, auch die Zeichenfläche von „zeichnein“; Lehrkraft 23.12.2026): Eigenes ist hellblau (Zug, Linie, Punkte, Griffe) */
 .zzbild svg{touch-action:none;cursor:crosshair;overflow:visible}
 .zzbild.aus svg{touch-action:manipulation;cursor:default}
@@ -2726,7 +2742,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    QF4-Training „Nullstellen bestimmen die Funktion“: Einstellung
    Titel, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus. Rahmen und Aufgabenformen kommen aus trainingsrahmen/ (gemeinsame Quelle aller Trainings).
    ===================================================================== */
-const VERSION='v17.2';
+const VERSION='v17.3';
 const EINHEIT='nullstellen-bestimmen-die-funktion';      // Ordner der Themeneinheit auf happymatty.de; Schlüssel des Lernstands (happymatty:<EINHEIT>:lernstand)
 const TITEL='Nullstellen bestimmen die Funktion',KURZ='QF4';
 /* Kopfzeile der Startseite: Fach · Thema · Teilthema wie auf dem Arbeitsblatt (Variante A, Lehrkraft 19.11.2026) */
@@ -7568,7 +7584,7 @@ function tafelPass(e,d,zeile,ist){const main=$('.exm',e),x=main&&$('.ext',main),
     const n=z.childElementCount,oben=e.scrollTop;z.insertAdjacentHTML('beforeend',d.schritte.slice(n).map(zeile).join(''));
     if(roll()>1){stil('height:0;min-height:0;margin:0;padding:0;overflow:hidden');let u=roll();
       if(ganz&&u>1&&b&&!b.hidden&&$('svg',b)){const w=b.clientWidth;for(let k=.94;k>.51&&roll()>1;k-=.06)b.style.maxWidth=Math.floor(w*k)+'px';      // das Bild allein ist zu hoch
-        if(roll()>u-20)b.style.maxWidth='';u=roll();}
+        if(roll()>1&&roll()>u-20)b.style.maxWidth='';u=roll();}
       stil('');for(let k=.96;k>.67&&roll()>Math.max(1,u);k-=.04)stil('zoom:'+k.toFixed(2));}
     while(z.childElementCount>n)z.lastElementChild.remove();e.scrollTop=oben;};
   lauf(false);[60,400].forEach(ms=>setTimeout(()=>{if(x.isConnected&&ist())lauf(true);},ms));}
@@ -8082,9 +8098,10 @@ function baueErkunder(e){
 
 /* Erkunder 2: Gerade verschieben. g(x) = 2x + b wandert nach oben und unten: von der Sekante über die Tangente zu keinem gemeinsamen Punkt */
 function baueErkunder2(e){
-  const x=X,k=koord([-4,5],[-6,10],{ex:34,ey:21,sy:2,lx:2,ly:4}),f=z=>z*z;
+  const x=X,      // bis b = 4 liegen beide Schnittpunkte im Bild
+    k=koord([-4,5],[-6,12],{ex:34,ey:18.67,sy:2,lx:2,ly:4}),f=z=>z*z;
   e.innerHTML='<div class="bild">'+k.svg('<path class="gk q4par" d="'+k.pfad(f)+'"/><path class="gk q4ger eg" d=""/>','')+'</div><div class="ext erk">'+
-    '<p class="ex-term"></p><div class="regler3"><div class="sr"><label class="sl"><span class="q4g">'+V('b')+'</span><input type="range" min="-5" max="8" step="1" aria-label="b"><output class="q4g"></output></label><p class="sinn">Schieb die Gerade nach oben und nach unten.</p></div></div><p class="ex-pq"></p><p class="ex-text"></p></div>';
+    '<p class="ex-term"></p><div class="regler3"><div class="sr"><label class="sl"><span class="q4g">'+V('b')+'</span><input type="range" min="-5" max="4" step="1" aria-label="b"><output class="q4g"></output></label><p class="sinn">Schieb die Gerade nach oben und nach unten.</p></div></div><p class="ex-pq"></p><p class="ex-text"></p></div>';
   e.className='wtry q4erk2';
   const kv=$('.gk.eg',e),mk2=$('.marken',e),inp=$('input',e);let b=3;SCHAR.ruhig(e);
   const zeig=()=>{const g=z=>2*z+b,D=1+b,r=D>=0?Math.sqrt(D):0,L=D>0?[1-r,1+r]:D===0?[1]:[],rund=z=>zahl(Math.round(z*100)/100);kv.setAttribute('d',k.pfad(g));
