@@ -216,7 +216,7 @@ Im Ordner des Themas; legt in der Regel die HappyMatty Werkstatt an.
 | `unterzeile` | Teile des Themas, so wie die Lehrkraft sie vorgibt, oder `null` |
 | `bildungsgang` | Bildungsgang des Themas: Zurück-Link der Themenseite, Gruppe auf `/themen` |
 | `reihenfolge` | Platz unter den Themen dieses Bildungsgangs, in der Reihenfolge des Unterrichts |
-| `probeklassenarbeit`, `klassenarbeit`, `wiederholungsklassenarbeit` | freiwillig: `bildungsgaenge` und `test`, `loesung`, `notentabelle`; PDFs in `<thema>/probeklassenarbeit/`, `<thema>/klassenarbeit/` bzw. `<thema>/wiederholungsklassenarbeit/`. `probeklassenarbeit` kennt dazu `interaktiv` (Dokument wie in `_einheit.json`): die interaktive Fassung, Seite `<thema>/probeklassenarbeit/interaktiv/index.html`, vierte Karte |
+| `probeklassenarbeit`, `klassenarbeit`, `wiederholungsklassenarbeit` | freiwillig: `bildungsgaenge` und `test`, `loesung`, `notentabelle`; PDFs in `<thema>/probeklassenarbeit/`, `<thema>/klassenarbeit/` bzw. `<thema>/wiederholungsklassenarbeit/`. `probeklassenarbeit` kennt dazu `interaktiv` (Dokument wie in `_einheit.json`): die interaktive Fassung, Seite `<thema>/probeklassenarbeit/interaktiv/index.html`, vierte Karte; und `vorlaeufig` (`TT.MM.JJJJ`): graues Schild „Vorläufige Version“ mit Datum neben der Überschrift, solange sie noch überarbeitet wird |
 | `powercheck` | freiwillig: Dokument wie `interaktiv` mit `bildungsgaenge`; Seite `<thema>/powercheck/index.html`, Seitentitel `happymatty/<Thema>/PowerCheck`, `text` „Training für die gesamte Lernreihe.“ |
 
 ### Neue Themeneinheit, neue Version, Freigabe

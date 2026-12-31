@@ -492,7 +492,7 @@ class Thema:
             if art not in d:
                 continue
             o = f'{ort} › {art}'
-            frei = ('bildungsgaenge', 'interaktiv') if art == 'probeklassenarbeit' else ('bildungsgaenge',)
+            frei = ('bildungsgaenge', 'interaktiv', 'vorlaeufig') if art == 'probeklassenarbeit' else ('bildungsgaenge',)
             g = testgruppe(o, d[art], ordner / art, frei=frei)
             if g is None:
                 continue
@@ -503,6 +503,10 @@ class Thema:
             if 'interaktiv' in d[art] and art == 'probeklassenarbeit':
                 g['interaktiv'] = Dok(f'{o} › interaktiv', d[art]['interaktiv'], ordner / art, interaktiv=True)
                 self.eintraege.append(Eintrag(g['interaktiv'], f'{name} interaktiv', 'Interaktiv', None, 'interaktiv', None, g['bildungsgaenge']))
+            # Schild „Vorläufige Version“ neben der Überschrift, mit diesem Stand (31.12.2026)
+            g['vorlaeufig'] = d[art].get('vorlaeufig') if art == 'probeklassenarbeit' else None
+            if g['vorlaeufig'] is not None and not re.fullmatch(r'\d\d\.\d\d\.\d{4}', str(g['vorlaeufig'])):
+                melde(o, '„vorlaeufig“ muss ein Datum TT.MM.JJJJ sein')
             setattr(self, art, g)
             bg = g['bildungsgaenge']
             zweck = ZWECK['probeklassenarbeit'] if art == 'probeklassenarbeit' else ZWECK['ueben']
@@ -855,7 +859,9 @@ def baue_arbeit(t, art):
     name = ARBEITEN[art]
     by = {x.dok: x for x in t.eintraege}
     kopf = (kopfleiste(f'/{t.slug}/', t.titel) + kopf_thema(t)
-            + f'  <h1>{name.replace("Wiederholungs", "Wiederholungs&shy;")}</h1>\n'  # sonst zu breit fürs Handy
+            + (f'  <h1><span class="mitschild">{name} <span class="vorlaeufig">Vorläufige Version<small>Stand {g["vorlaeufig"]}</small></span></span></h1>\n'
+               if g['vorlaeufig'] else
+               f'  <h1>{name.replace("Wiederholungs", "Wiederholungs&shy;")}</h1>\n')  # sonst zu breit fürs Handy
             + f'  <p class="badges">{badges_links(g["bildungsgaenge"])}</p>\n')
     karten = []
     for k in ('test', 'loesung', 'notentabelle'):
