@@ -2599,7 +2599,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung, Fordere mich heraus und, neu mit LF3, die Teile.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag der Lehrkraft vom 29.11.2026 (planung/).
    ===================================================================== */
-const VERSION='v33.1';
+const VERSION='v33.2';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 (Die Infusion) · 5 Fordere mich heraus · 6 Gesamttraining (fertig) */
 const STUFE=6;
@@ -7023,7 +7023,7 @@ function bauPs(){const K=()=>geradeK(),[ax,ay,am]=PS_A[vi('steigt')],[fx,fy,fz,f
     /* erst die Frage und das Rückwärtsgehen mit der Steigung, nach der Antwort läuft der Weg auf derselben Seite; dann fallend mit einem Bruch */
     {neu:1,id:'zurueck',fall:'steigt',titel:'Zurück zur <span class="ganz">'+V('y')+'-Achse</span>',kern:'Wo schneidet die Gerade die <span class="ganz">'+V('y')+'-Achse?</span>',
       text:LEER,th:2.2,geg:gegeben(pG(r1.P),zahl(am)),term:mPf(zahl(am),zahl(am),'1'),bild:()=>rlAnfang(r1),bildNach:()=>rlSVG(r1,false,1),
-      stopp:{frage:'Zurück: 1 nach links, und dann?',opts:(vi('steigt')%2?[1,0]:[0,1]).map(j=>[{html:am+' nach oben',hinweis:'Rückwärts ist es umgekehrt.'},{html:am+' nach unten',ok:true}][j]),gut:'Richtig, rückwärts ist alles umgekehrt.'},
+      stopp:{frage:'Zurück: 1 nach links, und dann?',opts:(vi('steigt')%2?[1,0]:[0,1]).map(j=>[{html:am+' nach oben',hinweis:'Rückwärts ist es umgekehrt.'},{html:am+' nach unten',ok:true}][j]),gut:'Rückwärts ist alles umgekehrt.'},
       startNach:zurueck(r1,1,am,'Die Gerade schneidet die <span class="ganz">'+V('y')+'-Achse</span> bei '+zahl(ay-am*ax)+': '+CB(V('b')+' = '+zahl(ay-am*ax))+'.')},
     {neu:1,fall:'faellt',id:'faellt',titel:'Fallende Gerade',kern:'Wohin geht es zurück, wenn '+ML+' negativ ist?',text:LEER,th:3.3,geg:gegeben(pG(r2.P),mText(r2.s)),
       term:mPf(mText(r2.s),zahl(fz),zahl(fne),true),bild:()=>rlSVG(r2,false,1),
@@ -7033,7 +7033,7 @@ function bauPs(){const K=()=>geradeK(),[ax,ay,am]=PS_A[vi('steigt')],[fx,fy,fz,f
         rlLauf(r2,rlSeite(bild,uhr),{feldB:true,ton:true,linie:true,satz:()=>{SIM.kernAus(exm(bild));SIM.exText(bild,wegSatz(fne,fz));},fertig:ende});}},
     /* Jetzt selbst: nur P im Bild, kein Dreieck vorgezeichnet; nach der Antwort läuft derselbe Ablauf */
     {neu:1,fall:'weg',id:'weg',titel:'Wo endet der Weg?',th:2,geg:gegeben(pG(P),mt),term:mPf(mt,mt,'1',wm<0),bild:()=>bildSVG(K(),{punkte:[pk]}),bildNach:()=>rlSVG(r3,false,1),
-      stopp:{frage:'Welcher Punkt der <span class="ganz">'+V('y')+'-Achse</span> ist es?',punkt,opts:[[0,1,2],[2,0,1],[1,2,0],[0,2,1]][vi('weg')].map(j=>wo[j])},
+      stopp:{frage:'Wo schneidet die Gerade die <span class="ganz">'+V('y')+'-Achse?</span>',punkt,opts:[[0,1,2],[2,0,1],[1,2,0],[0,2,1]][vi('weg')].map(j=>wo[j])},
       startNach:zurueck(r3,1,wm,'Die Gerade schneidet die <span class="ganz">'+V('y')+'-Achse</span> bei '+zahl(b)+': <span class="ganz">'+mbFn(s,b)+'.</span>',bild=>zeigeGl(gl(s,b,wx,wy),bild))},
     /* dieselbe Frage rechnerisch */
     {...einsetzen({id:'rechnen',x:wx,y:wy,m:wm,hilfe:1,titel:BL+' rechnerisch finden',kern:'Wie findet man '+BL+' ohne Zeichnen?',text:V('P')+' liegt auf der Geraden.',
@@ -7058,10 +7058,10 @@ function bauSt(){const [x1,y1,x2,y2]=ST_P[vi('st')],p1={x:x1,y:y1},p2={x:x2,y:y2
     zurX=[{von:[x1,y1],nach:[x1,0],kl:'c1',achse:'x',wert:x1},{von:[x2,y2],nach:[x2,0],kl:'c2',achse:'x',wert:x2}];
   let U=null;const uhrMerken=(b,k,h,uhr)=>{U=uhr;};
 
-  /* m = Änderung der Höhe / Änderung der Länge: die Seiten des Dreiecks wachsen, ihre Zahlen fliegen aus dem Bild in den Bruch */
+  /* m = Höhenänderung / Längenänderung: die Seiten des Dreiecks wachsen, ihre Zahlen fliegen aus dem Bild in den Bruch */
   const dreieckS=rechnung({id:'dreieck',titel:'Zwei Punkte, Steigung gesucht',kern:'Wie groß ist die Steigung?',
     text:'Von '+PN(1)+' nach '+PN(2)+': '+zahl(dx)+' nach rechts, '+zahl(Math.abs(dy))+' nach '+(auf?'oben':'unten')+'.',seite:{geg:G,th:3,bild:()=>D.bild()},
-    Z:[[GL(ML,bruch(DY,DX)+' = '+bruch('Änderung der Höhe','Änderung der Länge'))],
+    Z:[[GL(ML,bruch(DY,DX)+' = '+bruch('Höhenänderung','Längenänderung'))],
       [GL('',bruch(NN('h',zahl(dy)),NN('l',zahl(dx)))+HINTEN+NN('w',CM(wert))),'aus']],
     S:[{tu:D.zeigSeite('l'),ms:900},{tu:D.zeigZahl('l'),ms:700},{tu:D.zeigSeite('h'),ms:900},{tu:D.zeigZahl('h'),ms:700},
       {r:1,aus:[[['b:dh'],'h']]},{r:1,aus:[[['b:dl'],'l']]},{r:1,aus:[[['1:h','1:l'],'w']]}],
@@ -7070,7 +7070,7 @@ function bauSt(){const [x1,y1,x2,y2]=ST_P[vi('st')],p1={x:x1,y:y1},p2={x:x2,y:y2
   /* die Höhe ohne Kästchen: von den Punkten zur y-Achse, dann die Frage nach der Rechnung */
   const ho=[{html:C2(zahl(x2))+' − '+C1(zahl(x1)),hinweis:'Das sind die '+X+'-Werte: die Länge, nicht die Höhe.'},{html:C2(zahl(y2))+' + '+C1(zahl(y1)),hinweis:'Gesucht ist der Unterschied, nicht die Summe.'},
     {html:C2(zahl(y2))+' − '+C1(zahl(y1)),ok:true}];
-  const rechnet='Richtig: '+zahl(y2)+' − '+zahl(y1)+' = '+zahl(dy)+'.';
+  const rechnet=zahl(y2)+' − '+zahl(y1)+' = '+zahl(dy)+'.';
   const hoehe={neu:1,id:'hoehe',titel:'Rechnen statt zählen',kern:'Wie geht es ohne Kästchen?',text:'Die Höhe geht vom <span class="ganz">'+V('y')+'-Wert '+C1(zahl(y1))+'</span> bis zum <span class="ganz">'+V('y')+'-Wert '+C2(zahl(y2))+'.</span>',
     th:3,geg:G,K,bild:()=>D.bild('h',{th:'?'}),bildNach:()=>ohneZahlen(D.bild('h',{th:'?'},{wege:zurY}),K(),zurY),
     start:(B,k,halt,uhr)=>{const fertig=halt();uhr.zeit(RUHIG?0:300,()=>{if(B.isConnected)wegeLauf(B,k,zurY,uhr,1100,fertig);});},
@@ -7141,7 +7141,7 @@ function bauMm(){const [x1,y1,x2,y2,GX,GY,zx]=MM_P[vi('mm')],p1={x:x1,y:y1},p2={
     th:2,geg:[pZahl(1,p1),pZahl(2,p2)],gross:rg,K,bild:()=>D.bild(),bildNach:()=>D.bild(),
     start:(B,k,halt,uhr)=>{const {wz,R}=reihe(B),fertig=halt();if(RUHIG){da(R[1]);return fertig();}
       uhr.zeit(300,()=>{if(B.isConnected)SIM.rechne(wz,B,uhr,[{r:1,aus:[[['g:x2'],'a'],[['g:x1'],'k']]}],fertig);});},
-    stopp:{nach:1,frage:'Was kommt hier heraus?',opts:[[0,1,2],[2,0,1],[1,2,0],[0,2,1]][vi('mm')].map(j=>mo[j]),gut:'Richtig: '+x2+' − ('+zahl(x1)+') = '+zahl(dx)+'.'},
+    stopp:{nach:1,frage:'Was kommt hier heraus?',opts:[[0,1,2],[2,0,1],[1,2,0],[0,2,1]][vi('mm')].map(j=>mo[j]),gut:x2+' − ('+zahl(x1)+') = '+zahl(dx)+'.'},
     startNach:(B,k,halt,uhr)=>{const {wz,R}=reihe(B),satz='Von '+zahl(x1)+' bis '+zahl(x2)+' sind es '+zahl(dx)+' Kästchen.',erg='Minus minus heißt plus: <span class="ganz">Aus − ('+zahl(x1)+') wird + '+(-x1)+'.</span>';
       da(R[1]);
       $$('.wstopp :is(.wsf,.wsopts)',exm(B)).forEach(z=>{z.style.display='none';});      // Platz für das Ergebnis: vom Stopp bleibt nach der Antwort sein Urteil
@@ -7369,7 +7369,7 @@ function bauSit(){const g=INF.zahlen(SIT_F[vi('sit')]),p1={x:g.t1,y:g.v1},p2={x:
       if(RUHIG){wegeLauf(B,K,w1,uhr,0);P1m();return fertig();}
       rg.style.visibility='hidden';
       uhr.zeit(500,lebt(B,()=>wegeLauf(B,K,w1,uhr,900,lebt(B,()=>{P1m();rg.style.visibility='';uhr.zeit(700,fertig);}))));},
-    stopp:{nach:1,frage:'Welcher Punkt gehört zur zweiten Ablesung?',opts:[[0,1,2],[2,0,1],[1,2,0],[0,2,1]][vi('sit')].map(j=>o[j]),gut:'Richtig: '+pkt(2,p2)+'.'},
+    stopp:{nach:1,frage:'Welcher Punkt gehört zur zweiten Ablesung?',opts:[[0,1,2],[2,0,1],[1,2,0],[0,2,1]][vi('sit')].map(j=>o[j]),gut:pkt(2,p2)+'.'},
     startNach:(B,kk,halt,uhr)=>{const Z=zeilenDa(B),K=k(),P2m=()=>marke(B,K.pkt(g.t2,g.v2,'p2',svgP(2),8,-8));
       Z[0].classList.add('c1');Z[1].classList.add('c2');
       if(RUHIG){wegeLauf(B,K,w2,uhr,0);return P2m();}

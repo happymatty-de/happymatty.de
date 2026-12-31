@@ -2138,6 +2138,7 @@ svg.graph.tippbar{cursor:pointer;touch-action:manipulation}
 }
 /* „a aus einem Punkt“ am iPad: Feld etwas flacher, damit auch beim Einsetzen nichts rollt */
 @media (min-width:761px) and (max-height:750px){.po1ap .erks .egeg{padding-top:.1rem;padding-bottom:.1rem}.po1ap .erks .ex-titel{margin-bottom:.1rem}}
+.gt.k:has(tspan){font-style:normal;stroke:none}      /* Achsennamen in Worten: kursiv nur die Variable, wie in QF5; ohne weißen Rand, sonst deckt die Klammer den Bogen des P ab */
 
 /* Freier Stift über Bildern mit Koordinatensystem (Baustein stift, Lehrkraft 23.12.2026): .stfl genau über dem Graphen (zwei Leinwände, Radierring, zwei Griffe),
    darunter die Leiste; das Bild trägt .stbar, solange beide zu sehen sind */
@@ -2917,7 +2918,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups). Auftrag vom 30.11.2026 (planung/).
    Das Training kommt vor dem Blatt und führt ein (wie LF3 „Zwei Punkte genügen“): Teile, Tafel-Runde als Faden, Gesamttraining als Mix.
    ===================================================================== */
-const VERSION='v23.1';
+const VERSION='v23.2';
 /* Bau in Stufen (Auftrag, Abschnitt 4): Jede Stufe geht online, sobald sie steht; Unfertiges erscheint so lange nicht auf der Seite.
    1 Teil 1 · 2 Teil 2 · 3 Teil 3 · 4 Teil 4 · 5 Teil 6 (Das Windrad) · 6 Fordere mich heraus · 7 Gesamttraining (fertig) */
 const STUFE=7;
@@ -7941,7 +7942,7 @@ function schEx(){
   const vStopp=()=>{const q=vn(),n=q.n,g=ger(n);
     return {frage:'Setze in Gedanken −2 ein.',kl:'reihen',opts:q.w.map((k,j)=>j===q.ok?{html:verlaufOpt(k),ok:true}:{html:verlaufOpt(k),hinweis:k==='uu'?'Rechts sind die Funktionswerte positiv: 2'+HO(n)+' = '+Math.pow(2,n)+'.':
         g?'Jeder Faktor −2 hat einen Partner. Das Minus fällt weg.':'Ein Faktor −2 hat keinen Partner. Das Minus bleibt.'}),
-      gut:g?'Richtig: Der Exponent ist gerade, das Minus fällt weg.':'Richtig: Der Exponent ist ungerade, das Minus bleibt.'};};
+      gut:g?'Der Exponent ist gerade, das Minus fällt weg.':'Der Exponent ist ungerade, das Minus bleibt.'};};
   const vNach=(bild,K,halt,uhr)=>{if(RUHIG)return;const fertig=halt(),n=vn().n,a=wurzel(K.Y[1],n)*1.04,P=$('.exg',bild);
     zeigeGl([],bild);P.setAttribute('d','');uhr.zeit(150,()=>zeichne(uhr,P,K,pn(n),-a,a,1300,()=>{P.setAttribute('d',K.pfad(pn(n)));zeigeGl(vGl(),bild);fertig();}));};
   /* Seite „Merke“: zwei Karten nacheinander */
@@ -7960,13 +7961,13 @@ function schEx(){
     {zu:1,id:'basis',titel:'Die Basis',kern:'Gehört das Minus dazu?',bild:()=>zweiBild(false),bildNach:()=>zweiBild(true),htmlBild:true,
       stopp:{frage:'Bei welcher Potenz ist −2 die Basis?',opts:[{html:pot(-2,4),ok:true},{html:'−2'+HO(4),hinweis:'Ohne Klammer gehört das Minus nicht zur Basis.'},
         {html:'bei beiden',hinweis:'Einmal fehlt die Klammer. Dann gehört das Minus nicht zur Basis.'}],
-        gut:'Richtig: Die Klammer macht −2 zur Basis. Ohne Klammer ist die Basis 2: −2'+HO(4)+' = −16.'}},
+        gut:'Die Klammer macht −2 zur Basis. Ohne Klammer ist die Basis 2: −2'+HO(4)+' = −16.'}},
     {neu:1,id:'leit',titel:'Nur der Exponent ist anders',kern:'Wann liegt der Graph links oben, wann links unten?',term:fn('f',X+'<sup class="kob exn">2</sup>'),K:KGL,
       bild:()=>graphBild(KGL(),{kurven:[{f:pn(5),kl:'lr'}]}),gross:SIM.rgHTML([2,3,4,5].map(n=>[V('n')+' = '+n+': links '+(ger(n)?'oben':'unten'),'aus'])),
       erg:'Gerader Exponent: links oben.<br>Ungerader Exponent: links unten.',start:leitLauf},
     {zu:1,id:'paare',titel:'Warum ist das so?',kern:'Was macht das Minus bei −2?',text:'Minus mal Minus ergibt Plus.',bild:paarBild,bildNach:()=>'<div class="expa">'+faktorBild(-2,4)+faktorBild(-2,3)+'</div>',htmlBild:true,start:paarLauf,
       stopp:{nach:1,frage:'Wie viel ist '+pot(-2,3)+'?',opts:[{html:'−8',ok:true},{html:'8',hinweis:'Ein Paar ergibt 4. Ein Faktor −2 bleibt aber ohne Partner.'},{html:'−6',hinweis:'Hoch 3 heißt dreimal als Faktor, nicht mal 3.'}],
-        gut:'Richtig: Ein Faktor hat keinen Partner. Das Minus bleibt.'}},
+        gut:'Ein Faktor hat keinen Partner. Das Minus bleibt.'}},
     {zu:1,id:'sym',titel:'Gerade: links wie rechts',term:fn('f',X+koh(4)),K:K4,bild:symBild,gross:SIM.rgHTML([[fw('f',2)+' = 2'+HO(4)+' = 16','aus'],[fw('f',-2)+' = '+pot(-2,4)+' = 16','aus']]),
       erg:'Der Graph ist achsensymmetrisch zur '+YACHSE+'.<br>Er kommt von oben, geht nach oben und hat den Tiefpunkt '+URSPR+'.',start:symLauf},
     {zu:1,titel:'Ungerade: links umgekehrt',term:fn('f',X+koh(3)),K:K3,bild:drehBild,gross:SIM.rgHTML([[fw('f',2)+' = 2'+HO(3)+' = 8','aus'],[fw('f',-2)+' = '+pot(-2,3)+' = −8','aus']]),
@@ -7977,7 +7978,7 @@ function schEx(){
     {neu:1,id:'flach',titel:'Größerer Exponent',kern:'Wo ist der Graph flacher, wo steiler als '+X+HO(2)+'?',K:KNP,bild:npBild,bildNach:npBild,
       gross:SIM.rgHTML([['Bei 0,5: 0,5'+HO(2)+' = 0,25 und 0,5'+HO(4)+' = 0,0625, also flacher.','aus text'],['Bei 2: 2'+HO(2)+' = 4 und 2'+HO(4)+' = 16, also steiler.','aus text']]),start:npLauf,startNach:npNach,
       stopp:{nach:1,kl:'breit3',frage:'Was ist noch kleiner als 0,5'+HO(4)+'?',opts:[{html:'0,5'+HO(2),hinweis:'0,5'+HO(2)+' = 0,25. Das ist größer.'},{html:'0,5'+HO(6),ok:true},{html:'keins von beiden',hinweis:'Jeder weitere Faktor 0,5 halbiert die Zahl.'}],
-        gut:'Richtig: 0,5'+HO(6)+' = 0,015625. Zwischen −1 und 1 wird der Graph flacher, außerhalb steiler.'}},
+        gut:'0,5'+HO(6)+' = 0,015625. Zwischen −1 und 1 wird der Graph flacher, außerhalb steiler.'}},
     {neu:1,titel:'Exponent einstellen',erkunder:w=>baueExponent(w)}];
   S.wechsel={exv:()=>{exV=(exV+1)%EXV.length;}};S.tryKl='po1try';return S;}
 function zeigeEx(o){return ERKS.watch('Der Graph von '+X+'<sup>n</sup>',schEx(),'po1ex',o);}
@@ -8092,7 +8093,7 @@ function schFa(){const p3=x=>x*x*x,p4=x=>Math.pow(x,4),f2=x=>2*x*x*x,m3=x=>-x*x*
   const sLauf=(bild,K,halt,uhr)=>{const fertig=halt(),m=bild.closest('.exm'),W=$('.exweg',m),E=$('.ex1',m);
     if(RUHIG){sFertig(m);return fertig();}
     const T=takt(uhr);T(900,()=>zeileDa(m,1));T(1100,()=>zeileDa(m,2));T(800,()=>{E.innerHTML='1';puls(E);});T(900,()=>exda(W,false));T(450,()=>{W.style.display='none';fertig();});};
-  const sStopp=()=>{const q=sq();return {nach:1,frage:'Wie groß ist '+AL+'?',opts:q.w.map(([v,h])=>v===q.a?{html:zg(v),ok:true}:{html:zg(v),hinweis:h}),gut:'Richtig: Der Graph geht durch (1 | '+zg(q.a)+').'};};
+  const sStopp=()=>{const q=sq();return {nach:1,frage:'Wie groß ist '+AL+'?',opts:q.w.map(([v,h])=>v===q.a?{html:zg(v),ok:true}:{html:zg(v),hinweis:h}),gut:'Der Graph geht durch (1 | '+zg(q.a)+').'};};
   const sNach=(bild,K,halt,uhr)=>{const m=bild.closest('.exm');sFertig(m);const p=$('.gpkt',bild);if(p&&!RUHIG)puls(p);};
   const S=[
     {neu:1,id:'streck',titel:'Ein Faktor vor '+xn(3),kern:'Was macht '+AL+' mit dem Graphen?',term:fn('f','<span class="ca exa">1</span> · '+xn(3)),K:KFA,bild:strBild,gl:strGl,
@@ -8100,7 +8101,7 @@ function schFa(){const p3=x=>x*x*x,p4=x=>Math.pow(x,4),f2=x=>2*x*x*x,m3=x=>-x*x*
     {zu:1,titel:'Warum gestreckt?',term:fn('f',CA('2')+xn(3)),K:K1A,bild:wBild,gl:wGl,gross:SIM.rgHTML(wZ.map(([l,r])=>[SIM.GL(l,r),'aus'])),erg:'Jeder Funktionswert wird mit 2 malgenommen.',start:wLauf},
     {neu:1,id:'spiegel',titel:'Ein Minus davor',kern:'Wohin geht der Graph jetzt?',term:fn('f','−'+xn(3)),K:K3,bild:()=>k3Bild(),gl:k3Gl(false),bildNach:()=>k3Bild(true),glNach:k3Gl(true),startNach:sp3,
       stopp:{frage:'Wie verläuft der Graph von '+V('f')+'?',kl:'reihen',opts:[{html:verlaufOpt('uo'),hinweis:'So verläuft er ohne Minus.'},{html:verlaufOpt('ou'),ok:true},{html:verlaufOpt('uu'),hinweis:'Setze −2 ein: Aus −8 wird 8.'}],
-        gut:'Richtig: Aus jedem Funktionswert wird seine Gegenzahl. Der Graph wird an der '+XACHSE+' gespiegelt.'}},
+        gut:'Aus jedem Funktionswert wird seine Gegenzahl. Der Graph wird an der '+XACHSE+' gespiegelt.'}},
     {zu:1,titel:'Minus bei geradem Exponenten',term:fn('f','−'+xn(4)),K:K4S,bild:g4Bild,gross:SIM.rgHTML([[fw('f',2)+' = −2'+HO(4)+' = −16','aus'],[fw('f',-2)+' = −'+pot(-2,4)+' = −16','aus']]),
       erg:'Er kommt von unten und geht nach unten.<br>'+URSPR+' ist jetzt der Hochpunkt.',start:g4Lauf},
     {zu:1,quer:1,titel:'Merke',kern:'So liest man den Verlauf am Term ab.',text:'Erst rechts: das Vorzeichen von '+AL+'. Dann links: der Exponent.',bild:blick4Bild,htmlBild:true,start:merkLauf},
@@ -8131,7 +8132,7 @@ function schAp(){const {ZW,ZS,NA,NN,HI,PKX,PKY}=SIM,rechnung=ERKS.rechnung;
       {html:y+' durch '+x+' teilen.',hinweis:'So wäre es bei '+AL+' · '+X+'. Hier steht '+xn(q.n)+'.'}];O.splice(q.ok,0,{html:'P in die Gleichung einsetzen.',ok:true});
     return {fall:'ap',neu:1,titel:'Welches '+AL+' passt?',kern:'Für welches '+AL+' geht der Graph durch P?',geg:[fn('f',AL+' · '+xn(q.n)),'P('+PKX(x)+' | '+PKY(y)+')'],
       K:KAP,bild:()=>{const k=KAP(),P=punkt(q);return k.svg('','<g class="exp">'+k.pkt(P.x,P.y,'pd',P.t,P.dx,P.dy,P.anker)+'</g>');},start:sucheLauf,
-      stopp:{nach:1,lang:true,frage:'Wie findet man '+AL+'?',opts:O,gut:'Richtig: Dann ist nur noch '+AL+' unbekannt.'}};};
+      stopp:{nach:1,lang:true,frage:'Wie findet man '+AL+'?',opts:O,gut:'Dann ist nur noch '+AL+' unbekannt.'}};};
   /* Seiten 2 und 3: selbst einsetzen und auflösen */
   const rechne=(q,o)=>{const xs=zg(q.x),ys=zg(q.y),xk=kl_(q.x),x0=()=>ZS('x',X,xs,'kx'),xi=()=>ZS('x',X,xk,'kx'),FX=V('f')+'('+x0()+')';
     const wx={w:PKX(xs),b:X,name:'der '+X+'-Wert'},wy={w:PKY(ys),b:V('y'),name:'der '+V('y')+'-Wert'},erste='Die erste Zahl eines Punktes ist der '+X+'-Wert.';
@@ -8143,8 +8144,8 @@ function schAp(){const {ZW,ZS,NA,NN,HI,PKX,PKY}=SIM,rechnung=ERKS.rechnung;
       zug:Object.assign({werte:{x:wx,y:wy},dann:'Jetzt nach '+AL+' auflösen.',falsch:{x:erste,y:erste}},o.hilfe?{hilfe:1}:{}),
       S:[{r:2,aus:[[['p'],'q'],[['y'],'e']]}].concat(o.satz?[{satz:o.satz,lies:2200}]:[],[{op:2,an:'q'},{r:3,aus:[[['e'],'l']]}]),
       hoch:{wert:'l',H:[CA(zg(q.a))],satz:'Der Wert '+CA(zg(q.a))+' kommt oben an die Stelle von '+AL+'.'},
-      dann:({bild,uhr,fertig})=>{const P=$('.exg',bild),K=KAP(),f=x=>q.a*Math.pow(x,q.n),a=xb(q);uhr.zeit(400,()=>zeichne(uhr,P,K,f,-a,a,1200,()=>{graphDa(bild,q);Sound.richtig();uhr.zeit(700,fertig);}));},
-      erg:'Der Graph durch P hat die Gleichung <span class="nw">'+fn('f',axn(q.a,q.n))+'</span>.',ende:(R,bild)=>graphDa(bild,q)},o.seite));};
+      dann:({bild,uhr,fertig})=>{const P=$('.exg',bild),K=KAP(),f=x=>q.a*Math.pow(x,q.n),a=xb(q);uhr.zeit(400,()=>zeichne(uhr,P,K,f,-a,a,1200,()=>{graphDa(bild,q);Sound.richtig();if(o.satz)SIM.exText(bild,o.satz);uhr.zeit(700,fertig);}));},
+      erg:'Der Graph durch P hat die Gleichung <span class="nw">'+fn('f',axn(q.a,q.n))+'</span>.',ende:(R,bild)=>{graphDa(bild,q);if(o.satz)SIM.exText(bild,o.satz);}},o.seite));};
   const S=[];
   Object.defineProperties(S,{0:{get:suche,enumerable:true},
     1:{enumerable:true,get:()=>rechne(APV[apV],{fall:'ap',hilfe:true,seite:{zu:1,titel:AL+' berechnen',kern:'Wie groß ist '+AL+'?',text:'P liegt auf dem Graphen.'}})},
@@ -8260,7 +8261,7 @@ function schPg(){const p4=x=>Math.pow(x,4),p3=x=>x*x*x,q=()=>PGV[pgV],qf=x=>Math
   const S=[
     {neu:1,id:'oft',titel:'Eine Gleichung, ein Bild',kern:'Welche Zahlen hoch 4 ergeben 16?',term:xn(4)+' = '+KC('16'),K:KPG,bild:()=>linienBild(KPG(),p4,16,[2]),gl:()=>glLinie(p4,4),
       bildNach:()=>linienBild(KPG(),p4,16,[-2,2]),gross:SIM.rgHTML([['1'+HO(4)+' = 1','aus'],['2'+HO(4)+' = 16','aus']]),start:oftLauf,startNach:oftNach,
-      stopp:{nach:1,frage:'Wie viele Lösungen hat '+xn(4)+' = 16?',opts:[{html:'keine',hinweis:'2 ist schon eine Lösung.'},{html:'eine',hinweis:'Schau auch auf die linke Seite.'},{html:'zwei',ok:true}],gut:'Richtig: 2 und −2, denn auch '+pot(-2,4)+' = 16.'}},
+      stopp:{nach:1,frage:'Wie viele Lösungen hat '+xn(4)+' = 16?',opts:[{html:'keine',hinweis:'2 ist schon eine Lösung.'},{html:'eine',hinweis:'Schau auch auf die linke Seite.'},{html:'zwei',ok:true}],gut:'2 und −2, denn auch '+pot(-2,4)+' = 16.'}},
     {zu:1,id:'wurzel',titel:'Die Wurzel fragt rückwärts',kern:'Wie kommt man von 16 zurück?',text:' ',K:KPG,bild:()=>rueckBild(2,4,16),htmlBild:true,
       gross:rgZ([[xn(4),'16','aus',WZZ(4)],[xi(1),'2','aus'],[xi(2),'−2','aus'],[null,menge([-2,2]),'aus']]),erg:xn(4)+' = 16 hat zwei Lösungen: −2 und 2.',start:wLauf},
     {neu:1,id:'null',titel:'Die Linie wandert',kern:'Wann gibt es zwei Lösungen, wann eine, wann keine?',term:xn(4)+' = <span class="kc exw">16</span>',K:KPG,bild:nBild,gl:()=>glLinie(p4,4),
@@ -8269,11 +8270,11 @@ function schPg(){const p4=x=>Math.pow(x,4),p3=x=>x*x*x,q=()=>PGV[pgV],qf=x=>Math
       gross:SIM.rgHTML([[xn(4)+' = −16'+BLITZ,'aus'],['Nicht möglich. Eine Zahl hoch 4 ist nie negativ.','aus text'],[menge([]),'aus']]),start:negLauf},
     {neu:1,id:'ungerade',titel:'Und bei hoch 3?',kern:'Passt hier eine negative Zahl?',term:xn(3)+' = '+KC('−8'),K:KPG,bild:()=>linienBild(KPG(),p3,-8),gl:()=>glLinie(p3,3),bildNach:()=>linienBild(KPG(),p3,-8,[-2]),startNach:unNach,
       stopp:{frage:'Wie viele Lösungen hat '+xn(3)+' = −8?',opts:[{html:'keine',hinweis:'Schau auf die linke Seite: Dort liegt der Graph unten.'},{html:'eine',ok:true},{html:'zwei',hinweis:'Der Graph steigt überall, er kommt nicht zurück.'}],
-        gut:'Richtig: genau eine, denn '+pot(-2,3)+' = −8.'}},
+        gut:'Genau eine, denn '+pot(-2,3)+' = −8.'}},
     {zu:1,titel:'Die dritte Wurzel',text:'Welche Zahl hoch 3 ergibt −8?',K:KPG,bild:()=>linienBild(KPG(),p3,-8,[-2]),gl:()=>glLinie(p3,3),
       gross:rgZ([[xn(3),'−8','aus',WZZ(3)],[X,'−2','aus'],[null,menge([-2]),'aus']]),erg:'Ungerader Exponent: immer genau eine Lösung.',start:dLauf},
     {fall:'pgf',neu:1,id:'faktor',titel:'Eine Zahl vor der Potenz',kern:'Womit fängt man an?',get term(){return pgGl(q().a,q().n,q().c);},K:KPG,bild:()=>{const K=KPG();return K.svg('<path class="gk lp" d="'+K.pfad(qf)+'"/>','');},gl:()=>glLinie(qf,q().n),
-      get stopp(){return {frage:'Was kommt zuerst?',opts:q().w.map(([h,a])=>a==='ok'?{html:h,ok:true}:{html:h,hinweis:PGH[a]}),gut:'Richtig: Erst muss die Potenz allein stehen.'};}},
+      get stopp(){return {frage:'Was kommt zuerst?',opts:q().w.map(([h,a])=>a==='ok'?{html:h,ok:true}:{html:h,hinweis:PGH[a]}),gut:'Erst muss die Potenz allein stehen.'};}},
     {fall:'pgf',zu:1,titel:'Erst teilen, dann die Wurzel',K:KPG,bild:tBild,gl:()=>glLinie(qf,q().n),get gross(){return tZeilen();},get erg(){return q().erg;},start:tLauf},
     {neu:1,titel:'x suchen',erkunder:w=>baueSuchen(w)}];
   S.wechsel={pgf:()=>{pgV=(pgV+1)%PGV.length;}};S.tryKl='po1try';return S;}
@@ -8366,13 +8367,13 @@ function schNeg(){const f1=x=>1/x,f2=x=>1/(x*x),T='x⁻¹';
   const S=[
     {neu:1,id:'treppe',titel:'Eine Stufe tiefer',kern:'Was bedeutet 2'+exHoch(1)+'?',text:'Jede Stufe: Exponent eins kleiner, Wert halb so groß.',bild:()=>treppe(-2,true),bildNach:()=>treppe(-2),htmlBild:true,start:trLauf,
       stopp:{nach:1,frage:'Wie viel ist 2'+exHoch(2)+'?',opts:[{html:'−4',hinweis:'Ein Minus im Exponenten macht keine negative Zahl.'},{html:'0,25',ok:true},{html:'4',hinweis:'4 ist 2'+HO(2)+'. Gesucht ist eine Stufe unter 0,5.'}],
-        gut:'Richtig: 2'+exHoch(2)+' = '+bruch('1','4')+' = 0,25.'}},
+        gut:'2'+exHoch(2)+' = '+bruch('1','4')+' = 0,25.'}},
     {zu:1,id:'minus',titel:'Ohne Treppe',kern:'Wie rechnet man 2'+exHoch(2)+' direkt?',bild:()=>treppe(-2),htmlBild:true,gross:mZ(),erg:'Das Minus im Exponenten macht einen Bruch, keine negative Zahl.',start:mLauf},
-    {neu:1,id:'graph',fok:'exg',titel:'Der Graph von '+X+exHoch(1),kern:'Was passiert, wenn '+X+' kleiner wird?',text:' ',term:fn('f',X+exHoch(1))+' = '+bruch('1',X),K:KH,bild:gBild,
+    {neu:1,id:'graph',fok:'exg',titel:'Der Graph von '+X+exHoch(1),kern:'Was passiert in der Nähe von 0?',text:' ',term:fn('f',X+exHoch(1))+' = '+bruch('1',X),K:KH,bild:gBild,
       gross:SIM.rgHTML([4,2,1,.5,.25].map(x=>[fw('f',x)+' = '+zg(1/x),'aus']),'exzwei'),erg:'<span class="exlauf">Der Funktionswert wird immer größer.</span>',sim:ERKS.reglerHTML({p:X,werte:[-4,-3,-2,-1,-.5,-.25,0,.25,.5,1,2,3,4],wert:.25,name:'x'}),start:gLauf},
     {zu:1,id:'null',titel:'Die Stelle 0',kern:'Warum gibt es dort keinen Punkt?',K:KH,bild:()=>{const K=KH();return K.svg(hwKurve(K,'inv1','ll'),'');},gl:()=>glKurve(KH(),fn('f',X+HM(1)),f1,'ll',{von:.25}),
       stopp:{frage:'Wie groß ist '+bruch('1','0')+'?',lang:true,opts:[{html:'0',hinweis:'Dann müsste 0 · 0 = 1 sein.'},{html:'1',hinweis:'Dann müsste 1 · 0 = 1 sein.'},{html:'Das gibt es nicht.',ok:true}],
-        gut:'Richtig: Durch 0 kann man nicht teilen. Der Definitionsbereich ist '+GANZ(X+' ≠ 0')+'.'}},
+        gut:'Durch 0 kann man nicht teilen. Der Definitionsbereich ist '+GANZ(X+' ≠ 0')+'.'}},
     {zu:1,titel:'Weit rechts',kern:'Erreicht der Graph die '+XACHSE+'?',K:KHR,bild:rBild,gl:()=>glKurve(KHR(),fn('f',X+HM(1)),f1,'ll',{von:1.5,bis:8}),
       gross:SIM.rgHTML([[fw('f',10)+' = 0,1','aus'],[fw('f',100)+' = 0,01','aus'],[fw('f',1000)+' = 0,001','aus']]),erg:'1 durch '+X+' wird nie 0: Der Graph kommt der '+XACHSE+' immer näher, erreicht sie aber nie.',start:rLauf},
     {neu:1,id:'gerade',titel:'Und '+X+exHoch(2)+'?',kern:'Was macht der gerade Exponent?',term:fn('f',X+exHoch(2))+' = '+bruch('1',X+HO(2)),K:KH,bild:eBild,
@@ -8427,12 +8428,12 @@ function schWz(){
   const mkLauf=(bild,K,halt,uhr)=>{const fertig=halt(),C=$$('.ekarte',bild);if(RUHIG)return fertig();exda(C,false);const T=takt(uhr);C.forEach((c,j)=>T(j?900:400,()=>exda(c)));T(500,fertig);};
   const S=[
     {neu:1,id:'spiegeln',titel:'Quadrieren und zurück',kern:'Wie sieht der Graph von '+nwurzel(2,X)+' aus?',text:'Die Wurzel fragt rückwärts.',K:KW,bild:spBild,
-      gross:SIM.rgHTML([[wzSatz(2,4),'aus'],[wzSatz(3,9),'aus']]),erg:xn(2)+' an der Linie <span class="nw"><i>y</i> = '+X+'</span> gespiegelt ergibt '+nwurzel(2,X)+'.',start:spLauf},
+      gross:SIM.rgHTML([[wzSatz(2,4),'aus'],[wzSatz(3,9),'aus']]),erg:'Spiegelt man die rechte Hälfte von '+xn(2)+' an der Linie <span class="nw"><i>y</i> = '+X+'</span>, entsteht '+nwurzel(2,X)+'.',start:spLauf},
     {zu:1,id:'graph',titel:'Punkt für Punkt',kern:'Wie steigt der Graph?',text:'Jede Stufe geht um 1 nach oben.',K:KW,bild:pBild,gl:pGl,
       gross:SIM.rgHTML(KN.map(x=>[fw('f',x)+' = '+Math.sqrt(x),'aus'])),erg:'Der Graph beginnt in '+URSPR+' und steigt immer langsamer.',start:pLauf},
     {neu:1,id:'negativ',titel:'Links von 0',kern:'Warum gibt es dort keinen Graphen?',K:KW,bild:nBild,gl:pGl,
       stopp:{frage:'Wie groß ist '+nwurzel(2,'−4')+'?',lang:true,opts:[{html:'−2',hinweis:pot(-2,2)+' = 4, nicht −4.'},{html:'2',hinweis:'2'+HO(2)+' = 4, nicht −4.'},{html:'Das gibt es nicht.',ok:true}],
-        gut:'Richtig: Quadrate können nicht negativ sein. Der Definitionsbereich ist '+GANZ(X+' ≥ 0')+'.'}},
+        gut:'Quadrate können nicht negativ sein. Der Definitionsbereich ist '+GANZ(X+' ≥ 0')+'.'}},
     {zu:1,quer:1,id:'blick',titel:'Merke',kern:'Der Definitionsbereich sagt, welche '+X+' erlaubt sind.',bild:wzBlick,htmlBild:true,start:mkLauf},
     {neu:1,titel:'Exponent umschalten',erkunder:w=>baueUmschalten(w)}];
   S.tryKl='po1try';return S;}
@@ -8537,7 +8538,7 @@ function schWind(){const g=WE(),gk=windAnl('klein'),rechnung=ERKS.rechnung,{ZW,Z
     {zu:1,id:'bedeutet',titel:'Was bedeutet '+AL+'?',kern:'Was sagt die 2 vor '+v3+'?',term:WP+' = '+CA('2')+' · '+v3,K:KG,bild:()=>{const K=KG();return K.svg('<path class="gk lp" d="'+linieBis(K,11)+'"/>','');},
       gl:()=>gl(KG(),g.P,FORM,{von:6,bis:11}),
       stopp:{frage:'Welche Leistung rechnet das Modell für 1 m/s aus?',kl:'gleich3',opts:[{html:'2 kW',ok:true},{html:'1 kW',hinweis:'Der Faktor 2 fehlt noch.'},{html:'6 kW',hinweis:'Hoch 3 heißt nicht mal 3: 1'+HO(3)+' = 1.'}],
-        gut:'Richtig: '+CA(V('a')+' = 2')+' ist der Wert des Modells für 1 m/s. In Wirklichkeit steht die Anlage bei so wenig Wind noch still.'}},
+        gut:''+CA(V('a')+' = 2')+' ist der Wert des Modells für 1 m/s. In Wirklichkeit steht die Anlage bei so wenig Wind noch still.'}},
     rechnung({id:'rueck',titel:'Rückwärts gerechnet',kern:'Bei welchem Wind liefert die Anlage 2000 kW?',erg:'Bei <span class="los">10 m/s</span> Wind liefert die Anlage '+PKY('2000')+' kW.',
       seite:{K:KG,bild:p4Bild,start:(bild,K,halt,uhr)=>{U=uhr;}},
       Z:[['<span class="gll">'+WP+'</span> '+SOLL+' '+PKY('2000')],

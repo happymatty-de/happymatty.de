@@ -2780,7 +2780,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    Seit v18 (09.12.2026) in Teilen wie LF3 (Auftrag planung/LF2_Umbau_Teile_Auftrag.md): Das Training trägt auch ohne das Blatt.
    ===================================================================== */
-const VERSION='v26.1';
+const VERSION='v26.2';
 const EINHEIT='mehr-als-nur-steil';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:mehr-als-nur-steil:lernstand)
 const TITEL='Mehr als nur steil',KURZ='LF2';
 const FACH='Mathematik',THEMA='Lineare Funktionen',THEMA_URL='/lineare-funktionen/',TEILTHEMA='Steigung und y-Achsenabschnitt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -5131,7 +5131,7 @@ function sachBild(c,o){o=o||{};const X0=c.nx*c.sx,Y0=c.ny*c.sy,{lx,ly}=sBeschr(c
     mk+=o.wachs?'<path class="dr drl d0" pathLength="1" d="M'+K.x(0)+' '+K.y(c.b)+'L'+K.x(T.lx)+' '+K.y(c.b)+'"/><path class="dr drh d0" pathLength="1" d="M'+K.x(T.lx)+' '+K.y(c.b)+'L'+K.x(T.lx)+' '+K.y(c.b+T.hy)+'"/>':dreieckSeiten(K,0,c.b,T.lx,c.b+T.hy,'');
     const unten=w?nu(T.lx,c.x.u):sKae(T.dx),eng=unten.length*(gross?9:8)>K.x(T.lx)-K.x(0)-4;      // schmaler als die Schrift: Sie beginnt rechts neben der y-Achse
     mk+='<text class="drz dl'+wz+'" x="'+(eng?K.x(0)+7:K.x(T.lx/2))+'" y="'+(K.y(c.b)+(auf?(gross?21:19):-9))+'" text-anchor="'+(eng?'start':'middle')+'">'+unten+'</text>'+
-      '<text class="drz dh'+wz+'" x="'+(K.x(T.lx)+8)+'" y="'+(K.y(c.b+T.hy/2)+5)+'">'+(w?nu(Math.abs(T.hy),c.y.u):sKae(Math.abs(T.dy)))+'</text>';}
+      '<text class="drz dh'+wz+'" x="'+(K.x(T.lx)+8)+'" y="'+(K.y(c.b+T.hy/2)+5)+'">'+(w?nu(T.hy,c.y.u):sKae(Math.abs(T.dy)))+'</text>';}
   if(o.grenze&&c.G>0)mk+='<text class="sgt" x="'+(K.x(0)+6)+'" y="'+(K.y(c.G)+(c.G/c.sy>c.ny-1?18:-6))+'">'+nu(c.G,c.y.u)+'</text>';      // links: rechts lief die Gerade nach dem Ende durch die Schrift (Prüfung 10.12.2026)
   if(o.b||o.pkt0)mk+='<circle class="gpkt'+(o.pkt0?'':' bpkt')+'" cx="'+K.x(0)+'" cy="'+K.y(c.b)+'" r="5.5"/>';
   if((o.linie==='bis'&&o.ende!==false)||o.D)mk+='<circle class="gpkt" cx="'+K.x(e)+'" cy="'+K.y(f(e))+'" r="5.5"/>';
@@ -5155,7 +5155,7 @@ function sachSchritte(c){const T=sDreieck(c);
 /* die Lösung des Definitionsbereichs, Zeile für Zeile */
 /* Rechnung in der Sache wie im Blatt (A4 d: 500 : 40 = 12,5) und im Kurztest LF2 (4 d: 100 − 20 = 80 °C; 80 : 10 = 8 min); Gleichungen lösen kommt erst in LF4 (Kurztest, K48).
    Prüfung 10.12.2026; vorher stand hier 8x + 20 = 180 | − 20 … */
-const sRest=c=>c.m>0?(c.k==='verleih'?'Noch übrig: ':'Fehlt noch: ')+zahl(c.G)+' − '+zahl(c.b)+' = '+nu(c.G-c.b,c.y.u):c.G===0?(c.k==='ballon'?'Höhe: ':'Vorrat: ')+nu(c.b,c.y.u):'Bis dahin: '+zahl(c.b)+' − '+zahl(c.G)+' = '+nu(c.b-c.G,c.y.u);
+const sRest=c=>c.m>0?(c.k==='verleih'?'Noch übrig: ':'Fehlt noch: ')+zahl(c.G)+' − '+zahl(c.b)+' = '+nu(c.G-c.b,c.y.u):c.G===0?(c.k==='ballon'||c.k==='kerze'?'Höhe: ':'Vorrat: ')+nu(c.b,c.y.u):'Bis dahin: '+zahl(c.b)+' − '+zahl(c.G)+' = '+nu(c.b-c.G,c.y.u);
 const sDauer=c=>'Dauer: '+zahl(Math.abs(c.G-c.b))+' : '+zahl(Math.abs(c.m))+' = '+nu(sEnde(c),c.x.u);
 function dberSchritte(c){const e=sEnde(c);
   return [zl('Start: '+X+' = 0',null,true,c.s0),zl(sRest(c),null,true,c.vor.replace(/, (.)/,(_,z)=>'. '+z.toUpperCase())),zl(sDauer(c),null,true,c.ms),
@@ -7963,7 +7963,7 @@ function bauLin(){const GEG=[fn('f',ML+' · '+X+' + '+BL)],mm=v=>CM(V('m')+' = '
       gross:SIM.rgHTML([[K_(10)+' = '+GB+' + 10 · '+GM+' = '+zahl(P1)]]),
       stopp:{frage:'Und 20 Minuten, doppelt so lange?',lang:true,nach:1,opts:[[0,1,2],[1,2,0],[2,0,1],[0,2,1]][vi('preis')].map(j=>[{html:euro(2*P1)+', doppelt so teuer',hinweis:fest+' zahlt man nur einmal.'},
         {html:'weniger als '+euro(2*P1),ok:true},{html:'mehr als '+euro(2*P1),hinweis:fest+' zahlt man nur einmal.'}][j]),
-        gut:'Richtig: '+euro(p.b)+' + 20 · '+euro(p.m)+' = '+euro(P2)+'.'},
+        gut:euro(p.b)+' + 20 · '+euro(p.m)+' = '+euro(P2)+'.'},
       bildNach:()=>scooterB({s:p,p:[[10,P1],[20,P2,'warte p2']]}),
       start:(bild,K,halt,uhr)=>{G1.neu(bild);const m=bild.closest('.exm'),R=$$('.wgross .zl',m),los=halt();if(RUHIG){alleDa(bild);return los();}
         SIM.sofort(m,()=>R.forEach(z=>z.classList.add('aus')));uhr.zeit(300,()=>R.forEach(z=>z.classList.remove('aus')));uhr.zeit(1200,()=>pop(bild,'p1'));uhr.zeit(1900,los);},
@@ -7988,7 +7988,7 @@ function bauLin(){const GEG=[fn('f',ML+' · '+X+' + '+BL)],mm=v=>CM(V('m')+' = '
       term:fn('g','<span data-n="tb">'+zahl(rb)+'</span> <span data-n="tm">'+(r.z<0?'−':'+')+' '+mx(stg(Math.abs(r.z),r.n))+'</span>'),
       gross:SIM.rgHTML([[fn('g',NN('nm',mTeil(r))+' '+NN('nb',CB((rb<0?'− ':'+ ')+Math.abs(rb)))),'aus']]),
       bild:()=>gB({}),start:(bild)=>{G5.neu(bild);},
-      stopp:{frage:'Wie groß ist '+ML+'?',opts:[[0,1,2],[2,0,1],[1,2,0],[2,1,0]][vi('reihen')].map(j=>ro[j]),gut:r.z<0?'Richtig: '+mm(r)+'. Das Minus gehört dazu.':'Richtig: '+mm(r)+'. Die Zahl steht beim '+X+'.'},
+      stopp:{frage:'Wie groß ist '+ML+'?',opts:[[0,1,2],[2,0,1],[1,2,0],[2,1,0]][vi('reihen')].map(j=>ro[j]),gut:r.z<0?mm(r)+'. Das Minus gehört dazu.':mm(r)+'. Die Zahl steht beim '+X+'.'},
       startNach:reihen},
     rechnung({schild:'Weiteres',id:'eins',titel:'Nur ein '+X,kern:'Wo steht hier '+ML+'?',text:e.z<0?'Vor dem '+X+' steht nur ein Minus.':'Vor dem '+X+' steht keine Zahl.',erg:eSatz,
       seite:{fall:'eins',geg:GEG,start:(bild,K,halt,uhr)=>{U6=uhr;},bild:()=>gB({g:[{m:e.w,b:eb,name:'k'}],b:eb,bText:bT(eb),bUnten:bU(e.w,eb),dr:[{x:0,y:eb,l:1,h:e.z,zahlen:true,zy:zyL(eb,e.z),wachs:'d0'}],p:[[1,eb+e.z,'pp warte p1']]})},
@@ -8001,7 +8001,7 @@ function bauLin(){const GEG=[fn('f',ML+' · '+X+' + '+BL)],mm=v=>CM(V('m')+' = '
     {neu:1,fall:'ohneb',id:'ohneb',titel:SIM.NEU('Letztes')+'Ohne '+BL,kern:'Wo steht hier '+BL+'?',text:'Hinter dem '+X+' steht nichts mehr.',geg:GEG,fok:'nach',term:fn('h',mTeil(o)+'<span class="null"> + 0</span>'),bild:()=>gB({}),start:(bild)=>{G7.neu(bild);},
       stopp:{frage:'Wo schneidet die Gerade die y-Achse?',punkt:{K:geradeK,hinweis:(x,y)=>x!==0?'Dieser Punkt liegt nicht auf der y-Achse.':'Dafür müsste „'+(y<0?'−':'+')+' '+Math.abs(y)+'“ im Term stehen.'},
         opts:[[0,1,2],[1,0,2],[2,0,1],[0,2,1]][vi('ohneb')].map(j=>[{html:'in (0 | 0)',ok:true,pkt:[0,0]},{html:'in (0 | 1)',pkt:[0,1],hinweis:'Dafür müsste „+ 1“ im Term stehen.'},
-          {html:'gar nicht',hinweis:'Die Gerade läuft nach links und rechts immer weiter, also auch über die y-Achse.'}][j]),gut:'Richtig: Ohne Zahl ist '+CB(V('b')+' = 0')+'.'},
+          {html:'gar nicht',hinweis:'Die Gerade läuft nach links und rechts immer weiter, also auch über die y-Achse.'}][j]),gut:'Ohne Zahl ist '+CB(V('b')+' = 0')+'.'},
       startNach:ohneb},
     {neu:1,titel:ML+' und '+BL+' einstellen',erkunder:w=>baueMB(w)}],
     ML+' und '+BL+' in Gleichung und Graph erkennen');}
@@ -8029,7 +8029,7 @@ function bauPar_(){const a=stg(...PAR_F[vi('familie')]),c=PAR_B[vi('gleichb')],G
   /* Fall familie: eine Gerade wandert und hält an drei Stellen */
   const famBild=(y,n)=>gB({g:FAM.slice(0,n).map(q=>({m:a.w,b:q[1],name:q[0]})).concat(y===null?[]:[{m:a.w,b:y}])}),
     famDr=()=>gB({dr:FAM.map((q,j)=>({x:0,y:q[1],l:a.n,h:a.z,wachs:'d'+j+' schnell'}))}),
-    parSatz='Parallele Geraden erkennt man an der gleichen Steigung '+ML+'.',
+    parSatz='Parallele Geraden haben die gleiche Steigung '+ML+'.',
     wandert=(bild,K,halt,uhr)=>{G1.neu(bild);const m=bild.closest('.exm'),los=halt(),zeig=(y,n)=>fahrBild(bild,famBild(y,n));richte(m);
       if(RUHIG||beantwortet(bild)){zeig(null,3);SIM.sofort(m,()=>zeilen(m,3));return los();}
       zeig(null,0);uhr.zeit(100,()=>{zeig(null,1);zeilen(m,1);});let t=1100;
@@ -8060,12 +8060,12 @@ function bauPar_(){const a=stg(...PAR_F[vi('familie')]),c=PAR_B[vi('gleichb')],G
     {neu:1,fall:'familie',titel:'Parallele Geraden',kern:'Woran erkennt man parallele Geraden?',text:'Eine Gerade wandert nach oben, ohne sich zu drehen.',geg:false,fok:'nach',
       gross:SIM.rgHTML(FAM.map(q=>[parZeile(q[0],a,q[1]),'aus'])),bild:()=>gB({}),start:wandert,
       stopp:{frage,nach:1,opts:[[0,1,2],[1,0,2],[2,1,0],[1,2,0]][vi('familie')].map(j=>[{html:ML,ok:true},
-        {html:BL,hinweis:BL+' ist verschieden: −2, 1 und 3.'},{html:beide,hinweis:'Nicht beides: '+BL+' ist verschieden, nämlich −2, 1 und 3.'}][j]),gut:'Richtig: Überall steht dasselbe '+ML+'.'},
+        {html:BL,hinweis:BL+' ist verschieden: −2, 1 und 3.'},{html:beide,hinweis:'Nicht beides: '+BL+' ist verschieden, nämlich −2, 1 und 3.'}][j]),gut:'Überall steht dasselbe '+ML+'.'},
       startNach:famNach},
     {neu:1,fall:'gleichb',id:'gleichb',titel:'Treffpunkt auf der y-Achse',kern:'Wann treffen sich Geraden auf der y-Achse?',text:'Jetzt dreht sich eine Gerade.',geg:false,fok:'nach',
       gross:SIM.rgHTML(GB.map(q=>[parZeile(q[0],q[1],c),'aus'])),bild:()=>gB({}),start:dreht,
       stopp:{frage,nach:1,opts:[[0,1,2],[2,0,1],[1,2,0],[1,0,2]][vi('gleichb')].map(j=>[{html:BL,ok:true},{html:ML,hinweis:ML+' ist verschieden: '+aufzaehl(GB.map(q=>mText(q[1])))+'.'},
-        {html:beide,hinweis:'Nicht beides: '+ML+' ist verschieden, nämlich '+aufzaehl(GB.map(q=>mText(q[1])))+'.'}][j]),gut:'Richtig: Überall ist '+CB(V('b')+' = '+zahl(c))+'.'},
+        {html:beide,hinweis:'Nicht beides: '+ML+' ist verschieden, nämlich '+aufzaehl(GB.map(q=>mText(q[1])))+'.'}][j]),gut:'Überall ist '+CB(V('b')+' = '+zahl(c))+'.'},
       startNach:drehNach},
     {neu:1,fall:'zwischen',titel:'Dazwischen',kern:'Welche Gerade liegt zwischen '+V('f')+' und '+V('h')+', ohne sie zu schneiden?',geg:false,fok:'nach',
       gross:SIM.rgHTML([[GL(V('f')+'('+X+')',termF(t,bo))],[GL(V('g')+'('+X+')',termF(t,bg)),'aus'],[GL(V('h')+'('+X+')',termF(t,bu))]]),
@@ -8084,7 +8084,7 @@ function zeigePar(o){return ERKS.watch('Parallel und gleiches '+BL,schPar(),'lf2
 const ZE_W=[[2,3,-3],[-2,3,4],[1,3,2],[-5,2,3]],ZE_K=[[-3,2,2],[1,2,1],[5,2,-4],[-3,4,1]],ZE_G=[[2,1,-1],[-3,1,2],[4,1,-3],[-2,1,4]];
 function schZe(){return mitFaellen(bauZe,{weg:4,komma:4,ganz:4});}
 function bauZe(){const G_=a=>({s:stg(a[0],a[1]),b:a[2],p:[a[1],a[2]+a[0]]}),lage=(s,p)=>s.z<0?(p[0]===1?'ro':'lu'):p[1]===-1?'ru':'lo';
-  const W=G_(ZE_W[vi('weg')]),{s,b,p}=W,un=bU(s.w,b),wK='Wie zeichnet man die Gerade ohne Wertetabelle?',wT=fn('f',termF(s,b)),
+  const W=G_(ZE_W[vi('weg')]),{s,b,p}=W,un=bU(s.w,b),wK='Wie zeichnet man ohne Wertetabelle?',wT=fn('f',termF(s,b)),
     k=G_(ZE_K[vi('komma')]),kd=zahl(k.s.w),ko=(l,h,v)=>l+' nach rechts,<br>'+h+' nach '+(v>0?'oben':'unten'),kz=Math.abs(k.s.z),g=G_(ZE_G[vi('ganz')]),G4=einmal();
   /* das Bild mit allem, was noch kommt: Dreieck, zweiter Punkt und die Gerade, die von (0 | b) aus nach beiden Seiten wächst */
   const alles=q=>gB({g:[{m:q.s.w,b:q.b,kl:'lg spaeter',halb:true}],b:q.b,bText:bT(q.b),bUnten:bU(q.s.w,q.b),dr:[{x:0,y:q.b,l:q.s.n,h:q.s.z,zahlen:true,zy:zyL(q.b,q.s.z),wachs:'d0'}],
@@ -8107,7 +8107,7 @@ function bauZe(){const G_=a=>({s:stg(a[0],a[1]),b:a[2],p:[a[1],a[2]+a[0]]}),lage
       stopp:{frage:'Wo liegt der erste Punkt?',lang:true,punkt:{K:geradeK,hinweis:(x,y)=>x===0?'Die y-Achse stimmt. Welche Zahl steht im Term ohne '+X+'?':y===0?'Dieser Punkt liegt auf der x-Achse. '+BL+' gehört zur y-Achse.':
           Math.abs(y-s.w*x-b)<1e-9?'Der Punkt liegt auf der Geraden. Einen anderen liest man aber direkt am Term ab.':'Eine Zahl im Term sagt, wo der erste Punkt liegt.'},
         opts:[[0,1,2],[1,2,0],[2,0,1],[1,0,2]][vi('weg')].map(j=>[{html:'bei '+P_(0,b),ok:true,pkt:[0,b]},{html:'im Ursprung (0 | 0)',pkt:[0,0],hinweis:'Im Ursprung beginnt man nur, wenn '+CB(V('b')+' = 0')+' ist.'},
-          {html:'bei '+P_(b,0),pkt:[b,0],hinweis:P_(b,0)+' liegt auf der x-Achse. '+BL+' gehört zur y-Achse.'}][j]),gut:'Richtig: '+CB(V('b')+' = '+zahl(b))+', also '+P_(0,b)+' auf der y-Achse.'},
+          {html:'bei '+P_(b,0),pkt:[b,0],hinweis:P_(b,0)+' liegt auf der x-Achse. '+BL+' gehört zur y-Achse.'}][j]),gut:CB(V('b')+' = '+zahl(b))+', also '+P_(0,b)+' auf der y-Achse.'},
       bildNach:()=>gB({b,bText:bT(b),bUnten:un})},
     {zu:1,fall:'weg',titel:'Vom Term zur Geraden',kern:wK,text:'Das Steigungsdreieck führt zum zweiten Punkt.',geg:false,term:wT,
       gross:'<p class="mzg">'+CM(V('m')+' = '+(s.z<0?'−':'')+bruchPf(String(Math.abs(s.z)),String(s.n),s.z<0))+'</p>',bild:()=>alles(W),erg:wSatz,start:startW},
@@ -8120,7 +8120,7 @@ function bauZe(){const G_=a=>({s:stg(a[0],a[1]),b:a[2],p:[a[1],a[2]+a[0]]}),lage
       seite:{fall:'komma',geg:false,term:fn('g',CM(kd)+X+' '+fB(k.b)),fok:'nach',start:(bild,K,halt,uhr)=>{U4=uhr;G4.neu(bild);},bild:()=>alles(k),startNach:komNach,
         stopp:{frage:'Wie läuft das Steigungsdreieck?',nach:1,opts:[[0,1,2],[2,0,1],[1,2,0],[0,2,1]][vi('komma')].map(j=>[{html:ko(k.s.n,kz,k.s.z),ok:true},
           {html:ko(kz,k.s.n,k.s.z),hinweis:'Vertauscht: Der Nenner sagt, wie weit es nach rechts geht.'},
-          {html:ko(k.s.n,kz,-k.s.z),hinweis:k.s.z<0?'Das Minus heißt: Die Gerade fällt.':'Kein Minus: Die Gerade steigt.'}][j]),gut:'Richtig: Nenner nach rechts, Zähler nach '+richtung(k.s)+'.'}},
+          {html:ko(k.s.n,kz,-k.s.z),hinweis:k.s.z<0?'Das Minus heißt: Die Gerade fällt.':'Kein Minus: Die Gerade steigt.'}][j]),gut:'Nenner nach rechts, Zähler nach '+richtung(k.s)+'.'}},
       /* eine Kette m = −1,5 = −15/10 = −3/2: so bleibt mit Stopp und Ergebnis alles auf einem Bildschirm */
       Z:[[ML+' = '+CM(NA('d',kd))+'<span class="kette aus"> = '+CM(km+bruch(NN('a1',String(Math.round(Math.abs(k.s.w)*kv))),NN('b1',String(kv))))+'</span><span class="kette aus"> = '+CM(km+bruch(NN('a2',String(kz)),NN('b2',String(k.s.n))))+'</span>']],
       S:bild=>{const wz=$('.wz.rg',bild.closest('.exm')),q=n=>$('[data-n="'+n+'"]',wz),weiter=(j,von,nach)=>()=>{$$('.kette',wz)[j].classList.remove('aus');von.forEach((v,i)=>lauf(U4,300,wz,()=>[q(v)],()=>q(nach[i])));};
@@ -8159,7 +8159,7 @@ function bauAb(){const a=AB_S[vi('steigt')],s=stg(a[0],a[1]),b=a[2],G={m:s.w,b,n
       gross:SIM.rgHTML([[term_('f',ML+' · ','<span class="tb">+ '+BL+'</span>'),'gterm']]),bild:()=>gB({g:[G]}),
       stopp:{frage:'Wie groß ist '+BL+'?',punkt:{K:geradeK,hinweis:(x,y)=>y===0?BL+' liest man an der y-Achse ab, nicht an der x-Achse.':x===0?'Dort schneidet die Gerade die y-Achse nicht.':BL+' gehört zur y-Achse.'},
         opts:[[0,1,2],[1,2,0],[2,0,1],[2,1,0]][vi('steigt')].map(j=>[{html:bv(-b),pkt:[0,-b],hinweis:'Die Gerade schneidet die y-Achse '+(b<0?'unterhalb':'oberhalb')+' von 0.'},{html:bv(b),ok:true,pkt:[0,b]},
-          {html:bv(a[3]),pkt:Array.isArray(a[3])?undefined:[a[3],0],hinweis:BL+' liest man an der y-Achse ab, nicht an der x-Achse.'}][j]),gut:'Richtig: Die Gerade schneidet die y-Achse bei '+zahl(b)+'.'},
+          {html:bv(a[3]),pkt:Array.isArray(a[3])?undefined:[a[3],0],hinweis:BL+' liest man an der y-Achse ab, nicht an der x-Achse.'}][j]),gut:'Die Gerade schneidet die y-Achse bei '+zahl(b)+'.'},
       bildNach:()=>gB({g:[G],b,bText:bT(b),bUnten:un}),startNach:bNach},
     rechnung({zu:1,id:'dreieck',titel:'Von der Geraden zum Term',kern:fk,text:'Für '+ML+' braucht man einen zweiten Punkt genau auf einer Kästchenecke.',
       erg:'Zur Geraden gehört '+fn('f',termF(s,b))+'.',
@@ -8176,7 +8176,7 @@ function bauAb(){const a=AB_S[vi('steigt')],s=stg(a[0],a[1]),b=a[2],G={m:s.w,b,n
       gross:SIM.rgHTML([[term_('g',ML+' · ',bTeil(d)),'gterm']]),bild:()=>gB({g:[H],b:d,bText:bT(d),bUnten:bU(t.w,d),p:[[q[0],q[1],'pp',P_(...q),'lu']]}),
       start:(bild,K,halt,uhr)=>{G3.neu(bild);const los=halt();if(RUHIG||beantwortet(bild))return los();laeufer(bild,uhr,t.w,d,0,0,1);uhr.zeit(400,()=>laeufer(bild,uhr,t.w,d,0,q[0],1400));uhr.zeit(2000,()=>{const L=$('.laeufer',bild);if(L)L.remove();los();});},
       stopp:{frage:'Was gilt für '+ML+'?',nach:1,opts:[[0,1,2],[1,0,2],[2,0,1],[0,2,1]][vi('faellt')].map(j=>[{html:ML+' ist positiv.',hinweis:'Dann würde die Gerade von links nach rechts steigen.'},
-        {html:ML+' ist negativ.',ok:true},{html:ML+' ist 0.',hinweis:'Dann wäre die Gerade waagerecht.'}][j]),gut:'Richtig: Nach unten zählt negativ.'}},
+        {html:ML+' ist negativ.',ok:true},{html:ML+' ist 0.',hinweis:'Dann wäre die Gerade waagerecht.'}][j]),gut:'Nach unten zählt negativ.'}},
     rechnung({zu:1,titel:'Eine fallende Gerade',kern:ffk,erg:'Es geht nach unten, also ist '+ML+' negativ: '+fn('g',termF(t,d))+'.',
       seite:{fall:'faellt',geg:false,start:(bild,K,halt,uhr)=>{U4=uhr;},bild:bildF},
       Z:[[term_('g',HI(ML+' · '),bTeil(d)),'gterm'],[ML+' = '+bruch('Höhe','Länge')],
@@ -8185,7 +8185,7 @@ function bauAb(){const a=AB_S[vi('steigt')],s=stg(a[0],a[1]),b=a[2],G={m:s.w,b,n
       hoch:{wert:'bm',zeile:2,H:[CM(mBr(t))]},
       dann:({bild,fertig})=>{schildG(bild);fertig();},
       ende:(R,bild)=>{$('[data-n="mz"]',bild.closest('.exm')).classList.add('weg');alleDa(bild);schildG(bild);}}),
-    rechnung({zu:1,titel:'Ein größeres Dreieck',kern:'Bleibt '+ML+' bei einem größeren Dreieck gleich?',text:'\u00a0',erg:'Ja: Das Dreieck darf beliebig groß sein, '+ML+' bleibt gleich.',
+    rechnung({titel:'Ein größeres Dreieck',kern:'Bleibt '+ML+' bei einem größeren Dreieck gleich?',text:'\u00a0',erg:'Ja: Das Dreieck darf beliebig groß sein, '+ML+' bleibt gleich.',
       seite:{fall:'faellt',geg:false,start:(bild,K,halt,uhr)=>{U5=uhr;},bild:()=>gross_(1,true)},
       Z:[[term_('g',CM(mBr(t)),bTeil(d)),'gterm'],[ML+' = '+NA('e1',CM('−'+bruch(NA('h1',String(h)),NA('n1',String(t.n)))))],
         [ML+' = '+CM(NN('vz','−')+bruch(NN('h2','<span class="li" data-n="mz">−</span>'+k*h),NN('n2',String(k*t.n)))),'aus'],[ML+' = '+NA('e3',CM('−'+bruch(NN('h3',String(h)),NN('n3',String(t.n))))),'aus']],
@@ -8233,7 +8233,7 @@ function bauWsk(){const c=WSK_C[vi('c')],Z=zahl(c),w={m:0,b:c,name:'f'},g={senk:
     tBild=()=>gB({g:[w,g],test:von,p:[[von,c,'pp laeufer']]}),
     tSatz=V('g')+' ist keine Funktion. Deshalb schreibt man<br>'+V('g')+': '+X+' = '+Z+' und nicht '+V('g')+'('+X+').',
     start4=(bild,K,halt,uhr)=>{G4.neu(bild);const los=halt();if(RUHIG||beantwortet(bild)){tl(bild,bis);return los();}
-      uhr.zeit(200,()=>uhr.tween(2000,u=>tl(bild,von+(bis-von)*u),easeInOut));uhr.zeit(2300,()=>SIM.exText(bild,V('f')+' wird immer genau einmal getroffen.'));uhr.zeit(3300,los);},
+      uhr.zeit(200,()=>uhr.tween(2000,u=>tl(bild,von+(bis-von)*u),easeInOut));uhr.zeit(2300,()=>SIM.exText(bild,'Die Testlinie trifft '+V('f')+' überall genau einmal: zu jedem '+X+' genau ein y-Wert.'));uhr.zeit(3300,los);},
     nach4=(bild,K,halt,uhr)=>{const Kg=geradeK(),m=$('.marken',$('svg.graph',bild)),P=$('.laeufer',bild);
       const punkte=[-4,-3,-2,-1,0,1,2,3,4].map((y,j)=>{const z=document.createElementNS('http://www.w3.org/2000/svg','circle');[['class','gpkt rp warte q'+j],['cx',Kg.x(c)],['cy',Kg.y(y)],['r',6]].forEach(([k,v])=>z.setAttribute(k,v));m.appendChild(z);return z;});
       if(P)P.remove();
@@ -8253,23 +8253,23 @@ function bauWsk(){const c=WSK_C[vi('c')],Z=zahl(c),w={m:0,b:c,name:'f'},g={senk:
       gross:SIM.rgHTML(drei.map(x=>[zf(x)]).concat([[zf(4),'aus']])),bild:()=>gB({p:pkte(true)}),start:start1,
       stopp:{frage:'Wo liegt der Punkt bei '+X+' = 4?',nach:1,punkt:{K:geradeK,hinweis:(x,y)=>x!==4?'Dieser Punkt liegt nicht bei '+X+' = 4.':'Vergleiche mit den Punkten, die schon da sind.'},
         opts:[[0,1,2],[1,2,0],[2,0,1]][vi('c')].map(j=>[{html:P_(4,c),ok:true,pkt:[4,c]},{html:P_(4,4),pkt:[4,4],hinweis:'4 ist der '+X+'-Wert. Im Term steht kein '+X+'.'},
-          {html:P_(4,0),pkt:[4,0],hinweis:'Heraus kommt die Zahl, die im Term steht.'}][j]),gut:'Richtig: '+fn('f','').replace('('+X+') = ','(4) = ')+Z+'.'},
+          {html:P_(4,0),pkt:[4,0],hinweis:'Heraus kommt die Zahl, die im Term steht.'}][j]),gut:fn('f','').replace('('+X+') = ','(4) = ')+Z+'.'},
       bildNach:()=>gB({g:[{m:0,b:c,name:'f',kl:'lg spaeter'}],p:pkte(false).concat([[4,c,'pp warte p3']])}),startNach:nach1},
     {zu:1,fall:'c',titel:'Kein '+X+' im Term',kern:'Wie groß sind '+BL+' und '+ML+'?',text:'Die Gerade schneidet die y-Achse bei '+Z+': '+CB(V('b')+' = '+Z)+'.',geg:false,term:tf,fok:'nach',
       gross:SIM.rgHTML([[GL(ML,bruch(0,2)+' = '+CM('0')),'aus'],[GL(V('f')+'('+X+')','<span class="null0">'+CM('0')+' · '+X+(c<0?' ':' + ')+'</span><span class="wg">'+(c<0?'−<span class="null0"> </span>':'')+Math.abs(c)+'</span>'),'aus']]),
       bild:()=>gB({g:[w],b:c,bText:bT(c),dr:[{x:0,y:c,l:2,h:0,zahlen:true,wachs:'d0'}],p:[[2,c,'pp warte p1']]}),start:bild=>{G2.neu(bild);richte(bild);},
       stopp:{frage:'Welche Steigung hat '+V('f')+'?',opts:[[0,1,2],[1,2,0],[2,0,1]][vi('c')].map(j=>[{html:CM(V('m')+' = '+Z),hinweis:'Die '+Z+' ist '+BL+': Dort schneidet die Gerade die y-Achse.'},{html:CM(V('m')+' = 0'),ok:true},
-        {html:CM(V('m')+' = 1'),hinweis:'Dann ginge es 1 nach rechts und 1 nach oben.'}][j]),gut:'Richtig: weder hoch noch runter, '+CM(V('m')+' = 0')+'.'},
+        {html:CM(V('m')+' = 1'),hinweis:'Dann ginge es 1 nach rechts und 1 nach oben.'}][j]),gut:'Weder hoch noch runter, '+CM(V('m')+' = 0')+'.'},
       startNach:nach2},
     {neu:1,fall:'c',id:'senk',titel:'Nur '+X+' in der Gleichung',kern:'Wie sieht die Gerade '+V('g')+': '+X+' = '+Z+' aus?',text:'Hier ist der '+X+'-Wert immer '+zv+'.',geg:false,term:tg,fok:'nach',bild:()=>gB({}),
       start:bild=>{G3.neu(bild);},
       stopp:{frage:'Wo schneidet '+V('g')+' die x-Achse?',punkt:{K:geradeK,hinweis:(x,y)=>y!==0?'Dieser Punkt liegt nicht auf der x-Achse.':'Dieser Punkt hat den '+X+'-Wert '+zahl(x)+'.'},
         opts:[[0,1,2],[1,2,0],[2,0,1]][vi('c')].map(j=>[{html:'in '+P_(c,0),ok:true,pkt:[c,0]},{html:'in '+P_(0,c),pkt:[0,c],hinweis:P_(0,c)+' hat den '+X+'-Wert 0.'},
-          {html:'gar nicht',hinweis:'Auch auf der x-Achse gibt es einen Punkt mit dem '+X+'-Wert '+Z+'.'}][j]),gut:'Richtig: '+P_(c,0)+' hat den '+X+'-Wert '+Z+'.'},
+          {html:'gar nicht',hinweis:'Auch auf der x-Achse gibt es einen Punkt mit dem '+X+'-Wert '+Z+'.'}][j]),gut:P_(c,0)+' hat den '+X+'-Wert '+Z+'.'},
       bildNach:senkBild,startNach:nach3},
     {zu:1,fall:'c',titel:'Nur '+X+' in der Gleichung',kern:'Ist '+V('g')+' eine Funktion?',text:'Bei einer Funktion gehört zu jedem '+X+' genau ein <span class="nw">y-Wert</span>.',geg:false,term:tg,fok:'nach',bild:tBild,start:start4,
       stopp:{frage:'Die Testlinie rückt auf '+X+' = '+Z+'. Wie oft trifft sie '+V('g')+'?',nach:1,opts:[[0,1,2],[1,0,2],[2,1,0]][vi('c')].map(j=>[{html:'einmal',hinweis:'So ist es bei '+V('f')+'. Alle Punkte von '+V('g')+' liegen übereinander.'},
-        {html:'unendlich oft',ok:true},{html:'gar nicht',hinweis:'Beide stehen dann genau an derselben Stelle.'}][j]),gut:'Richtig: Zu '+X+' = '+Z+' gehören unendlich viele y-Werte.'},
+        {html:'unendlich oft',ok:true},{html:'gar nicht',hinweis:'Beide stehen dann genau an derselben Stelle.'}][j]),gut:'Zu '+X+' = '+Z+' gehören unendlich viele y-Werte.'},
       startNach:nach4},
     {neu:1,fall:'c',titel:'Merke',kern:'Welcher Wert ist immer '+Z+'?',geg:false,quer:1,htmlBild:true,bild:merk,start:start5},
     {neu:1,titel:'Testlinie',erkunder:w_=>baueTest(w_)}],
@@ -8334,24 +8334,24 @@ function bauProbe(){const A_=PR_B[vi('bild')],s=stg(A_.g[0],A_.g[1]),b=A_.g[2],f
     ein('P',px,py,{hilfe:1,o:{zu:1,id:'ein',titel:'Punkte auf der Geraden',text:'Jetzt kommt ein Punkt dazu: '+V('P')+P_(px,py)+'.',
       seite:{fall:'bild',kern:KERN,geg:false,fok:'nach',bild:P2,start:bild=>G2.neu(bild),
         stopp:{frage:'Liegt '+V('P')+P_(px,py)+' auf der Geraden?',opts:[{html:'liegt drauf',ok:true},{html:'liegt nicht drauf',hinweis:'Vergleiche das Ergebnis mit dem y-Wert von '+V('P')+'.'}],
-          gut:'Richtig: Heraus kommt '+zahl(py)+', genau der y-Wert von '+V('P')+'.'},startNach:nach2}}}),
+          gut:'Heraus kommt '+zahl(py)+', genau der y-Wert von '+V('P')+'.'},startNach:nach2}}}),
     ein('Q',qx,qy,{o:{schild:'Neues',titel:'Knapp daneben?',text:'Dieselbe Gerade, ein anderer Punkt: '+V('Q')+P_(qx,qy)+'.',
       seite:{fall:'bild',geg:false,bild:Q3,start:bild=>G3.neu(bild),
         stopp:{frage:'Liegt '+V('Q')+P_(qx,qy)+' auf der Geraden?',opts:[{html:'liegt drauf',hinweis:'Heraus kommt '+zahl(qf)+'. Der y-Wert von '+V('Q')+' ist aber '+zahl(qy)+'.'},{html:'liegt nicht drauf',ok:true}],
-          gut:'Richtig: '+zahl(qf)+' '+SIM.UGL()+' '+zahl(qy)+SIM.BLITZ+' &nbsp;'+V('Q')+' liegt '+(oben?'über':'unter')+' der Geraden.'},startNach:nach3}}}),
+          gut:zahl(qf)+' '+SIM.UGL()+' '+zahl(qy)+SIM.BLITZ+' &nbsp;'+V('Q')+' liegt '+(oben?'über':'unter')+' der Geraden.'},startNach:nach3}}}),
     ERKS.rechnung({schild:'Letztes',id:'weit',titel:'Weit draußen',text:V('R')+' liegt weit außerhalb: Hier hilft nur die Punktprobe.',
       zug:{werte:{x:xK(v.x)},dann:'Jetzt ausrechnen.'},
       seite:{fall:'vz',geg:false,bild:()=>gB({g:[{m:vm,b:vb,name:'g'}]}),start:bild=>G4.neu(bild),
         stopp:{frage:'Liegt '+V('R')+P_(v.x,v.y)+' auf der Geraden?',
           opts:[{html:'liegt drauf',ok:drauf,hinweis:drauf?undefined:'Heraus kommt '+zahl(ve)+'. Der y-Wert von '+V('R')+' ist aber '+zahl(v.y)+'.'},
             {html:'liegt nicht drauf',ok:!drauf,hinweis:drauf?'Vergleiche das Ergebnis mit dem y-Wert von '+V('R')+'.':undefined}],
-          gut:drauf?'Richtig: Heraus kommt '+zahl(ve)+', genau der y-Wert von '+V('R')+'.':'Richtig: '+zahl(ve)+' '+SIM.UGL()+' '+zahl(v.y)+SIM.BLITZ+' &nbsp;'+V('R')+' liegt nicht auf der Geraden.'},
+          gut:drauf?'Heraus kommt '+zahl(ve)+', genau der y-Wert von '+V('R')+'.':zahl(ve)+' '+SIM.UGL()+' '+zahl(v.y)+SIM.BLITZ+' &nbsp;'+V('R')+' liegt nicht auf der Geraden.'},
         startNach:nach4},
       Z:[[GL(g_+'('+chip()+')',zahl(vm)+chip()+' '+vz(vb))],[V('R')+'('+ZW('x',zahl(v.x),'kx')+' | '+YW(v.y)+')'],
         [GL(g_+'('+zr()+')',NA('p',zahl(vm)+' · ('+zr()+')')+' '+vz(vb)),'aus'],
         [GL(g_+'('+PKX(zahl(v.x))+')',NN('q',zahl(vp))+' '+NA('bz',vz(vb))),'aus'],
         [GL(g_+'('+PKX(zahl(v.x))+')',NN('e',PKY(zahl(ve)))),'aus']],
-      S:[{satz:'Aufgepasst: Minus mal minus gibt plus.'},{r:3,aus:[[['p'],'q']]},{r:4,aus:[[['3:q','3:bz'],'e']]}],dann:geflucht})],
+      S:[{satz:'Aufgepasst: Minus mal Minus ergibt Plus.'},{r:3,aus:[[['p'],'q']]},{r:4,aus:[[['3:q','3:bz'],'e']]}],dann:geflucht})],
     'prüfen, ob ein Punkt auf der Geraden liegt');}
 function zeigeProbe(o){return ERKS.watch('Punktprobe',schProbe(),'lf2probe',o);}
 
@@ -8411,21 +8411,21 @@ function bauSit_(){const g=AK_F[vi('akku')],{b,m,t,Z,e,w}=g,F=['Start: '+b+' %',
     Object.assign({},seite,{neu:1,titel:'Ein Handy lädt',kern:'Wann zeigt der Akku 80 %?',text:'Ein Handy wird eingesteckt. Der Akku zeigt '+b+' %. Pro Minute '+kommt+m+' % dazu, bis 80 % gleichmäßig.',
       gross:SIM.rgHTML(minuten.map((n,j)=>['nach '+n+' min: '+g.A(n)+' %','text'+(j?' aus':'')])),bild:()=>akkuStand(g,0),start:start1}),
     Object.assign({},seite,auf,{neu:1,id:'start',text:'Gesucht ist '+AF+' = '+ML+AX+' + '+BL+'. '+AX+' ist die Zeit in Minuten, '+AF+' der Akkustand in %.',gross:SIM.rgHTML([[zb,'text aus']]),bild:()=>B({}),start:bild=>G2.neu(bild),
-      stopp:{frage:'Was ist '+BL+'?',opts:PM[vi('akku')].map(j=>[{html:CB(V('b')+' = '+b),ok:true},
+      stopp:{frage:'Wie groß ist '+BL+'?',opts:PM[vi('akku')].map(j=>[{html:CB(V('b')+' = '+b),ok:true},
         {html:CB(V('b')+' = '+m),hinweis:m+(m===1?' % kommt':' % kommen')+' pro Minute dazu. Das ist '+ML+', nicht '+BL+'.'},
         {html:CB(V('b')+' = 80'),hinweis:'Bei 80 % hört das gleichmäßige Laden auf. '+BL+' gehört zum Anfang.'}][j]),
-        gut:'Richtig: '+BL+' ist der Startwert, bei '+AX+' = 0.'},bildNach:()=>B({b:true}),startNach:dazu(G2,0)}),
+        gut:BL+' ist der Startwert, bei '+AX+' = 0.'},bildNach:()=>B({b:true}),startNach:dazu(G2,0)}),
     Object.assign({},seite,auf,{zu:1,id:'steigung',text:'In '+d+' Minuten kommen '+d*m+' % dazu.',gross:SIM.rgHTML([[zb,'text'],[ML+' = '+bruch(d*m+' %',d+' min')+' = '+CM(String(m))+GS+ein1,'aus']]),
       bild:()=>B({b:true,dr:d,wachs:true}),start:(bild,K_,halt,uhr)=>{G3.neu(bild);if(RUHIG){alleDa(bild);return halt()();}const los=halt(),z=wachs(bild,uhr,400,'d0',800);uhr.zeit(z+600,los);},
       stopp:{frage:'Wie groß ist '+ML+'?',nach:1,opts:[[0,1,2],[1,2,0],[2,0,1],[1,0,2]][vi('akku')].map(j=>[{html:CM(V('m')+' = '+m),ok:true},{html:CM(V('m')+' = '+d*m),hinweis:d*m+' % sind es in '+d+' Minuten, nicht in einer.'},
-        m===1?{html:CM(V('m')+' = '+b),hinweis:b+' % ist der Start. Das ist '+BL+', nicht '+ML+'.'}:{html:CM(V('m')+' = '+bruch(1,m)),hinweis:'Umgekehrt: '+ML+' ist Höhe durch Länge, also Prozent durch Minuten.'}][j]),gut:'Richtig: '+m+' % pro Minute.'},
+        m===1?{html:CM(V('m')+' = '+b),hinweis:b+' % ist der Start. Das ist '+BL+', nicht '+ML+'.'}:{html:CM(V('m')+' = '+bruch(1,m)),hinweis:'Umgekehrt: '+ML+' ist Höhe durch Länge, also Prozent durch Minuten.'}][j]),gut:m+' % pro Minute.'},
       bildNach:()=>B({b:true,dr:d,einh:true}),startNach:dazu(G3,1)}),
     gleichung,vor,rueck,
     Object.assign({},seite,{neu:1,titel:'Wo die Gleichung gilt',text:'Ab 80 % lädt das Handy langsamer.',fok:'nach',gross:SIM.rgHTML([['𝔻 = ['+NN('a',PKX('0'))+'; '+NN('b',PKX(String(e)))+']','aus']]),
       bild:()=>B({b:true,schwarz:true,linie:e,p:[[e,80]]}),start:bild=>G7.neu(bild),
       stopp:{frage:'Wie voll ist der Akku nach '+w+' Minuten?',lang:true,opts:[[0,1,2],[2,0,1],[0,2,1],[1,2,0]][vi('akku')].map(j=>[{html:g.A(w)+' %',hinweis:m+' · '+w+' + '+b+' = '+g.A(w)+', aber mehr als 100 % gibt es nicht.'},
         {html:'100 %',hinweis:'Ab 80 % lädt das Handy langsamer. Wie langsam, weiß man nicht.'},
-        {html:'sagt die Gleichung nicht',ok:true}][j]),gut:'Richtig: Die Gleichung gilt nur bis 80 %.'},startNach:nach7})],
+        {html:'sagt die Gleichung nicht',ok:true}][j]),gut:'Die Gleichung gilt nur bis 80 %.'},startNach:nach7})],
     'eine Situation als Gleichung schreiben und rechnen');}
 function zeigeSituation(o){return ERKS.watch('Der Akku',schSit(),'lf2sit',o);}
 
@@ -8474,7 +8474,7 @@ function bauePar(wirt){const K=geradeK(),f={m:.5,b:1},h={m:.5,b:-3};let mi=4,b=-
   const zeig=ziehen=>{const s=mvStg(mi),mitH=A_&&LISTE[A_.k].h,F=geradeMit(K,stg(1,2),f.b,'lg','f'),Hh=mitH?geradeMit(K,stg(1,2),h.b,'lg','h'):{ku:'',mk:''},G=geradeMit(K,s,b,'ll','g',true);
     $('.ek',wirt).innerHTML=F.ku+Hh.ku+G.ku;$('.em',wirt).innerHTML=F.mk+Hh.mk+G.mk+'<circle class="gpkt bpkt" cx="'+K.x(0)+'" cy="'+K.y(b)+'" r="6"/>';
     $('.ex-term',wirt).innerHTML=fn('f',termF(stg(1,2),1))+(mitH?' &nbsp; '+fn('h',termF(stg(1,2),-3)):'')+'<br>'+fn('g',termF(s,b));
-    $('.ex-rech',wirt).innerHTML=gleich(s.w,.5)?(b===1?'dieselbe Gerade wie '+V('f'):'parallel zu '+V('f')):(b===1?'schneidet '+V('f')+' auf der y-Achse in (0 | 1)':'schneidet '+V('f'));
+    $('.ex-rech',wirt).innerHTML=V('g')+(gleich(s.w,.5)?(b===1?' ist dieselbe Gerade wie '+V('f')+'.':' ist parallel zu '+V('f')+'.'):(b===1?' schneidet '+V('f')+' auf der y-Achse in (0 | 1).':' schneidet '+V('f')+'.'));
     $('output.cm',wirt).innerHTML=mText(s);$('output.cb',wirt).textContent=zahl(b);if(A_&&!ziehen)A_.pruefe();};
   A_=auftragLauf(wirt,LISTE.map(a=>Object.assign(a,{start(){zeig();}})),a=>a.ok(mvStg(mi),b));
   rm.value=mi;rb.value=b;rm.addEventListener('input',()=>{mi=+rm.value;zeig(true);});rb.addEventListener('input',()=>{b=+rb.value;zeig(true);});
@@ -8569,18 +8569,18 @@ function bauMass(){const k=Object.keys(MA_S)[vi('steigt')],T=MA_S[k],W=SACH.find
     Object.assign({},seite,{zu:1,fall:'steigt',id:'dreieck',text:'Vom Punkt '+P_(0,W.b)+' aus:<br>'+sKae(D.dx)+' nach rechts, '+sKae(D.dy)+' nach oben.',gross:gross(kz(W)),bild:()=>bild(W,{dr:'kaest',wachs:true}),
       start:(b_,K,halt,uhr)=>{G3.neu(b_);waechst(b_,uhr,halt);},
       stopp:{frage:'Wie groß ist die Steigung?',nach:1,opts:PM[(vi('steigt')+1)%4].map(j=>[{html:mE(r6(D.dy/D.dx),W),hinweis:'Das sind nur Kästchen. Nimm die Werte an den Achsen.'},{html:mE(D.hy,W),hinweis:'Die '+nu(D.hy,W.y.u)+' kommen in '+nu(D.lx,W.x.u)+' dazu, nicht in einer '+W.x.s+'.'},
-        {html:mE(W.m,W),ok:true}][j]),gut:'Richtig: '+nu(D.hy,W.y.u)+' in '+nu(D.lx,W.x.u)+'.'},
+        {html:mE(W.m,W),ok:true}][j]),gut:nu(D.hy,W.y.u)+' in '+nu(D.lx,W.x.u)+'.'},
       bildNach:()=>bild(W,{dr:'werte'}),startNach:nach3}),
     Object.assign({},seite,{zu:1,fall:'steigt',id:'einheit',text:'Auch die Einheit ist Höhe durch Länge.',fok:'nach',gross:gross([[z4]]),bild:()=>bild(W,{dr:'werte'}),
       start:(b_,K,halt,uhr)=>{G4.neu(b_);start4(b_,K,halt,uhr);},
       stopp:{frage:'Was bedeutet '+mE(W.m,W)+'?',nach:1,lang:true,opts:PM[vi('steigt')].map(j=>[{html:T.f1(W.m),hinweis:W.m+' ist keine Zeit. Schau auf die Einheit von '+ML+'.'},
-        {html:W.ms,ok:true},{html:T.f3(W.m),hinweis:T.h3+' Das ist '+BL+', nicht '+ML+'.'}][j]),gut:'Richtig: „pro“ heißt „in jeder '+W.x.s+'“.'},
+        {html:W.ms,ok:true},{html:T.f3(W.m),hinweis:T.h3+' Das ist '+BL+', nicht '+ML+'.'}][j]),gut:'„pro“ heißt „in jeder '+W.x.s+'“.'},
       startNach:nach4}),
     {neu:1,fall:'faellt',id:'weniger',titel:SIM.NEU()+'Wenn es weniger wird',geg:false,text:satz(Kz),fok:'nach',gross:gross(kz(Kz,true,'unten')),bild:()=>bild(Kz,{dr:'kaest',wachs:true}),
       start:(b_,K,halt,uhr)=>{G5.neu(b_);const R=$$('.wgross .zl',b_.closest('.exm'));
         waechst(b_,uhr,halt,(still,u)=>{if(still)return R.forEach(z=>z.classList.remove('aus'));u.zeit(1200,()=>R[0].classList.remove('aus'));u.zeit(2000,()=>R[1].classList.remove('aus'));});},
       stopp:{frage:'Wie groß ist die Steigung?',nach:1,opts:PM[vi('faellt')].map(j=>[{html:mE(-Kz.m,Kz),hinweis:fh},{html:mE(r6(E.dy/E.dx),Kz),hinweis:'Das sind nur Kästchen. Nimm die Werte an den Achsen.'},
-        {html:mE(Kz.m,Kz),ok:true}][j]),gut:'Richtig: '+nu(E.hy,Kz.y.u)+' in '+nu(E.lx,Kz.x.u)+'.'},
+        {html:mE(Kz.m,Kz),ok:true}][j]),gut:nu(E.hy,Kz.y.u)+' in '+nu(E.lx,Kz.x.u)+'.'},
       bildNach:()=>bild(Kz,{dr:'werte'}),startNach:nach5}],
     'die Steigung an Achsen mit Maßstab mit Einheit bestimmen und deuten');}
 function zeigeMass(o){return ERKS.watch('Steigung mit Einheit',schMass(),'lf2mass',o);}
@@ -8590,7 +8590,7 @@ function zeigeMass(o){return ERKS.watch('Steigung mit Einheit',schMass(),'lf2mas
    Mittel: die Badewanne (ein Punkt läuft bis zur Grenze, die Gerade geht weiter, die Wanne nicht); Stopp: Ende am Graphen ablesen (auch im Bild antippbar); Stopp: was fehlt noch,
    dann die Rechnung in der Sache wie im Kurztest (180 − 20 = 160, 160 : 8 = 20; Gleichungen lösen erst LF4); Stopp: Schreibweise (x-Werte statt y-Werte); fallend mit Stopp. x-Werte pink, y-Werte lila. */
 /* Situationen aus SACH (b_gen.js): DB_S steigend mit dem, was endet; DB_F fallend mit dem Satz zum Anfang und der falschen Zeit [Wert, Hinweis] */
-const DB_S=[['wanne','die Wanne'],['drohne','die Drohne'],['kakao','das Erwärmen'],['seilbahn','die Fahrt']],
+const DB_S=[['wanne','das Füllen'],['drohne','die Drohne'],['kakao','das Erwärmen'],['seilbahn','die Fahrt']],
   DB_F=[['kerze','Am Anfang ist sie 24&nbsp;cm hoch.',48,'Geteilt, nicht mal: Pro Stunde brennen 2 cm ab.'],['ballon','Am Anfang ist er 640&nbsp;m hoch.',40,'40 m sind es pro Minute. Das ist keine Zeit.'],['daten','Am Anfang hat sie 40&nbsp;GB.',80,'Geteilt, nicht mal: Pro Stunde sind 2 GB weg.']],
   DB_T=['Die Badewanne','Die Drohne','Der Kakao','Die Seilbahn'];
 function schDber(){return mitFaellen(bauDber,{steigt:4,faellt:3});}
@@ -8646,18 +8646,18 @@ function bauDber(){const [k,was]=DB_S[vi('steigt')],W=SACH.find(c=>c.k===k),e=sE
     Object.assign({},seite,{zu:1,id:'ende',text:X+' ist die Zeit ab dem Start, also beginnt '+X+' bei '+xz('0')+'.',bild:()=>mitZahl(ende(),W,[['x',0]]),start:b=>G2.neu(b),
       stopp:{frage:'Nach wie vielen '+W.x.w+' '+W.voll+'?',punkt:{K:punktK,hinweis:(x,y)=>x===e&&y===W.G?'Das ist der Punkt auf der Geraden. Gefragt ist die Zeit.':y!==0?'Die Zeit steht auf der x-Achse.':x<e?'Nach '+nu(x,W.x.u)+' ist die Gerade noch unter '+nu(W.G,W.y.u)+'.':nu(W.G,W.y.u)+' sind schon früher erreicht.'},
         opts:PM[(vi('steigt')+3)%4].map(j=>[{html:'nach '+nu(e,W.x.u),ok:true,pkt:[e,0]},{html:'nach '+nu(W.G,W.x.u),hinweis:nu(W.G,W.y.u)+' ist keine Zeit.'},{html:'nach '+nu(X0,W.x.u),hinweis:'Dort hört nur das Bild auf.'}][j]),
-        gut:'Richtig: nach '+nu(e,W.x.u)+'.'},startNach:nach2}),
+        gut:'Nach '+nu(e,W.x.u)+' erreicht die Gerade '+nu(W.G,W.y.u)+'.'},startNach:nach2}),
     Object.assign({},seite,{zu:1,id:'rechnen',text:'Das Ende lässt sich auch ausrechnen, ohne Graph.',fok:'nach',bild:()=>ende(),start:b=>G3.neu(b),gross:SIM.rgHTML(Z3),
       stopp:{frage:'Wie viel fehlt noch bis '+nu(W.G,W.y.u)+'?',opts:PM[vi('steigt')].map(j=>[{html:nu(rest,W.y.u),ok:true},{html:nu(W.G,W.y.u),hinweis:{wanne:'20 l sind schon drin.',drohne:'Sie startet schon auf 20 m.',kakao:'10 °C hat er schon.',seilbahn:'Die Talstation liegt schon auf 400 m.'}[k]},
         {html:nu(W.G+W.b,W.y.u),hinweis:{wanne:'So viel passt nicht hinein.',drohne:'So hoch darf sie nicht.',kakao:'So warm soll er nicht werden.',seilbahn:'So hoch fährt sie nicht.'}[k]}][j]),gut:'Richtig.'},startNach:nach3}),
     Object.assign({},seite,{zu:1,id:'schreib',text:'Der <b>Definitionsbereich</b> 𝔻 enthält alle '+xz(X+'-Werte')+', die in der Sache zulässig sind.',fok:'nach',      // Wortlaut wie LF1 A9 g
       bild:()=>mitZahl(ende(),W,[['x',0,'n0'],['x',e,'n1'],['y',W.b],['y',W.G]]),start:b=>G4.neu(b),gross:SIM.rgHTML([[ZD(W),'aus']]),
       stopp:{frage:'Wie schreibt man das?',opts:PM[vi('steigt')].map(j=>[{html:D_(W.b,W.G),hinweis:'Das sind Werte von '+V(W.f)+'('+X+'). 𝔻 gilt für '+X+', die Zeit.'},{html:D_(0,e),ok:true},
-        {html:D_(0,W.G),hinweis:nu(W.G,W.y.u)+' ist keine Zeit.'}][j]),gut:'Richtig. Eckige Klammern: 0 und '+zahl(e)+' gehören dazu.'},startNach:nach4}),
+        {html:D_(0,W.G),hinweis:nu(W.G,W.y.u)+' ist keine Zeit.'}][j]),gut:'Eckige Klammern: 0 und '+zahl(e)+' gehören dazu.'},startNach:nach4}),
     {neu:1,fall:'faellt',titel:SIM.NEU()+'Wenn es weniger wird',geg:FK,text:Kz.was+' '+anf,fok:'nach',bild:()=>anfang(Kz),start:b=>G5.neu(b),
       gross:SIM.rgHTML([[sRest(Kz),'text aus'],[sDauer(Kz),'text aus'],[ZD(Kz),'aus']]),
       stopp:{frage:'Wann '+Kz.voll+'?',opts:PM[vi('faellt')].map(j=>[{html:'nach '+nu(Kz.b,Kz.x.u),hinweis:nu(Kz.b,Kz.y.u)+' gehört zum Anfang und ist keine Zeit.'},{html:'nach '+nu(fz,Kz.x.u),hinweis:fh},
-        {html:'nach '+nu(ez,Kz.x.u),ok:true}][j]),gut:'Richtig: '+'Nach '+nu(ez,Kz.x.u)+' '+{kerze:'ist die Kerze heruntergebrannt',ballon:'ist er gelandet',daten:'ist das Volumen aufgebraucht'}[Kz.k]+'.'},startNach:nach5}],
+        {html:'nach '+nu(ez,Kz.x.u),ok:true}][j]),gut:'Nach '+nu(ez,Kz.x.u)+' '+{kerze:'ist die Kerze heruntergebrannt',ballon:'ist er gelandet',daten:'ist das Volumen aufgebraucht'}[Kz.k]+'.'},startNach:nach5}],
     'in einer Sachsituation einen sinnvollen Definitionsbereich angeben');}
 function zeigeDber(o){return ERKS.watch('Definitionsbereich',schDber(),'lf2dber',o);}
 
@@ -8757,7 +8757,7 @@ const TAFEL=[
     if(art==='vorzeichen'){const m=pick([-3,-2,-4]),b=zz(2,6),x0=pick([-15,-10,-5]),y=m*x0+b,fal=-m*x0+b;
       return {frage:nm+' rechnet: Liegt '+V('Q')+P_(x0,fal)+' auf der Geraden von '+fnN('g',term(stg(m,1),b))+'? Wo steckt der Fehler?',
         term:V('g')+'('+zahl(x0)+') = '+zahl(m)+' · ('+zahl(x0)+') + '+zahl(b)+' = '+zahl(-m*x0)+' + '+zahl(b)+' = '+zahl(fal)+'.<br>Also liegt '+V('Q')+' drauf.',
-        schritte:[zl('Fehler: Vorzeichen falsch<br>Minus mal minus gibt plus: '+zahl(m)+' · ('+zahl(x0)+') = '+zahl(m*x0),null,true),zl('Richtig: '+V('g')+'('+zahl(x0)+') = '+zahl(m*x0)+' + '+zahl(b)+' = '+zahl(y),null,true),zl('Vergleich: '+zahl(y)+' ≠ '+zahl(fal)+' ⇒ '+V('Q')+' liegt nicht auf der Geraden',null,true)]};}
+        schritte:[zl('Fehler: Vorzeichen falsch<br>Minus mal Minus ergibt Plus: '+zahl(m)+' · ('+zahl(x0)+') = '+zahl(m*x0),null,true),zl('Richtig: '+V('g')+'('+zahl(x0)+') = '+zahl(m*x0)+' + '+zahl(b)+' = '+zahl(y),null,true),zl('Vergleich: '+zahl(y)+' ≠ '+zahl(fal)+' ⇒ '+V('Q')+' liegt nicht auf der Geraden',null,true)]};}
     if(art==='reihenfolge'){const m=pick([-2,-3,-4]),b=zz(2,6);
       return {frage:nm+' sagt: Bei '+fnN('f',term(stg(m,1),b,{rev:true}))+' ist '+CM(V('m')+' = '+zahl(b))+' und '+CB(V('b')+' = '+zahl(m))+'. Wo steckt der Fehler?',
         schritte:[zl('Fehler: '+ML+' und '+BL+' vertauscht<br>Die Reihenfolge im Term ist egal.',null,true),zl('Steigung: die Zahl vor '+X+' ⇒ '+CM(V('m')+' = '+zahl(m)),null,true),zl('y-Achsenabschnitt: die Zahl ohne '+X+' ⇒ '+CB(V('b')+' = '+zahl(b)),null,true)]};}
