@@ -345,8 +345,8 @@ am Anfang liefert der Server nicht aus.
 
 ## Gestaltung
 
-Die Seiten sehen aus wie die Aufgabenblätter (Skill `mathe`, Gestaltung); ändern sich dort Farben
-oder Kopfzeile, zieht die Website nach. Maße und Klassen stehen in `stil/basis.css`.
+Die Seiten sehen aus wie die Aufgabenblätter (Skill `mathe`: Farben in Matheregeln, Kopfzeile in
+Gestaltung); ändert sich dort etwas davon, zieht die Website nach. Maße und Klassen stehen in `stil/basis.css`.
 
 - **Farben:** ein Grau `#6E6E6E` für allen grauen Text; Blau `#0072B2`; Grün `#26870C` (Thema,
   interaktive Seiten); Akzentlila `#85609E`, Füllung `#EBE5EF` (Teilthema, Kennzeichen, Kacheln der
