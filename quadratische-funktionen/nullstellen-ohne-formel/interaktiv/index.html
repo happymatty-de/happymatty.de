@@ -2282,7 +2282,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Was dieses Training vom Rahmen unterscheidet: Titel, Version, Kopfzeile, Aufgabentypen, Anwendung und Fordere mich heraus.
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    ===================================================================== */
-const VERSION='v25.1';
+const VERSION='v25.2';
 const EINHEIT='nullstellen-ohne-formel';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:nullstellen-ohne-formel:lernstand)
 const TITEL='Nullstellen ohne Formel',KURZ='QF2';
 const FACH='Mathematik',THEMA='Quadratische Funktionen',THEMA_URL='/quadratische-funktionen/',TEILTHEMA='Nullstellen, Hoch- &amp; Tiefpunkt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -6133,6 +6133,21 @@ function adresseSeite(e,o,i){const a=o.adr&&o.adr+(i?'-'+(i+1):'');if(a&&a!==e._
 function erklMit(ERKL,sonst){return k=>{const [a,seite]=String(k).split(':'),f=ERKL[a]||sonst;return seite?o=>f({...o,seite}):f;};}
 function erklAdresse(h){if(ADRESSEN[h])return {k:ADRESSEN[h]};const m=/^(.+)-(\d+)$/.exec(h),k=m&&ADRESSEN[m[1]];return k&&ERKL[k]?{k,seite:+m[2]}:null;}
 function erklAuf(k,seite){const a=Object.keys(ADRESSEN).find(h=>ADRESSEN[h]===k);adresse(a);ERKL[k]({adr:a,seite})._ende=()=>adresse('erklaerungen');}
+/* Tafel-Runde: Eine Karte passt auch ganz aufgelöst auf den Bildschirm. Gemessen wird mit allen Zeilen, bevor die erste zu sehen ist; wird es zu hoch, ist die ganze
+   Textspalte (Frage, Term, Lösung) von Anfang an kleiner, das Bild wird nur schmaler, wenn es selbst zu hoch ist. So bleibt die Frage beim Auflösen stehen, nichts
+   springt. Am Handy darf gerollt werden. Sofort für den Text, kurz danach noch einmal ganz, weil das Bild mit der Stiftleiste erst dann seine Größe hat (ein Durchgang ohne Änderung ist nicht zu sehen). */
+function tafelPass(e,d,zeile,ist){const main=$('.exm',e),x=main&&$('.ext',main),z=x&&$('.tf-zeilen',x),b=main&&$('.tf-bild',main);if(!z||!d.schritte)return;
+  const roll=()=>e.scrollHeight-e.clientHeight,OHNE='transition-property:none;';      // sonst misst man bei reduzierter Bewegung den alten Stand (zoom hat dort einen Übergang)
+  const S=getComputedStyle(x).display==='contents'?[...x.children]:[x],stil=t=>S.forEach(n=>n.style.cssText=OHNE+t);      // breite Karten der Zahlenjagd: der Text steht um das Bild herum
+  const lauf=ganz=>{stil('');if(b){b.style.transitionProperty='none';if(ganz)b.style.maxWidth='';}if(innerWidth<761)return;
+    const n=z.childElementCount,oben=e.scrollTop;z.insertAdjacentHTML('beforeend',d.schritte.slice(n).map(zeile).join(''));
+    if(roll()>1){stil('height:0;min-height:0;margin:0;padding:0;overflow:hidden');let u=roll();
+      if(ganz&&u>1&&b&&!b.hidden&&$('svg',b)){const w=b.clientWidth;for(let k=.94;k>.51&&roll()>1;k-=.06)b.style.maxWidth=Math.floor(w*k)+'px';      // das Bild allein ist zu hoch
+        if(roll()>u-20)b.style.maxWidth='';u=roll();}
+      stil('');for(let k=.96;k>.67&&roll()>Math.max(1,u);k-=.04)stil('zoom:'+k.toFixed(2));}
+    while(z.childElementCount>n)z.lastElementChild.remove();e.scrollTop=oben;};
+  lauf(false);[60,400].forEach(ms=>setTimeout(()=>{if(x.isConnected&&ist())lauf(true);},ms));}
+function tafelPassLauf(e,passe){if(typeof ResizeObserver==='undefined')return;let raf=0,h=0;new ResizeObserver(()=>{const n=e.clientWidth+'x'+e.clientHeight;if(n===h||raf)return;raf=requestAnimationFrame(()=>{raf=0;h=n;if(e.isConnected)passe();});}).observe(e);}
 
 /* =====================================================================
    Erklärungen QF2: info-1 (Nullstellen, drei Wege), info-2 (Hoch- & Tiefpunkt), info-3 (Ausklammern), seit v25 (31.12.2026) alle auf dem Spieler erklseite
@@ -6670,11 +6685,11 @@ function zeigeTafel(){
   const zeile=s=>'<div class="zl'+(s.text?' text':'')+grauKl(s)+'"><span>'+(s.text?sinnTeile(nw(s.h)):nw(s.h))+'</span>'+(s.op?'<span class="op">'+s.op+'</span>':'')+'</div>';
   const zeig=()=>{const d=K[i],t=TAFEL[i];
     $('.tf-was',e).innerHTML='<b>'+(i+1)+' von '+N+'</b> · '+t.typ+'<span class="mk tf-form">'+t.form+'</span>';
-    $('.tf-frage',e).innerHTML=d.frage;$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
+    $('.tf-frage',e).innerHTML=nw(d.frage);$('.tf-term',e).innerHTML=d.term||'';$('.tf-term',e).hidden=!d.term;$('.tf-notiz',e).innerHTML=d.notiz||'';$('.tf-notiz',e).hidden=!d.notiz;
     $('.tf-zeilen',e).innerHTML=d.schritte.slice(0,d.n).map(zeile).join('');
     const b=$('.tf-bild',e);b.innerHTML=d.bild?d.bild():'';b.hidden=!d.bild;main.classList.toggle('ohne',!d.bild);main.classList.toggle('werkbild',!!t.werkbild);main.classList.toggle('rechbild',!!d.rech);
     if(d.an)d.an(b,d);if(d.zeig)d.zeig(d.n,b,false);zeigeGl(d.gl?d.gl(d.n):[],b);
-    if(STIFTF&&d.bild)STIFTF(b,{neu:()=>K[i]});knoepfe();e.scrollTop=0;};      // jede Karte neu und leer
+    if(STIFTF&&d.bild)STIFTF(b,{neu:()=>K[i]});knoepfe();tafelPass(e,d,zeile,()=>K[i]===d);e.scrollTop=0;};      // jede Karte neu und leer
   const aufloesen=()=>{const d=K[i];if(d.n>=d.schritte.length)return;d.n++;
     const z=el(zeile(d.schritte[d.n-1]));$('.tf-zeilen',e).appendChild(z);if(d.zeig)d.zeig(d.n,$('.tf-bild',e),true);zeigeGl(d.gl?d.gl(d.n):[],$('.tf-bild',e));knoepfe();
     z.scrollIntoView({block:'nearest',behavior:RUHIG?'auto':'smooth'});};
@@ -6686,7 +6701,7 @@ function zeigeTafel(){
   $('[data-neu]',e).addEventListener('click',()=>{K[i]=naechste(i);zeig();});
   e._schritt=d=>{if(d>0){if(K[i].n<K[i].schritte.length)aufloesen();else vor();}else if(i>0)karte(i-1);};     // Pfeiltaste, Leertaste, Enter: erst auflösen, dann weiter (auch mit einem Präsenter)
   e._karten=K;e._karte=karte;e._i=()=>i;e._setze=(j,art)=>{const d=TAFEL[j].gen(art);d.n=0;d.art=art;K[j]=d;karte(j);};      // für die Prüfläufe
-  zeig();return e;
+  zeig();tafelPassLauf(e,()=>{const d=K[i];tafelPass(e,d,zeile,()=>K[i]===d);});return e;
 }
 
 /* =====================================================================
