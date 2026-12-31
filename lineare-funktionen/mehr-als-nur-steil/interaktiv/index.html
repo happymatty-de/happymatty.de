@@ -720,6 +720,12 @@ input[type=range]::-moz-range-thumb{width:1.8rem;height:1.8rem;border-radius:50%
 .tafelr main.exm .tf-leg,.tafelr main.exm .tf-wer{zoom:1.0833}
 .tafelr main.exm .tf-bild:has(svg.tippbar){zoom:.8333;max-width:36rem}
 .tafelr main.exm.fd-try .fdk,.tafelr main.exm.fd-spiel .fdk,.tafelr main.exm .wtry{zoom:.8333}}
+/* Erklärungen auf niedrigen Bildschirmen (Laptop, iPad quer) so groß wie für sich allein geöffnet, dafür sind sie eingerichtet; vergrößert rollten sie */
+@media (min-width:761px) and (max-height:960px){
+.tafelr main.exm.fd-erkl{zoom:1.1}}
+@media (min-width:761px) and (max-height:820px){
+.tafelr main.exm.fd-erkl,.tafelr main.exm.fd-erkl .tf-was{zoom:1}
+.tafelr main.exm.fd-erkl .wbx:has(svg.tippbar) svg.graph{max-height:calc(100dvh - 320px)}}
 .tafelr main.exm .tf-notiz{font-size:1.3rem}
 /* Damit trotz Vergrößerung wenig rollt: engere Abstände, die Textspalte breiter (das Bild dafür schmaler), die Leiste gedrängter; „Auflösen“ hat eine feste Breite für die längste Aufschrift */
 @media (min-width:761px){
@@ -1989,6 +1995,7 @@ svg.sachg.sgross .gt{font-size:16px}svg.sachg.sgross .gt.k,svg.sachg.sgross .drz
 
 /* Erklärungen am Handy: Antwortknöpfe mit langem Text brechen in Zeilen um, statt über den Rand zu ragen (das Raster des Rahmens hat feste Spalten) */
 @media (max-width:760px){.erksw .erks .wsopts:not(.lang){display:flex;flex-wrap:wrap;gap:.45rem}.erksw .erks .wsopts:not(.lang) .opt{flex:1 1 auto}}
+@media (min-width:761px){.tafelr main.exm.fd-erkl .wbx.text.stbar svg.graph{max-height:calc(100dvh - 527px)}}      /* „Merke“ zu waagerecht und senkrecht in der Tafel-Runde: zwei Bilder unter Titel und Frage */
 
 
 /* Gerade zeichnen: die eigene Gerade ist grau, bis „Prüfen“ sie grün oder rot färbt; kommt die Lösung, verblasst das Eigene, und die Lösung erscheint danach */
@@ -2072,6 +2079,10 @@ svg.sachg.sgross .gt{font-size:16px}svg.sachg.sgross .gt.k,svg.sachg.sgross .drz
 .tafelr main.exm .tf-bild.stbar svg.graph{max-height:74.4vh}      /* die Höhengrenzen deshalb mal 1,2 */
 .tafelr main.exm .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem)}
 .tafelr main.exm .stbar .glg{font-size:1.44rem}}
+@media (min-width:761px) and (max-height:960px){.tafelr main.exm.fd-erkl .wbx.stbar{zoom:.9091}}
+@media (min-width:761px) and (max-height:820px){.tafelr main.exm.fd-erkl .wbx.stbar{zoom:1}}
+/* Erklärung in der Tafel-Runde, Bild mit Stift: Kopf, Kartenzeile, Stiftleiste und Fußleiste brauchen zusammen knapp 300 px */
+@media (min-width:761px){.tafelr main.exm.fd-erkl .wbx.stbar svg.graph{max-height:min(74.4dvh,36rem,100dvh - 298px)}}
 /* Gerade oder Parabel ziehen (Form „ziehen“, auch die Zeichenfläche von „zeichnein“; Lehrkraft 23.12.2026): Eigenes ist hellblau (Zug, Linie, Punkte, Griffe) */
 .zzbild svg{touch-action:none;cursor:crosshair;overflow:visible}
 .zzbild.aus svg{touch-action:manipulation;cursor:default}
@@ -2780,7 +2791,7 @@ const LEVELNR={q:1,b:2,w:3};     // Quick, Build, Write sind Arbeitsbegriffe der
    Gebaut wird mit build.py auf dem Trainingsrahmen (trainingsrahmen/ im Wurzelordner des Backups).
    Seit v18 (09.12.2026) in Teilen wie LF3 (Auftrag planung/LF2_Umbau_Teile_Auftrag.md): Das Training trägt auch ohne das Blatt.
    ===================================================================== */
-const VERSION='v26.3';
+const VERSION='v26.4';
 const EINHEIT='mehr-als-nur-steil';      // Ordner der Themeneinheit auf happymatty.de: Schlüssel des Lernstands (happymatty:mehr-als-nur-steil:lernstand)
 const TITEL='Mehr als nur steil',KURZ='LF2';
 const FACH='Mathematik',THEMA='Lineare Funktionen',THEMA_URL='/lineare-funktionen/',TEILTHEMA='Steigung und y-Achsenabschnitt'; // Kopfzeile der Startseite, wie _einheit.json
@@ -8224,7 +8235,7 @@ function bauWsk(){const c=WSK_C[vi('c')],Z=zahl(c),w={m:0,b:c,name:'f'},g={senk:
     zf=x=>GL(V('f')+'('+zahl(x)+')',zg),richte=bild=>SIM.flucht($('.wgross .rg',bild.closest('.exm'))),G1=einmal(),G2=einmal(),G3=einmal(),G4=einmal();
   /* Fall waagerecht: zwei Zeilen, je ein Punkt */
   const drei=[-2,1],pkte=kl=>drei.map((x,j)=>[x,c,'pp'+(kl?' warte p'+j:'')]),
-    fSatz='Der y-Wert ist immer '+zg+': Die Gerade ist waagerecht.',
+    fSatz='Der '+X.replace('x','y')+'-Wert ist immer '+zg+': Die Gerade ist waagerecht.',
     start1=(bild,K,halt,uhr)=>{G1.neu(bild);richte(bild);const m=bild.closest('.exm'),R=$$('.wgross .zl',m).slice(0,drei.length),los=halt();if(RUHIG){alleDa(bild);return los();}
       SIM.sofort(m,()=>R.forEach(z=>z.classList.add('aus')));R.forEach((z,j)=>uhr.zeit(300+900*j,()=>{z.classList.remove('aus');pop(bild,'p'+j);}));uhr.zeit(2100,los);},
     nach1=(bild,K,halt,uhr)=>{richte(bild);const m=bild.closest('.exm'),z4=$$('.wgross .zl',m)[drei.length];
@@ -8258,7 +8269,7 @@ function bauWsk(){const c=WSK_C[vi('c')],Z=zahl(c),w={m:0,b:c,name:'f'},g={senk:
   const fest=(t,kl)=>'<tspan class="'+kl+'">'+t+'</tspan>',
     labW=x=>'('+zahl(x)+' | '+fest(Z,'wg')+')',labS=y=>'('+fest(Z,'wl')+' | '+zahl(y)+')',
     karte=(gerade,pt,lt,text,waag)=>{const K=geradeK();return '<figure>'+gB({g:[gerade]}).replace('</g></svg>','<circle class="gpkt '+(waag?'pp':'rp')+' mp" cx="'+K.x(pt[0])+'" cy="'+K.y(pt[1])+'" r="7"/><text class="gbs mt" x="'+(K.x(pt[0])+(waag?0:10))+'" y="'+(K.y(pt[1])+(waag?22:5))+'" text-anchor="'+(waag?'middle':'start')+'">'+lt+'</text></g></svg>')+'<figcaption>'+text+'</figcaption></figure>';},
-    merk=()=>'<div class="wmerk">'+karte(w,[-4,c],labW(-4),'<b>'+tf+':</b> Der y-Wert ist immer '+zg+'.<br>Die Gerade ist waagerecht.',true)+karte(g,[c,-4],labS(-4),'<b>'+tg+':</b> Der '+X+'-Wert ist immer '+zv+'.<br>Die Gerade ist senkrecht.',false)+'</div>',
+    merk=()=>'<div class="wmerk">'+karte(w,[-4,c],labW(-4),'<b>'+tf+'</b><br>Der '+X.replace('x','y')+'-Wert ist immer '+zg+'.<br>Die Gerade ist waagerecht.',true)+karte(g,[c,-4],labS(-4),'<b>'+tg+'</b><br>Der '+X+'-Wert ist immer '+zv+'.<br>Die Gerade ist senkrecht.',false)+'</div>',
     start5=(bild,K,halt,uhr)=>{const Kg=geradeK(),F=$$('.wmerk figure',bild),los=halt(),
         setze=(j,v)=>{const P=$('.mp',F[j]),T=$('.mt',F[j]),r=Math.round(v),x=j?c:v,y=j?v:c;P.setAttribute('cx',Kg.x(x));P.setAttribute('cy',Kg.y(y));T.setAttribute('x',Kg.x(x)+(j?10:0));T.setAttribute('y',Kg.y(y)+(j?5:22));T.innerHTML=j?labS(r):labW(r);};
       if(RUHIG){setze(0,2);setze(1,-2);return los();}
