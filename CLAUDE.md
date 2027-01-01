@@ -103,6 +103,10 @@ Ein Link, der einmal an Schüler ging, muss über Jahre funktionieren.
   wird auf dem Server nichts geändert. Scheitert das Holen, bleibt die alte Fassung online; bricht
   ein Lauf mittendrin ab, holt ein späterer den Rest nach.
 - **`stand.txt`** (nur auf dem Server) nennt den Commit, der gerade online ist.
+- **Zählung:** Einmal am Tag zählt `_werkzeuge/zaehlen.py` aus dem Protokoll ohne IP-Adressen die Aufrufe je
+  Seite ohne Bots, ab 11.01.2027; gespeichert werden nur Datum, Seite und Anzahl, außerhalb des Web-Ordners.
+  Wer mehr speichern will, ändert vorher die Datenschutzerklärung. Das Skript erkennt echte Browser daran, dass
+  sie Dateien aus `/stil/` laden; zieht der Ordner um, zieht es mit.
 - **`.htaccess`** regelt 404-Seite, Weiterleitung von www, Zwischenspeicher (10 Minuten) und sperrt
   Interna: alles mit `_` oder `.` am Anfang, `CLAUDE.md`, `README.md`, `CNAME`. Ein Fehler darin
   legt die ganze Seite lahm; nach jeder Änderung Startseite, eine Einheit und eine falsche Adresse
