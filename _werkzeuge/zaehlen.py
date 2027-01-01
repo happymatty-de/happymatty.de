@@ -8,8 +8,7 @@ Der Cronjob holt sich das Skript jedes Mal frisch aus der Kopie des Repositorys 
 
 Liest die Protokolle (sie enthalten keine IP-Adressen und werden nach etwa 21 Tagen gelöscht) und schreibt
 je Jahr eine Datei aufrufe_JJJJ.csv mit Datum, Seite und Anzahl, sonst nichts. Ein Tag wird gezählt, wenn er
-vorbei ist, und danach nie wieder geändert; fehlende Tage holt der nächste Lauf nach. Gezählt wird ab START
-(Schulbeginn, vorher stand es nicht in der Datenschutzerklärung).
+vorbei ist, und danach nie wieder geändert; fehlende Tage holt der nächste Lauf nach. Gezählt wird ab START.
 
 Als Mensch zählt ein Aufruf, wenn
 - das Programm sich nicht als Bot, Prüfskript oder Testbrowser zu erkennen gibt,
@@ -21,7 +20,7 @@ deshalb zwei Aufrufe. In Gesamtzahlen die Kurzadressen weglassen.
 """
 import collections, csv, datetime, glob, gzip, os, re, sys
 
-START = datetime.date(2027, 1, 11)
+START = datetime.date(2027, 1, 1)
 ZEILE = re.compile(r'^\S+ \S+ \S+ \[(\d\d)/(\w{3})/(\d{4}):(\d\d:\d\d):\d\d [^\]]*\] '
                    r'"([A-Z]+) (\S+)[^"]*" (\d{3}) \S+ "(?:[^"\\]|\\.)*" "((?:[^"\\]|\\.)*)"')
 MONAT = {m: i for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
