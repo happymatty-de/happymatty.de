@@ -130,11 +130,13 @@ python3 _werkzeuge/bauen.py --bestand  # was veröffentlicht ist (Quelle, Stand)
   Übersicht jeder Themeneinheit, `/<thema>/probeklassenarbeit`, `/<thema>/klassenarbeit`,
   `/<thema>/wiederholungsklassenarbeit`. Kennzeichen, Zählungen, Reihenfolge, Seitenzahlen und
   „· mit Test“ ergeben sich aus den Beschreibungsdateien; das HTML steht im Skript.
-- **Baut nicht:** interaktive Seiten, Datenschutzerklärung, Impressum, Weiterleitungen, PDFs. Dort
-  erneuert es nur die Kennungen `?v=…` im Kopf und ergänzt fehlende Verweise auf Symbol und Saison;
-  einem PDF trägt es den Titel ein. Weil jeder Verweis auf `basis.css`, `saison.css`, `saison.js`
-  und die Symbole eine Kennung aus dem Inhalt trägt, läuft das Skript nach jeder Änderung an diesen
-  Dateien und bei jeder neuen Seite.
+- **Baut nicht:** interaktive Seiten, Datenschutzerklärung, Impressum, `404.html`, Weiterleitungen,
+  PDFs. Dort erneuert es nur die Kennungen `?v=…` im Kopf, ergänzt fehlende Verweise auf Symbol und
+  Manifest und nimmt Verweise auf den ruhenden Weihnachtsschmuck heraus; einem PDF trägt es den Titel
+  ein. Weil jeder Verweis auf `basis.css`, `farbe.js`, `schwarm.js`, `app.js` und die Symbole eine
+  Kennung aus dem Inhalt trägt, läuft das Skript nach jeder Änderung an diesen Dateien und bei jeder
+  neuen Seite. Band und Fußzeile von Datenschutzerklärung, Impressum und `404.html` stehen von Hand
+  in diesen Dateien: Ändert sich das Gerüst, zieht der Thread sie dort nach.
 
 ### `_einheit.json`
 
@@ -311,12 +313,15 @@ alles Neue nach Skill `mathe` (`LF1_Kurztest_1_v19.1.pdf`).
 Zwei Wege zum Material: nach Thema für alle, nach Bildungsgang für die Schüler. Das HTML baut das
 Skript.
 
-- **Startseite** `/`: „Unterrichtsmaterial“, darunter „von Patrick Saul“; unter „Klassen“ eine
-  Kachel je Bildungsgang, darunter die blaue Karte **Themenbereiche** und die grüne Karte
-  **Interaktive Trainings** mit ihren Zahlen. Keine Titel einzelner Blätter.
-- **Themenbereiche** `/themen`: alle Themen als blaue Karten mit Kennzeichen, Unterzeile und Zahl der
-  Themeneinheiten, gruppiert nach Bildungsgang (BF1, BF2, BGY, danach FSTM, DBOS), dazwischen eine
-  gestrichelte Linie, innerhalb nach `reihenfolge`. Ältere Themen bleiben stehen.
+- **Startseite** `/`: oben die Bühne mit dem Schwarm (Gestaltung), darin „happymatty.de“ und die
+  Überschrift „Mathematik für berufsbildende Schulen“; unter „Klassen“ eine Kachel je Bildungsgang,
+  unter „Alle Themen und Trainings“ die blaue Karte **Themenbereiche** und die grüne Karte
+  **Interaktive Trainings** mit ihren Zahlen. Keine Titel einzelner Blätter, kein Name der Lehrkraft.
+- **Themenbereiche** `/themen`: alle Themen als blaue Karten mit Symbol, Unterzeile und Zahl der
+  Themeneinheiten, gruppiert nach Bildungsgang (BF1, BF2, BGY, danach FSTM, DBOS), je Gruppe eine
+  Überschrift mit Kennzeichen und Namen des Bildungsgangs, innerhalb nach `reihenfolge`. Ältere
+  Themen bleiben stehen. Das Symbol eines Themas steht in `basis.css`
+  (`a.thema-karte[href="/<thema>/"]`); ein neues Thema bekommt dort eines.
 - **Interaktive Trainings** `/trainings`: alle freigegebenen interaktiven Seiten, je Thema eine
   Überschrift, je Einheit eine grüne Karte direkt auf `…/interaktiv`, danach der PowerCheck.
 - **Aufgabenüberblick** `/ueberblick`: für die Lehrkraft, je Training mit Überblick eine grüne Karte auf
@@ -324,9 +329,10 @@ Skript.
   Offen, aber von keiner Seite verlinkt und mit `noindex`, weil die Lösungen dort leicht zu finden
   sind. Adressen ohne Raute (`…/interaktiv/ueberblick`) und andere Schreibweisen (`/überblick`,
   `/uebersicht`) leitet `404.html` weiter, auch bei jedem neuen Training.
-- **Themenseite** `/<thema>`: „Themeneinheiten“ nach `platz` (Titel, Kennzeichen, „Teilthema –
-  Beschreibung“), danach gegebenenfalls „Interaktives Gesamttraining“ (`id="powercheck"`),
-  „Probeklassenarbeit“, „Klassenarbeit“, „Wiederholungsklassenarbeit“.
+- **Themenseite** `/<thema>`: „Themeneinheiten“ nach `platz` (Nummer, Titel, Kennzeichen, „Teilthema –
+  Beschreibung“), danach gegebenenfalls „Für die ganze Lernreihe“ mit je einer Karte für PowerCheck
+  (Sprungziel `#powercheck`), Probeklassenarbeit, Klassenarbeit und Wiederholungsklassenarbeit, ab
+  Tablet-Breite zu zweit nebeneinander.
 - **Einstiegsseite je Bildungsgang** `/<kürzel>`: nur seine Themen, je Fach eine Überschrift, mit der
   Zahl der Einheiten dieses Bildungsgangs, ohne Kennzeichen; ohne Material eine graue Karte „Noch
   kein Material“.
@@ -345,41 +351,66 @@ am Anfang liefert der Server nicht aus.
 
 ## Gestaltung
 
-Die Seiten sehen aus wie die Aufgabenblätter (Skill `mathe`: Farben in Matheregeln, Kopfzeile in
-Gestaltung); ändert sich dort etwas davon, zieht die Website nach. Maße und Klassen stehen in `stil/basis.css`.
+Das Gerüst (Startseite, Übersichten, Themenseiten, Textseiten) trägt seit 01.01.2027 den Auftritt
+„Mathematik für berufsbildende Schulen“: oben ein tiefblaues Band, darunter eine helle Fläche mit
+Kästchenpapier und Karten mit Symbol. Die Farben bedeuten dasselbe wie auf den Aufgabenblättern
+(Skill `mathe`: Farben in Matheregeln); ändert sich dort eine, zieht die Website nach. Maße, Klassen
+und alle Farbwerte stehen in `stil/basis.css`.
 
-- **Farben:** ein Grau `#6E6E6E` für allen grauen Text; Blau `#0072B2`; Grün `#26870C` (Thema,
-  interaktive Seiten); Akzentlila `#8C57AE`, Füllung `#EBE5EF` (Teilthema, Kennzeichen, Kacheln der
-  Bildungsgänge, Tests); Orange `#D55E00` (Lösungen); Hellblau `#59A3CD`, Füllung `#F3F8FB`
-  (Notentabellen); Aufgabenblatt-Füllung `#E0EDF8`; Gesperrtes grau gestrichelt, Titel `#9A9A9A`.
-  Aufhellen in OKLCH, nicht mit Weiß mischen. Kacheln tragen ihre Füllung immer und werden beim
-  Darüberfahren und Antippen weiß.
-- **Schrift:** Überschriften, Kopfzeile, Kartentitel und Kennzeichen Indie Flower, Fließtext
-  Libertinus Sans. Einträge als Karten mit blauem Rand links.
-- **Kopfleiste:** oben links auf jeder Seite das Logo („happymatty.de“) als Link auf die Startseite,
-  rechts der Link eine Ebene höher (Klasse `zurueck`), nie ein zweiter auf die Startseite:
-  Themenseite → Bildungsgang, Übersicht und Arbeiten → Thema. Auf der Startseite das Logo ohne
-  Link; Einstiegsseiten, `/themen`, `/trainings` und Datenschutzerklärung nur mit Logo.
-- **Kopfzeile** mittig: Fach (grau, Link auf die Startseite) · Thema (grün, Link auf die
-  Themenseite) · auf der Übersicht einer Einheit Teilthema (lila, ohne Link); darunter eine dünne
-  blaue Linie. Themenseite: nur das Fach; Einstiegsseite: voller Name des Bildungsgangs,
-  Überschrift das Kürzel. Überschrift mittig blau, auf der Themenseite grün.
-- **Fußzeile** mittig: „CC BY-NC-SA 4.0 · Patrick Saul · Datenschutzerklärung · Impressum“, Name
-  grün, Rest grau, darüber eine dünne blaue Linie.
-- **Seitentitel** (`<title>`), „happymatty“ vorn, Schrägstriche ohne Leerzeichen: `happymatty`,
-  `happymatty/Themenbereiche`, `happymatty/Aufgabenüberblick`, `happymatty/bf2`, `happymatty/Lineare Funktionen`,
+- **Farben:** ein Grau `#6E6E6E` für allen grauen Text; Blau `#0072B2` (Aufgabenblatt, Themen, Links),
+  Füllung `#E0EDF8`; Grün `#26870C` (Thema, interaktive Seiten); Akzentlila `#8C57AE`, Füllung
+  `#EBE5EF` (Teilthema, Kennzeichen, Kacheln der Bildungsgänge, Tests); Orange `#D55E00` (Lösungen);
+  Himmelblau `#3D8DBB` (Notentabellen); Band und Bühne Tiefblau `#072F4D` bis `#0B5488`; Gesperrtes
+  grau gestrichelt, Titel `#9A9A9A`. Aufhellen in OKLCH, nicht mit Weiß mischen.
+- **Helle und dunkle Fassung:** Die dunkle Fassung hat eigene, festgelegte Farben
+  (`html[data-farbe="dunkel"]` in `basis.css`), keine automatische Umfärbung, weil die Farben Bedeutung
+  tragen. Der runde Knopf rechts im Band öffnet die Auswahl „Automatisch“ (folgt dem Gerät,
+  Voreinstellung), „Hell“ und „Dunkel“ (`stil/farbe.js`). Gemerkt wird nur „hell“ oder „dunkel“ im
+  Browser (Schlüssel `hm-farbe`, steht in der Datenschutzerklärung). Interaktive Seiten und PDFs
+  bleiben hell.
+- **Schrift:** Libertinus Sans, Überschriften und Kartentitel fett. Indie Flower, die Handschrift der
+  Blätter, nur in der Kopfzeile über der Überschrift und im Schild „Vorläufige Version“.
+- **Band:** auf jeder Seite oben. Links „eine Ebene höher“ (Klasse `zurueck`, Pfeil und Name des
+  Ziels): Übersicht und Arbeiten → Thema, Themenseite → Bildungsgang, alle anderen Seiten →
+  Startseite. In der Mitte das Logo (Symbol und „happymatty.de“) als Link auf die Startseite, rechts
+  der Farbknopf.
+- **Bühne der Startseite** (`stil/schwarm.js`): Ein Schwarm aus Lichtpunkten und kleinen Ziffern
+  bildet in einem Koordinatensystem nacheinander den Smiley und Funktionsgraphen aus dem Unterricht.
+  Im Bild stehen keine Terme und keine Koordinaten: Es ist Schmuck, ausgeschrieben wird die Mathematik
+  in den Trainings. Wer von außen kommt, sieht die Bühne groß, bis er tippt, wischt, scrollt oder eine
+  Taste drückt; dann wird sie zum Band über der Startseite, und der runde Knopf daneben macht sie
+  wieder groß. Wer über das Logo oder im Verlauf zurückkommt, sieht gleich das Band. Bei reduzierter
+  Bewegung steht ein ruhiges Bild; kommt ein Gerät nicht nach, rechnet die Leinwand gröber.
+  Gespeichert wird nichts, geladen wird nichts von außen.
+- **Kopfzeile** über der Überschrift, linksbündig: Fach (grau, Link auf die Startseite) · Thema (grün,
+  Link auf die Themenseite) · auf der Übersicht einer Einheit Teilthema (lila, ohne Link).
+  Themenseite: nur das Fach; Einstiegsseite: voller Name des Bildungsgangs, Überschrift das Kürzel.
+  Überschrift linksbündig in der Textfarbe, auf der Themenseite grün.
+- **Karten:** weiße Karten mit Symbol links und Pfeil rechts. Die Themeneinheiten einer Reihe tragen
+  statt des Symbols ihre Nummer und sind durch eine Linie verbunden. Auf der Übersicht einer Einheit
+  und auf den Seiten der Arbeiten sind es Kacheln mit farbiger Füllung (Aufgabenblatt blau, Lösung
+  orange, interaktiv grün, Tests lila, Notentabelle himmelblau); die Kacheln der Bildungsgänge sind
+  lila mit weißer Schrift.
+- **Fußzeile** mittig: „CC BY-NC-SA 4.0 · happymatty.de · Datenschutzerklärung · Impressum“, ohne den
+  Namen der Lehrkraft.
+- **Seitentitel** (`<title>`): Startseite `happymatty · Mathematik für berufsbildende Schulen`, sonst
+  „happymatty“ vorn, Schrägstriche ohne Leerzeichen: `happymatty/Themenbereiche`,
+  `happymatty/Aufgabenüberblick`, `happymatty/bf2`, `happymatty/Lineare Funktionen`,
   `happymatty/Quadratische Funktionen/Probeklassenarbeit`, `happymatty/Mehr als nur steil`,
   `happymatty/Mehr als nur steil/interaktiv`; PDFs `happymatty/Mehr als nur steil/Aufgabenblatt`,
   `…/Lösung`.
-- **Interaktive Seiten** (Übernahme jeder neuen Fassung):
+- **Interaktive Seiten** tragen vorerst Kopf und Fuß des früheren Gerüsts; angepasst werden sie in
+  einem eigenen Schritt. Bis dahin gilt bei der Übernahme jeder neuen Fassung:
   1. Die Startseite des Trainings beginnt mit der Kopfleiste: links das Logo ohne „‹“, ein einfacher
      Link auf `/` (`<a class="logo" id="heim" href="/">`), rechts die Knöpfe der Seite.
-  2. Darunter die Kopfzeile wie auf der Übersicht der Einheit.
+  2. Darunter mittig die Kopfzeile in Indie Flower: Fach (grau, Link auf die Startseite) · Thema
+     (grün, Link auf die Themenseite) · Teilthema (lila, ohne Link), darunter eine dünne blaue Linie.
   3. Überschrift der Titel des Blatts in Indie Flower blau, darunter klein grau „Interaktives
      Training“, keine Kennung.
-  4. Am Fuß dieselbe Fußzeile (`<footer class="sfuss">`), die Links in einem neuen Tab
-     (`target="_blank" rel="noopener"`). Keine sichtbare Versionsnummer; sie steht als
-     `data-version` am Footer und in `quelle`.
+  4. Am Fuß mittig „CC BY-NC-SA 4.0 · Patrick Saul · Datenschutzerklärung · Impressum“
+     (`<footer class="sfuss">`, Name grün, Rest grau, darüber eine dünne blaue Linie), die Links in
+     einem neuen Tab (`target="_blank" rel="noopener"`). Keine sichtbare Versionsnummer; sie steht
+     als `data-version` am Footer und in `quelle`.
 
   Eine Erklär-App, die starr auf einen Bildschirm passt, bekommt Kopf- und Fußzeile nur, wenn sie
   bei 1024 × 768 ohne Scrollen passt; sonst nur das Logo, und der Text der Fußzeile steht klein
@@ -406,42 +437,32 @@ dort als Symbol ablegen und läuft dann ohne Leiste von Safari.
   selbst ein PDF, macht sie es genauso (Muster: `pdfAdresse` im Korbwurf).
 - Der Lernstand der App ist vom Lernstand in Safari getrennt.
 
-## Saison: Weihnachtszeit
+## Saison: Weihnachtszeit (ruht)
 
-Vom 24. November bis einschließlich 6. Januar sieht das Gerüst weihnachtlich aus, jedes Jahr von
-selbst. Eine andere Saison kann denselben Weg nutzen.
+Bis 31.12.2026 sah das Gerüst vom 24. November bis 6. Januar weihnachtlich aus. Zum neuen Gerüst
+passt dieser Schmuck nicht: Seit 01.01.2027 lädt ihn keine Seite mehr, und `bauen.py` nimmt Verweise
+darauf heraus. Wie eine Saison im neuen Gerüst aussieht, entscheidet die Lehrkraft (Idee: Der Schwarm
+der Startseite formt eigene Figuren).
 
-- **Nur das Gerüst**, also Seiten, die `stil/basis.css` laden; interaktive Seiten und PDFs bleiben
-  unverändert.
-- **Technik:** `stil/saison.js` setzt vor dem ersten Bild die Klasse `weihnachten` an `<html>` und
-  fügt den Schmuck ein; `stil/saison.css` hängt alles an `html.weihnachten`. Bilder in
-  `stil/weihnachten/`, erzeugt mit `python3 _werkzeuge/weihnachten/bilder.py`; ein geändertes Bild
-  bekommt einen neuen Dateinamen. Nichts wird gespeichert, nichts von fremden Servern geladen. Bei
-  reduzierter Bewegung ruht alles, im Druck erscheint nichts.
-- **Bild:** Nachtblau mit fallendem Schnee; Tannengirlande mit Lichterkette, Adventskranz (je
-  Adventssonntag eine Kerze mehr), Kugeln, kleine Figuren auf den Kacheln, Schlitten auf der
-  Fußlinie, Mütze am Smiley. Das Zwinkern fällt auf den Moment, in dem der Schlitten aus dem Bild
-  ist (gleiche Dauer und gleicher Beginn von `w-fahrt` in `saison.css` und `zwinkern` in
-  `basis.css`).
-- **Einfach bleiben:** Kein Schmuck verdeckt Schrift, auf dem Handy rutscht nichts tiefer. Claude
-  bremst, wenn etwas zu viel, zu aufwendig oder zu fehleranfällig wird.
-- **An einem anderen Tag prüfen:** `?datum=2026-12-20` hinter der Adresse; das Datum wandert über
-  die Links mit.
-- **Klang** (`stil/weihnachten/klang.js`): Die Lichterkette ist ein Glockenspiel; auf der Startseite
-  spielt die goldene Glocke den Kehrreim von Jingle Bells (gemeinfrei) in Fassung 5;
-  `?klang=1` bis `?klang=4` spielen ältere Fassungen. Nichts erklingt von selbst. Töne werden erst
-  kurz vor ihrem Einsatz angelegt (`liedAn`, `vor`; sonst knarzt Safari).
+- **Was noch hier liegt:** `stil/saison.css`, `stil/saison.js`, die Bilder in `stil/weihnachten/`
+  (erzeugt mit `python3 _werkzeuge/weihnachten/bilder.py`) und der Klang `stil/weihnachten/klang.js`.
+  Gelöscht wird davon nur auf Wort der Lehrkraft.
 - **Klaviertöne:** „Salamander Grand Piano V3“ von Alexander Holm, CC BY 3.0, in
   `stil/weihnachten/klavier/` (mit `QUELLE.txt`), erzeugt mit
   `python3 _werkzeuge/weihnachten/klavier.py <Ordner mit den flac-Dateien> stil/weihnachten/klavier`.
   **Die Lizenz verlangt die Namensnennung:** Sie steht im Impressum unter „Quellen“, solange die
   Dateien hier liegen.
-- Aufräumen (der unbenutzte `schneedecke.svg` mit `w-schneedecke` und `schneedecke()`, die älteren
-  Klangfassungen) nur auf Wort der Lehrkraft.
+- **Für jede künftige Saison gilt:** nur das Gerüst, interaktive Seiten und PDFs bleiben unverändert;
+  nichts wird gespeichert, nichts von fremden Servern geladen; bei reduzierter Bewegung ruht alles,
+  im Druck erscheint nichts; kein Schmuck verdeckt Schrift, auf dem Handy rutscht nichts tiefer;
+  nichts erklingt von selbst. Claude bremst, wenn etwas zu viel, zu aufwendig oder zu fehleranfällig
+  wird.
 
 ## Inhalte auf den öffentlichen Seiten
 
-- Patrick Saul darf als Autor genannt werden. Impressum unter `/impressum`; als Anschrift gilt
+- Patrick Saul darf als Autor genannt werden. Das Gerüst nennt ihn seit 01.01.2027 nicht mehr; sein
+  Name steht im Impressum, in der Datenschutzerklärung und vorerst in den Fußzeilen der interaktiven
+  Seiten. Impressum unter `/impressum`; als Anschrift gilt
   ausschließlich die berufliche: „Patrick Saul, c/o BBS Betzdorf-Kirchen, Auf dem Molzberg 14,
   57548 Kirchen“. Kontakt: kontakt@happymatty.de (Postfach bei manitu). Eine private Anschrift,
   private E-Mail-Adressen und deren Anbieter stehen nirgends, auch nicht in diesem Repository.
