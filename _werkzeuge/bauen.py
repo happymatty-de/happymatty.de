@@ -39,9 +39,9 @@ Kennung aus dem Inhalt der Datei (?v=…). Ändert sich die Datei, ändert sich 
 Browser laden sie neu, statt die alte aus dem Zwischenspeicher zu zeigen (Anlässe 10. und
 11.11.2026: Safari zeigte alte Abstände und das alte Symbol).
 
-Saison (Weihnachtszeit, seit 28.11.2026): Jede Seite, die /stil/basis.css lädt, bekommt dahinter
-die Verweise auf /stil/saison.css und /stil/saison.js, ebenfalls mit Kennung. Interaktive Seiten
-laden basis.css nicht und bleiben ohne Saison."""
+Saison: Der Weihnachtsschmuck (stil/saison.css, stil/saison.js) gehört zum Gerüst bis 31.12.2026 und
+ruht seit dem neuen Gerüst vom 01.01.2027. Keine Seite lädt ihn mehr; Verweise, die noch in einer
+Seite stehen, nimmt das Skript heraus (CLAUDE.md, Saison)."""
 import datetime
 import hashlib
 import html
@@ -79,18 +79,38 @@ KOPF = '''<!DOCTYPE html>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/stil/basis.css">
-<link rel="stylesheet" href="/stil/saison.css">
-<script src="/stil/saison.js"></script>
+<script src="/stil/farbe.js"></script>
 <script src="/stil/app.js"></script>
 </head>
-<body>
-<main class="seite">
-
 '''
-FUSS = ('  <footer>CC BY-NC-SA 4.0 · <span class="name">Patrick Saul</span> · '
+# Fußzeile: ohne Namen der Lehrkraft (der steht nur in Impressum und Datenschutzerklärung)
+FUSS = ('<footer class="fuss">CC BY-NC-SA 4.0 · <span class="name">happymatty.de</span> · '
         '<a href="/datenschutz/">Datenschutzerklärung</a> · <a href="/impressum/">Impressum</a></footer>\n'
-        '\n</main>\n</body>\n</html>\n')
-LOGO = '<img src="/stil/icon-192.png" alt=""><span>happymatty.de</span>'
+        '</body>\n</html>\n')
+LOGO = '<img src="/stil/icon-192.png" alt=""><span>happymatty<small>.de</small></span>'
+SEITENNAME = 'Mathematik für berufsbildende Schulen'
+# Farben (stil/farbe.js): Der Knopf zeigt die Stellung (Automatisch, Hell oder Dunkel) und öffnet die Auswahl
+_SVG = ('viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+        'stroke-linejoin="round" aria-hidden="true"')
+FARBKNOPF = ('<button class="farbe" type="button" aria-label="Farben" aria-haspopup="menu" aria-expanded="false">'
+             f'<svg class="auto" {_SVG}><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>'
+             f'<svg class="sonne" {_SVG}><circle cx="12" cy="12" r="4"/>'
+             '<path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>'
+             f'<svg class="mond" {_SVG}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+             '</button>')
+# Die Bühne der Startseite: der Schwarm (stil/schwarm.js) läuft hinter Name und Titel
+BUEHNE = ('<header class="buehne" id="buehne">\n'
+          '  <canvas id="schwarm" aria-hidden="true"></canvas>\n'
+          '  <div class="marke">\n'
+          f'    <p class="wortmarke">{LOGO}</p>\n'
+          '    <h1><span>Mathematik</span> <span>für berufsbildende Schulen</span></h1>\n'
+          '  </div>\n'
+          '  <button class="weiter" id="weiter" type="button">Zum Material</button>\n'
+          f'  <div class="knoepfe">{FARBKNOPF}'
+          '<button class="kino" id="kino" type="button" aria-label="Animation groß zeigen" title="Animation groß zeigen">'
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+          '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>\n'
+          '</header>\n')
 
 ZWECK = {  # Text unter dem Kartentitel, vor „(PDF, n Seiten)“
     'aufgabenblatt': 'Erarbeiten',
@@ -343,7 +363,7 @@ class Einheit:
             melde(ort, 'das Training kommt vor dem Aufgabenblatt: „zuerst“: „interaktiv“ eintragen; der Eintrag '
                        'bleibt, auch wenn später das Aufgabenblatt kommt (CLAUDE.md, Ordner einer Themeneinheit)')
         self.eintraege += [
-            Eintrag(self.aufgabenblatt, 'Aufgabenblatt', 'Aufgabenblatt', ZWECK['aufgabenblatt'], None,
+            Eintrag(self.aufgabenblatt, 'Aufgabenblatt', 'Aufgabenblatt', ZWECK['aufgabenblatt'], 'blatt',
                     f'happymatty/{t}/Aufgabenblatt', bg),
             Eintrag(self.musterloesung, 'Musterlösung', 'Musterlösung', ZWECK['loesung'], 'loesung',
                     f'happymatty/{t}/Lösung', bg),
@@ -752,11 +772,21 @@ def seiten_text(n):
 
 
 def anzahl(n):
-    return f'{n} Themeneinheit' if n == 1 else f'{n} Themeneinheiten'
+    return f'{n}&nbsp;Themeneinheit' if n == 1 else f'{n}&nbsp;Themeneinheiten'
 
 
 def badges(liste):
-    return ''.join(f'<span class="badge">{b}</span>' for b in liste)
+    """Kennzeichen hinter einem Kartentitel; das geschützte Leerzeichen hält sie am letzten Wort,
+    damit sie beim Umbruch nie allein in einer Zeile stehen."""
+    return ('&nbsp;' if liste else '') + ''.join(f'<span class="badge">{b}</span>' for b in liste)
+
+
+def weich(titel):
+    """Weiche Trennstellen in den langen Wörtern der Kartentitel (Handy, Kacheln nebeneinander)."""
+    titel = (titel.replace('Wiederholungsklassenarbeit', 'Wieder&shy;holungs&shy;klassen&shy;arbeit')
+             .replace('Probeklassenarbeit', 'Probe&shy;klassen&shy;arbeit'))
+    # Kennzeichen bleiben beim letzten Wort des Titels (ein inline-block bräche sonst trotz &nbsp; allein um)
+    return re.sub(r'(^|(?<= ))([^ <>]{1,14})(&nbsp;<span class="badge">.*)$', r'\1<span class="fest">\2\3</span>', titel)
 
 
 def badges_links(liste):
@@ -765,17 +795,18 @@ def badges_links(liste):
     return ''.join(f'<a class="badge" href="/{b.lower()}/">{b}</a>' for b in liste)
 
 
-def karte(klasse, href, titel, text):
+def karte(klasse, href, titel, text, anker=None):
     k = f' class="{klasse}"' if klasse else ''
-    return (f'    <li><a{k} href="{href}">\n'
-            f'      <span class="titel">{titel}</span>\n'
+    a = f' id="{anker}"' if anker else ''      # Sprungziel, z. B. /<thema>/#powercheck
+    return (f'    <li{a}><a{k} href="{href}">\n'
+            f'      <span class="titel">{weich(titel)}</span>\n'
             f'      <span class="text">{text}</span>\n'
             f'    </a></li>\n')
 
 
 def graue_karte(titel, text):
     return ('    <li><div class="gesperrt" aria-disabled="true">\n'
-            f'      <span class="titel">{titel}</span>\n'
+            f'      <span class="titel">{weich(titel)}</span>\n'
             f'      <span class="text">{text}</span>\n'
             '    </div></li>\n')
 
@@ -785,7 +816,7 @@ def liste(karten, klasse='liste'):
 
 
 def pdf_karte(e):
-    return karte(e.klasse, url(e.dok.pfad), e.karte,
+    return karte(e.klasse, url(e.dok.pfad), re.sub(r' (\d+)$', r'&nbsp;\1', e.karte),   # „Probetest 1“ bleibt zusammen
                  f'{e.zweck} (PDF, {seiten_text(seitenzahl(e.dok.pfad))})')
 
 
@@ -798,18 +829,25 @@ def thema_karte(t, text):
             f'    </a></li>\n')
 
 
-def kopfleiste(zurueck_href, zurueck_text):
-    return ('  <div class="kopfleiste">\n'
-            f'    <a class="logo" href="/">{LOGO}</a>\n'
-            f'    <a class="zurueck" href="{zurueck_href}">← {esc(zurueck_text)}</a>\n'
-            '  </div>\n')
+def band(zurueck=None):
+    """Tiefblaues Band oben: links „eine Ebene höher“ (fest oben links, Entscheidung 22.12.2026; ohne Angabe
+    die Startseite), in der Mitte das Logo (Link zur Startseite), rechts der Schalter hell/dunkel."""
+    href, text = zurueck or ('/', 'Startseite')
+    return ('<header class="band"><div class="innen">\n'
+            f'  <a class="zurueck" href="{href}">{esc(text)}</a>\n'
+            f'  <a class="logo" href="/" aria-label="happymatty.de, Startseite">{LOGO}</a>\n'
+            f'  {FARBKNOPF}\n'
+            '</div></header>\n')
 
 
-def seite(titel, bloecke, suchbar=True):
+def seite(titel, bloecke, suchbar=True, zurueck=None, start=False):
     kopf = KOPF.format(titel=esc(titel))
     if not suchbar:      # für Suchmaschinen gesperrt
         kopf = kopf.replace('</title>\n', '</title>\n<meta name="robots" content="noindex">\n', 1)
-    return kopf + '\n'.join(bloecke + [FUSS])
+    if start:            # nur die Startseite lädt den Schwarm
+        kopf = kopf.replace('</head>\n', '<script src="/stil/schwarm.js"></script>\n</head>\n', 1)
+    oben = '<body class="start">\n' + BUEHNE if start else '<body>\n' + band(zurueck)
+    return kopf + oben + '<main class="seite">\n\n' + '\n'.join(bloecke) + '\n</main>\n' + FUSS
 
 
 def kopf_fach(t):
@@ -828,7 +866,7 @@ def kopf_thema(t, teilthema=None):
 def baue_einheit(e):
     t = e.thema
     by = {x.dok: x for x in e.eintraege}
-    kopf = (kopfleiste(f'/{t.slug}/', t.titel) + kopf_thema(t, e.teilthema)
+    kopf = (kopf_thema(t, e.teilthema)
             + f'  <h1>{esc(e.titel)}</h1>\n'
             + f'  <p class="badges">{badges_links(e.bildungsgaenge)}</p>\n')
     je = {
@@ -839,18 +877,18 @@ def baue_einheit(e):
         'interaktiv': karte('interaktiv', url(e.interaktiv.pfad), 'Interaktiv', esc(e.interaktiv.text))
                       if e.interaktiv.freigegeben else graue_karte('Interaktiv', GESPERRT_INTERAKTIV),
     }
-    bloecke = [kopf, liste([je[k] for k in e.karten])]
+    bloecke = [kopf, liste([je[k] for k in e.karten], 'liste kacheln')]
     for n, p in e.probetests_online:
         kopf_id, name = ('probetest', 'Probetest') if n is None else (f'probetest-{n}', f'Probetest {n}')
         bloecke.append(f'  <h2 class="themenkopf" id="{kopf_id}">{name}</h2>\n'
-                       + liste([pdf_karte(by[p[k]]) for k in ('test', 'loesung', 'notentabelle')]))
+                       + liste([pdf_karte(by[p[k]]) for k in ('test', 'loesung', 'notentabelle')], 'liste kacheln'))
     if e.fassungen_online:
         k = []
         for _, test, loesung in e.fassungen_online:
             k += [pdf_karte(by[test]), pdf_karte(by[loesung])]
         k.append(pdf_karte(by[e.kurztest_notentabelle]))
-        bloecke.append('  <h2 class="themenkopf" id="kurztest">Kurztest</h2>\n' + liste(k))
-    return seite(f'happymatty/{e.titel}', bloecke)
+        bloecke.append('  <h2 class="themenkopf" id="kurztest">Kurztest</h2>\n' + liste(k, 'liste kacheln'))
+    return seite(f'happymatty/{e.titel}', bloecke, zurueck=(f'/{t.slug}/', t.titel))
 
 
 def baue_arbeit(t, art):
@@ -858,7 +896,7 @@ def baue_arbeit(t, art):
     g = getattr(t, art)
     name = ARBEITEN[art]
     by = {x.dok: x for x in t.eintraege}
-    kopf = (kopfleiste(f'/{t.slug}/', t.titel) + kopf_thema(t)
+    kopf = (kopf_thema(t)
             + (f'  <h1><span class="mitschild">{name} <span class="vorlaeufig">Vorläufige Version<small>Stand {g["vorlaeufig"]}</small></span></span></h1>\n'
                if g['vorlaeufig'] else
                f'  <h1>{name.replace("Wiederholungs", "Wiederholungs&shy;")}</h1>\n')  # sonst zu breit fürs Handy
@@ -869,12 +907,12 @@ def baue_arbeit(t, art):
         karten.append(pdf_karte(x) if g[k].freigegeben else graue_karte(x.karte, GESPERRT_KLASSENARBEIT))
     if 'interaktiv' in g and g['interaktiv'].freigegeben:
         karten.append(karte('interaktiv', url(g['interaktiv'].pfad), 'Interaktiv', esc(g['interaktiv'].text)))
-    return seite(f'happymatty/{t.titel}/{name}', [kopf, liste(karten)])
+    return seite(f'happymatty/{t.titel}/{name}', [kopf, liste(karten, 'liste kacheln')], zurueck=(f'/{t.slug}/', t.titel))
 
 
 def baue_thema(t):
     heim = t.bildungsgang
-    kopf = (kopfleiste(f'/{heim.lower()}/', heim) + f'  <p class="kopf">{kopf_fach(t)}</p>\n'
+    kopf = (f'  <p class="kopf">{kopf_fach(t)}</p>\n'
             + f'  <h1 class="thema">{esc(t.titel)}</h1>\n')
     karten = []
     for e in t.einheiten:
@@ -882,31 +920,31 @@ def baue_thema(t):
         if e.probetest_online or e.fassungen_online:  # Entscheidung 14.11.2026: nur „mit Test“
             text += ' · mit Test'
         karten.append(karte(None, url(e.ordner), f'{esc(e.titel)}{badges(e.bildungsgaenge)}', text))
-    bloecke = [kopf, '  <h2 class="themenkopf">Themeneinheiten</h2>\n' + liste(karten)]
-    if t.powercheck_online:      # PowerCheck der Reihe (26.11.2026): grüne Karte wie die interaktiven Seiten, Text aus _thema.json
-        bloecke.append(
-            '  <h2 class="themenkopf" id="powercheck">Interaktives Gesamttraining</h2>\n'
-            + liste([karte('interaktiv', f'/{t.slug}/powercheck/', f'PowerCheck{badges(t.powercheck_bg)}', esc(t.powercheck.text))]))
+    bloecke = [kopf, '  <h2 class="themenkopf">Themeneinheiten</h2>\n' + liste(karten, 'liste einheiten')]
+    # Was zur ganzen Reihe gehört, steht zusammen unter einer Überschrift, am iPad zwei Karten nebeneinander:
+    # PowerCheck (grün wie die interaktiven Seiten, Text aus _thema.json), dann die Arbeiten (violett)
+    reihe = []
+    if t.powercheck_online:
+        reihe.append(karte('interaktiv', f'/{t.slug}/powercheck/', f'PowerCheck{badges(t.powercheck_bg)}',
+                           esc(t.powercheck.text), anker='powercheck'))
     if t.probeklassenarbeit_online:
-        bloecke.append(
-            '  <h2 class="themenkopf" id="probeklassenarbeit">Probeklassenarbeit</h2>\n'
-            + liste([karte('test', f'/{t.slug}/probeklassenarbeit/',
+        reihe.append(karte('test', f'/{t.slug}/probeklassenarbeit/',
                            f'Probeklassenarbeit{badges(t.probeklassenarbeit["bildungsgaenge"])}',
-                           'Die ganze Reihe zum Üben vor der Klassenarbeit · mit Lösung und Notentabelle'
-                           + (', auch interaktiv' if 'interaktiv' in t.probeklassenarbeit and t.probeklassenarbeit['interaktiv'].freigegeben else ''))]))
+                           'Die ganze Reihe zum Üben vor der Klassenarbeit&nbsp;· mit Lösung und Notentabelle'
+                           + (', auch interaktiv' if 'interaktiv' in t.probeklassenarbeit and t.probeklassenarbeit['interaktiv'].freigegeben else ''),
+                           anker='probeklassenarbeit'))
     if t.klassenarbeit_angekuendigt:
-        bloecke.append(
-            '  <h2 class="themenkopf" id="klassenarbeit">Klassenarbeit</h2>\n'
-            + liste([karte('test', f'/{t.slug}/klassenarbeit/',
+        reihe.append(karte('test', f'/{t.slug}/klassenarbeit/',
                            f'Klassenarbeit{badges(t.klassenarbeit["bildungsgaenge"])}',
-                           'Die Klassenarbeit zur ganzen Reihe · mit Lösung und Notentabelle')]))
+                           'Die Klassenarbeit zur ganzen Reihe&nbsp;· mit Lösung und Notentabelle', anker='klassenarbeit'))
     if t.wiederholung_angekuendigt:
-        bloecke.append(
-            '  <h2 class="themenkopf" id="wiederholungsklassenarbeit">Wiederholungsklassenarbeit</h2>\n'
-            + liste([karte('test', f'/{t.slug}/wiederholungsklassenarbeit/',
+        reihe.append(karte('test', f'/{t.slug}/wiederholungsklassenarbeit/',
                            f'Wiederholungsklassenarbeit{badges(t.wiederholungsklassenarbeit["bildungsgaenge"])}',
-                           'Die Wiederholung der Klassenarbeit zur ganzen Reihe · mit Lösung und Notentabelle')]))
-    return seite(f'happymatty/{t.titel}', bloecke)
+                           'Die Wiederholung der Klassenarbeit zur ganzen Reihe&nbsp;· mit Lösung und Notentabelle',
+                           anker='wiederholungsklassenarbeit'))
+    if reihe:
+        bloecke.append('  <h2 class="themenkopf">Für die ganze Lernreihe</h2>\n' + liste(reihe, 'liste raster'))
+    return seite(f'happymatty/{t.titel}', bloecke, zurueck=(f'/{heim.lower()}/', heim))
 
 
 def sortiert(themen):
@@ -914,15 +952,14 @@ def sortiert(themen):
 
 
 def baue_bildungsgang(bg, themen):
-    kopf = (f'  <a class="logo" href="/">{LOGO}</a>\n'
-            f'  <p class="kopf">{BILDUNGSGAENGE[bg]["name"]}</p>\n'
+    kopf = (f'  <p class="kopf">{BILDUNGSGAENGE[bg]["name"]}</p>\n'
             f'  <h1>{bg}</h1>\n')
     bloecke = [kopf]
     for fach in FAECHER:
         hier = sortiert(t for t in themen if t.fach == fach and t.einheiten_in(bg))
         if hier:
             bloecke.append(f'  <h2 class="themenkopf">{esc(fach)}</h2>\n'
-                           + liste([thema_karte(t, anzahl(len(t.einheiten_in(bg)))) for t in hier]))
+                           + liste([thema_karte(t, anzahl(len(t.einheiten_in(bg)))) for t in hier], 'liste raster'))
     if len(bloecke) == 1:
         bloecke.append(liste([graue_karte('Noch kein Material',
                                           'Hier erscheinen die Themen, sobald Material online ist.')]))
@@ -942,10 +979,6 @@ def baue_startseite(themen):
     """Startseite (Entscheidung 25.11.2026): direkt anklickbar sind nur die Klassen; unter „Themen“
     die Karte Themenbereiche (blau), unter „Training“ die Karte Interaktive Trainings (grün), beide
     führen eine Ebene tiefer."""
-    kopf = (f'  <div class="logo">{LOGO}</div>\n'
-            '  <p class="kopf"></p>\n'
-            '  <h1>Unterrichtsmaterial</h1>\n'
-            '  <p class="unterzeile autor">von Patrick Saul</p>\n')
     kacheln = [f'    <li><a href="/{bg.lower()}/"><span class="kuerzel">{bg}</span>'
                f'<span class="name">{d["kachel"]}</span></a></li>\n'
                for bg, d in BILDUNGSGAENGE.items() if d['seite']]
@@ -953,33 +986,31 @@ def baue_startseite(themen):
     n_einheiten = sum(len(t.einheiten) for t in mit_einheiten)
     n_trainings = sum(len(trainings_von(t)) for t in themen)
     bereiche = karte('bereich', '/themen/', 'Themenbereiche',
-                     f'{len(mit_einheiten)} Themenbereiche · {anzahl(n_einheiten)}')
+                     f'{len(mit_einheiten)}&nbsp;Themenbereiche · {anzahl(n_einheiten)}')
     trainings = karte('interaktiv', '/trainings/', 'Interaktive Trainings',
                       f'{n_trainings} Training' + ('' if n_trainings == 1 else 's'))
-    return seite('happymatty', [
-        kopf,
+    return seite('happymatty · ' + SEITENNAME, [
         '  <h2 class="themenkopf">Klassen</h2>\n' + liste(kacheln, 'klassen'),
-        '  <h2 class="themenkopf">Themen</h2>\n' + liste([bereiche]),
-        '  <h2 class="themenkopf">Training</h2>\n' + liste([trainings]),
-    ])
+        '  <h2 class="themenkopf">Alle Themen und Trainings</h2>\n' + liste([bereiche, trainings], 'liste raster gross'),
+    ], start=True)
 
 
 def baue_themenbereiche(themen):
     """/themen: alle Themen als grüne Karten, je Bildungsgang eine Gruppe (bis 25.11.2026 auf der
     Startseite)."""
-    kopf = (f'  <a class="logo" href="/">{LOGO}</a>\n'
-            '  <p class="kopf"></p>\n'
+    kopf = ('  <p class="kopf"></p>\n'
             '  <h1>Themenbereiche</h1>\n')
-    gruppen = [liste([thema_karte(t, f'{badges(t.bildungsgaenge)} {anzahl(len(t.einheiten))}') for t in hier])
+    gruppen = [f'  <h2 class="themenkopf"><span class="badge">{hier[0].bildungsgang}</span>'
+               f'{BILDUNGSGAENGE[hier[0].bildungsgang]["name"]}</h2>\n'
+               + liste([thema_karte(t, anzahl(len(t.einheiten))) for t in hier], 'liste raster')
                for hier in nach_bildungsgang(themen) if hier]
-    return seite('happymatty/Themenbereiche', [kopf, '  <hr class="trenner">\n'.join(gruppen)])
+    return seite('happymatty/Themenbereiche', [kopf] + gruppen)
 
 
 def baue_trainings(themen):
     """/trainings: alle freigegebenen interaktiven Seiten, je Thema unter dessen Namen, in der
     Reihenfolge der Reihe; die Karte führt direkt auf die Seite."""
-    kopf = (f'  <a class="logo" href="/">{LOGO}</a>\n'
-            '  <p class="kopf"></p>\n'
+    kopf = ('  <p class="kopf"></p>\n'
             '  <h1>Interaktive Trainings</h1>\n')
     bloecke = [kopf]
     for hier in nach_bildungsgang(themen):
@@ -992,7 +1023,7 @@ def baue_trainings(themen):
                                               esc(e.teilthema or e.interaktiv.text))
                                         for e in es]
                                        + ([karte('interaktiv', f'/{t.slug}/powercheck/', f'PowerCheck{badges(t.powercheck_bg)}',
-                                                 esc(t.powercheck.text))] if t.powercheck_online else [])))      # der PowerCheck der Reihe nach ihren Trainings
+                                                 esc(t.powercheck.text))] if t.powercheck_online else []), 'liste raster'))      # der PowerCheck der Reihe nach ihren Trainings
     if len(bloecke) == 1:
         bloecke.append(liste([graue_karte('Noch keine Trainings',
                                           'Hier erscheinen die Trainings, sobald sie online sind.')]))
@@ -1007,8 +1038,7 @@ def hat_ueberblick(pfad):
 def baue_ueberblick(themen):
     """/ueberblick: für die Lehrkraft, je Training mit Aufgabenüberblick eine Karte auf …/interaktiv#ueberblick,
     geordnet wie /trainings. Offen, aber von keiner Seite verlinkt und für Suchmaschinen gesperrt."""
-    bloecke = [f'  <a class="logo" href="/">{LOGO}</a>\n'
-               '  <p class="kopf"></p>\n'
+    bloecke = ['  <p class="kopf"></p>\n'
                '  <h1>Aufgabenüberblick</h1>\n']
     for hier in nach_bildungsgang(themen):
         for t in hier:
@@ -1020,7 +1050,7 @@ def baue_ueberblick(themen):
                                     f'PowerCheck{badges(t.powercheck_bg)}', esc(t.powercheck.text)))
             if karten:
                 bloecke.append(f'  <h2 class="themenkopf"><span class="thema">{esc(t.titel)}</span></h2>\n'
-                               + liste(karten))
+                               + liste(karten, 'liste raster'))
     return seite('happymatty/Aufgabenüberblick', bloecke, suchbar=False)
 
 
@@ -1052,11 +1082,10 @@ SYMBOL = ('<link rel="icon" href="/favicon.ico" sizes="any">\n'
 # Ein Symbol auf dem Home-Bildschirm für die ganze Website (CLAUDE.md): Der Verweis steht auf jeder Seite
 MANIFEST = '<link rel="manifest" href="/site.webmanifest">\n'
 BILDER = ('favicon.ico', 'stil/icon-32.png', 'apple-touch-icon.png')
-# Saison (Weihnachtszeit, CLAUDE.md): Jede Seite, die basis.css lädt, lädt auch saison.css und saison.js.
-# Interaktive Seiten laden basis.css nicht und bleiben deshalb ohne Saison.
-SAISON = ('<link rel="stylesheet" href="/stil/saison.css">\n'
-          '<script src="/stil/saison.js"></script>\n')
-MIT_KENNUNG = ('stil/saison.css', 'stil/saison.js', 'stil/app.js')
+# Saison (CLAUDE.md): Der Weihnachtsschmuck ruht, bis er zum neuen Gerüst passt. Verweise darauf nimmt
+# kennungen() aus jeder Seite heraus.
+SAISON = re.compile(r'<link rel="stylesheet" href="/stil/saison\.css[^>]*>\n?|<script src="/stil/saison\.js[^>]*></script>\n?')
+MIT_KENNUNG = ('stil/app.js', 'stil/schwarm.js', 'stil/farbe.js')
 
 
 def kennung(datei):
@@ -1064,12 +1093,11 @@ def kennung(datei):
 
 
 def kennungen(text):
-    """Hängt an basis.css, saison.css, saison.js und die Symbol-Verweise im Kopf die Kennung aus dem
-    Dateiinhalt an, ergänzt fehlende Symbol-Verweise direkt nach dem <title> und fehlende
-    Saison-Verweise direkt nach basis.css."""
+    """Hängt an basis.css, die Skripte des Gerüsts und die Symbol-Verweise im Kopf die Kennung aus dem
+    Dateiinhalt an, ergänzt fehlende Symbol-Verweise direkt nach dem <title> und nimmt Verweise auf den
+    ruhenden Weihnachtsschmuck heraus."""
     text = re.sub(r'/stil/basis\.css(\?v=[0-9a-f]+)?', f'/stil/basis.css?v={kennung("stil/basis.css")}', text)
-    if '/stil/basis.css' in text and '/stil/saison.css' not in text:
-        text = re.sub(r'(<link rel="stylesheet" href="/stil/basis\.css[^>]*>)\n?', lambda m: m.group(1) + '\n' + SAISON, text, count=1)
+    text = SAISON.sub('', text)
     for datei in MIT_KENNUNG:
         text = re.sub('/' + re.escape(datei) + r'(\?v=[0-9a-f]+)?', f'/{datei}?v={kennung(datei)}', text)
     if 'apple-touch-icon' not in text:
