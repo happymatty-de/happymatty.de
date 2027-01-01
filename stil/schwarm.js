@@ -1,9 +1,8 @@
 /* happymatty.de, Startseite: der Schwarm.
    Ein Schwarm aus Lichtpunkten und kleinen Ziffern schwimmt durch ein Koordinatensystem und bildet nacheinander
-   den Smiley, Funktionsgraphen aus dem Unterricht (Gerade, Parabel, zwei Geraden mit Schnittpunkt, Sinus …) und
-   dazwischen freie Figuren (Spirale, Zopf, liegende Acht, Rosette). Jeder Graph stimmt im gezeichneten
-   Koordinatensystem; bei den freien Figuren ruhen die Achsen. Terme und Koordinaten stehen nicht dabei: Das Bild
-   ist Schmuck, ausgeschrieben wird die Mathematik in den Trainings.
+   den Smiley und Funktionsgraphen aus dem Unterricht (Gerade, Parabel, zwei Geraden mit Schnittpunkt, Sinus …).
+   Jeder Graph stimmt im gezeichneten Koordinatensystem. Terme und Koordinaten stehen nicht dabei: Das Bild ist
+   Schmuck, ausgeschrieben wird die Mathematik in den Trainings.
 
    Groß (Klasse „vorhang“ an <html>): Die Bühne füllt den Bildschirm und läuft endlos, bis jemand tippt, wischt,
    scrollt oder eine Taste drückt. Dann zieht sie sich zum Band über der Startseite zusammen, der Schwarm
@@ -88,44 +87,18 @@
 
     // Graphen: Funktion und besondere Punkte (x, y) als kleine Ringe. Kein Term und keine Beschriftung der Punkte:
     // Das Bild zeigt nur, dass hier Mathematik ist; ausgeschrieben wird sie in den Trainings.
-    // Figuren: frei geformt, ohne Achsen. „kurven“ sind geschlossene Linien, die den Platz um den Ursprung füllen
-    // (t von 0 bis 1, a und b: halbe Breite und Höhe des freien Platzes in Einheiten), „teile“ Graphen wie oben.
-    // „gross“: nur auf der großen Bühne; im Band stünde die Form genau hinter der Überschrift oder wäre zu dünn besetzt.
-    // „viele“: nur mit vielen Teilchen, also nicht am Handy; dort ließe sich die Form nicht mehr lesen.
-    var ZWEI_PI = 6.283185307;
-    function spirale(t, a, b) {            // Doppelspirale: auf einem Arm hinaus, außen einen halben Kreis, auf dem anderen zurück
-      var R = Math.min(a, b), TH = ZWEI_PI * 1.75, u = t * (2 * TH + Math.PI), r, w;
-      if (u < TH) { r = R * u / TH; w = u; }
-      else if (u < TH + Math.PI) { r = R; w = u; }
-      else { w = 2 * TH + Math.PI - u; r = -R * w / TH; }
-      return [r * Math.cos(w), r * Math.sin(w)];
-    }
-    function acht(t, a, b) {               // liegende Acht (Lemniskate)
-      var A = Math.min(a, b * 2.6), w = t * ZWEI_PI, n = 1 + Math.sin(w) * Math.sin(w);
-      return [A * Math.cos(w) / n, A * Math.sin(w) * Math.cos(w) / n];
-    }
-    function kreis(i) {                    // Rosette wie mit dem Zirkel: ein Kreis in der Mitte (i = 0), sechs gleich große darum
-      return function (t, a, b) {
-        var r = Math.min(a, b) / 2, m = i ? r : 0, v = (i - 1) * ZWEI_PI / 6 + ZWEI_PI / 12, w = t * ZWEI_PI + v;
-        return [m * Math.cos(v) + r * Math.cos(w), m * Math.sin(v) + r * Math.sin(w)];
-      };
-    }
-    function welle(phase) { return function (x) { return 1.15 * Math.sin(0.78 * x + phase); }; }
+    // „gross“: nur auf der großen Bühne.
     var SZENEN = [
       { art: 'smiley', dauer: 10, gross: true },
       { art: 'graph', dauer: 13, teile: [function (x) { return 0.5 * x + 1; }] },
       { art: 'graph', dauer: 14, teile: [function (x) { return 0.5 * x * x - 2; }],
         punkte: [[-2, 0], [2, 0]] },
-      { art: 'figur', dauer: 15, kurven: [spirale], gross: true },
       { art: 'graph', dauer: 14,
         teile: [function (x) { return 0.5 * x + 1; }, function (x) { return -x + 4; }], punkte: [[2, 2]] },
-      { art: 'figur', dauer: 14, teile: [welle(0), welle(ZWEI_PI / 3), welle(2 * ZWEI_PI / 3)], gross: true },
       { art: 'graph', dauer: 14, teile: [function (x) { return -0.5 * x * x + 2; }],
         punkte: [[0, 2]] },
-      { art: 'figur', dauer: 14, kurven: [acht] },
       { art: 'graph', dauer: 14, teile: [function (x) { return 0.25 * x * x * x - x; }],
         punkte: [[-2, 0], [0, 0], [2, 0]] },
-      { art: 'figur', dauer: 15, kurven: [kreis(0), kreis(1), kreis(2), kreis(3), kreis(4), kreis(5), kreis(6)], gross: true, viele: true },
       { art: 'graph', dauer: 15, teile: [function (x) { return 1.5 * Math.sin(x); }] }
     ];
     var PARABEL = 2;       // das ruhige Bild
@@ -141,18 +114,6 @@
           if (vor) L += Math.hypot(x - vor[0], y - vor[1]); else if (pts.length) L += 0.0001;
           pts.push([x, y, L, vor ? 0 : 1]); vor = [x, y];
         } else vor = null;
-      }
-      return { pts: pts, L: L };
-    }
-    // Tabelle einer freien Kurve: geschlossen, um den Ursprung, so groß wie der freie Platz
-    function tabelleKurve(k) {
-      var a = Math.min(ox, W - ox) / einheit - 0.9, b = Math.min(oy, H - oy) / einheit - (g > 0.5 ? 1.2 : 0.45);
-      a = Math.max(1, Math.min(6.2, a)); b = Math.max(1, Math.min(3.5, b));
-      var n = 900, pts = [], L = 0, vor = null;
-      for (var i = 0; i <= n; i++) {
-        var p = k(i / n, a, b);
-        if (vor) L += Math.hypot(p[0] - vor[0], p[1] - vor[1]);
-        pts.push([p[0], p[1], L, 0]); vor = p;
       }
       return { pts: pts, L: L };
     }
@@ -204,7 +165,7 @@
       for (var i = 0; i < SZENEN.length; i++, n++) {
         if (n >= SZENEN.length) n = 0;
         var z = SZENEN[n];
-        if (!(z.gross && g < 0.6) && !(z.viele && nMax < 700) && !(z.art === 'smiley' && !smileyWolke().length)) return n;
+        if (!(z.gross && g < 0.6) && !(z.art === 'smiley' && !smileyWolke().length)) return n;
       }
       return 1;
     }
@@ -213,9 +174,7 @@
       szene = SZENEN[nr]; seit = 0; tabs = [];
     }
     function tabellen() {
-      var i; tabs = [];
-      if (szene.teile) for (i = 0; i < szene.teile.length; i++) tabs.push(tabelle(szene.teile[i]));
-      if (szene.kurven) for (i = 0; i < szene.kurven.length; i++) tabs.push(tabelleKurve(szene.kurven[i]));
+      tabs = []; if (szene.teile) for (var i = 0; i < szene.teile.length; i++) tabs.push(tabelle(szene.teile[i]));
       einsOrt();
     }
 
@@ -406,10 +365,7 @@
 
     // ---- Groß und Band
     function istGross() { return html.classList.contains('vorhang'); }
-    function zumBand() {
-      if (!istGross()) return; html.classList.remove('vorhang', 'auftakt'); buehne.style.cursor = '';
-      if (szene.art === 'figur' && szene.gross) seit = Math.max(seit, szene.dauer - 1.8);      // diese Form löst sich gleich auf
-    }
+    function zumBand() { if (!istGross()) return; html.classList.remove('vorhang', 'auftakt'); buehne.style.cursor = ''; }
     function zuGross() {
       if (ruhig || istGross()) return;
       html.classList.remove('zieht'); window.scrollTo(0, 0); html.classList.add('vorhang'); naechste(0);
