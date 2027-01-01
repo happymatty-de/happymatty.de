@@ -314,7 +314,7 @@
     }
 
     // ---- Schleife
-    var letzte = 0, laeuft = false, sichtbar = true;
+    var letzte = 0, laeuft = false, sichtbar = true, wartet = 0;
     var bilder = 0, dauer = 0, traege = 0, vorMittel = 0, vorGuete = 0, fest = false;
     function bild(jetzt) {
       if (!laeuft) return;
@@ -342,10 +342,10 @@
       if (wAlt !== W || hAlt !== H || Math.abs(eAlt - einheit) > 0.01) tabs = [];
       hell = Math.min(1, hell + dt / 1.4);
       schritt(dt); zeichnen();
-      requestAnimationFrame(bild);
+      wartet = requestAnimationFrame(bild);
     }
-    function los() { if (tot || laeuft || ruhig || document.hidden || !sichtbar) return; laeuft = true; letzte = performance.now(); requestAnimationFrame(bild); }
-    function halt() { laeuft = false; }
+    function los() { if (tot || laeuft || ruhig || document.hidden || !sichtbar) return; laeuft = true; letzte = performance.now(); wartet = requestAnimationFrame(bild); }
+    function halt() { laeuft = false; cancelAnimationFrame(wartet); }      // sonst liefe nach jedem Tab-Wechsel eine Schleife mehr
     function setzen() { for (var i = 0; i < nMax; i++) { var p = T[i]; aufGraph(tabs[0], p.s, P); p.x = p.px = ox + (P.x + P.nx * p.quer) * einheit; p.y = p.py = oy - (P.y + P.ny * p.quer) * einheit; } }
 
     messen();
