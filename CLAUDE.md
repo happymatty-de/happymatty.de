@@ -373,9 +373,9 @@ und alle Farbwerte stehen in `stil/basis.css`.
   grau gestrichelt, Titel `#9A9A9A`. Aufhellen in OKLCH, nicht mit Weiß mischen.
 - **Helle und dunkle Fassung:** Die dunkle Fassung hat eigene, festgelegte Farben
   (`html[data-farbe="dunkel"]` in `basis.css`), keine automatische Umfärbung, weil die Farben Bedeutung
-  tragen. Der runde Knopf rechts im Band öffnet die Auswahl „Automatisch“ (folgt dem Gerät,
-  Voreinstellung), „Hell“ und „Dunkel“ (`stil/farbe.js`). Gemerkt wird nur „hell“ oder „dunkel“ im
-  Browser (Schlüssel `hm-farbe`, steht in der Datenschutzerklärung). Interaktive Seiten und PDFs
+  tragen. Der runde Knopf rechts im Band öffnet die Auswahl „Dunkel“ (Voreinstellung, auch
+  auf hell eingestellten Geräten), „Hell“ und „Automatisch“ (folgt dem Gerät; `stil/farbe.js`). Gemerkt
+  wird nur „hell“ oder „auto“ im Browser (Schlüssel `hm-farbe`, steht in der Datenschutzerklärung). Interaktive Seiten und PDFs
   bleiben hell.
 - **Schrift:** Libertinus Sans, Überschriften und Kartentitel fett. Indie Flower, die Handschrift der
   Blätter, nur in der Kopfzeile über der Überschrift und im Schild „Vorläufige Version“.

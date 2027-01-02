@@ -1,14 +1,15 @@
 /* happymatty.de: helle oder dunkle Farben.
-   Drei Stellungen: „Automatisch“ folgt der Einstellung des Geräts, „Hell“ und „Dunkel“ legen die Farben fest.
+   Drei Stellungen: „Dunkel“ ist voreingestellt, auch auf Geräten, die auf hell stehen; „Hell“ legt die hellen Farben
+   fest, „Automatisch“ folgt der Einstellung des Geräts.
    Vor dem ersten Bild steht an <html> data-farbe="hell" oder "dunkel" (so wird gezeichnet) und
    data-wahl="auto", "hell" oder "dunkel" (das zeigt der Knopf oben rechts). Der Knopf öffnet eine kleine
-   Auswahl mit den drei Wörtern. Gemerkt wird nur „hell“ oder „dunkel“, im Speicher des Browsers
-   (localStorage, Schlüssel „hm-farbe“), und erst, wenn jemand eines von beiden wählt; „Automatisch“ löscht
+   Auswahl mit den drei Wörtern. Gemerkt wird nur „hell“ oder „auto“, im Speicher des Browsers
+   (localStorage, Schlüssel „hm-farbe“), und erst, wenn jemand eines von beiden wählt; „Dunkel“ löscht
    den Eintrag wieder (Datenschutzerklärung). */
 (function () {
   'use strict';
   var html = document.documentElement, SCHLUESSEL = 'hm-farbe';
-  var NAMEN = { auto: 'Automatisch', hell: 'Hell', dunkel: 'Dunkel' };
+  var NAMEN = { dunkel: 'Dunkel', hell: 'Hell', auto: 'Automatisch' };
   var BILD = {
     auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
     hell: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
@@ -19,8 +20,9 @@
   }
 
   // Die Wahl: aus dem Speicher des Browsers; lässt er sich nicht lesen oder beschreiben, gilt sie bis zum Neuladen
-  var wahl = 'auto';
-  try { var w = localStorage.getItem(SCHLUESSEL); if (w === 'hell' || w === 'dunkel') wahl = w; } catch (e) {}
+  var wahl = 'dunkel';
+  function gemerkt() { var w = localStorage.getItem(SCHLUESSEL); return w === 'hell' || w === 'auto' ? w : 'dunkel'; }
+  try { wahl = gemerkt(); } catch (e) {}
   function geraet() { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell'; }
 
   function setzen() {
@@ -36,7 +38,7 @@
   }
   function waehlen(neu) {
     wahl = neu;
-    try { if (neu === 'auto') localStorage.removeItem(SCHLUESSEL); else localStorage.setItem(SCHLUESSEL, neu); } catch (e) {}
+    try { if (neu === 'dunkel') localStorage.removeItem(SCHLUESSEL); else localStorage.setItem(SCHLUESSEL, neu); } catch (e) {}
     setzen();
   }
 
@@ -95,7 +97,7 @@
   }
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
-    try { var w = localStorage.getItem(SCHLUESSEL); wahl = w === 'hell' || w === 'dunkel' ? w : 'auto'; } catch (f) {}
+    try { wahl = gemerkt(); } catch (f) {}
     setzen();
   });
 })();
