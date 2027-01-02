@@ -104,15 +104,18 @@ FARBKNOPF = ('<button class="farbe" type="button" aria-label="Farben" aria-haspo
 # Die Bühne der Startseite: hinter Name und Titel läuft die Animation (stil/denkfunken.js, Hülle stil/buehne.js)
 BUEHNE = ('<header class="buehne" id="buehne">\n'
           '  <canvas id="lichtbild" aria-hidden="true"></canvas>\n'
+          # Im Band ist die ganze Fläche ein Knopf: Ein Tipp zeigt die Animation wieder groß (stil/buehne.js)
+          '  <button class="kino" id="kino" type="button" aria-label="Animation groß zeigen" title="Animation groß zeigen"></button>\n'
           '  <div class="marke">\n'
           f'    <p class="wortmarke">{LOGO}</p>\n'
           '    <h1><span>Mathematik</span> <span>für berufsbildende Schulen</span></h1>\n'
           '  </div>\n'
           '  <button class="weiter" id="weiter" type="button">Zum Material</button>\n'
           f'  <div class="knoepfe">{FARBKNOPF}'
-          '<button class="kino" id="kino" type="button" aria-label="Animation groß zeigen" title="Animation groß zeigen">'
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-          '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>\n'
+          # Vollbild; an iPad und iPhone das Fenster „Mehr Platz“ (stil/app.js)
+          '<button class="voll" id="vollbild" type="button" aria-label="Vollbild" title="Vollbild">'
+          f'<svg class="auf" {_SVG}><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>'
+          f'<svg class="ab" {_SVG}><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button></div>\n'
           '</header>\n')
 
 ZWECK = {  # Text unter dem Kartentitel, vor „(PDF, n Seiten)“

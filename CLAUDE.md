@@ -388,7 +388,7 @@ und alle Farbwerte stehen in `stil/basis.css`.
   Staub, jedes Mal eine andere Art. Wo der Staub am dichtesten ist, blitzen Funken auf. Im Bild stehen
   keine Terme und keine Koordinaten: Es ist Schmuck, ausgeschrieben wird die Mathematik in den Trainings.
   - **Groß und Band:** Wer von außen kommt, sieht die Bühne groß, bis er tippt, wischt, scrollt oder eine
-    Taste drückt; dann wird sie zum Band über der Startseite, und der runde Knopf macht sie wieder groß.
+    Taste drückt; dann wird sie zum Band über der Startseite, und ein Tipp irgendwo ins Band macht sie wieder groß.
     Wer über das Logo oder im Verlauf zurückkommt, sieht gleich das Band mit einem Graphen. Groß läuft im
     Querformat kein Graph durch den Titel; im Band laufen flache, breite Graphen hinter ihm durch, ein
     dunkler Schleier hält ihn lesbar.
@@ -447,6 +447,9 @@ und alle Farbwerte stehen in `stil/basis.css`.
 Am iPad beendet jeder schnelle Strich nach unten das echte Vollbild. Deshalb lässt sich happymatty
 dort als Symbol ablegen und läuft dann ohne Leiste von Safari.
 
+- **Vollbild-Knopf** rechts im Band der Startseite, wie in den Trainings: Vollbild an Tafel, Mac und Android
+  (endet, sobald man eine andere Seite öffnet); am iPad und iPhone das Fenster „Mehr Platz“, das erklärt,
+  wie das Symbol entsteht. Vom Symbol geöffnet fehlt der Knopf (`stil/app.js`).
 - `site.webmanifest` macht aus der ganzen Website eine App: Ein Symbol genügt, auch wenn es in einem
   Training angelegt wurde. Den Verweis darauf ergänzt `bauen.py` auf jeder Seite.
 - **PDFs** hätten in der App keinen sichtbaren Weg zurück. `stil/app.js` öffnet sie dort unter

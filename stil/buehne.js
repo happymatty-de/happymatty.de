@@ -5,8 +5,8 @@
 
    Groß (Klasse „vorhang“ an <html>): Die Bühne füllt den Bildschirm, bis jemand tippt, wischt, scrollt oder eine Taste
    drückt. Dann zieht sie sich zum Band über der Startseite zusammen. Groß beginnt nur, wer von außen auf die Startseite
-   kommt; wer über das Logo zurückkehrt oder im Verlauf zurückgeht, sieht gleich das Band. Der runde Knopf im Band macht
-   wieder groß. Bei reduzierter Bewegung und wenn die Animation nicht läuft, steht ein ruhiges Bild. Gespeichert wird
+   kommt; wer über das Logo zurückkehrt oder im Verlauf zurückgeht, sieht gleich das Band. Ein Tipp irgendwo ins Band macht
+   wieder groß (der unsichtbare Knopf „kino“ liegt über der ganzen Fläche). Bei reduzierter Bewegung und wenn die Animation nicht läuft, steht ein ruhiges Bild. Gespeichert wird
    nichts, geladen wird nichts von außen. */
 (function () {
   'use strict';
@@ -220,9 +220,16 @@
     }
 
     // ---- Groß und Band
+    var bandSeit = -900;
+    function insBandGetippt(e) {
+      if (e.timeStamp - bandSeit < 900) return;      // der Tipp, der gerade erst zum Band geführt hat, zählt nicht doppelt
+      if (menueOffen) { menueOffen = false; return; }      // dieser Tipp hat nur die Farbauswahl geschlossen
+      zuGross();
+    }
     function zumBand() {
       if (!istGross()) return;
       html.classList.remove('vorhang', 'auftakt'); buehne.style.cursor = '';
+      bandSeit = performance.now();
       regung();
     }
     function zuGross() {
@@ -236,7 +243,7 @@
     }
     buehne.addEventListener('click', tippen);
     var kino = document.getElementById('kino');
-    if (kino) kino.addEventListener('click', zuGross);
+    if (kino) kino.addEventListener('click', insBandGetippt);
     // An der Tafel: der Mauszeiger verschwindet, solange er ruht
     var maus = 0;
     function zeiger() {
@@ -254,12 +261,16 @@
         if (beobachter) beobachter.disconnect();
         buehne.removeEventListener('click', tippen);
         buehne.removeEventListener('mousemove', zeiger);
-        if (kino) kino.removeEventListener('click', zuGross);
+        if (kino) kino.removeEventListener('click', insBandGetippt);
         buehne.style.cursor = '';
         beenden();
         if (ruhigesBild) ruhigesBild();
       } };
   }
+
+  // War beim Antippen die Farbauswahl offen (stil/farbe.js)? Als Erstes gefragt, bevor sie sich schließt
+  var menueOffen = false;
+  window.addEventListener('pointerdown', function () { menueOffen = !!document.querySelector('.farbwahl:not([hidden])'); }, { passive: true, capture: true });
 
   // Jede Bedienung setzt eine ruhende Bühne fort
   function regen() { if (aktuell) aktuell.regung(); }
