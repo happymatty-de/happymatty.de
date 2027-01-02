@@ -84,8 +84,11 @@ KOPF = '''<!DOCTYPE html>
 </head>
 '''
 # Fußzeile: ohne Namen der Lehrkraft (der steht nur in Impressum und Datenschutzerklärung)
-FUSS = ('<footer class="fuss">CC BY-NC-SA 4.0 · <span class="name">happymatty.de</span> · '
-        '<a href="/datenschutz/">Datenschutzerklärung</a> · <a href="/impressum/">Impressum</a></footer>\n'
+FUSS = ('<footer class="fuss">\n'
+        '  <p class="wege"><a href="/info/">Über happymatty</a><a href="/datenschutz/">Datenschutz</a>'
+        '<a href="/impressum/">Impressum</a></p>\n'
+        '  <p class="lizenz">CC BY-NC-SA 4.0 · <span class="name">happymatty.de</span></p>\n'
+        '</footer>\n'
         '</body>\n</html>\n')
 LOGO = '<img src="/stil/icon-192.png" alt=""><span>happymatty<small>.de</small></span>'
 SEITENNAME = 'Mathematik für berufsbildende Schulen'
@@ -993,8 +996,6 @@ def baue_startseite(themen):
     return seite('happymatty · ' + SEITENNAME, [
         '  <h2 class="themenkopf">Klassen</h2>\n' + liste(kacheln, 'klassen'),
         '  <h2 class="themenkopf">Alle Themen und Trainings</h2>\n' + liste([bereiche, trainings], 'liste raster gross'),
-        '  <h2 class="themenkopf">Über diese Seite</h2>\n' + liste([karte(
-            'info', '/info/', 'Über happymatty', 'Für wen die Seite ist und was sie speichert')]),
     ], start=True)
 
 

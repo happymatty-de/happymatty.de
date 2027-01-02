@@ -320,8 +320,8 @@ Skript.
 - **Startseite** `/`: oben die Bühne mit Staub und Lichtfunken (Gestaltung), darin „happymatty.de“ und die
   Überschrift „Mathematik für berufsbildende Schulen“; unter „Klassen“ eine Kachel je Bildungsgang,
   unter „Alle Themen und Trainings“ die blaue Karte **Themenbereiche** und die grüne Karte
-  **Interaktive Trainings** mit ihren Zahlen, ganz unten unter „Über diese Seite“ die graue Karte
-  **Über happymatty**. Keine Titel einzelner Blätter, kein Name der Lehrkraft.
+  **Interaktive Trainings** mit ihren Zahlen. Keine Titel einzelner Blätter, kein Name der Lehrkraft;
+  „Über happymatty“ steht in der Fußzeile, nicht als Karte.
 - **Über happymatty** `/info`: in einfachen Worten, was die Seite ist, für wen, was sie speichert und wie
   oft sie genutzt wird, weil kaum jemand die Datenschutzerklärung öffnet. Von Hand geschrieben. Ändert
   sich die Datenschutzerklärung (Lernstand, Zählung), zieht der Thread diese Seite im selben Schritt nach.
@@ -408,8 +408,9 @@ und alle Farbwerte stehen in `stil/basis.css`.
   und auf den Seiten der Arbeiten sind es Kacheln mit farbiger Füllung (Aufgabenblatt blau, Lösung
   orange, interaktiv grün, Tests lila, Notentabelle himmelblau); die Kacheln der Bildungsgänge sind
   lila mit weißer Schrift.
-- **Fußzeile** mittig: „CC BY-NC-SA 4.0 · happymatty.de · Datenschutzerklärung · Impressum“, ohne den
-  Namen der Lehrkraft.
+- **Fußzeile** mittig, zwei Zeilen: kräftig die Links „Über happymatty“, „Datenschutz“ und „Impressum“, am
+  Handy nebeneinander und mit Platz für den Finger; darunter klein „CC BY-NC-SA 4.0 · happymatty.de“, ohne
+  den Namen der Lehrkraft.
 - **Seitentitel** (`<title>`): Startseite `happymatty · Mathematik für berufsbildende Schulen`, sonst
   „happymatty“ vorn, Schrägstriche ohne Leerzeichen: `happymatty/Themenbereiche`,
   `happymatty/Aufgabenüberblick`, `happymatty/bf2`, `happymatty/Lineare Funktionen`,
