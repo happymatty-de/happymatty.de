@@ -137,7 +137,7 @@ python3 _werkzeuge/bauen.py --bestand  # was veröffentlicht ist (Quelle, Stand)
 - **Baut nicht:** interaktive Seiten, Datenschutzerklärung, Impressum, `404.html`, Weiterleitungen,
   PDFs. Dort erneuert es nur die Kennungen `?v=…` im Kopf, ergänzt fehlende Verweise auf Symbol und
   Manifest und nimmt Verweise auf den ruhenden Weihnachtsschmuck heraus; einem PDF trägt es den Titel
-  ein. Weil jeder Verweis auf `basis.css`, `farbe.js`, `schwarm.js`, `app.js` und die Symbole eine
+  ein. Weil jeder Verweis auf `basis.css`, `farbe.js`, `buehne.js`, `denkfunken.js`, `app.js` und die Symbole eine
   Kennung aus dem Inhalt trägt, läuft das Skript nach jeder Änderung an diesen Dateien und bei jeder
   neuen Seite. Band und Fußzeile von Datenschutzerklärung, Impressum und `404.html` stehen von Hand
   in diesen Dateien: Ändert sich das Gerüst, zieht der Thread sie dort nach.
@@ -317,7 +317,7 @@ alles Neue nach Skill `mathe` (`LF1_Kurztest_1_v19.1.pdf`).
 Zwei Wege zum Material: nach Thema für alle, nach Bildungsgang für die Schüler. Das HTML baut das
 Skript.
 
-- **Startseite** `/`: oben die Bühne mit dem Schwarm (Gestaltung), darin „happymatty.de“ und die
+- **Startseite** `/`: oben die Bühne mit Staub und Lichtfunken (Gestaltung), darin „happymatty.de“ und die
   Überschrift „Mathematik für berufsbildende Schulen“; unter „Klassen“ eine Kachel je Bildungsgang,
   unter „Alle Themen und Trainings“ die blaue Karte **Themenbereiche** und die grüne Karte
   **Interaktive Trainings** mit ihren Zahlen. Keine Titel einzelner Blätter, kein Name der Lehrkraft.
@@ -364,7 +364,7 @@ und alle Farbwerte stehen in `stil/basis.css`.
 - **Farben:** ein Grau `#6E6E6E` für allen grauen Text; Blau `#0072B2` (Aufgabenblatt, Themen, Links),
   Füllung `#E0EDF8`; Grün `#26870C` (Thema, interaktive Seiten); Akzentlila `#8C57AE`, Füllung
   `#EBE5EF` (Teilthema, Kennzeichen, Kacheln der Bildungsgänge, Tests); Orange `#D55E00` (Lösungen);
-  Himmelblau `#3D8DBB` (Notentabellen); Band und Bühne Tiefblau `#072F4D` bis `#0B5488`; Gesperrtes
+  Himmelblau `#3D8DBB` (Notentabellen); Band Tiefblau `#072F4D` bis `#0B5488`, Bühne dunkler, `#0F5F90` bis `#041B2E`; Gesperrtes
   grau gestrichelt, Titel `#9A9A9A`. Aufhellen in OKLCH, nicht mit Weiß mischen.
 - **Helle und dunkle Fassung:** Die dunkle Fassung hat eigene, festgelegte Farben
   (`html[data-farbe="dunkel"]` in `basis.css`), keine automatische Umfärbung, weil die Farben Bedeutung
@@ -378,14 +378,22 @@ und alle Farbwerte stehen in `stil/basis.css`.
   Ziels): Übersicht und Arbeiten → Thema, Themenseite → Bildungsgang, alle anderen Seiten →
   Startseite. In der Mitte das Logo (Symbol und „happymatty.de“) als Link auf die Startseite, rechts
   der Farbknopf.
-- **Bühne der Startseite** (`stil/schwarm.js`): Ein Schwarm aus Lichtpunkten und kleinen Ziffern
-  bildet in einem Koordinatensystem nacheinander den Smiley und Funktionsgraphen aus dem Unterricht.
-  Im Bild stehen keine Terme und keine Koordinaten: Es ist Schmuck, ausgeschrieben wird die Mathematik
-  in den Trainings. Wer von außen kommt, sieht die Bühne groß, bis er tippt, wischt, scrollt oder eine
-  Taste drückt; dann wird sie zum Band über der Startseite, und der runde Knopf daneben macht sie
-  wieder groß. Wer über das Logo oder im Verlauf zurückkommt, sieht gleich das Band. Bei reduzierter
-  Bewegung steht ein ruhiges Bild; kommt ein Gerät nicht nach, rechnet die Leinwand gröber.
-  Gespeichert wird nichts, geladen wird nichts von außen.
+- **Bühne der Startseite:** Feiner Staub fliegt herein und bildet den Smiley; er zwinkert, ein Wind löst
+  ihn auf, dann entsteht das Koordinatensystem und darin eine Funktion nach der anderen als Strom aus
+  Staub, jedes Mal eine andere Art. Wo der Staub am dichtesten ist, blitzen Funken auf. Im Bild stehen
+  keine Terme und keine Koordinaten: Es ist Schmuck, ausgeschrieben wird die Mathematik in den Trainings.
+  - **Groß und Band:** Wer von außen kommt, sieht die Bühne groß, bis er tippt, wischt, scrollt oder eine
+    Taste drückt; dann wird sie zum Band über der Startseite, und der runde Knopf macht sie wieder groß.
+    Wer über das Logo oder im Verlauf zurückkommt, sieht gleich das Band mit einem Graphen. Groß läuft im
+    Querformat kein Graph durch den Titel; im Band laufen flache, breite Graphen hinter ihm durch, ein
+    dunkler Schleier hält ihn lesbar.
+  - **Sparsam:** höchstens 30 Bilder je Sekunde, Staubmenge nach Gerät und Messung. Sie hält an, wenn sie
+    nicht zu sehen ist, und ohne Bedienung nach 20 Minuten groß oder 5 Minuten im Band.
+  - **Ruhiges Bild** bei reduzierter Bewegung und wenn ein Gerät die Animation nicht schafft.
+  - **Dateien:** `stil/buehne.js` regelt groß und Band, Bedienung, Pausen und das ruhige Bild.
+    `stil/denkfunken.js` ist die Animation; sie wird aus einer Quelle im privaten Backup erzeugt
+    (`denkfunken/LIESMICH.md`) und hier nie von Hand geändert.
+  - Gespeichert wird nichts, geladen wird nichts von außen.
 - **Kopfzeile** über der Überschrift, linksbündig: Fach (grau, Link auf die Startseite) · Thema (grün,
   Link auf die Themenseite) · auf der Übersicht einer Einheit Teilthema (lila, ohne Link).
   Themenseite: nur das Fach; Einstiegsseite: voller Name des Bildungsgangs, Überschrift das Kürzel.
@@ -445,7 +453,7 @@ dort als Symbol ablegen und läuft dann ohne Leiste von Safari.
 
 Bis 31.12.2026 sah das Gerüst vom 24. November bis 6. Januar weihnachtlich aus. Zum neuen Gerüst
 passt dieser Schmuck nicht: Seit 01.01.2027 lädt ihn keine Seite mehr, und `bauen.py` nimmt Verweise
-darauf heraus. Wie eine Saison im neuen Gerüst aussieht, entscheidet die Lehrkraft (Idee: Der Schwarm
+darauf heraus. Wie eine Saison im neuen Gerüst aussieht, entscheidet die Lehrkraft (Idee: Der Staub
 der Startseite formt eigene Figuren).
 
 - **Was noch hier liegt:** `stil/saison.css`, `stil/saison.js`, die Bilder in `stil/weihnachten/`

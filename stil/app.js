@@ -1,4 +1,4 @@
-/* happymatty als Symbol auf dem Home-Bildschirm von iPad und iPhone (CLAUDE.md, Abschnitt „Symbol auf dem Home-Bildschirm“).
+/* happymatty als Symbol auf dem Home-Bildschirm von iPad und iPhone.
    Dort hat ein PDF keinen sichtbaren Weg zurück. Über www. liegt es außerhalb der App (scope in site.webmanifest),
    und iPadOS zeigt oben eine Leiste mit Schließen. Im Browser ändert sich nichts. */
 (function () {

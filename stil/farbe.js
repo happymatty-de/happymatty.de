@@ -1,4 +1,4 @@
-/* happymatty.de: helle oder dunkle Farben (CLAUDE.md, Gestaltung).
+/* happymatty.de: helle oder dunkle Farben.
    Drei Stellungen: „Automatisch“ folgt der Einstellung des Geräts, „Hell“ und „Dunkel“ legen die Farben fest.
    Vor dem ersten Bild steht an <html> data-farbe="hell" oder "dunkel" (so wird gezeichnet) und
    data-wahl="auto", "hell" oder "dunkel" (das zeigt der Knopf oben rechts). Der Knopf öffnet eine kleine

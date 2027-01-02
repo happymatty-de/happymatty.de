@@ -98,9 +98,9 @@ FARBKNOPF = ('<button class="farbe" type="button" aria-label="Farben" aria-haspo
              '<path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>'
              f'<svg class="mond" {_SVG}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
              '</button>')
-# Die Bühne der Startseite: der Schwarm (stil/schwarm.js) läuft hinter Name und Titel
+# Die Bühne der Startseite: hinter Name und Titel läuft die Animation (stil/denkfunken.js, Hülle stil/buehne.js)
 BUEHNE = ('<header class="buehne" id="buehne">\n'
-          '  <canvas id="schwarm" aria-hidden="true"></canvas>\n'
+          '  <canvas id="lichtbild" aria-hidden="true"></canvas>\n'
           '  <div class="marke">\n'
           f'    <p class="wortmarke">{LOGO}</p>\n'
           '    <h1><span>Mathematik</span> <span>für berufsbildende Schulen</span></h1>\n'
@@ -844,8 +844,9 @@ def seite(titel, bloecke, suchbar=True, zurueck=None, start=False):
     kopf = KOPF.format(titel=esc(titel))
     if not suchbar:      # für Suchmaschinen gesperrt
         kopf = kopf.replace('</title>\n', '</title>\n<meta name="robots" content="noindex">\n', 1)
-    if start:            # nur die Startseite lädt den Schwarm
-        kopf = kopf.replace('</head>\n', '<script src="/stil/schwarm.js"></script>\n</head>\n', 1)
+    if start:            # nur die Startseite lädt die Animation und ihre Hülle
+        kopf = kopf.replace('</head>\n', '<script src="/stil/denkfunken.js" defer></script>\n'
+                                         '<script src="/stil/buehne.js"></script>\n</head>\n', 1)
     oben = '<body class="start">\n' + BUEHNE if start else '<body>\n' + band(zurueck)
     return kopf + oben + '<main class="seite">\n\n' + '\n'.join(bloecke) + '\n</main>\n' + FUSS
 
@@ -1085,7 +1086,7 @@ BILDER = ('favicon.ico', 'stil/icon-32.png', 'apple-touch-icon.png')
 # Saison (CLAUDE.md): Der Weihnachtsschmuck ruht, bis er zum neuen Gerüst passt. Verweise darauf nimmt
 # kennungen() aus jeder Seite heraus.
 SAISON = re.compile(r'<link rel="stylesheet" href="/stil/saison\.css[^>]*>\n?|<script src="/stil/saison\.js[^>]*></script>\n?')
-MIT_KENNUNG = ('stil/app.js', 'stil/schwarm.js', 'stil/farbe.js')
+MIT_KENNUNG = ('stil/app.js', 'stil/denkfunken.js', 'stil/buehne.js', 'stil/farbe.js')
 
 
 def kennung(datei):

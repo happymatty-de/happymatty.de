@@ -1,6 +1,6 @@
 /* Gemeinsame Gestaltung des Gerüsts von happymatty.de: Startseite, Übersichten, Themenseiten, Textseiten.
    Auftritt „Mathematik für berufsbildende Schulen“ (Vorschlag B, Januar 2027).
-   Aufbau: tiefblaues Band oben (auf der Startseite die Bühne mit dem Schwarm, stil/schwarm.js),
+   Aufbau: tiefblaues Band oben (auf der Startseite die Bühne mit der Animation, stil/buehne.js),
    darunter eine helle Fläche mit Kästchenpapier, Karten mit Symbol. Die Farben tragen dieselbe Bedeutung
    wie auf den Aufgabenblättern: Blau Aufgabenblatt, Orange Lösung, Grün interaktiv, Lila Tests und Klassen. */
 
@@ -407,19 +407,20 @@ a.badge:active{filter:brightness(.9)}
 .fliesstext .kasten{margin:1.4rem 0;padding:.2rem 1rem .1rem;border-left:4px solid var(--blau);background:var(--blauhell);border-radius:0 8px 8px 0}
 .fliesstext .kasten h3{margin-top:.6rem}
 
-/* ------------------------------------------------------------------ Startseite: die Bühne mit dem Schwarm */
+/* ------------------------------------------------------------------ Startseite: die Bühne mit Staub und Lichtfunken */
 
 .buehne{
   position:relative;overflow:hidden;flex:none;
   height:15.5rem;
   color:#fff;
-  background:radial-gradient(120% 95% at 50% -10%,#1379B8 0%,#0B5488 38%,var(--tief) 100%);
+  background:radial-gradient(125% 114% at 50% -10%,#0F5F90 0%,#09436C 38%,#041B2E 100%);   /* hell und dunkel gleich */
   transition:height .75s cubic-bezier(.65,0,.2,1);
   -webkit-user-select:none;user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
 .buehne canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* Name der Seite und Titel: auf der Bühne immer lesbar, ein weicher Schatten des Wassers liegt dahinter */
+/* Name der Seite und Titel: auf der Bühne immer lesbar. Im Band läuft die Kurve dahinter durch, deshalb liegt dort ein
+   dunkler Schleier dazwischen */
 .marke{
   position:absolute;left:50%;top:50%;z-index:2;
   width:min(92%,52rem);
@@ -428,7 +429,16 @@ a.badge:active{filter:brightness(.9)}
   transition:top .75s cubic-bezier(.65,0,.2,1),transform .75s cubic-bezier(.65,0,.2,1);
   pointer-events:none;
 }
-.marke::before{content:"";position:absolute;inset:-2.5rem -3rem;z-index:-1;border-radius:50%;
+.marke::before,.marke::after{content:"";position:absolute;z-index:-1;transition:opacity .75s}
+/* im Band: gleich dicht unter der ganzen Schrift, nach außen weich auslaufend */
+.marke::before{inset:-4.5rem -14rem;
+  background:rgba(4,27,46,.56);
+  -webkit-mask:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 8rem,#000 14rem,#000 calc(100% - 14rem),rgba(0,0,0,.5) calc(100% - 8rem),transparent),linear-gradient(transparent,#000 5rem,#000 calc(100% - 5rem),transparent);
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 8rem,#000 14rem,#000 calc(100% - 14rem),rgba(0,0,0,.5) calc(100% - 8rem),transparent),linear-gradient(transparent,#000 5rem,#000 calc(100% - 5rem),transparent);
+  mask-composite:intersect}
+/* groß: ein weicher Schatten, der die y-Achse hinter dem Titel zurücknimmt */
+.marke::after{inset:-2.5rem -3rem;opacity:0;border-radius:50%;
   background:radial-gradient(closest-side,rgba(7,47,77,.78),rgba(7,47,77,.5) 55%,rgba(7,47,77,0))}
 .wortmarke{display:flex;align-items:center;justify-content:center;gap:.7rem;margin:0;font-weight:700;font-size:1.55rem;line-height:1;letter-spacing:.01em}
 .wortmarke{transition:font-size .75s cubic-bezier(.65,0,.2,1)}
@@ -460,9 +470,11 @@ a.badge:active{filter:brightness(.9)}
 @media (hover:hover){.weiter:hover{background:rgba(255,255,255,.24)}}
 .buehne button:focus-visible{outline:3px solid #FFB000;outline-offset:2px}
 
-/* Groß: die Bühne füllt den Bildschirm, bis jemand tippt, wischt, scrollt oder eine Taste drückt (stil/schwarm.js) */
+/* Groß: die Bühne füllt den Bildschirm, bis jemand tippt, wischt, scrollt oder eine Taste drückt (stil/buehne.js) */
 html.vorhang .buehne{height:100vh;height:100dvh;cursor:pointer}
 html.vorhang .buehne .marke{top:74%;transform:translate(-50%,-50%)}
+html.vorhang .buehne .marke::before{opacity:0}
+html.vorhang .buehne .marke::after{opacity:1}
 /* groß steht der Name im Vordergrund, der Titel der Seite darunter */
 html.vorhang .buehne .wortmarke{font-size:clamp(2.7rem,8.2vw,4.8rem);letter-spacing:0}
 html.vorhang .buehne .wortmarke img{width:0;height:0;margin-right:-.7rem;opacity:0}
@@ -471,18 +483,24 @@ html.vorhang .buehne .weiter{display:inline-flex}
 html.vorhang .buehne .knoepfe{opacity:0;visibility:hidden}
 html.vorhang main,html.vorhang .fuss{visibility:hidden}   /* solange die Bühne groß ist, bleibt der Fokus bei ihr */
 html.vorhang,html.vorhang body{overflow:hidden}
-/* In einen Rahmen eingebettet (Klassen von stil/schwarm.js): Am iPad kommt dort vom Wischen nur das Rollen an. Deshalb
+/* In einen Rahmen eingebettet (Klassen von stil/buehne.js): Am iPad kommt dort vom Wischen nur das Rollen an. Deshalb
    lässt sich unter der großen Bühne unsichtbar rollen: Die Seite selbst steht fest, nur ein leerer Platz dahinter bewegt
    sich, und das Rollen löst die Bühne auf. „zieht“ hält das, bis die Geste zu Ende ist; dann steht die Seite oben. */
 html.rahmen.vorhang,html.rahmen.zieht{overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;scrollbar-width:none}   /* nicht „visible“: sonst gälte das „hidden“ von body für das ganze Fenster */
 html.rahmen.vorhang::-webkit-scrollbar,html.rahmen.zieht::-webkit-scrollbar{display:none}
 html.rahmen.vorhang body,html.rahmen.zieht body{position:fixed;inset:0;overflow:hidden}
 html.rahmen.vorhang::after,html.rahmen.zieht::after{content:"";display:block;height:150vh}
-/* Auftakt beim ersten Aufruf: erst der Schwarm, dann Name und Titel, zuletzt der Knopf */
+/* Auftakt beim ersten Aufruf: erst die Animation, dann Name und Titel, zuletzt der Knopf */
 html.auftakt .marke{animation:auf 1.4s 1s both}
 html.auftakt .weiter{animation:auf 1s 3s both}
 @keyframes auf{from{opacity:0}to{opacity:1}}
-@media (max-height:30rem){html.vorhang .buehne .marke{top:66%}html.vorhang .buehne .weiter{display:none}}
+/* niedriges Fenster, etwa ein Handy quer: der Titel klein am unteren Rand, damit die Bühne darüber frei bleibt */
+@media (max-height:30rem){
+  html.vorhang .buehne .marke{top:auto;bottom:.9rem;transform:translate(-50%,0)}
+  html.vorhang .buehne .wortmarke{font-size:1.9rem}
+  html.vorhang .buehne h1{font-size:1.05rem;margin-top:.3rem}
+  html.vorhang .buehne .weiter{display:none}
+}
 
 .start .seite{padding-top:.4rem}
 .start .themenkopf{margin-top:2rem}
