@@ -134,12 +134,12 @@ python3 _werkzeuge/bauen.py --bestand  # was veröffentlicht ist (Quelle, Stand)
   Übersicht jeder Themeneinheit, `/<thema>/probeklassenarbeit`, `/<thema>/klassenarbeit`,
   `/<thema>/wiederholungsklassenarbeit`. Kennzeichen, Zählungen, Reihenfolge, Seitenzahlen und
   „· mit Test“ ergeben sich aus den Beschreibungsdateien; das HTML steht im Skript.
-- **Baut nicht:** interaktive Seiten, Datenschutzerklärung, Impressum, `404.html`, Weiterleitungen,
-  PDFs. Dort erneuert es nur die Kennungen `?v=…` im Kopf, ergänzt fehlende Verweise auf Symbol und
+- **Baut nicht:** interaktive Seiten, Datenschutzerklärung, Impressum, „Über happymatty“ (`/info`),
+  `404.html`, Weiterleitungen, PDFs. Dort erneuert es nur die Kennungen `?v=…` im Kopf, ergänzt fehlende Verweise auf Symbol und
   Manifest und nimmt Verweise auf den ruhenden Weihnachtsschmuck heraus; einem PDF trägt es den Titel
   ein. Weil jeder Verweis auf `basis.css`, `farbe.js`, `buehne.js`, `denkfunken.js`, `app.js` und die Symbole eine
   Kennung aus dem Inhalt trägt, läuft das Skript nach jeder Änderung an diesen Dateien und bei jeder
-  neuen Seite. Band und Fußzeile von Datenschutzerklärung, Impressum und `404.html` stehen von Hand
+  neuen Seite. Band und Fußzeile von Datenschutzerklärung, Impressum, `/info` und `404.html` stehen von Hand
   in diesen Dateien: Ändert sich das Gerüst, zieht der Thread sie dort nach.
 
 ### `_einheit.json`
@@ -320,7 +320,12 @@ Skript.
 - **Startseite** `/`: oben die Bühne mit Staub und Lichtfunken (Gestaltung), darin „happymatty.de“ und die
   Überschrift „Mathematik für berufsbildende Schulen“; unter „Klassen“ eine Kachel je Bildungsgang,
   unter „Alle Themen und Trainings“ die blaue Karte **Themenbereiche** und die grüne Karte
-  **Interaktive Trainings** mit ihren Zahlen. Keine Titel einzelner Blätter, kein Name der Lehrkraft.
+  **Interaktive Trainings** mit ihren Zahlen, ganz unten unter „Über diese Seite“ die graue Karte
+  **Über happymatty**. Keine Titel einzelner Blätter, kein Name der Lehrkraft.
+- **Über happymatty** `/info`: in einfachen Worten, was die Seite ist, für wen, was sie speichert und wie
+  oft sie genutzt wird, weil kaum jemand die Datenschutzerklärung öffnet. Von Hand geschrieben. Ändert
+  sich die Datenschutzerklärung (Lernstand, Zählung), zieht der Thread diese Seite im selben Schritt nach.
+  Die Grafik der Seitenaufrufe je Monat kommt dazu, sobald einige Monate gezählt sind.
 - **Themenbereiche** `/themen`: alle Themen als blaue Karten mit Symbol, Unterzeile und Zahl der
   Themeneinheiten, gruppiert nach Bildungsgang (BF1, BF2, BGY, danach FSTM, DBOS), je Gruppe eine
   Überschrift mit Kennzeichen und Namen des Bildungsgangs, innerhalb nach `reihenfolge`. Ältere
@@ -350,7 +355,7 @@ ab dem 2. Halbjahr 2026/27, DBOS ab 2027/28 schaltet die Werkstatt frei). Bereic
 vorgesehen „Grundlagen“; vor seiner ersten Seite fragt die Werkstatt nach Adresse und Aufbau.
 
 Reservierte Ordner, nie ein Thema: `stil`, `bf1`, `bf2`, `bgy`, `fstm`, `dbos`, `datenschutz`,
-`impressum`, `themen`, `trainings`, `ueberblick`, `uebersicht`. Ordner und Dateien mit `_`
+`impressum`, `info`, `themen`, `trainings`, `ueberblick`, `uebersicht`. Ordner und Dateien mit `_`
 am Anfang liefert der Server nicht aus.
 
 ## Gestaltung

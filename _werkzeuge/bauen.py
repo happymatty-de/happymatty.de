@@ -65,7 +65,7 @@ BILDUNGSGAENGE = {
 BEREICHE = ['Grundlagen']        # vorgesehen, noch ohne eigene Seite
 FAECHER = ['Mathematik', 'BWL']  # Reihenfolge der Überschriften auf den Einstiegsseiten
 RESERVIERT = {'stil', 'bf1', 'bf2', 'bgy', 'fstm', 'dbos', 'datenschutz', 'impressum', 'themen', 'trainings',
-              'ueberblick', 'uebersicht',
+              'ueberblick', 'uebersicht', 'info',
               'stift-probe'}   # Testseite für den Stift, nirgends verlinkt; nach dem Einbau in die Trainings löschen
 
 KOPF = '''<!DOCTYPE html>
@@ -993,6 +993,8 @@ def baue_startseite(themen):
     return seite('happymatty · ' + SEITENNAME, [
         '  <h2 class="themenkopf">Klassen</h2>\n' + liste(kacheln, 'klassen'),
         '  <h2 class="themenkopf">Alle Themen und Trainings</h2>\n' + liste([bereiche, trainings], 'liste raster gross'),
+        '  <h2 class="themenkopf">Über diese Seite</h2>\n' + liste([karte(
+            'info', '/info/', 'Über happymatty', 'Für wen die Seite ist und was sie speichert')]),
     ], start=True)
 
 
